@@ -1,0 +1,8 @@
+{
+  "appId": "com.sinallivre.app",
+  "appName": "SinalLivre",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
