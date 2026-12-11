@@ -1,10 +1,9 @@
 {
   "name": "sinallivre",
-  "version": "6.1.0",
+  "version": "1.0.0",
   "description": "SinalLivre - Comunicacao Universal Offline-First",
   "private": true,
   "dependencies": {
-    "@capacitor-community/admob": "^7.0.0",
     "@capacitor/android": "^7.0.0",
     "@capacitor/cli": "^7.0.0",
     "@capacitor/core": "^7.0.0"
