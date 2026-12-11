@@ -15,6 +15,8 @@ on:
 jobs:
   build-aab:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Baixar codigo
@@ -38,7 +40,6 @@ jobs:
         run: |
           mkdir -p www
           find . -maxdepth 1 -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" -o -name "*.css" -o -name "*.png" -o -name "*.jpg" -o -name "*.svg" \) ! -name "package*.json" ! -name "capacitor.config.json" ! -name "worker.js" ! -name "wrangler.jsonc" -exec cp {} www/ \;
-          ls -la www/
 
       - name: Criar projeto Android e sincronizar
         run: |
@@ -74,5 +75,14 @@ jobs:
         with:
           name: SinalLivre-PlayStore
           path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publicar na aba Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ZapNick v1.0.${{ github.run_number }}
+          files: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
