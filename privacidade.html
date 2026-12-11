@@ -3,24 +3,97 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Política de Privacidade - SinalLivre</title>
+  <title>Política de Privacidade e Exclusão de Conta - ZapNick</title>
   <style>
-    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #1e293b; }
-    h1 { color: #0f172a; }
+    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #1f2937; max-width: 820px; margin: 0 auto; padding: 24px 16px; background: #f9fafb; }
+    .card { background: #ffffff; border-radius: 14px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    h1 { color: #075E54; margin-top: 0; }
+    h2 { color: #128C7E; font-size: 1.2rem; margin-top: 22px; }
+    .box-del { border: 2px solid #dc2626; background: #fef2f2; border-radius: 12px; padding: 18px; margin-top: 16px; }
+    input { width: 100%; padding: 12px; margin: 8px 0 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+    button { background: #dc2626; color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%; }
+    button:hover { background: #b91c1c; }
+    #statusDel { margin-top: 12px; font-weight: 600; }
   </style>
 </head>
 <body>
-  <h1>Política de Privacidade — SinalLivre</h1>
-  <p><strong>Última atualização:</strong> Dezembro de 2026</p>
-  <p>O aplicativo <strong>SinalLivre</strong> foi desenvolvido para comunicação resiliente e funcionamento offline. As mensagens, notas e configurações ficam armazenadas localmente no dispositivo do usuário.</p>
-  <h2>1. Permissões Utilizadas</h2>
-  <ul>
-    <li><strong>Localização (GPS):</strong> Utilizada exclusivamente quando o usuário aciona voluntariamente o botão de alerta <em>SOS</em> para compartilhar coordenadas de emergência.</li>
-    <li><strong>Câmera e Microfone:</strong> Utilizados apenas durante chamadas de voz/vídeo ou envio voluntário de mídia pelo usuário.</li>
-  </ul>
-  <h2>2. Compartilhamento de Dados</h2>
-  <p>O SinalLivre não vende nem compartilha dados pessoais com terceiros.</p>
-  <h2>3. Contato</h2>
-  <p>Para dúvidas ou solicitações sobre privacidade, entre em contato pelo e-mail: <strong>luanabelusso9@gmail.com</strong>.</p>
+  <div class="card">
+    <h1>Política de Privacidade — ZapNick</h1>
+    <p><strong>Última atualização:</strong> Dezembro de 2026</p>
+    <p>O <strong>ZapNick</strong> foi desenvolvido com foco em privacidade, economia de dados móveis e comunicação em áreas urbanas e rurais sem necessidade de chip ou número de telefone.</p>
+
+    <h2>1. Dados Coletados e Finalidade</h2>
+    <ul>
+      <li><strong>Identificação (@nickname e PIN):</strong> Utilizados exclusivamente para identificar sua conta e permitir o envio e recebimento de mensagens sem exigir número de celular, CPF ou e-mail.</li>
+      <li><strong>Mensagens e Criptografia (AES-256-GCM):</strong> As mensagens enviadas com criptografia de ponta a ponta são cifradas localmente no seu dispositivo antes da transmissão via Firebase Realtime Database.</li>
+      <li><strong>Localização (GPS):</strong> Acessada <em>somente</em> quando você aciona manualmente o botão de emergência <strong>SOS Rural</strong> ou o <strong>Guardião de Trilha</strong> para anexar suas coordenadas ao alerta.</li>
+      <li><strong>Microfone e Câmera:</strong> Utilizados exclusivamente sob sua ação direta para gravar mensagens de voz (Walkie-Talkie PTT), transmitir/receber som (Chirp) ou acionar o flash LED em código Morse.</li>
+      <li><strong>Compras no App:</strong> O desbloqueio do plano <strong>ZapNick PRO Vitalício</strong> (<code>zapnick_pro_vitalicio</code>) é processado integralmente pelo sistema oficial Google Play Billing.</li>
+    </ul>
+
+    <h2>2. Compartilhamento e Segurança</h2>
+    <p>Não vendemos, alugamos ou compartilhamos dados pessoais com corretores de dados. As comunicações trafegam sob criptografia TLS/HTTPS e, quando ativado o escudo E2EE, possuem cifragem AES-256 de ponta a ponta.</p>
+
+    <h2>3. Exclusão de Conta e Dados (Solicitação Online)</h2>
+    <p>Você pode excluir sua conta e apagar seu cadastro de <code>@nickname</code> a qualquer momento diretamente pelo formulário oficial abaixo ou dentro do aplicativo:</p>
+
+    <div class="box-del" id="excluir-conta">
+      <strong style="color:#991b1b;">Excluir minha conta ZapNick permanentemente</strong>
+      <p style="font-size:0.92rem; margin:6px 0 12px;">Informe seu @nickname e o PIN de 4 dígitos cadastrado para remover seu registro do banco de dados:</p>
+      <label for="delNick">Seu @nickname (sem @):</label>
+      <input type="text" id="delNick" placeholder="ex: joao_rural" autocomplete="off">
+      <label for="delPin">Seu PIN de 4 dígitos:</label>
+      <input type="password" id="delPin" maxlength="4" inputmode="numeric" placeholder="****">
+      <button type="button" onclick="excluirContaFirebase()">Excluir Conta e Apagar Cadastro</button>
+      <div id="statusDel"></div>
+    </div>
+
+    <h2>4. Contato do Desenvolvedor</h2>
+    <p>Para dúvidas sobre privacidade ou suporte técnico: <strong>luanabelusso9@gmail.com</strong></p>
+  </div>
+
+  <script>
+    const DB_URL = 'https://agrochat-63984-default-rtdb.firebaseio.com';
+    async function excluirContaFirebase() {
+      const nick = document.getElementById('delNick').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const pin = document.getElementById('delPin').value.trim();
+      const status = document.getElementById('statusDel');
+
+      if (!nick || pin.length !== 4) {
+        status.style.color = '#b91c1c';
+        status.textContent = 'Preencha corretamente seu nickname e o PIN de 4 dígitos.';
+        return;
+      }
+
+      status.style.color = '#374151';
+      status.textContent = 'Verificando cadastro...';
+
+      try {
+        const res = await fetch(`${DB_URL}/usuarios/${encodeURIComponent(nick)}.json`);
+        const user = await res.json();
+
+        if (!user) {
+          status.style.color = '#b91c1c';
+          status.textContent = 'Usuário não encontrado ou já excluído.';
+          return;
+        }
+
+        if (user.pin && String(user.pin) !== String(pin)) {
+          status.style.color = '#b91c1c';
+          status.textContent = 'PIN incorreto. Exclusão não autorizada.';
+          return;
+        }
+
+        await fetch(`${DB_URL}/usuarios/${encodeURIComponent(nick)}.json`, { method: 'DELETE' });
+        status.style.color = '#065f46';
+        status.textContent = `Conta @${nick} e dados cadastrais excluídos com sucesso!`;
+        document.getElementById('delNick').value = '';
+        document.getElementById('delPin').value = '';
+      } catch (e) {
+        status.style.color = '#b91c1c';
+        status.textContent = 'Erro de conexão. Tente novamente em instantes.';
+      }
+    }
+  </script>
 </body>
 </html>
