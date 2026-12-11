@@ -38,6 +38,7 @@ jobs:
         run: |
           mkdir -p www
           find . -maxdepth 1 -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" -o -name "*.css" -o -name "*.png" -o -name "*.jpg" -o -name "*.svg" \) ! -name "package*.json" ! -name "capacitor.config.json" ! -name "worker.js" ! -name "wrangler.jsonc" -exec cp {} www/ \;
+          ls -la www/
 
       - name: Criar projeto Android e sincronizar
         run: |
