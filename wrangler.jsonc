@@ -1,8 +1,10 @@
 {
   "name": "sinallivre",
   "compatibility_date": "2026-12-11",
+  "main": "worker.js",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
   }
 }
-
