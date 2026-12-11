@@ -1,0 +1,6 @@
+- name: Preparar pasta web limpa
+  run: |
+    rm -rf www android
+    mkdir -p www
+    cp index.html www/
+    cp -f *.js *.css *.json *.png www/ 2>/dev/null || true
