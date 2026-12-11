@@ -1,11 +1,14 @@
 {
-  "name": "sinallivre",
+  "name": "zapnick",
   "version": "1.0.0",
-  "description": "SinalLivre - Comunicacao Universal Offline-First",
-  "private": true,
+  "description": "ZapNick - Mensagens sem chip, com ou sem internet, com criptografia AES-256",
+  "main": "index.html",
+  "scripts": {
+    "build": "echo 'Build web pronto'"
+  },
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/cli": "^7.0.0",
-    "@capacitor/core": "^7.0.0"
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0"
   }
 }
