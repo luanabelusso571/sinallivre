@@ -1,8 +1,15 @@
 {
-  "appId": "com.sinallivre.app",
-  "appName": "SinalLivre",
+  "appId": "br.com.zapnick.app",
+  "appName": "ZapNick",
   "webDir": "www",
+  "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
   }
 }
