@@ -6,6 +6,7 @@ on:
     branches: [ main ]
     paths:
       - 'index.html'
+      - 'privacidade.html'
       - 'manifest.json'
       - 'sw.js'
       - 'package.json'
@@ -25,7 +26,7 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Configurar Java 21
         uses: actions/setup-java@v4
@@ -33,11 +34,12 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Instalar Capacitor
+      - name: Instalar Capacitor 8 (API 36)
         run: npm install
 
       - name: Preparar pasta web limpa
         run: |
+          rm -rf www android
           mkdir -p www
           find . -maxdepth 1 -type f \( -name "*.html" -o -name "*.js" -o -name "*.json" -o -name "*.css" -o -name "*.png" -o -name "*.jpg" -o -name "*.svg" \) ! -name "package*.json" ! -name "capacitor.config.json" ! -name "worker.js" ! -name "wrangler.jsonc" -exec cp {} www/ \;
 
@@ -46,9 +48,15 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Adicionar permissoes de Rede, GPS, Microfone e Camera
+      - name: Configurar Permissoes Play Store e Compatibilidade de Hardware
         run: |
-          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />\n    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="com.android.vending.BILLING" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n    <uses-feature android:name="android.hardware.microphone" android:required="false" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
+
+      - name: Atualizar versionCode e versionName Automaticamente
+        run: |
+          NEW_CODE=$((100 + ${{ github.run_number }}))
+          sed -i "s/versionCode 1/versionCode $NEW_CODE/g" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"1.0.${{ github.run_number }}\"/g" android/app/build.gradle
 
       - name: Restaurar chave de assinatura
         env:
@@ -70,19 +78,11 @@ jobs:
             -Pandroid.injected.signing.key.alias="$ALIAS_NAME" \
             -Pandroid.injected.signing.key.password="$KEY_PASS"
 
-      - name: Disponibilizar AAB e APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SinalLivre-PlayStore
-          path: |
-            android/app/build/outputs/bundle/release/app-release.aab
-            android/app/build/outputs/apk/release/app-release.apk
-
-      - name: Publicar na aba Releases
+      - name: Publicar na aba Releases (Download Direto)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: ZapNick v1.0.${{ github.run_number }}
+          name: ZapNick v1.0.${{ github.run_number }} (Play Store)
           files: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
