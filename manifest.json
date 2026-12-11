@@ -1,23 +1,18 @@
 {
-  "name": "SinalLivre PRO — Comunicação Universal & SOS",
-  "short_name": "SinalLivre",
-  "description": "Funciona em smartphones e celulares de botão com navegador para escolas, empresas, famílias e SOS",
+  "name": "ZapNick - Mensagens Sem Chip e Rural",
+  "short_name": "ZapNick",
+  "description": "Mensageiro leve com @nickname, criptografia AES-256, modo sem internet e SOS rural.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1215",
-  "theme_color": "#091316",
+  "background_color": "#075E54",
+  "theme_color": "#075E54",
   "orientation": "portrait",
+  "lang": "pt-BR",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%230d9488'/><text x='96' y='132' font-size='108' text-anchor='middle' fill='%23fff'>📡</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%230d9488'/><text x='256' y='350' font-size='285' text-anchor='middle' fill='%23fff'>📡</text></svg>",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
