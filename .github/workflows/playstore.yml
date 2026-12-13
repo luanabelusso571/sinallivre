@@ -1,4 +1,4 @@
-name: Compilar ZapNick APK e AAB
+name: Compilar ZapNick APK
 on:
   push:
     branches: [ main, master ]
@@ -19,32 +19,52 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - name: Preparar Capacitor e Android
+
+      - name: Preparar Web e Capacitor do zero
         run: |
+          rm -rf android
           mkdir -p www
-          [ -f index.html ] && cp -f index.html privacidade.html manifest.json sw.js www/ 2>/dev/null || true
+          cp -f index.html privacidade.html manifest.json sw.js www/ 2>/dev/null || true
+          cat << 'EOF' > package.json
+          {
+            "name": "zapnick",
+            "version": "1.0.0",
+            "dependencies": {
+              "@capacitor/core": "^6.1.2",
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/android": "^6.1.2"
+            }
+          }
+          EOF
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.zapnick.app",
+            "appName": "ZapNick",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
           npm install
-          if [ ! -d "android" ]; then npx cap add android; fi
+          npx cap add android
           npx cap sync android
-      - name: Gerar APK e AAB
+
+      - name: Compilar APK instalavel
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug assembleRelease bundleRelease
-      - name: Salvar APK nos Artifacts
+          ./gradlew assembleDebug
+
+      - name: Salvar APK para download
         uses: actions/upload-artifact@v4
         with:
-          name: zapnick-android-builds
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
-      - name: Publicar na aba Releases
+          name: zapnick-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar APK em Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: ZapNick v1.0.${{ github.run_number }}
-          files: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+          name: ZapNick APK v1.0.${{ github.run_number }}
+          files: android/app/build/outputs/apk/debug/app-debug.apk
