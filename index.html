@@ -3,212 +3,1446 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ZapNick - Comunicação & Comunidade</title>
+  <title>ZapNick</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --top-bar: #075e54;
+      --top-bar-dark: #054c44;
+      --accent-green: #25d366;
+      --accent-blue: #1877f2;
+      --chat-bg: #efeae2;
+      --feed-bg: #f0f2f5;
+      --card-bg: #ffffff;
+      --bubble-me: #d9fdd3;
+      --bubble-other: #ffffff;
+      --text-main: #111b21;
+      --text-sub: #667781;
+      --border: #e2e8f0;
+      --gold: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--feed-bg);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      max-width: 600px;
+      margin: 0 auto;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* TOPO ESTILO MENSAGEIRO + SOCIAL */
+    .top-header {
+      background: linear-gradient(135deg, var(--top-bar), var(--top-bar-dark));
+      color: #fff;
+      padding: 12px 14px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      color: #052e16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .logo-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-sub {
+      font-size: 0.7rem;
+      opacity: 0.85;
+      display: block;
+    }
+
+    .adm-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      display: inline-block;
+    }
+
+    /* ABAS SUPERIORES */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 10px 2px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: var(--accent-green);
+    }
+
+    /* BANNER PATROCINADO COMPACTO */
+    .sponsor-strip {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+    }
+
+    .sponsor-main {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .sponsor-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-blue), #3b82f6);
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+      overflow: hidden;
+    }
+
+    .sponsor-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sponsor-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sponsor-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-transform: uppercase;
+    }
+
+    .sponsor-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sponsor-desc {
+      font-size: 0.74rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sponsor-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-visit {
+      background: #e7f3ff;
+      color: var(--accent-blue);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .btn-next-ad {
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+    .views-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .view-section {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .view-section.active {
+      display: flex;
+    }
+
+    /* ==================== 1. FEED SOCIAL ==================== */
+    .feed-container {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stories-row {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .story-card {
+      min-width: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      padding: 2px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--top-bar);
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .story-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-main);
+      max-width: 72px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .composer-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .composer-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .user-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--top-bar), var(--accent-green));
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .composer-input {
+      flex: 1;
+      background: #f0f2f5;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .composer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 8px;
+    }
+
+    .composer-tag {
+      font-size: 0.76rem;
+      color: var(--text-sub);
+    }
+
+    .btn-post {
+      background: var(--accent-blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .post-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .post-author-box {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .post-author-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .verified-badge {
+      background: var(--accent-blue);
+      color: #fff;
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .post-time {
+      font-size: 0.73rem;
+      color: var(--text-sub);
+    }
+
+    .post-body {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .post-footer {
+      display: flex;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 8px;
+      gap: 8px;
+    }
+
+    .post-action-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 6px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .post-action-btn.liked {
+      color: var(--accent-blue);
+      background: #e7f3ff;
+    }
+
+    /* ==================== 2. CHAT ESTILO MENSAGEIRO ==================== */
+    .chat-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--chat-bg);
+      background-image: radial-gradient(#d4cdc3 1px, transparent 1px);
+      background-size: 18px 18px;
+      min-height: calc(100vh - 148px);
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .msg-bubble {
+      max-width: 82%;
+      padding: 8px 11px;
+      border-radius: 12px;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+      position: relative;
+      word-break: break-word;
+    }
+
+    .msg-bubble.me {
+      align-self: flex-end;
+      background: var(--bubble-me);
+      border-top-right-radius: 2px;
+    }
+
+    .msg-bubble.other {
+      align-self: flex-start;
+      background: var(--bubble-other);
+      border-top-left-radius: 2px;
+    }
+
+    .msg-sender {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--top-bar);
+      margin-bottom: 2px;
+    }
+
+    .msg-content {
+      font-size: 0.92rem;
+      line-height: 1.38;
+      color: var(--text-main);
+    }
+
+    .msg-time {
+      font-size: 0.66rem;
+      color: var(--text-sub);
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    .chat-input-bar {
+      background: #f0f2f5;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: sticky;
+      bottom: 0;
+      border-top: 1px solid #d1d7db;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      background: #ffffff;
+      border: none;
+      border-radius: 22px;
+      padding: 10px 15px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .btn-send-round {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--top-bar);
+      color: #fff;
+      border: none;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ==================== CARDS GERAIS (GRUPOS, LIVES, ADM) ==================== */
+    .panel-container {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ui-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+    }
+
+    .ui-card h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ui-sub {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ui-input, .ui-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .ui-input:focus, .ui-select:focus {
+      border-color: var(--top-bar);
+      background: #fff;
+    }
+
+    .btn-green {
+      background: var(--top-bar);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-blue {
+      background: var(--accent-blue);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-red {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .item-info strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .item-info span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .empty-box {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 0.84rem;
+      padding: 14px 6px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111b21;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 99;
+      display: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast-msg.show {
+      display: block;
+    }
+  </style>
 </head>
 <body>
-  <!-- Cabeçalho Principal -->
-  <header class="app-header">
-    <div class="header-top">
-      <div class="brand">
-        <span class="brand-icon">⚡</span>
-        <span class="brand-name">ZapNick</span>
+
+  <!-- CABEÇALHO -->
+  <header class="top-header">
+    <div class="top-row">
+      <div class="logo-area">
+        <div class="logo-circle">Z</div>
+        <div>
+          <span class="logo-title">ZapNick</span>
+          <span class="logo-sub" id="status-rede">Conectando...</span>
+        </div>
       </div>
-      <div class="user-badge" id="user-badge">
-        👑 Luana Belusso (@lulu) • ADM
+      <div class="adm-pill">
+        <span class="online-dot"></span>
+        <span>👑 Luana Belusso (@lulu)</span>
       </div>
     </div>
 
-    <!-- Navegação -->
-    <nav class="nav-tabs">
-      <button type="button" class="nav-btn active" data-tab="chat" onclick="trocarAba('chat')">💬 Chat</button>
-      <button type="button" class="nav-btn" data-tab="grupos" onclick="trocarAba('grupos')">👥 Grupos</button>
-      <button type="button" class="nav-btn" data-tab="lives" onclick="trocarAba('lives')">📡 Lives</button>
-      <button type="button" class="nav-btn nav-btn-adm" id="btn-aba-adm" data-tab="admin" onclick="trocarAba('admin')">👑 Painel ADM</button>
+    <nav class="tabs-bar">
+      <button type="button" class="tab-btn active" data-view="feed" onclick="abrirAba('feed')">Feed</button>
+      <button type="button" class="tab-btn" data-view="chat" onclick="abrirAba('chat')">Conversas</button>
+      <button type="button" class="tab-btn" data-view="grupos" onclick="abrirAba('grupos')">Grupos</button>
+      <button type="button" class="tab-btn" data-view="lives" onclick="abrirAba('lives')">Lives</button>
+      <button type="button" class="tab-btn" data-view="adm" onclick="abrirAba('adm')">👑 ADM</button>
     </nav>
   </header>
 
-  <!-- Espaço Automático de Anúncios (Parceiros + Aleatórios) -->
-  <section id="ad-banner-container" class="ad-banner-box" aria-label="Anúncio Patrocinado">
-    <div class="ad-tag-row">
-      <span class="ad-badge" id="ad-badge-tipo">Patrocinado</span>
-      <button type="button" class="ad-next-btn" onclick="proximoAnuncioAleatorio()" title="Próximo anúncio">↻ Próximo</button>
-    </div>
-    <a id="ad-link" href="#admin" target="_blank" rel="noopener noreferrer" class="ad-content-link">
-      <img id="ad-imagem" src="banner.png" alt="Banner" class="ad-thumb" onerror="this.style.display='none'" />
-      <div class="ad-texts">
-        <strong id="ad-titulo">ZapNick VIP Vitalício</strong>
-        <p id="ad-descricao">Use o cupom VITAL30 e libere recursos exclusivos!</p>
+  <!-- BANNER DE ANÚNCIOS (PARCEIROS MANUAIS + ALEATÓRIOS) -->
+  <div class="sponsor-strip">
+    <a id="banner-link" href="#adm" class="sponsor-main">
+      <div class="sponsor-icon" id="banner-icon">⭐</div>
+      <div class="sponsor-info">
+        <div class="sponsor-tag" id="banner-tag">Patrocinado</div>
+        <div class="sponsor-title" id="banner-titulo">ZapNick VIP Vitalício</div>
+        <div class="sponsor-desc" id="banner-desc">Use o cupom VITAL30 com 30% de desconto!</div>
       </div>
-      <span class="ad-cta">Abrir ›</span>
     </a>
-  </section>
+    <div class="sponsor-actions">
+      <a id="banner-btn" href="#adm" class="btn-visit">Ver</a>
+      <button type="button" class="btn-next-ad" onclick="sortearProximoAnuncio()" title="Próximo anúncio">↻</button>
+    </div>
+  </div>
 
-  <!-- Conteúdo Principal -->
-  <main class="app-main">
-    <!-- ABA 1: CHAT GERAL -->
-    <section id="tab-chat" class="tab-content active">
-      <div class="card chat-card">
-        <div class="card-header">
-          <h2>💬 Chat Geral</h2>
-          <span id="status-conexao" class="status-pill online">Conectado</span>
+  <!-- ÁREA DAS TELAS -->
+  <main class="views-wrapper">
+
+    <!-- 1. FEED SOCIAL -->
+    <section id="view-feed" class="view-section active">
+      <div class="feed-container">
+        <div class="stories-row">
+          <div class="story-card" onclick="abrirAba('adm')">
+            <div class="story-ring"><div class="story-avatar">👑</div></div>
+            <span class="story-name">Luana ADM</span>
+          </div>
+          <div class="story-card" onclick="abrirAba('lives')">
+            <div class="story-ring"><div class="story-avatar">📡</div></div>
+            <span class="story-name">Lives</span>
+          </div>
+          <div class="story-card" onclick="abrirAba('grupos')">
+            <div class="story-ring"><div class="story-avatar">👥</div></div>
+            <span class="story-name">Grupos</span>
+          </div>
+          <div class="story-card" onclick="abrirAba('chat')">
+            <div class="story-ring"><div class="story-avatar">💬</div></div>
+            <span class="story-name">Chat Geral</span>
+          </div>
         </div>
 
-        <div id="lista-mensagens" class="messages-box">
-          <p class="empty-msg">Carregando mensagens...</p>
+        <div class="composer-card">
+          <div class="composer-top">
+            <div class="user-avatar">LB</div>
+            <input type="text" id="input-post-feed" class="composer-input" placeholder="No que você está pensando, Luana?" />
+          </div>
+          <div class="composer-actions">
+            <span class="composer-tag">📢 Público • @lulu (ADM)</span>
+            <button type="button" class="btn-post" onclick="publicarNoFeed()">Publicar</button>
+          </div>
         </div>
 
-        <div id="indicador-digitando" class="typing-indicator"></div>
+        <div id="feed-posts-lista" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </section>
 
-        <form class="chat-form" onsubmit="enviarMensagem(event)">
-          <input
-            type="text"
-            id="input-mensagem"
-            placeholder="Digite sua mensagem como Luana Belusso..."
-            autocomplete="off"
-            oninput="avisarDigitando()"
-            required
-          />
-          <button type="submit" class="btn-primary">Enviar</button>
+    <!-- 2. CONVERSAS (CHAT EM TEMPO REAL) -->
+    <section id="view-chat" class="view-section">
+      <div class="chat-wrapper">
+        <div id="chat-lista" class="chat-messages"></div>
+        <form class="chat-input-bar" onsubmit="enviarChat(event)">
+          <input type="text" id="input-chat-msg" placeholder="Mensagem como Luana Belusso..." autocomplete="off" required />
+          <button type="submit" class="btn-send-round" title="Enviar">➤</button>
         </form>
       </div>
     </section>
 
-    <!-- ABA 2: GRUPOS -->
-    <section id="tab-grupos" class="tab-content">
-      <div class="card">
-        <h2>👥 Criar Novo Grupo</h2>
-        <form class="stack-form" onsubmit="criarGrupo(event)">
-          <input type="text" id="input-nome-grupo" placeholder="Nome do grupo (ex: Ofertas & VIP)" required />
-          <input type="text" id="input-desc-grupo" placeholder="Descrição curta do grupo" />
-          <button type="submit" class="btn-primary">Criar Grupo</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Grupos Ativos</h2>
-        <div id="lista-grupos" class="list-box">
-          <p class="empty-msg">Nenhum grupo criado ainda.</p>
+    <!-- 3. GRUPOS -->
+    <section id="view-grupos" class="view-section">
+      <div class="panel-container">
+        <div class="ui-card">
+          <h3>👥 Criar Novo Grupo</h3>
+          <form class="form-col" onsubmit="criarNovoGrupo(event)">
+            <input type="text" id="grupo-nome" class="ui-input" placeholder="Nome do grupo" required />
+            <input type="text" id="grupo-desc" class="ui-input" placeholder="Descrição do grupo" />
+            <button type="submit" class="btn-green">Criar Grupo</button>
+          </form>
+        </div>
+        <div class="ui-card">
+          <h3>Comunidades e Grupos</h3>
+          <div id="grupos-lista"></div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 3: LIVES -->
-    <section id="tab-lives" class="tab-content">
-      <div class="card">
-        <h2>📡 Iniciar / Divulgar Live</h2>
-        <form class="stack-form" onsubmit="iniciarLive(event)">
-          <input type="text" id="input-titulo-live" placeholder="Título da transmissão ao vivo" required />
-          <input type="url" id="input-url-live" placeholder="Link da live (YouTube, Instagram, etc.)" required />
-          <button type="submit" class="btn-primary">Publicar Live</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Lives no Ar</h2>
-        <div id="lista-lives" class="list-box">
-          <p class="empty-msg">Nenhuma live ativa no momento.</p>
+    <!-- 4. LIVES -->
+    <section id="view-lives" class="view-section">
+      <div class="panel-container">
+        <div class="ui-card">
+          <h3>📡 Divulgar Transmissão ao Vivo</h3>
+          <form class="form-col" onsubmit="criarNovaLive(event)">
+            <input type="text" id="live-titulo" class="ui-input" placeholder="Título da live" required />
+            <input type="url" id="live-url" class="ui-input" placeholder="Link da transmissão (https://...)" required />
+            <button type="submit" class="btn-blue">Publicar Live</button>
+          </form>
+        </div>
+        <div class="ui-card">
+          <h3>Lives no Ar</h3>
+          <div id="lives-lista"></div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 4: PAINEL ADMINISTRATIVO (LUANA BELUSSO) -->
-    <section id="tab-admin" class="tab-content">
-      <!-- Info da Sessão ADM -->
-      <div class="card adm-welcome">
-        <h2>👑 Sessão Administrativa Ativa</h2>
-        <p><strong>Nome:</strong> Luana Belusso</p>
-        <p><strong>Apelido:</strong> @lulu | <strong>Nível:</strong> Administradora Mestre</p>
-      </div>
-
-      <!-- 1. Gerenciar Anúncios de Parceiros -->
-      <div class="card">
-        <h2>📢 Anúncios de Parceiros (Manual)</h2>
-        <p class="helper-text">
-          Adicione parceiros abaixo. Eles aparecem automaticamente em rotação aleatória junto com os anúncios automáticos no topo do app.
-        </p>
-
-        <form class="stack-form" onsubmit="adicionarAnuncioParceiro(event)">
-          <input type="text" id="ad-parceiro-nome" placeholder="Nome do Parceiro / Loja (ex: Belusso Store)" required />
-          <input type="text" id="ad-parceiro-texto" placeholder="Texto do anúncio (ex: Maquiagens com envio rápido!)" required />
-          <input type="url" id="ad-parceiro-link" placeholder="Link de destino (https://instagram.com/... ou WhatsApp)" required />
-          <input type="text" id="ad-parceiro-img" placeholder="URL da imagem ou deixe vazio para usar banner.png" />
-          <button type="submit" class="btn-primary">➕ Adicionar Anúncio de Parceiro</button>
-        </form>
-
-        <h3 class="sub-title">Parceiros Cadastrados:</h3>
-        <div id="lista-parceiros-adm" class="list-box">
-          <p class="empty-msg">Nenhum parceiro cadastrado ainda.</p>
-        </div>
-      </div>
-
-      <!-- 2. Código Mestre e Promoção de ADM -->
-      <div class="card">
-        <h2>🔑 Código Mestre & Promover ADM</h2>
-        <div class="inline-form">
-          <input type="password" id="input-codigo-mestre" value="21211920a" placeholder="Código Mestre ADM" />
-          <button type="button" class="btn-secondary" onclick="salvarCodigoMestre()">Salvar ADM</button>
+    <!-- 5. PAINEL ADM (LUANA BELUSSO) -->
+    <section id="view-adm" class="view-section">
+      <div class="panel-container">
+        <div class="ui-card" style="border-left: 4px solid var(--gold);">
+          <h3>👑 Painel Administrativo Mestre</h3>
+          <p class="ui-sub" style="margin-bottom:0;">
+            Logada automaticamente como <strong>Luana Belusso</strong> (<code>@lulu</code>) • Senha ADM ativa.
+          </p>
         </div>
 
-        <h3 class="sub-title">Promover @apelido a ADM:</h3>
-        <div class="stack-form">
-          <input type="text" id="input-promover-apelido" placeholder="Apelido do usuário (ex: joao)" />
-          <div class="inline-form">
-            <input type="password" id="input-promover-senha" value="21211920a" placeholder="Código Mestre" />
-            <button type="button" class="btn-secondary" onclick="promoverUsuarioAdm()">Tornar ADM</button>
+        <!-- ANÚNCIOS MANUAIS DE PARCEIROS -->
+        <div class="ui-card">
+          <h3>📢 Adicionar Anúncio de Parceiro</h3>
+          <p class="ui-sub">
+            Cadastre parceiros manualmente abaixo. Eles entram automaticamente na rotação aleatória do topo junto com os anúncios automáticos.
+          </p>
+          <form class="form-col" onsubmit="salvarParceiroManual(event)">
+            <input type="text" id="parc-nome" class="ui-input" placeholder="Nome do parceiro (ex: Belusso Store)" required />
+            <input type="text" id="parc-texto" class="ui-input" placeholder="Texto curto do anúncio" required />
+            <input type="url" id="parc-link" class="ui-input" placeholder="Link (https://...)" required />
+            <input type="text" id="parc-img" class="ui-input" placeholder="Link da imagem (opcional)" />
+            <button type="submit" class="btn-blue">➕ Salvar Parceiro</button>
+          </form>
+          <div id="parceiros-lista" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- CUPONS VIP -->
+        <div class="ui-card">
+          <h3>🎟️ Códigos Promocionais VIP</h3>
+          <form class="form-col" onsubmit="criarCupomVip(event)">
+            <div class="form-row">
+              <input type="text" id="cupom-cod" class="ui-input" value="VITAL30" placeholder="Código" required />
+              <button type="button" class="btn-green" onclick="gerarCupomAuto()">Gerar</button>
+            </div>
+            <select id="cupom-plano" class="ui-select">
+              <option value="Vitalício (30% OFF = R$ 104,93)">Vitalício (30% OFF = R$ 104,93)</option>
+              <option value="Mensal VIP">Mensal VIP</option>
+              <option value="Anual VIP">Anual VIP</option>
+            </select>
+            <div class="form-row">
+              <input type="number" id="cupom-vagas" class="ui-input" value="20" min="1" placeholder="Vagas" />
+              <input type="number" id="cupom-dias" class="ui-input" value="30" min="1" placeholder="Dias" />
+            </div>
+            <button type="submit" class="btn-green">Criar Código VIP</button>
+          </form>
+          <div id="cupons-lista" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- PROMOVER OUTRO ADM -->
+        <div class="ui-card">
+          <h3>🔑 Código Mestre & Promover ADM</h3>
+          <div class="form-col">
+            <div class="form-row">
+              <input type="password" id="adm-senha-mestre" class="ui-input" value="21211920a" />
+              <button type="button" class="btn-green" onclick="atualizarSenhaMestre()">Salvar</button>
+            </div>
+            <div class="form-row">
+              <input type="text" id="adm-novo-user" class="ui-input" placeholder="@apelido para tornar ADM" />
+              <button type="button" class="btn-blue" onclick="promoverNovoAdm()">Promover</button>
+            </div>
           </div>
         </div>
       </div>
-
-      <!-- 3. Criar Código Promocional VIP -->
-      <div class="card">
-        <h2>🎟️ Criar Código Promocional VIP</h2>
-        <form class="stack-form" onsubmit="criarCodigoPromocional(event)">
-          <div class="inline-form">
-            <input type="text" id="input-cupom-codigo" value="VITAL30" placeholder="Código (ex: VITAL30)" required />
-            <button type="button" class="btn-secondary" onclick="gerarCodigoAleatorio()">Gerar</button>
-          </div>
-
-          <select id="select-cupom-plano">
-            <option value="Vitalício (30% OFF = R$ 104,93)">Vitalício (30% OFF = R$ 104,93)</option>
-            <option value="Mensal VIP">Mensal VIP</option>
-            <option value="Anual VIP">Anual VIP</option>
-          </select>
-
-          <div class="inline-form">
-            <input type="number" id="input-cupom-vagas" value="20" min="1" placeholder="Vagas" required />
-            <input type="number" id="input-cupom-dias" value="30" min="1" placeholder="Dias (opcional)" />
-          </div>
-
-          <button type="submit" class="btn-primary">Criar Código Promocional</button>
-        </form>
-
-        <h3 class="sub-title">Códigos Promocionais Cadastrados:</h3>
-        <div id="lista-codigos-adm" class="list-box">
-          <p class="empty-msg">Nenhum código cadastrado ainda.</p>
-        </div>
-      </div>
-
-      <!-- 4. Solicitações VIP -->
-      <div class="card">
-        <h2>⭐ Solicitações VIP Pendentes</h2>
-        <div id="lista-solicitacoes-vip" class="list-box">
-          <p class="empty-msg">Nenhuma solicitação VIP pendente.</p>
-        </div>
-      </div>
     </section>
+
   </main>
 
-  <!-- Toast de Notificação -->
-  <div id="toast-aviso" class="toast"></div>
+  <div id="toast-msg" class="toast-msg"></div>
 
   <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-  <!-- Scripts do App (caminhos relativos para funcionar no Android Capacitor e Web) -->
-  <script src="app.js"></script>
-  <script src="ads-manager.js"></script>
+  <script>
+    // ============================================================
+    // 1. DADOS DA ADM E CONFIGURAÇÃO FIREBASE
+    // ============================================================
+    const ADM_ATUAL = {
+      nome: "Luana Belusso",
+      apelido: "lulu",
+      senha: "21211920a",
+      admin: true
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCter2KB9b6lN4T-IWOtgViWwNA78k9NRI",
+      authDomain: "agrochat-63984.firebaseapp.com",
+      databaseURL: "https://agrochat-63984-default-rtdb.firebaseio.com",
+      projectId: "agrochat-63984",
+      storageBucket: "agrochat-63984.firebasestorage.app",
+      messagingSenderId: "874705038745",
+      appId: "1:874705038745:web:fa3b4324d279a762e97708",
+      measurementId: "G-53YVVE14Z8"
+    };
+
+    let db = null;
+
+    function iniciarConexao() {
+      localStorage.setItem("zapnick_nome", ADM_ATUAL.nome);
+      localStorage.setItem("zapnick_apelido", ADM_ATUAL.apelido);
+      localStorage.setItem("zapnick_senha", ADM_ATUAL.senha);
+      localStorage.setItem("zapnick_admin", "true");
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          db = firebase.database();
+          document.getElementById("status-rede").textContent = "Online • Sincronizado";
+
+          db.ref("config_admin/codigo_adm").set(ADM_ATUAL.senha).catch(() => {});
+          db.ref("usuarios/" + ADM_ATUAL.apelido).update({
+            nome: ADM_ATUAL.nome,
+            apelido: ADM_ATUAL.apelido,
+            senha: ADM_ATUAL.senha,
+            admin: true,
+            vip: true,
+            ultimoAcesso: Date.now()
+          }).catch(() => {});
+        } else {
+          document.getElementById("status-rede").textContent = "Online • Modo Local";
+        }
+      } catch (e) {
+        document.getElementById("status-rede").textContent = "Modo Local";
+      }
+    }
+
+    function abrirAba(nome) {
+      document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
+      const sec = document.getElementById("view-" + nome);
+      const btn = document.querySelector(`.tab-btn[data-view="${nome}"]`);
+      if (sec) sec.classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function avisar(msg) {
+      const t = document.getElementById("toast-msg");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ============================================================
+    // 2. FEED SOCIAL
+    // ============================================================
+    let postsLocais = JSON.parse(localStorage.getItem("zapnick_posts") || "null") || [
+      {
+        id: "p1",
+        autor: "Luana Belusso",
+        apelido: "lulu",
+        admin: true,
+        texto: "Bem-vindos ao ZapNick! Aqui você conversa em tempo real, participa de grupos, acompanha lives e publica no feed.",
+        curtidas: 12,
+        curtiu: false,
+        hora: "Agora"
+      }
+    ];
+
+    function renderizarFeed(lista) {
+      const box = document.getElementById("feed-posts-lista");
+      if (!lista || lista.length === 0) {
+        box.innerHTML = `<div class="ui-card empty-box">Nenhuma publicação ainda. Escreva algo acima!</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      lista.slice().reverse().forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "post-card";
+        card.innerHTML = `
+          <div class="post-header">
+            <div class="post-author-box">
+              <div class="user-avatar">${esc((p.autor || "L")[0]).toUpperCase()}</div>
+              <div>
+                <div class="post-author-name">
+                  ${esc(p.autor)}
+                  ${p.admin ? '<span class="verified-badge">👑 ADM</span>' : ""}
+                </div>
+                <div class="post-time">@${esc(p.apelido)} • ${esc(p.hora || "Hoje")}</div>
+              </div>
+            </div>
+          </div>
+          <div class="post-body">${esc(p.texto)}</div>
+          <div class="post-footer">
+            <button type="button" class="post-action-btn ${p.curtiu ? "liked" : ""}" onclick="curtirPost('${p.id}')">
+              👍 Curtir (${p.curtidas || 0})
+            </button>
+            <button type="button" class="post-action-btn" onclick="abrirAba('chat')">
+              💬 Comentar no Chat
+            </button>
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function publicarNoFeed() {
+      const input = document.getElementById("input-post-feed");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const novo = {
+        id: "post_" + Date.now(),
+        autor: ADM_ATUAL.nome,
+        apelido: ADM_ATUAL.apelido,
+        admin: true,
+        texto,
+        curtidas: 1,
+        curtiu: true,
+        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      };
+
+      postsLocais.push(novo);
+      localStorage.setItem("zapnick_posts", JSON.stringify(postsLocais));
+      renderizarFeed(postsLocais);
+      if (db) db.ref("feed").push(novo).catch(() => {});
+
+      input.value = "";
+      avisar("Publicado no feed!");
+    }
+
+    function curtirPost(id) {
+      postsLocais = postsLocais.map((p) => {
+        if (p.id === id) {
+          p.curtiu = !p.curtiu;
+          p.curtidas = (p.curtidas || 0) + (p.curtiu ? 1 : -1);
+        }
+        return p;
+      });
+      localStorage.setItem("zapnick_posts", JSON.stringify(postsLocais));
+      renderizarFeed(postsLocais);
+    }
+
+    // ============================================================
+    // 3. CONVERSAS (CHAT)
+    // ============================================================
+    let msgsLocais = JSON.parse(localStorage.getItem("zapnick_msgs") || "null") || [
+      {
+        nome: "Luana Belusso",
+        apelido: "lulu",
+        texto: "Olá! O chat está liberado e funcionando.",
+        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      }
+    ];
+
+    function renderizarChat(lista) {
+      const box = document.getElementById("chat-lista");
+      box.innerHTML = "";
+      lista.forEach((m) => {
+        const souEu = m.apelido === ADM_ATUAL.apelido;
+        const div = document.createElement("div");
+        div.className = "msg-bubble " + (souEu ? "me" : "other");
+        div.innerHTML = `
+          <div class="msg-sender">${m.apelido === "lulu" ? "👑 " : ""}${esc(m.nome || m.apelido)}</div>
+          <div class="msg-content">${esc(m.texto)}</div>
+          <div class="msg-time">${esc(m.hora || "")}</div>
+        `;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function iniciarChat() {
+      renderizarChat(msgsLocais);
+      if (!db) return;
+
+      db.ref("mensagens").limitToLast(50).on("value", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const arr = Object.values(val).map((m) => ({
+          nome: m.nome || m.apelido,
+          apelido: m.apelido || "user",
+          texto: m.texto,
+          hora: m.timestamp
+            ? new Date(m.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            : m.hora || ""
+        }));
+        renderizarChat(arr);
+      });
+    }
+
+    function enviarChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("input-chat-msg");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      const item = {
+        nome: ADM_ATUAL.nome,
+        apelido: ADM_ATUAL.apelido,
+        texto,
+        hora,
+        timestamp: Date.now()
+      };
+
+      msgsLocais.push(item);
+      localStorage.setItem("zapnick_msgs", JSON.stringify(msgsLocais));
+      renderizarChat(msgsLocais);
+      if (db) db.ref("mensagens").push(item).catch(() => {});
+
+      input.value = "";
+    }
+
+    // ============================================================
+    // 4. GRUPOS & LIVES
+    // ============================================================
+    let gruposLocais = JSON.parse(localStorage.getItem("zapnick_grupos") || "[]");
+    let livesLocais = JSON.parse(localStorage.getItem("zapnick_lives") || "[]");
+
+    function renderizarGrupos(lista) {
+      const box = document.getElementById("grupos-lista");
+      if (!lista.length) {
+        box.innerHTML = `<div class="empty-box">Nenhum grupo criado ainda.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      lista.forEach((g) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div class="item-info">
+            <strong>👥 ${esc(g.nome)}</strong>
+            <span>${esc(g.desc || "Grupo oficial")}</span>
+          </div>
+          <button type="button" class="btn-green" style="padding:6px 12px;font-size:0.78rem;" onclick="abrirAba('chat')">Entrar</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function criarNovoGrupo(e) {
+      e.preventDefault();
+      const nome = document.getElementById("grupo-nome").value.trim();
+      const desc = document.getElementById("grupo-desc").value.trim();
+      if (!nome) return;
+
+      const g = { nome, desc, criador: ADM_ATUAL.apelido };
+      gruposLocais.push(g);
+      localStorage.setItem("zapnick_grupos", JSON.stringify(gruposLocais));
+      renderizarGrupos(gruposLocais);
+      if (db) db.ref("grupos").push(g).catch(() => {});
+
+      document.getElementById("grupo-nome").value = "";
+      document.getElementById("grupo-desc").value = "";
+      avisar("Grupo criado!");
+    }
+
+    function renderizarLives(lista) {
+      const box = document.getElementById("lives-lista");
+      if (!lista.length) {
+        box.innerHTML = `<div class="empty-box">Nenhuma live ativa no momento.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      lista.forEach((l) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div class="item-info">
+            <strong>🔴 ${esc(l.titulo)}</strong>
+            <span>Transmitido por ${esc(l.autor || "Luana Belusso")}</span>
+          </div>
+          <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn-blue" style="text-decoration:none;padding:6px 12px;font-size:0.78rem;">Assistir</a>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function criarNovaLive(e) {
+      e.preventDefault();
+      const titulo = document.getElementById("live-titulo").value.trim();
+      const url = document.getElementById("live-url").value.trim();
+      if (!titulo || !url) return;
+
+      const l = { titulo, url, autor: ADM_ATUAL.nome };
+      livesLocais.push(l);
+      localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
+      renderizarLives(livesLocais);
+      if (db) db.ref("lives").push(l).catch(() => {});
+
+      document.getElementById("live-titulo").value = "";
+      document.getElementById("live-url").value = "";
+      avisar("Live publicada!");
+    }
+
+    // ============================================================
+    // 5. ANÚNCIOS (PARCEIROS MANUAIS + ALEATÓRIOS + ADMOB)
+    // ============================================================
+    const ANUNCIOS_AUTO = [
+      {
+        tag: "Destaque VIP",
+        titulo: "ZapNick VIP Vitalício — 30% OFF",
+        desc: "Cupom VITAL30 ativo por R$ 104,93!",
+        link: "#adm",
+        img: ""
+      },
+      {
+        tag: "Espaço Parceiro",
+        titulo: "Divulgue sua loja aqui no ZapNick",
+        desc: "Adicione parceiros no Painel ADM em segundos.",
+        link: "#adm",
+        img: ""
+      }
+    ];
+
+    let parceirosLocais = JSON.parse(localStorage.getItem("zapnick_parceiros") || "[]");
+    let idxAd = -1;
+
+    function sortearProximoAnuncio() {
+      const ativos = parceirosLocais.map((p) => ({
+        tag: "Parceiro Oficial",
+        titulo: p.nome,
+        desc: p.texto,
+        link: p.link,
+        img: p.img || ""
+      }));
+      const pool = ativos.length > 0 ? [...ativos, ...ANUNCIOS_AUTO] : ANUNCIOS_AUTO;
+      idxAd = (idxAd + 1) % pool.length;
+      const ad = pool[idxAd];
+
+      document.getElementById("banner-tag").textContent = ad.tag;
+      document.getElementById("banner-titulo").textContent = ad.titulo;
+      document.getElementById("banner-desc").textContent = ad.desc;
+
+      const linkEl = document.getElementById("banner-link");
+      const btnEl = document.getElementById("banner-btn");
+      if (ad.link === "#adm") {
+        linkEl.removeAttribute("target");
+        btnEl.removeAttribute("target");
+        linkEl.onclick = (ev) => { ev.preventDefault(); abrirAba("adm"); };
+        btnEl.onclick = (ev) => { ev.preventDefault(); abrirAba("adm"); };
+      } else {
+        linkEl.href = ad.link;
+        btnEl.href = ad.link;
+        linkEl.setAttribute("target", "_blank");
+        btnEl.setAttribute("target", "_blank");
+        linkEl.onclick = null;
+        btnEl.onclick = null;
+      }
+
+      const iconEl = document.getElementById("banner-icon");
+      iconEl.innerHTML = ad.img ? `<img src="${esc(ad.img)}" alt="Ad" />` : "⭐";
+    }
+
+    function renderizarParceiros() {
+      const box = document.getElementById("parceiros-lista");
+      if (!parceirosLocais.length) {
+        box.innerHTML = `<div class="empty-box">Nenhum parceiro cadastrado ainda.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      parceirosLocais.forEach((p, idx) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div class="item-info">
+            <strong>${esc(p.nome)}</strong>
+            <span>${esc(p.texto)}</span>
+          </div>
+          <button type="button" class="btn-red" onclick="removerParceiro(${idx})">Excluir</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function salvarParceiroManual(e) {
+      e.preventDefault();
+      const nome = document.getElementById("parc-nome").value.trim();
+      const texto = document.getElementById("parc-texto").value.trim();
+      const link = document.getElementById("parc-link").value.trim();
+      const img = document.getElementById("parc-img").value.trim();
+      if (!nome || !texto || !link) return;
+
+      const novo = { nome, texto, link, img };
+      parceirosLocais.push(novo);
+      localStorage.setItem("zapnick_parceiros", JSON.stringify(parceirosLocais));
+      if (db) db.ref("parceiros").push(novo).catch(() => {});
+
+      document.getElementById("parc-nome").value = "";
+      document.getElementById("parc-texto").value = "";
+      document.getElementById("parc-link").value = "";
+      document.getElementById("parc-img").value = "";
+
+      renderizarParceiros();
+      sortearProximoAnuncio();
+      avisar("Parceiro adicionado!");
+    }
+
+    function removerParceiro(idx) {
+      parceirosLocais.splice(idx, 1);
+      localStorage.setItem("zapnick_parceiros", JSON.stringify(parceirosLocais));
+      renderizarParceiros();
+      sortearProximoAnuncio();
+      avisar("Parceiro removido.");
+    }
+
+    // ============================================================
+    // 6. CUPONS VIP E ADM
+    // ============================================================
+    let cuponsLocais = JSON.parse(localStorage.getItem("zapnick_cupons") || "[]");
+
+    function renderizarCupons() {
+      const box = document.getElementById("cupons-lista");
+      if (!cuponsLocais.length) {
+        box.innerHTML = `<div class="empty-box">Nenhum código VIP cadastrado ainda.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      cuponsLocais.forEach((c, idx) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div class="item-info">
+            <strong>🎟️ ${esc(c.codigo)}</strong>
+            <span>${esc(c.plano)} • ${c.vagas} vagas (${c.dias} dias)</span>
+          </div>
+          <button type="button" class="btn-red" onclick="removerCupom(${idx})">Excluir</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function gerarCupomAuto() {
+      document.getElementById("cupom-cod").value = "VIP" + Math.floor(100 + Math.random() * 900);
+    }
+
+    function criarCupomVip(e) {
+      e.preventDefault();
+      const codigo = document.getElementById("cupom-cod").value.trim().toUpperCase();
+      const plano = document.getElementById("cupom-plano").value;
+      const vagas = document.getElementById("cupom-vagas").value || 20;
+      const dias = document.getElementById("cupom-dias").value || 30;
+      if (!codigo) return;
+
+      const item = { codigo, plano, vagas, dias };
+      cuponsLocais.push(item);
+      localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
+      if (db) db.ref("codigos_ativacao/" + codigo).set(item).catch(() => {});
+
+      renderizarCupons();
+      avisar(`Código ${codigo} criado!`);
+    }
+
+    function removerCupom(idx) {
+      cuponsLocais.splice(idx, 1);
+      localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
+      renderizarCupons();
+      avisar("Código removido.");
+    }
+
+    function atualizarSenhaMestre() {
+      const s = document.getElementById("adm-senha-mestre").value.trim();
+      if (!s) return;
+      if (db) db.ref("config_admin/codigo_adm").set(s).catch(() => {});
+      avisar("Código mestre salvo!");
+    }
+
+    function promoverNovoAdm() {
+      const u = document.getElementById("adm-novo-user").value.trim().replace(/^@/, "");
+      if (!u) return avisar("Digite o @apelido.");
+      if (db) db.ref("usuarios/" + u).update({ apelido: u, admin: true }).catch(() => {});
+      document.getElementById("adm-novo-user").value = "";
+      avisar(`@${u} agora é ADM!`);
+    }
+
+    async function iniciarAdMobNativo() {
+      try {
+        const cap = window.Capacitor;
+        if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
+        const AdMob = cap.Plugins && cap.Plugins.AdMob;
+        if (!AdMob) return;
+        await AdMob.initialize({ initializeForTesting: true });
+        await AdMob.showBanner({
+          adId: "ca-app-pub-6060926380662086/1028740007",
+          adSize: "ADAPTIVE_BANNER",
+          position: "BOTTOM_CENTER",
+          isTesting: true
+        });
+      } catch (e) {}
+    }
+
+    // ============================================================
+    // INICIALIZAÇÃO
+    // ============================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      iniciarConexao();
+      renderizarFeed(postsLocais);
+      iniciarChat();
+      renderizarGrupos(gruposLocais);
+      renderizarLives(livesLocais);
+      renderizarParceiros();
+      renderizarCupons();
+      sortearProximoAnuncio();
+      setInterval(sortearProximoAnuncio, 12000);
+      iniciarAdMobNativo();
+    });
+  </script>
 </body>
 </html>
