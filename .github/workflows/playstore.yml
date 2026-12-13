@@ -25,12 +25,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Verify pre-installed Android SDK
-        run: |
-          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" >> $GITHUB_ENV
-          yes | "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-
       - name: Prepare web files and config
         run: |
           rm -rf www android package.json package-lock.json capacitor.config.json
@@ -71,7 +65,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure AndroidManifest permissions and AdMob
+      - name: Configure AndroidManifest
         run: |
           python3 -c '
           path = "android/app/src/main/AndroidManifest.xml"
@@ -103,15 +97,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Copy APK to output folder
-        run: |
-          mkdir -p out
-          APK_FILE=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
-          cp "$APK_FILE" out/ZapNick.apk
-
       - name: Upload ZapNick APK
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-APK
-          path: out/ZapNick.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
