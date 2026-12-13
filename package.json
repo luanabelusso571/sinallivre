@@ -1,14 +1,11 @@
 {
   "name": "zapnick",
   "version": "1.0.0",
-  "description": "ZapNick - Mensagens sem chip, com ou sem internet, com criptografia AES-256",
-  "main": "index.html",
-  "scripts": {
-    "build": "echo 'Build web pronto'"
-  },
+  "private": true,
   "dependencies": {
-    "@capacitor/android": "^8.0.0",
-    "@capacitor/cli": "^8.0.0",
-    "@capacitor/core": "^8.0.0"
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor-community/admob": "^6.0.0"
   }
 }
