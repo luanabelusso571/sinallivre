@@ -1,15 +1,12 @@
 {
-  "appId": "br.com.zapnick.app",
+  "appId": "com.zapnick.app",
   "appName": "ZapNick",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https",
     "cleartext": true
   },
   "android": {
-    "allowMixedContent": true,
-    "captureInput": true,
-    "webContentsDebuggingEnabled": false
+    "allowMixedContent": true
   }
 }
