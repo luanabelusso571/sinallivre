@@ -39,7 +39,7 @@ button:focus,input:focus,select:focus,textarea:focus{outline:3px solid #facc15;b
 body.sol .status-bar{background:#f1f5f9;border-color:#000}
 
 .nav{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px}
-.nav button{width:auto;flex:1 1 22%;padding:6px 4px;font-size:11.5px}
+.nav button{width:auto;flex:1 1 18%;padding:6px 4px;font-size:11.5px}
 .nav button.ativo{background:#14b8a6;color:#042f2e;border-color:#ffffff}
 body.sol .nav button.ativo{background:#000000;color:#ffffff}
 
@@ -76,6 +76,9 @@ body.sol .m.eu{background:#e2e8f0}
 body.sol .tag-info{color:#1e293b}
 .card-guia{background:#0b1215;border:1px solid #334155;padding:7px;margin:5px 0;border-radius:6px}
 body.sol .card-guia{background:#f1f5f9;border-color:#000}
+.card-parceiro{background:#0f2429;border:1px solid #14b8a6;padding:8px;margin:6px 0;border-radius:8px}
+body.sol .card-parceiro{background:#ecfdf5;border-color:#000}
+.badge-live{background:#dc2626;color:#fff;padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:bold}
 .grupo-item{display:flex;justify-content:space-between;align-items:center;border:1px solid #334155;padding:6px;margin:4px 0;border-radius:6px}
 .video-box{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
 .video-box video{width:100%;height:140px;background:#000;border:1px solid #fff}
@@ -101,7 +104,7 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
   <!-- TOPO COM IDIOMAS -->
   <div class="topbar">
     <div>
-      <div class="brand">📡 SinalLivre <span style="font-size:11px">PRO</span></div>
+      <div class="brand">📡 SinalLivre <span style="font-size:11px" id="badge-topo-plano">PRO</span></div>
       <div style="font-size:10.5px;color:#94a3b8" id="perfil-hw">Detectando aparelho...</div>
     </div>
     <select id="sel-idioma" class="lang-select" onchange="mudarIdioma(this.value)" aria-label="Idioma">
@@ -120,7 +123,8 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
     </select>
   </div>
 
-  <div id="ad" class="pro-ban" onclick="tab('pro')" data-i18n="banner_ad">📢 ANÚNCIO: Patrocinadores Locais | Libere Voz, Vídeo, LoRa e tire anúncios por R$49,90 único (aba PRO)</div>
+  <!-- ANÚNCIO ALEATÓRIO (SOME AUTOMATICAMENTE PARA ASSINANTES VIP / VITALÍCIO) -->
+  <div id="ad" class="pro-ban anuncio-aleatorio" onclick="tab('pro')" data-i18n="banner_ad">📢 ANÚNCIO: Remova anúncios aleatórios e libere Lives ao Vivo por R$ 9,90/mês ou R$ 49,90/ano (aba VIP)</div>
 
   <div id="btn-instalar" class="inst-ban hide" onclick="instalarPWA()" data-i18n="btn_instalar">📲 INSTALAR SINALLIVRE COMO APLICATIVO (OFFLINE)</div>
 
@@ -134,13 +138,16 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
   <!-- NAVEGAÇÃO PRINCIPAL (TECLAS DIRECIONAIS E TOQUE) -->
   <div class="nav">
     <button id="b-chat" class="ativo" onclick="tab('chat')" data-i18n="nav_chat">💬 Chat</button>
+    <button id="b-live" onclick="tab('live')" style="background:#991b1b;color:#fff;border-color:#f87171">🎥 Lives</button>
+    <button id="b-parc" onclick="tab('parc')" style="background:#065f46;color:#fff;border-color:#34d399">🤝 Parceiros</button>
     <button id="b-grp" onclick="tab('grp')" data-i18n="nav_salas">🏢 Salas</button>
     <button id="b-hw" onclick="tab('hw')" data-i18n="nav_radio">📡 Rádio/GPS</button>
     <button id="b-guia" onclick="tab('guia')" data-i18n="nav_guia">📘 Guia</button>
     <button id="b-cad" onclick="tab('cad')" data-i18n="nav_notas">📒 Notas</button>
     <button id="b-calc" onclick="tab('calc')" data-i18n="nav_calc">🧮 Calc</button>
     <button onclick="sol()" data-i18n="nav_sol">☀️ Sol</button>
-    <button id="b-pro" onclick="tab('pro')" style="background:#b45309;color:#fff">⭐ PRO</button>
+    <button id="b-pro" onclick="tab('pro')" style="background:#b45309;color:#fff">⭐ VIP</button>
+    <button id="b-admin" class="hide" onclick="tab('admin')" style="background:#4f46e5;color:#fff;border-color:#a5b4fc">🛡️ Admin</button>
   </div>
 
   <!-- TELA DE ENTRADA / CADASTRO -->
@@ -155,7 +162,7 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
 
     <div id="aviso-modo-login" class="tag-info" style="font-weight:bold;color:#2dd4bf" data-i18n="hint_entrar">Digite seu @apelido e PIN de 4 dígitos já cadastrados:</div>
 
-    <input id="u-nome" placeholder="Seu @apelido (ex: joao, portaria, ana)" maxlength="20">
+    <input id="u-nome" placeholder="Seu @apelido único (ex: joao, portaria, ana)" maxlength="20">
     <input id="u-pin" type="tel" placeholder="Senha PIN (4 números)" maxlength="4">
     <button id="btn-submit-login" onclick="entrar()" class="btn-primary" data-i18n="btn_entrar">ENTRAR NA MINHA CONTA</button>
     <button onclick="tabLoginGuia()" data-i18n="btn_ler_guia">📘 Como Usar em Celular de Botão & SOS</button>
@@ -203,8 +210,37 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
       </div>
     </div>
 
-    <!-- COLUNA DIREITA: SALAS, SENSORES, GUIA, NOTAS E PRO -->
+    <!-- COLUNA DIREITA: LIVES, PARCEIROS, SALAS, SENSORES, GUIA, NOTAS, VIP E ADMIN -->
     <div>
+      <!-- ABA TRANSMISSÕES AO VIVO (LIVES) -->
+      <div id="t-live" class="box hide">
+        <h3>🎥 Transmissões ao Vivo (Lives)</h3>
+        <p class="tag-info">Assista às lives da comunidade ou faça sua própria transmissão ao vivo (exclusivo para assinantes VIP).</p>
+
+        <div class="card-guia">
+          <b>Iniciar Minha Live (Exclusivo VIP):</b>
+          <input id="live-titulo" placeholder="Título da sua live (ex: Novidades, Bate-papo...)" maxlength="45">
+          <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#dc2626;color:#fff;border-color:#fca5a5">🎥 Iniciar Transmissão ao Vivo 🔒</button>
+          <button id="btn-parar-live" class="hide sos" onclick="encerrarMinhaLive()">⏹️ Encerrar Minha Live</button>
+          <div id="box-minha-live" class="hide" style="margin-top:6px">
+            <span class="badge-live">🔴 AO VIVO</span> <span id="lbl-live-ativa" style="font-size:12px"></span>
+            <video id="vid-minha-live" autoplay muted playsinline style="width:100%;max-height:200px;background:#000;border-radius:8px;margin-top:4px"></video>
+          </div>
+        </div>
+
+        <div class="card-guia">
+          <b>Lives Acontecendo Agora:</b>
+          <div id="lista-lives-ativas" style="margin-top:5px">Nenhuma live ao vivo no momento.</div>
+        </div>
+      </div>
+
+      <!-- ABA EXCLUSIVA DE EMPRESAS PARCEIRAS (VISÍVEL PARA TODOS OS PLANOS) -->
+      <div id="t-parc" class="box hide">
+        <h3>🤝 Empresas Parceiras & Ofertas</h3>
+        <p class="tag-info">Vitrine exclusiva de parceiros oficiais, cupons e lojas recomendadas (disponível para usuários Grátis e VIP).</p>
+        <div id="lista-parceiros"></div>
+      </div>
+
       <!-- ABA SALAS E GRUPOS -->
       <div id="t-grp" class="box hide">
         <h3 data-i18n="grp_titulo">🏢 Salas de Escolas, Setores & Grupos</h3>
@@ -243,7 +279,7 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
         <div id="lista-grupos"></div>
       </div>
 
-      <!-- ABA SENSORES & RÁDIO (ADAPTADA AO HARDWARE DO APARELHO) -->
+      <!-- ABA SENSORES & RÁDIO -->
       <div id="t-hw" class="box hide">
         <h3 data-i18n="hw_titulo">📡 Recursos do Aparelho & Rádio</h3>
         <div id="hw-cap-aviso" class="card-guia" style="font-size:12px">Verificando hardware deste celular...</div>
@@ -254,7 +290,7 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
         <button id="btn-som" onclick="toggleSom()">🔔 Alerta Sonoro & Vibração: ON</button>
         
         <hr style="border-color:#334155;margin:6px 0">
-        <b data-i18n="hw_pro_lbl">Recursos Plano PRO (R$ 49,90 Único):</b>
+        <b data-i18n="hw_pro_lbl">Recursos Plano VIP:</b>
         <button id="btn-voz-ht" onclick="toggleHT()">📻 Rádio Falante / Intercom: OFF</button>
         <button id="btn-bt-on" onclick="conectarRadioBT()" style="background:#b45309">🔗 Parear Placa LoRa / Bluetooth</button>
         <button onclick="desconectarRadioBT()" id="btn-bt-off" class="hide" style="background:#475569">Desconectar Rádio</button>
@@ -267,20 +303,19 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
         
         <div class="card-guia">
           <b>1. Celulares de Botão (Positivo P26, P51, Multilaser, Nokia, KaiOS):</b><br>
-          • <b>Como abrir:</b> Abra o navegador do aparelho (Internet / Opera Mini / Browser) e digite o link curto do SinalLivre.<br>
-          • <b>Navegação:</b> Use as setas direcionais (Cima/Baixo/Esquerda/Direita) e a tecla central <b>OK</b>.<br>
-          • <b>O que funciona igual:</b> Chat Geral, Salas com senha, Bate-papo Privado, Avisos, SOS Geral, SOS Mulher (com discagem 180), Notas e Calculadora.<br>
-          • <b>Adaptação automática:</b> Como aparelhos de botão básicos (como o P26) não possuem WebRTC/Bluetooth BLE de navegador, os botões de Vídeo e LoRa se adaptam automaticamente para não travar a tela, priorizando texto leve e discagem direta.
+          • <b>Como abrir:</b> Abra o navegador do aparelho (Internet / Opera Mini / Browser) e digite o link do app.<br>
+          • <b>Navegação:</b> Use as setas direcionais e a tecla central <b>OK</b>.<br>
+          • <b>O que funciona igual:</b> Chat Geral, Salas com senha, Bate-papo Privado, Avisos, SOS Geral, SOS Mulher (com discagem 180), Notas, Calculadora e aba Parceiros.
         </div>
 
         <div class="card-guia">
           <b>2. Smartphones (Android / iPhone) & Computadores:</b><br>
-          • Funcionam no Wi-Fi, Starlink ou dados móveis, com instalação offline (PWA / APK), GPS por satélite, lanterna, leitura por voz (Rádio Falante), chamadas de Voz/Vídeo e conexão Bluetooth LoRa no plano PRO.
+          • Funcionam no Wi-Fi, Starlink ou dados móveis, com instalação offline (PWA / APK), GPS por satélite, lanterna, leitura por voz, chamadas de Voz/Vídeo, Lives ao Vivo e conexão Bluetooth LoRa no plano VIP.
         </div>
 
         <div class="card-guia">
           <b>3. Botão 💜 SOS MULHER (Discreto):</b><br>
-          • Envia alerta silencioso (sem som e sem luz no aparelho) para seus grupos e canal geral, informando localização (GPS ou antena/IP) e abrindo discagem rápida para <b>180</b> (Central da Mulher).
+          • Envia alerta silencioso para seus grupos e canal geral, informando localização e abrindo discagem rápida para <b>180</b> (Central da Mulher).
         </div>
       </div>
 
@@ -307,34 +342,75 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
         <div id="c-res" class="card-guia">Digite um valor acima.</div>
       </div>
 
-      <!-- ABA PRO & SUPORTE INTERNACIONAL -->
+      <!-- ABA VIP & PAGAMENTO PIX -->
       <div id="t-pro" class="box hide">
-        <h3 data-i18n="pro_titulo">⭐ SinalLivre PRO — R$ 49,90 / US$ 9.90 (Vitalício)</h3>
+        <h3 data-i18n="pro_titulo">⭐ Seja VIP — Sem Anúncios Aleatórios + Lives ao Vivo</h3>
+        <div id="status-plano-atual" class="card-guia" style="border-color:#f59e0b">Plano atual: <b>Grátis</b></div>
+        
         <p class="tag-info" data-i18n="pro_beneficios">
-          ✔ Voz e Vídeo ao Vivo (em aparelhos compatíveis)<br>
-          ✔ Rádio Falante / Intercom (lê mensagens em voz alta)<br>
-          ✔ Pareamento Bluetooth com Rádios LoRa<br>
-          ✔ Remove todos os anúncios para sempre
+          ✔ <b>Zero anúncios aleatórios</b> na tela principal<br>
+          ✔ <b>Fazer Lives (Transmissão ao Vivo)</b> liberado<br>
+          ✔ Voz e Vídeo ao Vivo + Rádio Falante + Bluetooth LoRa<br>
+          ✔ Acesso mantido à aba exclusiva de Parceiros & Ofertas
         </p>
 
         <div class="card-guia">
-          <b data-i18n="pix_titulo">🇧🇷 Brasil — Pix (Pagamento Único R$ 49,90):</b><br>
-          <b style="color:#2dd4bf">luanabelusso9@gmail.com</b>
-          <button onclick="copiarPix()" class="btn-primary" style="margin-top:5px" data-i18n="btn_pix">📋 Copiar Chave Pix</button>
+          <b>1. Escolha o seu Plano VIP:</b>
+          <select id="select-plano-vip" onchange="atualizarValorPix()">
+            <option value="mensal" data-valor="9.90">VIP Mensal — R$ 9,90 / mês</option>
+            <option value="anual" data-valor="49.90" selected>VIP Anual — R$ 49,90 / ano (Mais escolhido)</option>
+            <option value="vitalicio" data-valor="149.90">VIP Vitalício — R$ 149,90 (Pagamento único)</option>
+          </select>
+
+          <div style="margin-top:6px">
+            <b>2. Faça o Pix no valor de <span id="valor-pix-exibido" style="color:#2dd4bf">R$ 49,90</span>:</b><br>
+            <span style="font-size:11.5px;color:#94a3b8">Chave Pix Aleatória:</span><br>
+            <b style="color:#2dd4bf;font-size:12px;word-break:break-all">ca123b16-72d7-4505-a8e4-4ee1218af073</b>
+            <button onclick="copiarPix()" class="btn-primary" style="margin-top:5px" data-i18n="btn_pix">📋 Copiar Chave Pix</button>
+          </div>
+
+          <div style="margin-top:8px">
+            <b>3. Envie a foto do comprovante para liberação:</b>
+            <input type="file" id="input-comprovante-pix" accept="image/*">
+            <button id="btn-enviar-comprovante" onclick="enviarComprovantePix()" style="background:#16a34a;color:#fff;border-color:#4ade80">📤 Enviar Comprovante Pix</button>
+          </div>
         </div>
 
         <div class="card-guia">
           <b data-i18n="intl_titulo">🌍 Clientes Internacionais / Suporte Direto:</b><br>
-          <span class="tag-info" data-i18n="intl_desc">Fora do Brasil ou precisa de ajuda? Fale com nosso suporte para pagar via PayPal/Wise/Cartão e receber seu código PRO na hora:</span>
+          <span class="tag-info" data-i18n="intl_desc">Fora do Brasil ou precisa de ajuda? Fale com nosso suporte:</span>
           <div class="row" style="margin-top:5px">
             <button onclick="abrirSuporteWhatsApp()" class="btn-wpp" data-i18n="btn_sup_wpp">💬 Suporte WhatsApp</button>
             <button onclick="abrirSuporteEmail()" class="btn-mail" data-i18n="btn_sup_email">✉️ Suporte E-mail</button>
           </div>
         </div>
 
-        <input id="cod-pro" placeholder="Código (ex: AGRO-1001)">
-        <button onclick="ativarPro()" style="background:#b45309;color:#fff" data-i18n="btn_ativar">🔓 ATIVAR PRO AGORA</button>
+        <div class="card-guia">
+          <b>Tem um código promocional de ativação?</b>
+          <input id="cod-pro" placeholder="Código (ex: AGRO-1001)">
+          <button onclick="ativarPro()" style="background:#b45309;color:#fff" data-i18n="btn_ativar">🔓 ATIVAR CÓDIGO</button>
+        </div>
+
         <button onclick="sair()" style="margin-top:8px;background:#7f1d1d;color:#fff" data-i18n="btn_sair">🚪 Sair / Trocar Conta</button>
+      </div>
+
+      <!-- ABA PAINEL ADMIN (APARECE SOMENTE PARA VOCÊ QUANDO is_admin = true NO FIREBASE) -->
+      <div id="t-admin" class="box hide">
+        <h3>🛡️ Painel Admin — Aprovação Pix & Parceiros</h3>
+        <p class="tag-info">Confira o valor no extrato do seu banco e clique em <b>Aprovar VIP</b> para liberar o acesso do usuário na hora.</p>
+        
+        <div class="card-guia">
+          <b>Comprovantes Pix Aguardando Conferência:</b>
+          <div id="lista-pendentes-admin" style="margin-top:6px">Carregando...</div>
+        </div>
+
+        <div class="card-guia">
+          <b>Adicionar Anúncio na Aba Parceiros:</b>
+          <input id="parc-nome" placeholder="Nome da empresa parceira">
+          <input id="parc-desc" placeholder="Descrição da oferta ou cupom">
+          <input id="parc-link" placeholder="Link (ex: https://wa.me/... ou loja)">
+          <button onclick="adicionarParceiroAdmin()" class="btn-primary">➕ Publicar Parceiro</button>
+        </div>
       </div>
     </div>
 
@@ -345,6 +421,7 @@ body.sol .card-guia{background:#f1f5f9;border-color:#000}
 
 <script>
 var URL_FB = "https://agrochat-63984-default-rtdb.firebaseio.com";
+var CHAVE_PIX_ALEATORIA = "ca123b16-72d7-4505-a8e4-4ee1218af073";
 var SUPORTE_WPP = "555496139284";
 var SUPORTE_EMAIL = "luanabelusso9@gmail.com";
 
@@ -370,15 +447,15 @@ var CAP = {
 
 var I18N = {
   pt: {
-    banner_ad: "📢 ANÚNCIO: Patrocinadores Locais | Libere Voz, Vídeo, LoRa e tire anúncios por R$49,90 único (aba PRO)",
+    banner_ad: "📢 ANÚNCIO: Remova anúncios aleatórios e libere Lives ao Vivo por R$ 9,90/mês ou R$ 49,90/ano (aba VIP)",
     btn_instalar: "📲 INSTALAR SINALLIVRE COMO APLICATIVO (OFFLINE)",
     nav_chat: "💬 Chat", nav_salas: "🏢 Salas", nav_radio: "📡 Rádio/GPS", nav_guia: "📘 Guia", nav_notas: "📒 Notas", nav_calc: "🧮 Calc", nav_sol: "☀️ Sol",
     login_titulo: "📡 Comunicação Universal — Smartphones & Celulares de Botão",
     login_desc: "Funciona em qualquer aparelho com navegador (Android, iPhone, KaiOS, Positivo P26/P51, PC) para escolas, empresas, famílias e emergências SOS.",
     btn_ja_tenho: "🔑 Já Tenho Conta", btn_criar_conta: "✨ Criar Conta Nova",
     hint_entrar: "Digite seu @apelido e PIN de 4 dígitos já cadastrados:",
-    hint_criar: "Escolha um @apelido novo e crie uma senha PIN de 4 dígitos:",
-    btn_entrar: "ENTRAR NA MINHA CONTA", btn_cadastrar: "CRIAR CONTA E ENTRAR",
+    hint_criar: "Escolha um @apelido único (não pode repetir) e crie um PIN de 4 dígitos:",
+    btn_entrar: "ENTRAR NA MINHA CONTA", btn_cadastrar: "CRIAR CONTA ÚNICA",
     btn_ler_guia: "📘 Como Usar em Celular de Botão & SOS",
     lbl_canais: "Canais e Contatos:", btn_limpar: "Limpar",
     btn_sos_geral: "🚨 SOS / PÂNICO", btn_sos_mulher: "💜 SOS MULHER",
@@ -392,153 +469,38 @@ var I18N = {
     btn_gps: "📍 Enviar Localização GPS / Rede",
     btn_lanterna: "🔦 Lanterna Sinalizadora",
     btn_bussola: "🧭 Checar Bússola / Sensores",
-    hw_pro_lbl: "Recursos Plano PRO (R$ 49,90 Único):",
+    hw_pro_lbl: "Recursos Plano VIP:",
     guia_titulo: "📘 Compatibilidade por Tipo de Aparelho",
     cad_titulo: "📒 Bloco de Notas Offline",
     btn_salvar_nota: "💾 Salvar", btn_enviar_nota: "📤 Enviar no Chat",
     calc_titulo: "🧮 Calculadora Rápida",
-    pro_titulo: "⭐ SinalLivre PRO — R$ 49,90 / US$ 9.90 (Vitalício)",
-    pix_titulo: "🇧🇷 Brasil — Pix (Pagamento Único R$ 49,90):",
+    pro_titulo: "⭐ Seja VIP — Sem Anúncios Aleatórios + Lives ao Vivo",
     btn_pix: "📋 Copiar Chave Pix",
     intl_titulo: "🌍 Clientes Internacionais / Suporte Direto:",
-    intl_desc: "Fora do Brasil ou precisa de ajuda? Fale com nosso suporte para pagar via PayPal/Wise/Cartão e receber seu código PRO na hora:",
+    intl_desc: "Fora do Brasil ou precisa de ajuda? Fale com nosso suporte:",
     btn_sup_wpp: "💬 Suporte WhatsApp",
     btn_sup_email: "✉️ Suporte E-mail",
-    btn_ativar: "🔓 ATIVAR PRO AGORA", btn_sair: "🚪 Sair / Trocar Conta"
+    btn_ativar: "🔓 ATIVAR CÓDIGO", btn_sair: "🚪 Sair / Trocar Conta"
   },
   en: {
-    banner_ad: "📢 AD: Sponsor Space | Unlock Voice, Video, LoRa & remove ads for $9.90 one-time (PRO tab)",
+    banner_ad: "📢 AD: Remove random ads and unlock Live Streaming in the VIP tab",
     btn_instalar: "📲 INSTALL SINALLIVRE AS AN APP (OFFLINE)",
     nav_chat: "💬 Chat", nav_salas: "🏢 Rooms", nav_radio: "📡 Radio/GPS", nav_guia: "📘 Guide", nav_notas: "📒 Notes", nav_calc: "🧮 Calc", nav_sol: "☀️ Sun",
     login_titulo: "📡 Universal Chat — Smartphones & Keypad Feature Phones",
     login_desc: "Works on any browser device (Android, iPhone, KaiOS, keypad phones, PC) for schools, businesses, families & SOS.",
     btn_ja_tenho: "🔑 Sign In", btn_criar_conta: "✨ New Account",
     hint_entrar: "Enter your existing @username and 4-digit PIN:",
-    hint_criar: "Choose a new @username and create a 4-digit PIN:",
+    hint_criar: "Choose a unique @username and create a 4-digit PIN:",
     btn_entrar: "SIGN IN", btn_cadastrar: "CREATE ACCOUNT",
     btn_ler_guia: "📘 How to Use on Keypad Phones & SOS",
     btn_sos_geral: "🚨 SOS / PANIC", btn_sos_mulher: "💜 WOMEN SOS", btn_aviso: "📢 Notice",
-    pro_titulo: "⭐ SinalLivre PRO — US$ 9.90 Lifetime License",
-    pix_titulo: "🇧🇷 Brazil — Pix (R$ 49.90 One-Time):",
+    pro_titulo: "⭐ Go VIP — Ad-Free + Live Streaming",
     btn_pix: "📋 Copy Pix Key",
     intl_titulo: "🌍 International Customers / Live Support:",
-    intl_desc: "Outside Brazil or need assistance? Contact our support team to pay via PayPal, Wise or International Card and get your PRO activation code right away:",
+    intl_desc: "Outside Brazil or need assistance? Contact our support team:",
     btn_sup_wpp: "💬 WhatsApp Support",
     btn_sup_email: "✉️ Email Support",
-    btn_ativar: "🔓 ACTIVATE PRO NOW", btn_sair: "🚪 Sign Out"
-  },
-  es: {
-    banner_ad: "📢 ANUNCIO: Espacio Patrocinado | Desbloquea Voz, Video, LoRa y quita anuncios por US$ 9.90 único (pestaña PRO)",
-    nav_chat: "💬 Chat", nav_salas: "🏢 Salas", nav_radio: "📡 Radio/GPS", nav_guia: "📘 Guía", nav_notas: "📒 Notas", nav_calc: "🧮 Calc", nav_sol: "☀️ Sol",
-    login_titulo: "📡 Comunicación Universal — Smartphones y Celulares de Teclas",
-    btn_ja_tenho: "🔑 Ya Tengo Cuenta", btn_criar_conta: "✨ Crear Cuenta",
-    btn_entrar: "ENTRAR", btn_cadastrar: "CREAR CUENTA",
-    btn_sos_geral: "🚨 SOS / PÁNICO", btn_sos_mulher: "💜 SOS MUJER", btn_aviso: "📢 Aviso",
-    pro_titulo: "⭐ SinalLivre PRO — US$ 9.90 Pago Único Vitalicio",
-    intl_titulo: "🌍 Clientes Internacionales / Soporte Directo:",
-    intl_desc: "¿Fuera de Brasil o necesitas ayuda? Habla con nuestro soporte para pagar por PayPal, Wise o Tarjeta y recibir tu código PRO al instante:",
-    btn_sup_wpp: "💬 Soporte WhatsApp",
-    btn_sup_email: "✉️ Soporte Correo",
-    btn_ativar: "🔓 ACTIVAR PRO AHORA", btn_sair: "🚪 Salir"
-  },
-  fr: {
-    nav_chat: "💬 Chat", nav_salas: "🏢 Salles", nav_radio: "📡 Radio", nav_guia: "📘 Guide", nav_notas: "📒 Notes", nav_calc: "🧮 Calc", nav_sol: "☀️ Soleil",
-    login_titulo: "📡 Communication Universelle — Smartphones & Téléphones à Touches",
-    btn_ja_tenho: "🔑 Connexion", btn_criar_conta: "✨ Créer", btn_entrar: "ENTRER", btn_cadastrar: "CRÉER",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 SOS FEMME", btn_aviso: "📢 Avis",
-    pro_titulo: "⭐ SinalLivre PRO — 9,90 $ US Licence à Vie",
-    intl_titulo: "🌍 Clients Internationaux / Support Direct :",
-    intl_desc: "Contactez notre support pour payer via PayPal, Wise ou Carte Internationale et recevoir votre code PRO immédiatement :",
-    btn_sup_wpp: "💬 Support WhatsApp", btn_sup_email: "✉️ Support E-mail",
-    btn_ativar: "🔓 ACTIVER PRO", btn_sair: "🚪 Quitter"
-  },
-  de: {
-    nav_chat: "💬 Chat", nav_salas: "🏢 Räume", nav_radio: "📡 Funk", nav_guia: "📘 Hilfe", nav_notas: "📒 Notiz", nav_calc: "🧮 Rech", nav_sol: "☀️ Sonne",
-    login_titulo: "📡 Universelle Kommunikation — Smartphones & Tastentelefone",
-    btn_ja_tenho: "🔑 Anmelden", btn_criar_conta: "✨ Neu", btn_entrar: "START", btn_cadastrar: "ERSTELLEN",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 FRAUEN-SOS", btn_aviso: "📢 Info",
-    pro_titulo: "⭐ SinalLivre PRO — 9,90 US$ Lebenslange Lizenz",
-    intl_titulo: "🌍 Internationale Kunden / Direkter Support:",
-    intl_desc: "Kontaktieren Sie unseren Support für Zahlungen per PayPal, Wise oder Kreditkarte und erhalten Sie sofort Ihren PRO-Code:",
-    btn_sup_wpp: "💬 WhatsApp Support", btn_sup_email: "✉️ E-Mail Support",
-    btn_ativar: "🔓 PRO AKTIVIEREN", btn_sair: "🚪 Ende"
-  },
-  it: {
-    nav_chat: "💬 Chat", nav_salas: "🏢 Stanze", nav_radio: "📡 Radio", nav_guia: "📘 Guida", nav_notas: "📒 Note", nav_calc: "🧮 Calc", nav_sol: "☀️ Sole",
-    login_titulo: "📡 Comunicazione Universale — Smartphone & Cellulari a Tasti",
-    btn_ja_tenho: "🔑 Accedi", btn_criar_conta: "✨ Nuovo", btn_entrar: "ENTRA", btn_cadastrar: "CREA",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 SOS DONNA", btn_aviso: "📢 Avviso",
-    pro_titulo: "⭐ SinalLivre PRO — 9,90 US$ Licenza a Vita",
-    intl_titulo: "🌍 Clienti Internazionali / Supporto Diretto:",
-    intl_desc: "Contatta il nostro supporto per pagare tramite PayPal, Wise o Carta e ricevere subito il tuo codice PRO:",
-    btn_sup_wpp: "💬 Supporto WhatsApp", btn_sup_email: "✉️ Supporto Email",
-    btn_ativar: "🔓 ATTIVA PRO", btn_sair: "🚪 Esci"
-  },
-  zh: {
-    nav_chat: "💬 聊天", nav_salas: "🏢 群组", nav_radio: "📡 电台", nav_guia: "📘 指南", nav_notas: "📒 笔记", nav_calc: "🧮 计算", nav_sol: "☀️ 强光",
-    login_titulo: "📡 通用通信 — 智能手机与按键手机",
-    btn_ja_tenho: "🔑 登录", btn_criar_conta: "✨ 注册", btn_entrar: "登录", btn_cadastrar: "注册",
-    btn_sos_geral: "🚨 SOS求救", btn_sos_mulher: "💜 女性SOS", btn_aviso: "📢 公告",
-    pro_titulo: "⭐ SinalLivre PRO — US$ 9.90 终身版",
-    intl_titulo: "🌍 国际客户 / 人工客服支付:",
-    intl_desc: "联系我们的客服通过 PayPal、Wise 或国际银行卡付款，立即获取您的 PRO 激活码：",
-    btn_sup_wpp: "💬 WhatsApp 客服", btn_sup_email: "✉️ 电子邮件客服",
-    btn_ativar: "🔓 立即激活 PRO", btn_sair: "🚪 退出"
-  },
-  ja: {
-    nav_chat: "💬 チャット", nav_salas: "🏢 グループ", nav_radio: "📡 無線", nav_guia: "📘 ガイド", nav_notas: "📒 メモ", nav_calc: "🧮 電卓", nav_sol: "☀️ 昼",
-    login_titulo: "📡 ユニバーサル通信 — スマホ＆ガラケー対応",
-    btn_ja_tenho: "🔑 ログイン", btn_criar_conta: "✨ 新規", btn_entrar: "開始", btn_cadastrar: "登録",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 女性SOS", btn_aviso: "📢 通知",
-    pro_titulo: "⭐ SinalLivre PRO — US$ 9.90 買い切り永久版",
-    intl_titulo: "🌍 海外のお客様 / サポート窓口:",
-    intl_desc: "PayPal、Wise、クレジットカードでのお支払いとPROコード発行はサポートまでご連絡ください：",
-    btn_sup_wpp: "💬 WhatsApp サポート", btn_sup_email: "✉️ メールサポート",
-    btn_ativar: "🔓 今すぐPROを有効化", btn_sair: "🚪 終了"
-  },
-  ko: {
-    nav_chat: "💬 채팅", nav_salas: "🏢 그룹", nav_radio: "📡 무전", nav_guia: "📘 가이드", nav_notas: "📒 메모", nav_calc: "🧮 계산", nav_sol: "☀️ 밝게",
-    login_titulo: "📡 범용 통신 — 스마트폰 및 폴더폰 지원",
-    btn_ja_tenho: "🔑 로그인", btn_criar_conta: "✨ 가입", btn_entrar: "로그인", btn_cadastrar: "가입",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 여성SOS", btn_aviso: "📢 공지",
-    pro_titulo: "⭐ SinalLivre PRO — US$ 9.90 평생 라이선스",
-    intl_titulo: "🌍 해외 고객 / 1:1 지원 결제:",
-    intl_desc: "PayPal, Wise 또는 해외 카드로 결제하고 즉시 PRO 활성화 코드를 받으려면 고객지원에 문의하세요:",
-    btn_sup_wpp: "💬 WhatsApp 고객지원", btn_sup_email: "✉️ 이메일 문의",
-    btn_ativar: "🔓 지금 PRO 활성화", btn_sair: "🚪 로그아웃"
-  },
-  ar: {
-    nav_chat: "💬 دردشة", nav_salas: "🏢 غرف", nav_radio: "📡 راديو", nav_guia: "📘 دليل", nav_notas: "📒 ملاحظات", nav_calc: "🧮 حاسبة", nav_sol: "☀️ سطوع",
-    login_titulo: "📡 تواصل شامل — الهواتف الذكية وهواتف الأزرار",
-    btn_ja_tenho: "🔑 دخول", btn_criar_conta: "✨ جديد", btn_entrar: "دخول", btn_cadastrar: "إنشاء",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 طوارئ النساء", btn_aviso: "📢 إعلان",
-    pro_titulo: "⭐ SinalLivre PRO — 9.90 دولار مدى الحياة",
-    intl_titulo: "🌍 العملاء الدوليون / الدعم المباشر:",
-    intl_desc: "تواصل مع فريق الدعم للدفع عبر PayPal أو Wise أو البطاقة الدولية والحصول على رمز التفعيل فوراً:",
-    btn_sup_wpp: "💬 دعم واتساب", btn_sup_email: "✉️ دعم البريد الإلكتروني",
-    btn_ativar: "🔓 تفعيل PRO الآن", btn_sair: "🚪 خروج"
-  },
-  ru: {
-    nav_chat: "💬 Чат", nav_salas: "🏢 Группы", nav_radio: "📡 Радио", nav_guia: "📘 Гид", nav_notas: "📒 Заметки", nav_calc: "🧮 Кальк", nav_sol: "☀️ Свет",
-    login_titulo: "📡 Универсальная связь — Смартфоны и кнопочные телефоны",
-    btn_ja_tenho: "🔑 Вход", btn_criar_conta: "✨ Новый", btn_entrar: "ВОЙТИ", btn_cadastrar: "СОЗДАТЬ",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 ЖЕНСКИЙ SOS", btn_aviso: "📢 Важно",
-    pro_titulo: "⭐ SinalLivre PRO — US$ 9.90 Навсегда",
-    intl_titulo: "🌍 Международная оплата / Поддержка:",
-    intl_desc: "Напишите в нашу поддержку для оплаты через PayPal, Wise или карту и мгновенного получения кода PRO:",
-    btn_sup_wpp: "💬 Поддержка WhatsApp", btn_sup_email: "✉️ Поддержка Email",
-    btn_ativar: "🔓 АКТИВИРОВАТЬ PRO", btn_sair: "🚪 Выход"
-  },
-  hi: {
-    nav_chat: "💬 चैट", nav_salas: "🏢 समूह", nav_radio: "📡 रेडियो", nav_guia: "📘 गाइड", nav_notas: "📒 नोट्स", nav_calc: "🧮 कैल", nav_sol: "☀️ दिन",
-    login_titulo: "📡 यूनिवर्सल संचार — स्मार्टफोन और कीपैड फोन",
-    btn_ja_tenho: "🔑 लॉगिन", btn_criar_conta: "✨ नया", btn_entrar: "लॉगिन", btn_cadastrar: "बनाएं",
-    btn_sos_geral: "🚨 SOS", btn_sos_mulher: "💜 महिला SOS", btn_aviso: "📢 सूचना",
-    pro_titulo: "⭐ SinalLivre PRO — US$ 9.90 आजीवन लाइसेंस",
-    intl_titulo: "🌍 अंतर्राष्ट्रीय ग्राहक / सीधा सपोर्ट:",
-    intl_desc: "PayPal, Wise या अंतर्राष्ट्रीय कार्ड से भुगतान करने और तुरंत PRO कोड प्राप्त करने के लिए हमारे सपोर्ट से संपर्क करें:",
-    btn_sup_wpp: "💬 WhatsApp सपोर्ट", btn_sup_email: "✉️ ईमेल सपोर्ट",
-    btn_ativar: "🔓 अभी PRO सक्रिय करें", btn_sair: "🚪 बाहर"
+    btn_ativar: "🔓 ACTIVATE CODE", btn_sair: "🚪 Sign Out"
   }
 };
 
@@ -583,6 +545,8 @@ function modoLogin(modo){
 
 var eu = getStore("sl_user", "");
 var pro = getStore("sl_pro", "0") === "1";
+var planoUsuario = getStore("sl_plano", "gratis");
+var isAdmin = false;
 var somAtivo = getStore("sl_som", "1") !== "0";
 var htAtivo = getStore("sl_ht", "0") === "1" && pro;
 var favs = JSON.parse(getStore("sl_favs", '["TODOS"]'));
@@ -592,7 +556,7 @@ var msgsLocaisRadio = JSON.parse(getStore("sl_radio_msgs", "[]"));
 
 var chavesVistas = {};
 var sinaisVistos = {};
-var pc = null, localStream = null, timer = null, audioCtx = null;
+var pc = null, localStream = null, liveStream = null, minhaLiveId = null, timer = null, audioCtx = null;
 var torchTrack = null, torchOn = false;
 var btDevice = null, btCharWrite = null;
 var deferredPrompt = null;
@@ -631,9 +595,7 @@ function verificarHardware(){
 
 function exigirPro(nome){
   if(pro) return true;
-  if(confirm('🔒 "' + nome + '" — SinalLivre PRO (R$ 49,90 / US$ 9.90).
-
-Abrir aba PRO?')){
+  if(confirm('🔒 "' + nome + '" é exclusivo para assinantes VIP (Mensal R$ 9,90, Anual R$ 49,90 ou Vitalício R$ 149,90).\n\nDeseja abrir a aba VIP agora?')){
     tab("pro");
   }
   return false;
@@ -648,25 +610,41 @@ function atualizarVisualPro(){
     " | Bluetooth LoRa: " + (CAP.bluetooth ? "Disponível" : "Não suportado");
   $("hw-cap-aviso").innerText = resumoHw;
 
+  var anuncios = document.querySelectorAll(".anuncio-aleatorio");
+  for(var a=0; a<anuncios.length; a++){
+    anuncios[a].style.display = pro ? "none" : "block";
+  }
+
+  var nomePlano = planoUsuario === "vitalicio" ? "VIP Vitalício" : planoUsuario === "anual" ? "VIP Anual" : planoUsuario === "mensal" ? "VIP Mensal" : (pro ? "VIP Ativo" : "Grátis");
+  if($("status-plano-atual")){
+    $("status-plano-atual").innerHTML = "Plano atual: <b>" + nomePlano + "</b>" + (pro ? " (Anúncios aleatórios removidos + Lives liberadas)" : " (Com anúncios aleatórios)");
+  }
+  $("badge-topo-plano").innerText = pro ? nomePlano.toUpperCase() : "FREE";
+
   if(pro){
-    $("ad").className = "pro-ban hide";
     $("btn-voz-call").innerText = CAP.webrtc ? "📞 Voz" : "📞 N/D";
     $("btn-vid-call").innerText = (CAP.webrtc && CAP.camera) ? "📹 Vídeo" : "📹 S/Câm";
     $("btn-lora-send").innerText = CAP.bluetooth ? "📡 LoRa" : "📡 N/D";
     $("btn-voz-ht").innerText = CAP.tts ? ("📻 Rádio Falante: " + (htAtivo ? "ON" : "OFF")) : "📻 Voz não suportada";
     $("btn-bt-on").innerText = CAP.bluetooth ? "🔗 Parear Placa LoRa / BT" : "🔗 Bluetooth não suportado";
+    $("btn-iniciar-live").innerText = "🎥 Iniciar Transmissão ao Vivo";
   } else {
-    $("ad").className = "pro-ban";
     $("btn-voz-call").innerText = "📞 Voz 🔒";
     $("btn-vid-call").innerText = "📹 Vídeo 🔒";
     $("btn-lora-send").innerText = "📡 LoRa 🔒";
-    $("btn-voz-ht").innerText = "📻 Rádio Falante (PRO) 🔒";
-    $("btn-bt-on").innerText = "🔗 Parear LoRa (PRO) 🔒";
+    $("btn-voz-ht").innerText = "📻 Rádio Falante (VIP) 🔒";
+    $("btn-bt-on").innerText = "🔗 Parear LoRa (VIP) 🔒";
+    $("btn-iniciar-live").innerText = "🎥 Iniciar Transmissão ao Vivo (VIP) 🔒";
+  }
+
+  if(isAdmin){
+    $("b-admin").className = "";
   }
 }
 
 function atualizarStatus(){
-  $("st-user").innerHTML = eu ? ("👤 <b>" + eu + "</b> " + (pro ? "[PRO]" : "[FREE]")) : "👤 Visitante";
+  var tagPlano = pro ? ("[" + (planoUsuario === "vitalicio" ? "VITALÍCIO" : "VIP") + "]") : "[GRÁTIS]";
+  $("st-user").innerHTML = eu ? ("👤 <b>" + eu + "</b> " + tagPlano) : "👤 Visitante";
   $("st-net").innerText = (navigator.onLine !== false) ? "🌐 Online" : "📴 Offline";
   $("st-fila").innerText = "📥 Fila: " + filaOffline.length;
   $("st-bt").innerText = (btDevice && btDevice.gatt && btDevice.gatt.connected) ? "📡 LoRa: On" : "📡 LoRa: Off";
@@ -729,7 +707,7 @@ function sol(){
 function renderFavs(){
   var html = "";
   for(var i=0; i<favs.length; i++){
-    html += '<button onclick="setDest('' + favs[i] + '')">' + favs[i] + '</button>';
+    html += '<button onclick="setDest(\'' + favs[i] + '\')">' + favs[i] + '</button>';
   }
   $("lista-favs").innerHTML = html;
 }
@@ -764,8 +742,8 @@ function renderGrupos(){
   for(var i=0; i<meusGrupos.length; i++){
     var g = meusGrupos[i];
     html += '<div class="grupo-item"><span><b>' + g + '</b></span><div>' +
-      '<button style="width:auto;padding:4px 8px;font-size:11.5px" class="btn-primary" onclick="setDest('' + g + '')">Abrir</button> ' +
-      '<button style="width:auto;padding:4px 8px;font-size:11.5px;background:#475569" onclick="sairGrupo('' + g + '')">Sair</button>' +
+      '<button style="width:auto;padding:4px 8px;font-size:11.5px" class="btn-primary" onclick="setDest(\'' + g + '\')">Abrir</button> ' +
+      '<button style="width:auto;padding:4px 8px;font-size:11.5px;background:#475569" onclick="sairGrupo(\'' + g + '\')">Sair</button>' +
       '</div></div>';
   }
   el.innerHTML = html;
@@ -847,15 +825,23 @@ function tab(t){
   }
   if($("b-"+t)) $("b-"+t).className += " ativo";
 
-  var abas = ["chat","grp","hw","guia","cad","calc","pro"];
+  var abas = ["chat","live","parc","grp","hw","guia","cad","calc","pro","admin"];
   if(window.innerWidth < 820){
-    for(var j=0; j<abas.length; j++) $("t-"+abas[j]).className = "box hide";
-    $("t-"+t).className = "box";
+    for(var j=0; j<abas.length; j++){
+      if($("t-"+abas[j])) $("t-"+abas[j]).className = "box hide";
+    }
+    if($("t-"+t)) $("t-"+t).className = "box";
   } else {
     $("t-chat").className = "box";
-    for(var k=1; k<abas.length; k++) $("t-"+abas[k]).className = "box hide";
-    if(t !== "chat") $("t-"+t).className = "box";
+    for(var k=1; k<abas.length; k++){
+      if($("t-"+abas[k])) $("t-"+abas[k]).className = "box hide";
+    }
+    if(t !== "chat" && $("t-"+t)) $("t-"+t).className = "box";
   }
+
+  if(t === "parc") carregarParceiros();
+  if(t === "live") carregarLivesAtivas();
+  if(t === "admin" && isAdmin) carregarPendentesAdmin();
 }
 
 /* COMUNICAÇÃO UNIVERSAL (XMLHttpRequest COMPATÍVEL COM TODOS OS NAVEGADORES ANTIGOS E NOVOS) */
@@ -884,10 +870,11 @@ function fb(caminho, metodo, dados, cb){
   }
 }
 
+/* LOGIN E CADASTRO COM BLOQUEIO DE APELIDO DUPLICADO */
 function entrar(){
-  var n = $("u-nome").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
+  var n = $("u-nome").value.trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g,"");
   var p = $("u-pin").value.trim();
-  if(!n || p.length !== 4) return alert("Informe um @apelido válido e um PIN de 4 números.");
+  if(n.length < 3 || p.length !== 4) return alert("Informe um @apelido com pelo menos 3 letras/números e um PIN de 4 dígitos.");
   var chaveUser = n;
   var apelidoCompleto = "@" + n;
 
@@ -900,17 +887,54 @@ function entrar(){
         return alert("Conta não encontrada! Clique em 'Criar Conta Nova' se for seu primeiro acesso.");
       }
       if(user.pin !== p) return alert("PIN incorreto para este apelido!");
-      pro = !!user.pro;
+      aplicarDadosUsuario(user);
       concluirLogin(apelidoCompleto);
     } else {
-      if(user && user.pin){
-        return alert("Este @apelido já existe! Escolha outro ou clique em 'Já Tenho Conta'.");
+      /* GARANTE QUE NINGUÉM PODE CRIAR UM APELIDO QUE JÁ EXISTE */
+      if(user && (user.pin || user.apelido)){
+        return alert("O apelido " + apelidoCompleto + " já está sendo usado por outra pessoa! Escolha um apelido diferente.");
       }
-      fb("usuarios/" + chaveUser, "PUT", {apelido: apelidoCompleto, pin: p, pro: false}, function(salvo){
+      var novoPerfil = {
+        apelido: apelidoCompleto,
+        pin: p,
+        pro: false,
+        plano: "gratis",
+        vip_expira_em: null,
+        is_admin: false,
+        criado_em: Date.now()
+      };
+      fb("usuarios/" + chaveUser, "PUT", novoPerfil, function(salvo){
         if(!salvo || salvo.erro) return alert("Erro ao cadastrar usuário.");
         pro = false;
+        planoUsuario = "gratis";
+        isAdmin = false;
         concluirLogin(apelidoCompleto);
       });
+    }
+  });
+}
+
+function aplicarDadosUsuario(user){
+  if(!user) return;
+  var agora = Date.now();
+  var expira = user.vip_expira_em ? Number(user.vip_expira_em) : null;
+  var vipValido = !!user.pro && (!expira || expira > agora);
+
+  pro = vipValido;
+  planoUsuario = vipValido ? (user.plano || "vip") : "gratis";
+  isAdmin = (user.is_admin === true || user.is_admin === "true");
+
+  setStore("sl_pro", pro ? "1" : "0");
+  setStore("sl_plano", planoUsuario);
+}
+
+function sincronizarPerfil(){
+  if(!eu) return;
+  var chaveUser = eu.replace("@", "");
+  fb("usuarios/" + chaveUser, "GET", null, function(user){
+    if(user && !user.erro){
+      aplicarDadosUsuario(user);
+      atualizarStatus();
     }
   });
 }
@@ -919,11 +943,16 @@ function concluirLogin(apelidoCompleto){
   eu = apelidoCompleto;
   setStore("sl_user", eu);
   setStore("sl_pro", pro ? "1" : "0");
+  setStore("sl_plano", planoUsuario);
   iniciarApp();
 }
 
 function sair(){
-  try{ localStorage.removeItem("sl_user"); localStorage.removeItem("sl_pro"); }catch(e){}
+  try{
+    localStorage.removeItem("sl_user");
+    localStorage.removeItem("sl_pro");
+    localStorage.removeItem("sl_plano");
+  }catch(e){}
   location.reload();
 }
 
@@ -935,14 +964,294 @@ function iniciarApp(){
   renderFavs();
   renderGrupos();
   verificarHardware();
+  sincronizarPerfil();
+  carregarParceiros();
+  carregarLivesAtivas();
   atualizarStatus();
   if(window.innerWidth >= 820) $("t-grp").className = "box";
   processarFila();
   lerMsgs();
-  var intervalo = CAP.isFeaturePhone ? 6000 : 3500;
-  timer = setInterval(function(){ processarFila(); lerMsgs(); }, intervalo);
+  var intervalo = CAP.isFeaturePhone ? 6000 : 4000;
+  timer = setInterval(function(){
+    processarFila();
+    lerMsgs();
+    sincronizarPerfil();
+  }, intervalo);
 }
 
+/* =========================================================
+   SISTEMA VIP VIA PIX ALEATÓRIO + PAINEL ADMIN 1 CLIQUE
+   ========================================================= */
+function atualizarValorPix(){
+  var sel = $("select-plano-vip");
+  var val = sel.options[sel.selectedIndex].getAttribute("data-valor");
+  $("valor-pix-exibido").innerText = "R$ " + val.replace(".", ",");
+}
+
+function copiarPix(){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(CHAVE_PIX_ALEATORIA);
+  } else {
+    var temp = document.createElement("input");
+    temp.value = CHAVE_PIX_ALEATORIA;
+    document.body.appendChild(temp);
+    temp.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(temp);
+  }
+  alert("Chave Pix Aleatória copiada:\n" + CHAVE_PIX_ALEATORIA);
+}
+
+function comprimirImagemComprovante(arquivo, cb){
+  var leitor = new FileReader();
+  leitor.onload = function(e){
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement("canvas");
+      var maxW = 480;
+      var escala = img.width > maxW ? (maxW / img.width) : 1;
+      canvas.width = Math.round(img.width * escala);
+      canvas.height = Math.round(img.height * escala);
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      cb(canvas.toDataURL("image/jpeg", 0.55));
+    };
+    img.src = e.target.result;
+  };
+  leitor.readAsDataURL(arquivo);
+}
+
+function enviarComprovantePix(){
+  var input = $("input-comprovante-pix");
+  if(!input.files || !input.files[0]){
+    return alert("Selecione a foto/print do comprovante Pix primeiro.");
+  }
+  var sel = $("select-plano-vip");
+  var plano = sel.value;
+  var valor = sel.options[sel.selectedIndex].getAttribute("data-valor");
+  var btn = $("btn-enviar-comprovante");
+  btn.disabled = true;
+  btn.innerText = "Enviando comprovante...";
+
+  comprimirImagemComprovante(input.files[0], function(base64){
+    var pedido = {
+      usuario_chave: eu.replace("@", ""),
+      apelido: eu,
+      plano: plano,
+      valor: valor,
+      comprovante: base64,
+      status: "pendente",
+      criado_em: Date.now()
+    };
+    fb("solicitacoes_vip", "POST", pedido, function(res){
+      btn.disabled = false;
+      btn.innerText = "📤 Enviar Comprovante Pix";
+      if(!res || res.erro){
+        return alert("Erro ao enviar comprovante. Verifique sua internet e tente novamente.");
+      }
+      input.value = "";
+      alert("✅ Comprovante enviado! Assim que o Pix for conferido no banco, seu acesso VIP e as Lives serão liberados automaticamente.");
+    });
+  });
+}
+
+function carregarPendentesAdmin(){
+  if(!isAdmin) return;
+  fb("solicitacoes_vip", "GET", null, function(dados){
+    var box = $("lista-pendentes-admin");
+    if(!dados || dados.erro){
+      box.innerHTML = "<p class='tag-info'>Nenhum comprovante pendente.</p>";
+      return;
+    }
+    var keys = Object.keys(dados);
+    var html = "";
+    var qtd = 0;
+    for(var i=0; i<keys.length; i++){
+      var id = keys[i];
+      var item = dados[id];
+      if(item && item.status === "pendente"){
+        qtd++;
+        var dt = item.criado_em ? new Date(item.criado_em).toLocaleString("pt-BR") : "";
+        html += '<div class="card-parceiro">' +
+          '<b>Usuário:</b> ' + esc(item.apelido) + '<br>' +
+          '<b>Plano:</b> ' + esc(item.plano).toUpperCase() + ' — <b>R$ ' + esc(item.valor) + '</b><br>' +
+          '<small style="color:#94a3b8">' + dt + '</small><br>' +
+          '<img src="' + item.comprovante + '" style="max-width:100%;max-height:220px;margin:6px 0;border-radius:6px;border:1px solid #fff"><br>' +
+          '<div class="row">' +
+            '<button onclick="aprovarVipAdmin(\'' + id + '\',\'' + item.usuario_chave + '\',\'' + item.plano + '\')" style="background:#16a34a;color:#fff">✅ Aprovar VIP</button>' +
+            '<button onclick="recusarVipAdmin(\'' + id + '\')" style="background:#991b1b;color:#fff">❌ Recusar</button>' +
+          '</div>' +
+        '</div>';
+      }
+    }
+    box.innerHTML = qtd > 0 ? html : "<p class='tag-info'>Nenhum comprovante aguardando aprovação.</p>";
+  });
+}
+
+function aprovarVipAdmin(pedidoId, usuarioChave, plano){
+  var diaMs = 24 * 60 * 60 * 1000;
+  var expiraEm = Date.now() + (30 * diaMs);
+  if(plano === "anual") expiraEm = Date.now() + (365 * diaMs);
+  if(plano === "vitalicio") expiraEm = null;
+
+  fb("usuarios/" + usuarioChave, "PATCH", {
+    pro: true,
+    plano: plano,
+    vip_expira_em: expiraEm
+  }, function(ok){
+    if(!ok || ok.erro) return alert("Erro ao atualizar usuário.");
+    fb("solicitacoes_vip/" + pedidoId, "PATCH", {
+      status: "aprovado",
+      aprovado_em: Date.now()
+    }, function(){
+      alert("✅ VIP (" + plano.toUpperCase() + ") aprovado! O acesso já está ativo para o usuário.");
+      carregarPendentesAdmin();
+    });
+  });
+}
+
+function recusarVipAdmin(pedidoId){
+  if(!confirm("Recusar este comprovante?")) return;
+  fb("solicitacoes_vip/" + pedidoId, "PATCH", { status: "recusado" }, function(){
+    carregarPendentesAdmin();
+  });
+}
+
+/* =========================================================
+   ABA EXCLUSIVA DE EMPRESAS PARCEIRAS (PARA TODOS OS PLANOS)
+   ========================================================= */
+function carregarParceiros(){
+  fb("parceiros", "GET", null, function(dados){
+    var box = $("lista-parceiros");
+    var html = "";
+    if(dados && typeof dados === "object" && !dados.erro){
+      var keys = Object.keys(dados);
+      for(var i=0; i<keys.length; i++){
+        var id = keys[i];
+        var p = dados[id];
+        if(!p || !p.nome) continue;
+        html += '<div class="card-parceiro">' +
+          '<div style="font-size:14px;font-weight:bold;color:#2dd4bf">🏪 ' + esc(p.nome) + '</div>' +
+          '<p class="tag-info">' + esc(p.desc || "") + '</p>' +
+          (p.link ? '<button class="btn-primary" onclick="window.open(\'' + esc(p.link) + '\', \'_blank\')">🔗 Ver Oferta / Contato</button>' : '') +
+          (isAdmin ? '<button onclick="removerParceiroAdmin(\'' + id + '\')" style="background:#7f1d1d;color:#fff;margin-top:4px;font-size:11px">🗑️ Excluir Parceiro</button>' : '') +
+        '</div>';
+      }
+    }
+    if(!html){
+      html = '<div class="card-parceiro">' +
+        '<b>🏪 Espaço para Empresas Parceiras</b>' +
+        '<p class="tag-info">Aqui aparecem ofertas, lojas parceiras e descontos exclusivos (sem interromper seu chat).</p>' +
+      '</div>';
+    }
+    box.innerHTML = html;
+  });
+}
+
+function adicionarParceiroAdmin(){
+  if(!isAdmin) return;
+  var nome = $("parc-nome").value.trim();
+  var desc = $("parc-desc").value.trim();
+  var link = $("parc-link").value.trim();
+  if(!nome) return alert("Digite o nome da empresa parceira.");
+  fb("parceiros", "POST", { nome: nome, desc: desc, link: link, criado_em: Date.now() }, function(){
+    $("parc-nome").value = "";
+    $("parc-desc").value = "";
+    $("parc-link").value = "";
+    alert("Parceiro publicado na aba Parceiros!");
+    carregarParceiros();
+  });
+}
+
+function removerParceiroAdmin(id){
+  if(!isAdmin) return;
+  fb("parceiros/" + id, "DELETE", null, function(){ carregarParceiros(); });
+}
+
+/* =========================================================
+   SISTEMA DE TRANSMISSÃO AO VIVO (LIVES — EXCLUSIVO VIP)
+   ========================================================= */
+function iniciarMinhaLive(){
+  if(!exigirPro("Fazer Live (Transmissão ao Vivo)")) return;
+  if(!CAP.webrtc || !CAP.camera){
+    return alert("Este navegador/aparelho não possui câmera compatível para iniciar transmissão ao vivo.");
+  }
+  var titulo = $("live-titulo").value.trim() || ("Live de " + eu);
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }).then(function(stream){
+    liveStream = stream;
+    $("vid-minha-live").srcObject = stream;
+    $("box-minha-live").className = "";
+    $("btn-iniciar-live").className = "hide";
+    $("btn-parar-live").className = "sos";
+    $("lbl-live-ativa").innerText = titulo;
+
+    fb("lives", "POST", {
+      host: eu,
+      titulo: titulo,
+      ativa: true,
+      criada_em: Date.now()
+    }, function(res){
+      if(res && res.name) minhaLiveId = res.name;
+      enviar("aviso", "🎥 " + eu + " iniciou uma Live: " + titulo + " (abra a aba Lives!)", "TODOS");
+      carregarLivesAtivas();
+    });
+  }).catch(function(){
+    alert("Permita o acesso à câmera e ao microfone para iniciar a Live.");
+  });
+}
+
+function encerrarMinhaLive(){
+  if(liveStream){
+    liveStream.getTracks().forEach(function(t){ t.stop(); });
+    liveStream = null;
+  }
+  $("vid-minha-live").srcObject = null;
+  $("box-minha-live").className = "hide";
+  $("btn-iniciar-live").className = "";
+  $("btn-parar-live").className = "hide sos";
+  if(minhaLiveId){
+    fb("lives/" + minhaLiveId, "DELETE", null, function(){
+      minhaLiveId = null;
+      carregarLivesAtivas();
+    });
+  }
+}
+
+function carregarLivesAtivas(){
+  fb("lives", "GET", null, function(dados){
+    var box = $("lista-lives-ativas");
+    var html = "";
+    var agora = Date.now();
+    if(dados && typeof dados === "object" && !dados.erro){
+      var keys = Object.keys(dados);
+      for(var i=0; i<keys.length; i++){
+        var l = dados[keys[i]];
+        if(l && l.ativa && (agora - (l.criada_em || agora)) < 4 * 3600 * 1000){
+          html += '<div class="card-parceiro">' +
+            '<span class="badge-live">🔴 AO VIVO</span> <b>' + esc(l.host) + '</b><br>' +
+            '<span class="tag-info">' + esc(l.titulo) + '</span><br>' +
+            '<button class="btn-primary" style="margin-top:4px" onclick="entrarChatLive(\'' + esc(l.host) + '\')">💬 Participar / Comentar na Live</button>' +
+          '</div>';
+        }
+      }
+    }
+    box.innerHTML = html || "<p class='tag-info'>Nenhuma live acontecendo agora.</p>";
+  });
+}
+
+function entrarChatLive(host){
+  var salaLive = "#live_" + host.replace("@", "");
+  if(meusGrupos.indexOf(salaLive) === -1){
+    meusGrupos.push(salaLive);
+    setStore("sl_grupos", JSON.stringify(meusGrupos));
+  }
+  addFav(salaLive);
+  setDest(salaLive);
+}
+
+/* =========================================================
+   MENSAGENS, FILA OFFLINE, GPS, SOS, VOZ/VÍDEO E RÁDIO LORA
+   ========================================================= */
 function processarFila(){
   if(!filaOffline.length || navigator.onLine === false) return;
   var item = filaOffline[0];
@@ -1112,9 +1421,7 @@ function dispararSOSMulher(){
     var msgSocorro = "💜 SOS MULHER — PEDIDO DE SOCORRO (VIOLÊNCIA / AGRESSÃO)!" + link;
     enviar("sos_mulher", msgSocorro, "TODOS");
     for(var i=0; i<meusGrupos.length; i++) enviar("sos_mulher", msgSocorro, meusGrupos[i]);
-    if(confirm("💜 Alerta silencioso enviado!
-
-Discar agora para Central da Mulher (180)?")){
+    if(confirm("💜 Alerta silencioso enviado!\n\nDiscar agora para Central da Mulher (180)?")){
       window.location.href = "tel:180";
     }
   });
@@ -1221,9 +1528,7 @@ function registrarMsgRadio(remetente, texto){
 function iniciarChamada(comVideo){
   if(!CAP.webrtc){
     var destBotao = normalizarDestino($("destino").value);
-    if(confirm("📞 Este celular de botão não suporta chamada pela internet (WebRTC).
-
-Deseja enviar um pedido de retorno por texto para " + destBotao + " ou abrir o discador do telefone?")){
+    if(confirm("📞 Este celular de botão não suporta chamada pela internet (WebRTC).\n\nDeseja enviar um pedido de retorno por texto para " + destBotao + " ou abrir o discador do telefone?")){
       if(destBotao !== "TODOS") enviar("texto", "📞 Por favor, me ligue no telefone normal!");
       window.location.href = "tel:";
     }
@@ -1344,29 +1649,16 @@ function calc(){
   }
 }
 
-function copiarPix(){
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(SUPORTE_EMAIL);
-  }
-  alert("Chave Pix: " + SUPORTE_EMAIL + " (R$ 49,90)");
-}
-
 function abrirSuporteWhatsApp(){
   var userTag = eu || "Visitante";
-  var msg = encodeURIComponent("Hello! / Olá! I want to activate SinalLivre PRO (User: " + userTag + " | Language: " + idiomaAtual.toUpperCase() + ").");
+  var msg = encodeURIComponent("Hello! / Olá! I want to activate SinalLivre VIP (User: " + userTag + " | Language: " + idiomaAtual.toUpperCase() + ").");
   window.open("https://wa.me/" + SUPORTE_WPP + "?text=" + msg, "_blank");
 }
 
 function abrirSuporteEmail(){
   var userTag = eu || "Visitante";
-  var assunto = encodeURIComponent("SinalLivre PRO - International Payment / Support (" + userTag + ")");
-  var corpo = encodeURIComponent("Hello! / Olá!
-
-I would like to purchase/activate SinalLivre PRO.
-User: " + userTag + "
-Language: " + idiomaAtual.toUpperCase() + "
-
-Please send payment instructions (PayPal / Wise / Card).");
+  var assunto = encodeURIComponent("SinalLivre VIP - International Payment / Support (" + userTag + ")");
+  var corpo = encodeURIComponent("Hello! / Olá!\n\nI would like to purchase/activate SinalLivre VIP.\nUser: " + userTag + "\nLanguage: " + idiomaAtual.toUpperCase() + "\n\nPlease send payment instructions.");
   window.location.href = "mailto:" + SUPORTE_EMAIL + "?subject=" + assunto + "&body=" + corpo;
 }
 
@@ -1376,11 +1668,13 @@ function ativarPro(){
   fb("codigos_ativacao/" + c, "GET", null, function(cod){
     if(!cod || cod.erro || cod.usado !== false) return alert("Código inválido ou já usado.");
     fb("codigos_ativacao/" + c, "PATCH", {usado: true, usado_por: eu});
-    fb("usuarios/" + eu.replace("@",""), "PATCH", {pro: true});
+    fb("usuarios/" + eu.replace("@",""), "PATCH", {pro: true, plano: "vitalicio", vip_expira_em: null});
     pro = true;
+    planoUsuario = "vitalicio";
     setStore("sl_pro", "1");
+    setStore("sl_plano", "vitalicio");
     atualizarStatus();
-    alert("Licença PRO ativada!");
+    alert("Licença VIP Vitalícia ativada!");
   });
 }
 
