@@ -28,57 +28,86 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Preparar Web, Capacitor e configuracao ZapNick
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Preparar pasta web (www) e arquivos base
         run: |
-          rm -rf www android package.json package-lock.json node_modules capacitor.config.json capacitor.config.ts
           mkdir -p www
-          cp index.html www/index.html
-          if [ -f manifest.json ]; then cp manifest.json www/manifest.json; fi
-          if [ -f sw.js ]; then cp sw.js www/sw.js; fi
-          npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          npx cap init "ZapNick" "com.zapnick.app" --web-dir=www
-          cat << 'EOF' > capacitor.config.json
+          cp -f index.html www/index.html
+          [ -f manifest.json ] && cp -f manifest.json www/manifest.json || true
+          [ -f banner.png ] && cp -f banner.png www/banner.png || true
+          [ -f sw.js ] && cp -f sw.js www/sw.js || true
+
+          if [ ! -f package.json ]; then
+            cat << 'EOF' > package.json
+          {
+            "name": "zapnick",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.1.2",
+              "@capacitor/cli": "^6.1.2",
+              "@capacitor/android": "^6.1.2",
+              "@capacitor-community/admob": "^6.0.0"
+            }
+          }
+          EOF
+          fi
+
+          if [ ! -f capacitor.config.json ]; then
+            cat << 'EOF' > capacitor.config.json
           {
             "appId": "com.zapnick.app",
             "appName": "ZapNick",
             "webDir": "www",
-            "server": {
-              "androidScheme": "https",
-              "cleartext": true
-            },
-            "android": {
-              "allowMixedContent": true
-            }
+            "bundledWebRuntime": false
           }
           EOF
-          npx cap add android
+          fi
+
+      - name: Instalar dependencias Node
+        run: npm install --legacy-peer-deps
+
+      - name: Adicionar ou sincronizar Android Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
           npx cap sync android
 
-      - name: Compilar APK instalavel
+      - name: Configurar AdMob App ID no AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ] && ! grep -q "com.google.android.gms.ads.APPLICATION_ID" "$MANIFEST"; then
+            sed -i 's|<application|<application android:usesCleartextTraffic="true"|g' "$MANIFEST"
+            sed -i 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6060926380662086~6060926380"/>\n    </application>|g' "$MANIFEST"
+          fi
+
+      - name: Compilar APK Debug
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Renomear APK gerado
         run: |
           mkdir -p release-apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-apk/ZapNick-Oficial.apk
+          APK_PATH=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          cp "$APK_PATH" release-apk/ZapNick.apk
 
       - name: Salvar APK nos Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-APK
-          path: release-apk/ZapNick-Oficial.apk
+          path: release-apk/ZapNick.apk
+          if-no-files-found: error
 
-      - name: Publicar APK em Releases
+      - name: Publicar APK na aba Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: ZapNick APK v1.0.${{ github.run_number }}
-          files: release-apk/ZapNick-Oficial.apk
-          draft: false
-          prerelease: false
+          name: ZapNick v1.0.${{ github.run_number }}
+          files: release-apk/ZapNick.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
