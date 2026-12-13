@@ -48,12 +48,46 @@
       max-width: 600px;
       margin: 0 auto;
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+      position: relative;
     }
 
     /* TEMA VISUAL QUANDO O MODO KIDS ESTÁ ATIVO */
     body.kids-active {
       --top-bar: #7c3aed;
       --top-bar-dark: #5b21b6;
+    }
+
+    /* BOTÃO FLUTUANTE FAZER LIVE */
+    .fab-fazer-live {
+      position: fixed;
+      right: 16px;
+      bottom: 72px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.42);
+      cursor: pointer;
+      z-index: 45;
+      transition: transform 0.15s;
+    }
+
+    .fab-fazer-live:active {
+      transform: scale(0.96);
+    }
+
+    .fab-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ffffff;
+      animation: pulseRec 1.1s infinite;
     }
 
     /* TELA DE PRIMEIRO ACESSO */
@@ -107,6 +141,34 @@
       padding: 10px;
       border-radius: 12px;
       cursor: pointer;
+    }
+
+    /* MODAL RÁPIDO FAZER LIVE */
+    .quick-live-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 20, 26, 0.78);
+      z-index: 108;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .quick-live-modal-overlay.active {
+      display: flex;
+    }
+
+    .quick-live-modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
     }
 
     /* MODAL PIN MODO KIDS */
@@ -682,7 +744,7 @@
 
     /* FEED SOCIAL */
     .feed-container {
-      padding: 10px;
+      padding: 10px 10px 64px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -714,6 +776,10 @@
       border-radius: 50%;
       padding: 2px;
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+    }
+
+    .story-ring.live-ring {
+      background: linear-gradient(135deg, #ef4444, #f97316);
     }
 
     .story-avatar {
@@ -836,7 +902,8 @@
       align-items: center;
       border-top: 1px solid #f1f5f9;
       padding-top: 8px;
-      gap: 8px;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .btn-photo-feed {
@@ -847,6 +914,17 @@
       padding: 6px 10px;
       font-size: 0.78rem;
       font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-live-feed {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
@@ -1225,7 +1303,7 @@
 
     /* PAINÉIS GERAIS */
     .panel-container {
-      padding: 12px;
+      padding: 12px 12px 64px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1432,6 +1510,48 @@
     </div>
   </div>
 
+  <!-- MODAL RÁPIDO FAZER LIVE -->
+  <div id="quick-live-modal" class="quick-live-modal-overlay">
+    <div class="quick-live-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <strong style="font-size:1.05rem;color:#b91c1c;">🔴 Fazer Live Agora</strong>
+        <button type="button" class="btn-gray" style="padding:4px 10px;font-size:0.78rem;" onclick="fecharModalFazerLive()">✕</button>
+      </div>
+
+      <div class="live-mode-tabs" style="margin-bottom:2px;">
+        <button type="button" id="btn-modal-live-app" class="live-mode-btn active" onclick="selecionarModoModalLive('app')">
+          🎥 Câmera no ZapNick
+        </button>
+        <button type="button" id="btn-modal-live-ext" class="live-mode-btn" onclick="selecionarModoModalLive('terceiros')">
+          🔗 Link de Terceiros
+        </button>
+      </div>
+
+      <!-- FORM RÁPIDO LIVE NO APP -->
+      <form id="form-modal-live-app" class="form-col" onsubmit="iniciarLiveModalApp(event)">
+        <input type="text" id="modal-live-app-titulo" class="ui-input" placeholder="Título da sua live" required />
+        <input type="text" id="modal-live-app-desc" class="ui-input" placeholder="Descrição rápida (opcional)" />
+        <label class="check-divulgar-row">
+          <input type="checkbox" id="chk-modal-app-feed" checked />
+          <span>📢 Divulgar automaticamente no Feed</span>
+        </label>
+        <button type="submit" class="btn-green" style="background:#dc2626;padding:12px;">🔴 Abrir Câmera e Entrar Ao Vivo</button>
+      </form>
+
+      <!-- FORM RÁPIDO LIVE DE TERCEIROS -->
+      <form id="form-modal-live-ext" class="form-col" style="display:none;" onsubmit="divulgarLiveModalTerceiros(event)">
+        <input type="text" id="modal-live-ext-titulo" class="ui-input" placeholder="Título da live de terceiros" required />
+        <input type="url" id="modal-live-ext-url" class="ui-input" placeholder="Link (YouTube, Instagram, TikTok, Twitch...)" required />
+        <input type="text" id="modal-live-ext-desc" class="ui-input" placeholder="Descrição (opcional)" />
+        <label class="check-divulgar-row">
+          <input type="checkbox" id="chk-modal-ext-feed" checked />
+          <span>📢 Divulgar também no Feed</span>
+        </label>
+        <button type="submit" class="btn-blue" style="padding:12px;">🔗 Divulgar Live de Terceiros</button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL DE PIN PARA CONTROLE PARENTAL / SAIR DO MODO KIDS -->
   <div id="kids-pin-modal" class="kids-modal-overlay">
     <div class="kids-modal-card">
@@ -1486,6 +1606,11 @@
       <button type="submit" class="btn-green" style="border-radius:20px;padding:8px 14px;">Enviar</button>
     </form>
   </div>
+
+  <!-- BOTÃO FLUTUANTE FAZER LIVE -->
+  <button type="button" id="fab-fazer-live" class="fab-fazer-live" onclick="abrirModalFazerLive()">
+    <span class="fab-dot"></span> Fazer Live
+  </button>
 
   <!-- CABEÇALHO -->
   <header class="top-header">
@@ -1543,6 +1668,10 @@
     <section id="view-feed" class="view-section active">
       <div class="feed-container">
         <div class="stories-row">
+          <div class="story-card" data-kids-story="fazer-live" onclick="abrirModalFazerLive()">
+            <div class="story-ring live-ring"><div class="story-avatar">🔴</div></div>
+            <span class="story-name" style="color:#b91c1c;font-weight:800;">Fazer Live</span>
+          </div>
           <div class="story-card" data-kids-story="perfil" onclick="abrirAba('perfil')">
             <div class="story-ring"><div class="story-avatar">🖼️</div></div>
             <span class="story-name">Foto & Bio</span>
@@ -1557,7 +1686,7 @@
           </div>
           <div class="story-card" data-kids-story="lives" onclick="abrirAba('grupos')">
             <div class="story-ring"><div class="story-avatar">📡</div></div>
-            <span class="story-name">Lives</span>
+            <span class="story-name">Ver Lives</span>
           </div>
           <div class="story-card" onclick="abrirAba('kids')">
             <div class="story-ring"><div class="story-avatar">🧸</div></div>
@@ -1579,9 +1708,9 @@
           <input type="file" id="input-foto-feed" accept="image/*" style="display:none" onchange="selecionarFotoFeed(event)" />
 
           <div class="composer-actions">
-            <div style="display:flex;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <button type="button" id="btn-foto-feed" class="btn-photo-feed" onclick="document.getElementById('input-foto-feed').click()">📷 Foto</button>
-              <span id="composer-autor-tag" style="font-size:0.74rem;color:var(--text-sub);">📢 Público</span>
+              <button type="button" id="btn-fazer-live-feed" class="btn-live-feed" onclick="abrirModalFazerLive()">🔴 Fazer Live</button>
             </div>
             <button type="button" class="btn-post" onclick="publicarNoFeed()">Publicar</button>
           </div>
@@ -1723,9 +1852,9 @@
     <section id="view-grupos" class="view-section">
       <div class="panel-container">
         <div id="card-lives-section" class="ui-card">
-          <h3>📡 Divulgar Live (No Próprio ZapNick ou Terceiros)</h3>
+          <h3>📡 Fazer ou Divulgar Live</h3>
           <p class="ui-sub">
-            Escolha se deseja <strong>divulgar e iniciar uma live no próprio ZapNick</strong> ou <strong>divulgar o link de uma live de terceiros</strong>.
+            Escolha se deseja <strong>fazer uma live no próprio ZapNick</strong> ou <strong>divulgar o link de uma live de terceiros</strong>.
           </p>
 
           <div id="live-creator-box">
@@ -1738,7 +1867,7 @@
               </button>
             </div>
 
-            <!-- OPÇÃO 1: DIVULGAR LIVE NO PRÓPRIO ZAPNICK -->
+            <!-- OPÇÃO 1: FAZER LIVE NO PRÓPRIO ZAPNICK -->
             <form id="form-live-app" class="form-col" onsubmit="iniciarEDivulgarLiveZapNick(event)">
               <input type="text" id="live-app-titulo" class="ui-input" placeholder="Título da sua live no ZapNick" required />
               <input type="text" id="live-app-desc" class="ui-input" placeholder="Descrição ou tema da live (opcional)" />
@@ -1746,7 +1875,7 @@
                 <input type="checkbox" id="chk-divulgar-app-feed" checked />
                 <span>📢 Divulgar automaticamente no Feed do ZapNick para todos entrarem</span>
               </label>
-              <button type="submit" class="btn-green" style="background:#dc2626;">🔴 Iniciar e Divulgar Live no ZapNick</button>
+              <button type="submit" class="btn-green" style="background:#dc2626;">🔴 Fazer Live Agora no ZapNick</button>
             </form>
 
             <!-- OPÇÃO 2: DIVULGAR LIVE DE TERCEIROS -->
@@ -1784,7 +1913,6 @@
     <!-- 6. MODO KIDS (CONTROLE PARENTAL) -->
     <section id="view-kids" class="view-section">
       <div class="panel-container">
-        <!-- TELA BLOQUEADA PARA A CRIANÇA -->
         <div id="kids-locked-view" class="ui-card" style="border-left: 4px solid var(--kids-purple); display:none;">
           <h3>🧸 Modo Kids Ativado</h3>
           <p class="ui-sub">
@@ -1796,7 +1924,6 @@
           </button>
         </div>
 
-        <!-- PAINEL DE CONFIGURAÇÃO DOS PAIS -->
         <div id="kids-parent-panel" style="display:flex;flex-direction:column;gap:12px;">
           <div class="ui-card" style="border-left: 4px solid var(--kids-purple);">
             <h3>🧸 Controle Parental — Modo Kids</h3>
@@ -2090,7 +2217,6 @@
       const logoTitle = document.getElementById("header-logo-title");
       if (logoTitle) logoTitle.textContent = ativo ? "ZapNick Kids" : "ZapNick";
 
-      // Abas visíveis conforme permissões
       const permiteContatos = !ativo || podeNoKids("chatContatos") || podeNoKids("addContatos");
       const permiteChat = !ativo || podeNoKids("chatGeral") || podeNoKids("chatContatos") || podeNoKids("grupos");
       const permiteGruposOuLives = !ativo || podeNoKids("grupos") || podeNoKids("assistirLives") || podeNoKids("fazerLives");
@@ -2108,6 +2234,15 @@
       if (tabPerfil) tabPerfil.style.display = (!ativo || podeNoKids("editarPerfil")) ? "block" : "none";
       if (tabGrupos) tabGrupos.style.display = permiteGruposOuLives ? "block" : "none";
       if (tabAdm) tabAdm.style.display = (!ativo && usuarioAtivo.admin) ? "block" : "none";
+
+      // Botões de Fazer Live
+      const fabLive = document.getElementById("fab-fazer-live");
+      const btnLiveFeed = document.getElementById("btn-fazer-live-feed");
+      const storyFazerLive = document.querySelector('[data-kids-story="fazer-live"]');
+      const podeFazerLive = !ativo || podeNoKids("fazerLives");
+      if (fabLive) fabLive.style.display = podeFazerLive ? "inline-flex" : "none";
+      if (btnLiveFeed) btnLiveFeed.style.display = podeFazerLive ? "inline-block" : "none";
+      if (storyFazerLive) storyFazerLive.style.display = podeFazerLive ? "flex" : "none";
 
       // Anúncios
       const sponsorStrip = document.getElementById("sponsor-strip");
@@ -2170,7 +2305,6 @@
         cardGruposAtivos.style.display = (!ativo || podeNoKids("grupos")) ? "block" : "none";
       }
 
-      // Se a sala de chat atual não for mais permitida no Modo Kids, redireciona
       if (ativo) {
         if (salaAtualId === "geral" && !podeNoKids("chatGeral")) {
           if (podeNoKids("chatContatos") && contatosLocais.length > 0) {
@@ -2186,10 +2320,8 @@
         }
       }
 
-      // Atualiza UI da aba Kids
       renderizarPainelKidsUI();
 
-      // Garante que a aba aberta atual seja permitida
       const abaAtualEl = document.querySelector(".view-section.active");
       const abaAtualId = abaAtualEl ? abaAtualEl.id.replace("view-", "") : "feed";
       if (!verificarAcessoAbaKids(abaAtualId, true)) {
@@ -2340,6 +2472,58 @@
       abrirAba("perfil");
     }
 
+    // ============================================================
+    // 1.2 MODAL RÁPIDO DO BOTÃO "FAZER LIVE"
+    // ============================================================
+    function abrirModalFazerLive() {
+      if (!podeNoKids("fazerLives")) {
+        return avisar("🧸 Fazer live foi bloqueado pelos pais no Modo Kids.");
+      }
+      document.getElementById("modal-live-app-titulo").value = "";
+      document.getElementById("modal-live-app-desc").value = "";
+      document.getElementById("modal-live-ext-titulo").value = "";
+      document.getElementById("modal-live-ext-url").value = "";
+      document.getElementById("modal-live-ext-desc").value = "";
+      selecionarModoModalLive("app");
+      document.getElementById("quick-live-modal").classList.add("active");
+      setTimeout(() => document.getElementById("modal-live-app-titulo").focus(), 80);
+    }
+
+    function fecharModalFazerLive() {
+      document.getElementById("quick-live-modal").classList.remove("active");
+    }
+
+    function selecionarModoModalLive(modo) {
+      const ehApp = modo === "app";
+      document.getElementById("btn-modal-live-app").classList.toggle("active", ehApp);
+      document.getElementById("btn-modal-live-ext").classList.toggle("active", !ehApp);
+      document.getElementById("form-modal-live-app").style.display = ehApp ? "flex" : "none";
+      document.getElementById("form-modal-live-ext").style.display = ehApp ? "none" : "flex";
+    }
+
+    async function iniciarLiveModalApp(e) {
+      e.preventDefault();
+      const titulo = document.getElementById("modal-live-app-titulo").value.trim();
+      const desc = document.getElementById("modal-live-app-desc").value.trim();
+      const divulgar = document.getElementById("chk-modal-app-feed").checked;
+      if (!titulo) return;
+      fecharModalFazerLive();
+      await executarInicioLiveApp(titulo, desc, divulgar);
+    }
+
+    function divulgarLiveModalTerceiros(e) {
+      e.preventDefault();
+      const titulo = document.getElementById("modal-live-ext-titulo").value.trim();
+      const url = document.getElementById("modal-live-ext-url").value.trim();
+      const desc = document.getElementById("modal-live-ext-desc").value.trim();
+      const divulgar = document.getElementById("chk-modal-ext-feed").checked;
+      if (!titulo || !url || !/^https?:\/\//i.test(url)) {
+        return avisar("Digite um título e um link válido (https://...).");
+      }
+      fecharModalFazerLive();
+      executarDivulgacaoTerceiros(titulo, url, desc, divulgar);
+    }
+
     function iniciarConexao() {
       try {
         if (typeof firebase !== "undefined") {
@@ -2480,6 +2664,13 @@
       const btn = document.querySelector(`.tab-btn[data-view="${nome}"]`);
       if (sec) sec.classList.add("active");
       if (btn) btn.classList.add("active");
+
+      const fabLive = document.getElementById("fab-fazer-live");
+      if (fabLive) {
+        const ocultaNoChat = nome === "chat";
+        const podeFazerLive = !kidsConfig.ativo || podeNoKids("fazerLives");
+        fabLive.style.display = (!ocultaNoChat && podeFazerLive) ? "inline-flex" : "none";
+      }
     }
 
     function avisar(msg) {
@@ -2531,11 +2722,6 @@
         headerLabel.textContent = usuarioAtivo.apelido
           ? `${selo}${usuarioAtivo.nome} (@${usuarioAtivo.apelido})`
           : "ZapNick";
-      }
-
-      const composerTag = document.getElementById("composer-autor-tag");
-      if (composerTag) {
-        composerTag.textContent = usuarioAtivo.apelido ? `📢 @${usuarioAtivo.apelido}` : "📢 Público";
       }
 
       document.querySelectorAll('[data-role="meu-avatar"]').forEach((el) => {
@@ -3132,7 +3318,7 @@
         autor: ADM_PADRAO.nome,
         apelido: ADM_PADRAO.apelido,
         admin: true,
-        texto: "Bem-vindos ao ZapNick! Agora com Modo Kids para controle parental completo, além de chat, fotos, vídeos e lives.",
+        texto: "Bem-vindos ao ZapNick! Toque no botão Fazer Live para transmitir ao vivo ou divulgar lives de terceiros.",
         curtidasPor: { lulu: true },
         hora: "Agora"
       }
@@ -3402,7 +3588,7 @@
     }
 
     // ============================================================
-    // 6. DIVULGAR LIVE NO PRÓPRIO ZAPNICK E LIVE DE TERCEIROS
+    // 6. FAZER LIVE NO PRÓPRIO ZAPNICK E DIVULGAR LIVE DE TERCEIROS
     // ============================================================
     let livesLocais = JSON.parse(localStorage.getItem("zapnick_lives") || "[]");
     let liveAtivaSessao = null;
@@ -3487,7 +3673,7 @@
     function renderizarLives() {
       const box = document.getElementById("lives-lista");
       if (!livesLocais.length) {
-        box.innerHTML = `<div class="empty-box">Nenhuma live divulgada no momento.</div>`;
+        box.innerHTML = `<div class="empty-box">Nenhuma live ao vivo no momento. Toque em "Fazer Live" para iniciar!</div>`;
         return;
       }
       box.innerHTML = "";
@@ -3541,20 +3727,10 @@
       });
     }
 
-    function divulgarLiveTerceiros(e) {
-      e.preventDefault();
+    function executarDivulgacaoTerceiros(titulo, url, desc, divulgarNoFeed) {
       if (!podeNoKids("fazerLives")) {
         return avisar("🧸 Divulgação de lives bloqueada pelos pais.");
       }
-      const titulo = document.getElementById("live-titulo").value.trim();
-      const url = document.getElementById("live-url").value.trim();
-      const desc = document.getElementById("live-ext-desc").value.trim();
-      const divulgarNoFeed = document.getElementById("chk-divulgar-ext-feed").checked;
-
-      if (!titulo || !url || !/^https?:\/\//i.test(url)) {
-        return avisar("Digite um título e um link válido (https://...).");
-      }
-
       const id = "live_ext_" + Date.now();
       const l = {
         id,
@@ -3587,23 +3763,30 @@
           }
         });
       }
-
-      document.getElementById("live-titulo").value = "";
-      document.getElementById("live-url").value = "";
-      document.getElementById("live-ext-desc").value = "";
       avisar("Live de terceiros divulgada!");
     }
 
-    async function iniciarEDivulgarLiveZapNick(e) {
+    function divulgarLiveTerceiros(e) {
       e.preventDefault();
+      const titulo = document.getElementById("live-titulo").value.trim();
+      const url = document.getElementById("live-url").value.trim();
+      const desc = document.getElementById("live-ext-desc").value.trim();
+      const divulgarNoFeed = document.getElementById("chk-divulgar-ext-feed").checked;
+
+      if (!titulo || !url || !/^https?:\/\//i.test(url)) {
+        return avisar("Digite um título e um link válido (https://...).");
+      }
+
+      executarDivulgacaoTerceiros(titulo, url, desc, divulgarNoFeed);
+      document.getElementById("live-titulo").value = "";
+      document.getElementById("live-url").value = "";
+      document.getElementById("live-ext-desc").value = "";
+    }
+
+    async function executarInicioLiveApp(titulo, desc, divulgarNoFeed) {
       if (!podeNoKids("fazerLives")) {
         return avisar("🧸 Iniciar lives ao vivo foi bloqueado pelos pais.");
       }
-      const titulo = document.getElementById("live-app-titulo").value.trim();
-      const desc = document.getElementById("live-app-desc").value.trim();
-      const divulgarNoFeed = document.getElementById("chk-divulgar-app-feed").checked;
-      if (!titulo) return;
-
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         return avisar("Seu navegador não suporta acesso à câmera/microfone.");
       }
@@ -3616,7 +3799,7 @@
           audio: true
         });
       } catch (err) {
-        return avisar("Permita o acesso à câmera e microfone para iniciar sua live no ZapNick.");
+        return avisar("Permita o acesso à câmera e microfone para fazer sua live.");
       }
 
       const liveId = "live_app_" + usuarioAtivo.apelido + "_" + Date.now();
@@ -3652,9 +3835,19 @@
         });
       }
 
+      abrirPalcoLive(liveObj, true);
+    }
+
+    async function iniciarEDivulgarLiveZapNick(e) {
+      e.preventDefault();
+      const titulo = document.getElementById("live-app-titulo").value.trim();
+      const desc = document.getElementById("live-app-desc").value.trim();
+      const divulgarNoFeed = document.getElementById("chk-divulgar-app-feed").checked;
+      if (!titulo) return;
+
       document.getElementById("live-app-titulo").value = "";
       document.getElementById("live-app-desc").value = "";
-      abrirPalcoLive(liveObj, true);
+      await executarInicioLiveApp(titulo, desc, divulgarNoFeed);
     }
 
     function assistirLiveNoApp(idx) {
