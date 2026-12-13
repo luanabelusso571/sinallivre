@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2300a884'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'>💬</text></svg>">
-<title>ZapNick — Mensagens, Lives & Comunidade</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%231877f2'/><path d='M32 14c-10.5 0-19 7.8-19 17.5 0 4.3 1.7 8.3 4.6 11.4L15 51l8.8-2.9c2.6.9 5.3 1.4 8.2 1.4 10.5 0 19-7.8 19-17.5S42.5 14 32 14z' fill='%2325d366'/><text x='32' y='38' font-size='20' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%23fff'>Z</text></svg>">
+<title>ZapNick — WhatsApp & Facebook Social Chat</title>
 <style>
 :root{
   --bg-app:#0b141a;
@@ -23,9 +23,12 @@
   --msg-in:#202c33;
   --text-main:#e9edef;
   --text-sub:#8696a0;
-  --wa-green:#00a884;
-  --wa-green-dark:#008069;
+  --wa-green:#25d366;
+  --wa-teal:#00a884;
+  --wa-header:#111b21;
   --fb-blue:#1877f2;
+  --fb-blue-soft:rgba(24,119,242,0.16);
+  --wa-green-soft:rgba(0,168,132,0.18);
   --border-subtle:#222d34;
 }
 body.sol{
@@ -33,151 +36,192 @@ body.sol{
   --bg-header:#008069;
   --bg-card:#ffffff;
   --bg-card-hover:#f0f2f5;
-  --bg-input:#ffffff;
+  --bg-input:#f0f2f5;
   --msg-out:#d9fdd3;
   --msg-in:#ffffff;
   --text-main:#111b21;
-  --text-sub:#54656f;
-  --wa-green:#00a884;
-  --wa-green-dark:#008069;
+  --text-sub:#65676b;
+  --wa-green:#25d366;
+  --wa-teal:#008069;
+  --wa-header:#008069;
   --fb-blue:#1877f2;
+  --fb-blue-soft:#e7f3ff;
+  --wa-green-soft:#e7fce3;
   --border-subtle:#d1d7db;
 }
 
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 body{background:var(--bg-app);color:var(--text-main);font-size:14.5px;line-height:1.4;padding-bottom:68px}
 .wrap{max-width:520px;margin:0 auto}
+svg.ico{width:20px;height:20px;fill:currentColor;vertical-align:middle;flex-shrink:0}
+svg.ico-sm{width:16px;height:16px;fill:currentColor;vertical-align:middle;flex-shrink:0}
 
-.topbar{background:var(--bg-header);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border-subtle);box-shadow:0 1px 4px rgba(0,0,0,0.25)}
-.brand-area{display:flex;align-items:center;gap:9px}
-.brand-logo{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#00a884,#1877f2);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:bold;flex-shrink:0}
-.brand{font-weight:700;font-size:18px;color:#ffffff;letter-spacing:-0.3px;display:flex;align-items:center;gap:6px}
-.badge-plano{background:rgba(255,255,255,0.16);color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;letter-spacing:0.4px}
-.sub-hw{font-size:11px;color:rgba(255,255,255,0.75)}
+/* TOPO HÍBRIDO */
+.topbar{background:var(--wa-header);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border-subtle);box-shadow:0 1px 3px rgba(0,0,0,0.22)}
+.brand-area{display:flex;align-items:center;gap:10px}
+.hybrid-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1877f2 45%,#25d366 100%);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.25);flex-shrink:0}
+.brand{font-weight:800;font-size:19px;color:#ffffff;letter-spacing:-0.4px;display:flex;align-items:center;gap:6px}
+.badge-plano{background:rgba(255,255,255,0.18);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:800;letter-spacing:0.4px}
+.sub-hw{font-size:11px;color:rgba(255,255,255,0.78)}
 
-.top-actions{display:flex;align-items:center;gap:6px}
-.icon-btn{width:auto;padding:6px 10px;margin:0;border:none;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
-.icon-btn:active{transform:scale(0.96)}
-select.lang-select{width:auto;padding:5px 8px;margin:0;border:none;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;font-weight:600}
+.top-actions{display:flex;align-items:center;gap:7px}
+.circle-top-btn{width:36px;height:36px;padding:0;margin:0;border:none;border-radius:50%;background:rgba(255,255,255,0.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.circle-top-btn:active{transform:scale(0.94)}
+.admin-pill{width:auto;padding:6px 11px;margin:0;border:none;border-radius:99px;background:#1877f2;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer}
+select.lang-select{width:auto;height:36px;padding:0 8px;margin:0;border:none;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;font-weight:700}
 select.lang-select option{background:#111b21;color:#fff}
 
-.pro-ban{background:linear-gradient(90deg,#1877f2,#00a884);color:#ffffff;padding:8px 12px;text-align:center;font-weight:600;font-size:12.5px;cursor:pointer}
-.inst-ban{background:#00a884;color:#042f2e;padding:9px 12px;text-align:center;font-weight:700;font-size:12.5px;cursor:pointer}
+/* BANNERS & STATUS */
+.pro-ban{background:linear-gradient(90deg,#1877f2,#00a884);color:#ffffff;padding:8px 12px;text-align:center;font-weight:600;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.inst-ban{background:#25d366;color:#052e16;padding:9px 12px;text-align:center;font-weight:800;font-size:12.5px;cursor:pointer}
 .status-bar{font-size:11.5px;background:var(--bg-header);color:var(--text-sub);padding:5px 14px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
 body.sol .status-bar{background:#f0f2f5}
+.pinned-bar{background:var(--fb-blue-soft);border-bottom:1px solid var(--border-subtle);padding:6px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 
+/* INPUTS E BOTÕES */
 input,select,textarea{width:100%;padding:11px 14px;margin:5px 0;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:14.5px;border-radius:10px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--wa-green)}
-button{width:100%;padding:11px 14px;margin:5px 0;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;background:var(--bg-card-hover);color:var(--text-main);transition:opacity 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--fb-blue)}
+button{width:100%;padding:11px 14px;margin:5px 0;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;background:var(--bg-card-hover);color:var(--text-main);display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:opacity 0.15s}
 button:active{opacity:0.85}
-.btn-primary{background:var(--wa-green);color:#ffffff}
+.btn-wa{background:var(--wa-teal);color:#ffffff}
 .btn-fb{background:var(--fb-blue);color:#ffffff}
 .btn-wpp{background:#25d366;color:#ffffff}
-.btn-mail{background:#1877f2;color:#ffffff}
 
+/* STORIES / LIVES */
 .stories-strip{display:flex;gap:10px;overflow-x:auto;padding:10px 12px;background:var(--bg-header);border-bottom:1px solid var(--border-subtle);scrollbar-width:none}
 body.sol .stories-strip{background:#ffffff}
 .stories-strip::-webkit-scrollbar{display:none}
-.story-item{display:flex;flex-direction:column;align-items:center;min-width:64px;max-width:68px;cursor:pointer;text-align:center}
-.story-ring{width:52px;height:52px;border-radius:50%;padding:2.5px;background:var(--border-subtle);display:flex;align-items:center;justify-content:center;position:relative}
-.story-ring.live{background:linear-gradient(45deg,#f02849,#1877f2)}
-.story-ring.ativo{background:var(--wa-green)}
-.story-avatar{width:100%;height:100%;border-radius:50%;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--text-main);border:2px solid var(--bg-header)}
+.story-card{display:flex;flex-direction:column;align-items:center;min-width:66px;max-width:70px;cursor:pointer;text-align:center}
+.story-ring{width:54px;height:54px;border-radius:50%;padding:2.5px;background:var(--border-subtle);display:flex;align-items:center;justify-content:center;position:relative}
+.story-ring.fb-live{background:linear-gradient(45deg,#f02849,#1877f2)}
+.story-ring.wa-status{background:linear-gradient(45deg,#25d366,#00a884)}
+.story-avatar{width:100%;height:100%;border-radius:50%;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--text-main);border:2px solid var(--bg-header)}
 body.sol .story-avatar{border-color:#ffffff}
-.story-tag{position:absolute;bottom:-3px;background:#f02849;color:#fff;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:4px}
-.story-name{font-size:11px;color:var(--text-main);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.story-badge-live{position:absolute;bottom:-4px;background:#f02849;color:#fff;font-size:8.5px;font-weight:800;padding:1px 6px;border-radius:4px;border:1.5px solid var(--bg-header)}
+.story-name{font-size:11px;color:var(--text-main);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;font-weight:500}
 
+/* CARDS */
 .box{padding:10px 12px}
-.fb-card{background:var(--bg-card);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.18);border:1px solid var(--border-subtle)}
-.fb-card h3{font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.fb-card{background:var(--bg-card);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,0.2);border:1px solid var(--border-subtle)}
+.fb-card h3{font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:6px;display:flex;align-items:center;gap:7px}
 .tag-info{font-size:12.5px;color:var(--text-sub);margin:4px 0 8px 0}
 
-.chat-header{background:var(--bg-header);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border-subtle)}
-body.sol .chat-header{background:#f0f2f5}
-.chat-dest-box{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
-.chat-avatar{width:38px;height:38px;border-radius:50%;background:var(--wa-green-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
-.chat-dest-input{background:transparent;border:none;padding:2px 4px;margin:0;font-weight:700;font-size:15px;color:var(--text-main);width:100%}
-.chat-dest-input:focus{border-bottom:1px solid var(--wa-green);border-radius:0}
-.chat-tools{display:flex;gap:4px;flex-shrink:0}
-.chat-tools button{width:auto;padding:7px 9px;margin:0;border-radius:50%;font-size:14px;background:var(--bg-card)}
+/* CABEÇALHO DA CONVERSA WHATSAPP */
+.wa-chat-bar{background:var(--bg-header);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border-subtle)}
+body.sol .wa-chat-bar{background:#f0f2f5}
+.wa-contact-info{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.wa-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#00a884,#1877f2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+.wa-dest-input{background:transparent;border:none;padding:2px 0;margin:0;font-weight:700;font-size:15.5px;color:var(--text-main);width:100%}
+.wa-dest-input:focus{border-bottom:1.5px solid var(--wa-green);border-radius:0}
+.wa-call-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.wa-call-actions button{width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:transparent;color:var(--text-main)}
+.wa-call-actions button:hover{background:var(--bg-card-hover)}
 
-.favs{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;background:var(--bg-app);scrollbar-width:none}
-.favs::-webkit-scrollbar{display:none}
-.favs button{width:auto;padding:5px 12px;margin:0;font-size:12px;border-radius:99px;background:var(--bg-card);color:var(--text-sub);white-space:nowrap;border:1px solid var(--border-subtle)}
-.favs button.ativo-chip{background:rgba(0,168,132,0.2);color:var(--wa-green);border-color:var(--wa-green)}
+/* FILTROS & BUSCA */
+.wa-filters{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:var(--bg-app);scrollbar-width:none;align-items:center}
+.wa-filters::-webkit-scrollbar{display:none}
+.wa-filters button{width:auto;padding:5px 13px;margin:0;font-size:12.5px;font-weight:600;border-radius:99px;background:var(--bg-card);color:var(--text-sub);white-space:nowrap}
+.wa-filters button.ativo-chip{background:var(--wa-green-soft);color:var(--wa-green)}
+.search-msg-bar{padding:0 12px 6px 12px;background:var(--bg-app)}
+.search-msg-bar input{padding:7px 12px;margin:0;font-size:13px;border-radius:99px}
 
+/* BOLHAS DE MENSAGEM */
 #msgs{
-  height:320px;
+  height:315px;
   overflow-y:auto;
-  padding:12px;
+  padding:12px 14px;
   display:flex;
   flex-direction:column;
-  gap:6px;
+  gap:8px;
   background-color:var(--bg-app);
-  background-image:radial-gradient(rgba(134,150,160,0.08) 1px, transparent 1px);
-  background-size:18px 18px;
+  background-image:radial-gradient(rgba(134,150,160,0.09) 1px, transparent 1px);
+  background-size:16px 16px;
 }
 .m{
-  max-width:82%;
+  max-width:84%;
   align-self:flex-start;
   background:var(--msg-in);
   color:var(--text-main);
-  padding:8px 11px 6px 11px;
-  border-radius:2px 12px 12px 12px;
-  box-shadow:0 1px 1px rgba(0,0,0,0.18);
+  padding:7px 11px 5px 11px;
+  border-radius:0 10px 10px 10px;
+  box-shadow:0 1px 1px rgba(0,0,0,0.16);
   word-wrap:break-word;
   position:relative;
-  font-size:14px;
+  font-size:14.2px;
+}
+.m::before{
+  content:"";position:absolute;top:0;left:-7px;width:0;height:0;
+  border-top:8px solid var(--msg-in);border-left:8px solid transparent;
 }
 .m.eu{
   align-self:flex-end;
   background:var(--msg-out);
-  border-radius:12px 2px 12px 12px;
+  border-radius:10px 0 10px 10px;
+}
+.m.eu::before{
+  left:auto;right:-7px;
+  border-top:8px solid var(--msg-out);border-left:none;border-right:8px solid transparent;
 }
 .m-sender{font-size:12px;font-weight:700;color:#53bdeb;display:block;margin-bottom:2px}
 .m.eu .m-sender{display:none}
-.m-meta{font-size:10.5px;color:var(--text-sub);text-align:right;margin-top:3px;display:flex;justify-content:flex-end;align-items:center;gap:4px}
-.m.eu .m-checks{color:#53bdeb;font-weight:bold}
+.m-reply-box{background:rgba(0,0,0,0.18);border-left:3px solid var(--wa-green);padding:4px 7px;border-radius:6px;font-size:11.5px;margin-bottom:4px;opacity:0.9}
+.m-img{max-width:100%;max-height:200px;border-radius:8px;margin-top:4px;display:block}
+.m-tools{display:flex;gap:8px;margin-top:4px;font-size:11px;color:var(--text-sub);align-items:center;flex-wrap:wrap}
+.m-tools span{cursor:pointer;user-select:none}
+.m-tools span:hover{color:var(--text-main)}
+.m-meta{font-size:10.5px;color:var(--text-sub);text-align:right;margin-top:2px;display:flex;justify-content:flex-end;align-items:center;gap:3px}
+.m.eu .m-checks{color:#53bdeb;display:inline-flex;align-items:center}
 .m.priv{border-left:3px solid var(--fb-blue)}
 .m.grp{border-left:3px solid var(--wa-green)}
-.m.maviso{align-self:stretch;max-width:100%;background:#1c2b3a;color:#e0f2fe;border-left:4px solid var(--fb-blue);border-radius:10px}
-body.sol .m.maviso{background:#e7f3ff;color:#050505}
-.m.msos{align-self:stretch;max-width:100%;background:#b91c1c;color:#ffffff;border-radius:10px;font-weight:600}
-.m.msos-m{align-self:stretch;max-width:100%;background:#6b21a8;color:#ffffff;border-radius:10px;font-weight:600}
+.m.maviso{align-self:stretch;max-width:100%;background:var(--fb-blue-soft);color:var(--text-main);border-left:4px solid var(--fb-blue);border-radius:10px}
+.m.maviso::before,.m.msos::before,.m.msos-m::before{display:none}
+.m.msos{align-self:stretch;max-width:100%;background:#dc2626;color:#ffffff;border-radius:10px;font-weight:700}
+.m.msos-m{align-self:stretch;max-width:100%;background:#7e22ce;color:#ffffff;border-radius:10px;font-weight:700}
 .m.mradio{border-left:3px solid #f59e0b}
 
-.wa-composer{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg-header);border-top:1px solid var(--border-subtle)}
-body.sol .wa-composer{background:#f0f2f5}
-.wa-pill{display:flex;align-items:center;flex:1;background:var(--bg-input);border-radius:24px;padding:2px 8px 2px 14px;border:1px solid var(--border-subtle)}
-.wa-pill input{border:none;background:transparent;padding:9px 4px;margin:0;font-size:14.5px}
-.wa-pill button{width:auto;padding:6px 8px;margin:0;background:transparent;color:var(--text-sub);font-size:15px}
-.wa-send-btn{width:44px;height:44px;border-radius:50%;background:var(--wa-green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;margin:0;flex-shrink:0}
+/* PREVIEW RESPOSTA / IMAGEM */
+.composer-preview{background:var(--bg-card);border-top:1px solid var(--border-subtle);padding:6px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 
-.sos-strip{display:flex;gap:6px;padding:6px 10px;background:var(--bg-app)}
-.sos{background:#dc2626;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:8px}
-.sos-mulher{background:#7e22ce;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:8px}
+/* BARRA DE DIGITAÇÃO */
+.wa-footer-input{display:flex;align-items:center;gap:7px;padding:6px 10px;background:var(--bg-app)}
+.wa-input-pill{display:flex;align-items:center;flex:1;background:var(--bg-card);border-radius:24px;padding:2px 8px 2px 14px;box-shadow:0 1px 2px rgba(0,0,0,0.15)}
+.wa-input-pill input{border:none;background:transparent;padding:9px 4px;margin:0;font-size:14.5px}
+.wa-input-pill button{width:32px;height:32px;padding:0;margin:0;border-radius:50%;background:transparent;color:var(--text-sub)}
+.wa-circle-send{width:45px;height:45px;border-radius:50%;background:var(--wa-teal);color:#ffffff;padding:0;margin:0;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.25)}
 
+.sos-strip{display:flex;gap:6px;padding:4px 10px;background:var(--bg-app)}
+.sos{background:#dc2626;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:99px}
+.sos-mulher{background:#7e22ce;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:99px}
+
+/* PLANOS & PARCEIROS */
 .plan-card{border:2px solid var(--border-subtle);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:var(--bg-app);transition:border-color 0.15s}
-.plan-card.selecionado{border-color:var(--wa-green);background:rgba(0,168,132,0.1)}
+.plan-card.selecionado{border-color:var(--fb-blue);background:var(--fb-blue-soft)}
 .plan-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
 .plan-price{color:var(--wa-green);font-size:16px;font-weight:800}
-.plan-tag{background:var(--fb-blue);color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;margin-left:6px}
+.plan-tag{background:var(--fb-blue);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;margin-left:6px}
 
-.fb-post{background:var(--bg-card);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--border-subtle)}
-.fb-post-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.fb-post-ava{width:40px;height:40px;border-radius:50%;background:var(--fb-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
-.badge-live{background:#f02849;color:#fff;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:700}
+.fb-post{background:var(--bg-card);border-radius:12px;padding:13px;margin-bottom:10px;border:1px solid var(--border-subtle);box-shadow:0 1px 2px rgba(0,0,0,0.18)}
+.fb-post-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.fb-post-ava{width:40px;height:40px;border-radius:50%;background:var(--fb-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.fb-verified{color:#1877f2;display:inline-flex;align-items:center;margin-left:3px}
+.fb-post-actions{display:flex;gap:6px;border-top:1px solid var(--border-subtle);padding-top:8px;margin-top:8px}
+.fb-post-actions button{margin:0;padding:7px;font-size:12.5px;background:transparent;color:var(--text-sub);border-radius:8px}
+.fb-post-actions button:hover{background:var(--bg-card-hover)}
+.badge-live{background:#f02849;color:#fff;padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:800}
 
+/* NAVEGAÇÃO INFERIOR */
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg-header);border-top:1px solid var(--border-subtle);display:flex;justify-content:space-around;padding:5px 2px;z-index:60;max-width:520px;margin:0 auto}
 body.sol .bottom-nav{background:#ffffff}
-.bottom-nav button{flex:1;background:transparent;border:none;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-sub);font-size:10.5px;font-weight:600;border-radius:8px}
-.bottom-nav button .nav-ico{font-size:18px;line-height:1.1;padding:2px 12px;border-radius:99px}
+.bottom-nav button{flex:1;background:transparent;border:none;margin:0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-sub);font-size:10.5px;font-weight:600;border-radius:8px}
+.bottom-nav button .nav-pill{padding:3px 13px;border-radius:99px;display:flex;align-items:center;justify-content:center}
 .bottom-nav button.ativo{color:var(--wa-green)}
-.bottom-nav button.ativo .nav-ico{background:rgba(0,168,132,0.18)}
+.bottom-nav button.ativo .nav-pill{background:var(--wa-green-soft);color:var(--wa-green)}
+.bottom-nav button.ativo-fb{color:var(--fb-blue)}
+.bottom-nav button.ativo-fb .nav-pill{background:var(--fb-blue-soft);color:var(--fb-blue)}
 
 .row{display:flex;gap:6px;align-items:center}
 .row>*{flex:1}
-.grupo-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-subtle);padding:8px 0}
+.grupo-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-subtle);padding:9px 0}
 .video-box{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
 .video-box video{width:100%;height:140px;background:#000;border-radius:8px}
 .hide{display:none !important}
@@ -186,96 +230,130 @@ body.sol .bottom-nav{background:#ffffff}
   .wrap{max-width:1040px}
   .bottom-nav{max-width:1040px}
   .grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;padding:8px}
-  #msgs{height:430px}
+  #msgs{height:420px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 
+  <!-- TOPO HÍBRIDO -->
   <div class="topbar">
     <div class="brand-area">
-      <div class="brand-logo">Z</div>
+      <div class="hybrid-logo" title="ZapNick">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.38 5.23 3.56 6.88L4.5 22l4.53-1.48c.95.26 1.95.48 2.97.48 5.52 0 10-4.03 10-9S17.52 2 12 2zm1.1 12.2h-2.1v-4.2h-1.4V8.2h1.4V7.1c0-1.38.84-2.2 2.2-2.2.63 0 1.28.11 1.28.11v1.4h-.72c-.71 0-.93.44-.93.89v.9h1.58l-.25 1.8h-1.33v4.2z"/></svg>
+      </div>
       <div>
         <div class="brand">ZapNick <span class="badge-plano" id="badge-topo-plano">FREE</span></div>
-        <div class="sub-hw" id="perfil-hw">v2.0 · Online</div>
+        <div class="sub-hw" id="perfil-hw">Online · v2.2</div>
       </div>
     </div>
     <div class="top-actions">
-      <button id="b-admin" class="icon-btn hide" onclick="tab('admin')" style="background:#1877f2">🛡️ Admin</button>
-      <button class="icon-btn" onclick="sol()" title="Claro / Escuro" data-i18n="nav_sol">☀️</button>
+      <button id="b-admin" class="admin-pill hide" onclick="tab('admin')">
+        <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+        Admin
+      </button>
+      <button class="circle-top-btn" onclick="alternarBuscaMsg()" title="Buscar Mensagens">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+      <button class="circle-top-btn" onclick="sol()" title="Tema Claro / Escuro">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"/></svg>
+      </button>
       <select id="sel-idioma" class="lang-select" onchange="mudarIdioma(this.value)" aria-label="Idioma">
-        <option value="pt">🇧🇷 PT</option>
-        <option value="en">🇺🇸 EN</option>
-        <option value="es">🇪🇸 ES</option>
-        <option value="fr">🇫🇷 FR</option>
-        <option value="de">🇩🇪 DE</option>
-        <option value="it">🇮🇹 IT</option>
-        <option value="zh">🇨🇳 ZH</option>
-        <option value="ja">🇯🇵 JA</option>
-        <option value="ko">🇰🇷 KO</option>
-        <option value="ar">🇸🇦 AR</option>
-        <option value="ru">🇷🇺 RU</option>
-        <option value="hi">🇮🇳 HI</option>
+        <option value="pt">PT</option>
+        <option value="en">EN</option>
+        <option value="es">ES</option>
       </select>
     </div>
   </div>
 
-  <div id="ad" class="pro-ban anuncio-aleatorio" onclick="tab('pro')" data-i18n="banner_ad">✨ Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (a partir de R$ 9,90)</div>
+  <!-- BANNER VIP -->
+  <div id="ad" class="pro-ban anuncio-aleatorio" onclick="tab('pro')">
+    <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+    <span data-i18n="banner_ad">Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (R$ 9,90/mês)</span>
+  </div>
 
   <div id="btn-instalar" class="inst-ban hide" onclick="instalarPWA()" data-i18n="btn_instalar">📲 INSTALAR ZAPNICK NO CELULAR</div>
 
   <div class="status-bar">
-    <span id="st-user">👤 Visitante</span>
-    <span><span id="st-net">🌐 Online</span> · <span id="st-bt">📡 LoRa: Off</span> · <span id="st-fila">📥 0</span></span>
+    <span id="st-user">Visitante</span>
+    <span id="st-digitando" style="color:var(--wa-green);font-weight:700"></span>
+    <span><span id="st-net">Online</span> · <span id="st-bt">LoRa: Off</span> · <span id="st-fila">Fila: 0</span></span>
   </div>
 
+  <!-- LOGIN / CADASTRO -->
   <div id="v-login" class="box">
-    <div class="fb-card" style="text-align:center;padding:20px 16px">
-      <div class="brand-logo" style="width:56px;height:56px;font-size:26px;margin:0 auto 10px auto">Z</div>
-      <h3 style="justify-content:center;font-size:19px" data-i18n="login_titulo">Bem-vindo ao ZapNick</h3>
-      <p class="tag-info" data-i18n="login_desc">Converse, crie grupos, assista e faça Lives ao vivo com seu @apelido único em qualquer aparelho.</p>
-      
+    <div class="fb-card" style="text-align:center;padding:22px 16px">
+      <div class="hybrid-logo" style="width:62px;height:62px;border-radius:18px;margin:0 auto 12px auto">
+        <svg style="width:34px;height:34px;fill:#fff" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.38 5.23 3.56 6.88L4.5 22l4.53-1.48c.95.26 1.95.48 2.97.48 5.52 0 10-4.03 10-9S17.52 2 12 2zm1.1 12.2h-2.1v-4.2h-1.4V8.2h1.4V7.1c0-1.38.84-2.2 2.2-2.2.63 0 1.28.11 1.28.11v1.4h-.72c-.71 0-.93.44-.93.89v.9h1.58l-.25 1.8h-1.33v4.2z"/></svg>
+      </div>
+      <h3 style="justify-content:center;font-size:20px" data-i18n="login_titulo">Entrar no ZapNick</h3>
+      <p class="tag-info" data-i18n="login_desc">Mensagens estilo WhatsApp + Lives e Comunidade estilo Facebook com seu @apelido único.</p>
+
       <div class="row" style="margin:12px 0">
-        <button id="tab-entrar-existente" class="btn-primary" onclick="modoLogin('entrar')" data-i18n="btn_ja_tenho">🔑 Já Tenho Conta</button>
-        <button id="tab-criar-nova" onclick="modoLogin('criar')" data-i18n="btn_criar_conta">✨ Criar Conta Nova</button>
+        <button id="tab-entrar-existente" class="btn-fb" onclick="modoLogin('entrar')" data-i18n="btn_ja_tenho">Já Tenho Conta</button>
+        <button id="tab-criar-nova" onclick="modoLogin('criar')" data-i18n="btn_criar_conta">Criar Nova Conta</button>
       </div>
 
-      <div id="aviso-modo-login" class="tag-info" style="font-weight:600;color:#00a884" data-i18n="hint_entrar">Digite seu @apelido e PIN de 4 dígitos:</div>
+      <div id="aviso-modo-login" class="tag-info" style="font-weight:600;color:#1877f2" data-i18n="hint_entrar">Digite seu @apelido e PIN de 4 dígitos:</div>
 
       <input id="u-nome" placeholder="Seu @apelido único (ex: luana, joao)" maxlength="20">
-      <input id="u-pin" type="tel" placeholder="Senha PIN (4 números)" maxlength="4">
-      <button id="btn-submit-login" onclick="entrar()" class="btn-primary" style="margin-top:8px" data-i18n="btn_entrar">ENTRAR NO ZAPNICK</button>
-      <button onclick="tabLoginGuia()" style="margin-top:6px" data-i18n="btn_ler_guia">📘 Como Usar & Emergência SOS</button>
+      <input id="u-pin" type="tel" placeholder="Senha PIN (4 números)" maxlength="4" onkeydown="if(event.key==='Enter')entrar()">
+      <button id="btn-submit-login" onclick="entrar()" class="btn-wa" style="margin-top:8px" data-i18n="btn_entrar">ENTRAR</button>
+      <button onclick="tabLoginGuia()" style="margin-top:6px" data-i18n="btn_ler_guia">Como Usar & Emergência SOS</button>
     </div>
   </div>
 
+  <!-- APP PRINCIPAL -->
   <div id="v-app" class="hide">
 
+    <!-- STORIES & LIVES -->
     <div id="stories-bar" class="stories-strip"></div>
 
     <div class="grid">
+      <!-- CONVERSA ESTILO WHATSAPP -->
       <div id="t-chat">
-        <div class="chat-header">
-          <div class="chat-dest-box">
-            <div class="chat-avatar" id="chat-avatar-atual">🌐</div>
+        <div class="wa-chat-bar">
+          <div class="wa-contact-info">
+            <div class="wa-avatar" id="chat-avatar-atual">🌐</div>
             <div style="flex:1;min-width:0">
-              <input id="destino" class="chat-dest-input" placeholder="TODOS, @pessoa ou #sala" value="TODOS" onchange="lerMsgs()">
-              <div style="font-size:11px;color:var(--text-sub)">Toque acima para digitar @apelido ou #sala</div>
+              <input id="destino" class="wa-dest-input" placeholder="TODOS, @pessoa ou #sala" value="TODOS" onchange="lerMsgs()">
+              <div style="font-size:11px;color:var(--text-sub)">online · toque acima para @pessoa ou #sala</div>
             </div>
           </div>
-          <div class="chat-tools">
-            <button id="btn-voz-call" onclick="iniciarChamada(false)" title="Chamada de Voz">📞</button>
-            <button id="btn-vid-call" onclick="iniciarChamada(true)" title="Chamada de Vídeo">📹</button>
-            <button id="btn-lora-send" onclick="enviarViaRadioManual()" title="Enviar via Rádio LoRa">📡</button>
+          <div class="wa-call-actions">
+            <button id="btn-vid-call" onclick="iniciarChamada(true)" title="Chamada de Vídeo">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+            </button>
+            <button id="btn-voz-call" onclick="iniciarChamada(false)" title="Ligação de Voz">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            </button>
+            <button id="btn-lora-send" onclick="enviarViaRadioManual()" title="Rádio LoRa">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 5c-3.87 0-7 3.13-7 7h2c0-2.76 2.24-5 5-5s5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4C5.93 1 1 5.93 1 12h2c0-4.97 4.03-9 9-9s9 4.03 9 9h2c0-6.07-4.93-11-11-11zm0 8c-1.66 0-3 1.34-3 3 0 1.31.84 2.41 2 2.83V22h2v-7.17c1.16-.42 2-1.52 2-2.83 0-1.66-1.34-3-3-3z"/></svg>
+            </button>
           </div>
         </div>
 
-        <div style="display:flex;align-items:center;background:var(--bg-app);padding-right:8px">
-          <div id="lista-favs" class="favs" style="flex:1"></div>
-          <button style="width:auto;padding:4px 8px;margin:0;font-size:11px;border-radius:99px" onclick="limparFavs()" data-i18n="btn_limpar">Limpar</button>
+        <!-- MENSAGEM FIXADA -->
+        <div id="pinned-msg-bar" class="pinned-bar hide">
+          <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            📌 <b id="pinned-texto"></b>
+          </div>
+          <span style="cursor:pointer;font-weight:700" onclick="desafixarMsg()">✕</span>
         </div>
 
+        <!-- FILTROS -->
+        <div style="display:flex;align-items:center;background:var(--bg-app);padding-right:10px">
+          <div id="lista-favs" class="wa-filters" style="flex:1"></div>
+          <button style="width:auto;padding:4px 9px;margin:0;font-size:11px;border-radius:99px" onclick="limparFavs()" data-i18n="btn_limpar">Limpar</button>
+        </div>
+
+        <!-- BUSCA DE MENSAGENS -->
+        <div id="box-busca-msg" class="search-msg-bar hide">
+          <input id="busca-msg-input" placeholder="Buscar na conversa..." oninput="lerMsgs()">
+        </div>
+
+        <!-- CHAMADA -->
         <div id="voz-status" class="hide" style="background:#008069;color:#fff;padding:10px 12px">
           <span id="voz-txt" style="font-weight:bold">Chamando...</span>
           <div id="area-videos" class="video-box hide">
@@ -285,83 +363,111 @@ body.sol .bottom-nav{background:#ffffff}
           <button onclick="encerrarVoz()" class="sos" style="margin-top:6px" data-i18n="btn_encerrar">Encerrar Chamada</button>
         </div>
 
+        <!-- MENSAGENS -->
         <div id="msgs">Carregando mensagens...</div>
 
+        <!-- PRÉVIA DE RESPOSTA OU FOTO -->
+        <div id="composer-preview" class="composer-preview hide">
+          <span id="preview-label"></span>
+          <span style="cursor:pointer;font-weight:700" onclick="limparPrevia()">✕</span>
+        </div>
+
+        <!-- SOS -->
         <div class="sos-strip">
           <button class="sos" onclick="dispararSOS()" data-i18n="btn_sos_geral">🚨 SOS / PÂNICO</button>
           <button class="sos-mulher" onclick="dispararSOSMulher()" data-i18n="btn_sos_mulher">💜 SOS MULHER</button>
         </div>
 
-        <div class="wa-composer">
-          <div class="wa-pill">
-            <input id="txt" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')enviar('texto')">
-            <button onclick="enviar('aviso')" title="Enviar como Aviso Destacado">📢</button>
+        <!-- BARRA DE DIGITAÇÃO -->
+        <div class="wa-footer-input">
+          <input type="file" id="input-foto-chat" accept="image/*" class="hide" onchange="prepararFotoChat(this)">
+          <div class="wa-input-pill">
+            <input id="txt" placeholder="Mensagem" oninput="notificarDigitando()" onkeydown="if(event.key==='Enter')enviar('texto')">
+            <button onclick="$('input-foto-chat').click()" title="Enviar Foto">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            </button>
+            <button onclick="enviar('aviso')" title="Publicar Aviso Destacado">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>
+            </button>
           </div>
-          <button class="wa-send-btn" onclick="enviar('texto')" title="Enviar">➤</button>
+          <button class="wa-circle-send" onclick="enviar('texto')" title="Enviar">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
         </div>
       </div>
 
+      <!-- TELAS SECUNDÁRIAS -->
       <div>
+        <!-- LIVES -->
         <div id="t-live" class="box hide">
           <div class="fb-card">
-            <h3>🎥 Transmissões ao Vivo</h3>
-            <p class="tag-info">Assista às lives da comunidade ou inicie sua transmissão ao vivo (exclusivo assinantes VIP ativos).</p>
-            <input id="live-titulo" placeholder="Sobre o que é sua live? (ex: Bate-papo ao vivo)" maxlength="45">
-            <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#f02849;color:#fff">🎥 Iniciar Transmissão ao Vivo (VIP) 🔒</button>
-            <button id="btn-parar-live" class="hide sos" onclick="encerrarMinhaLive()">⏹️ Encerrar Minha Live</button>
+            <h3>
+              <svg class="ico" style="color:#f02849" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              Transmissão ao Vivo (Live)
+            </h3>
+            <p class="tag-info">Assista às lives da comunidade ou entre ao vivo para todos (exclusivo VIP ativo).</p>
+            <input id="live-titulo" placeholder="Descreva sua transmissão ao vivo..." maxlength="45">
+            <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#f02849;color:#fff">Transmitir ao Vivo (VIP) 🔒</button>
+            <button id="btn-parar-live" class="hide sos" onclick="encerrarMinhaLive()">Encerrar Transmissão</button>
             <div id="box-minha-live" class="hide" style="margin-top:8px">
-              <span class="badge-live">🔴 AO VIVO</span> <span id="lbl-live-ativa" style="font-size:12.5px;font-weight:600"></span>
+              <span class="badge-live">AO VIVO</span> <span id="lbl-live-ativa" style="font-size:12.5px;font-weight:600"></span>
               <video id="vid-minha-live" autoplay muted playsinline style="width:100%;max-height:220px;background:#000;border-radius:10px;margin-top:6px"></video>
             </div>
           </div>
 
           <div class="fb-card">
-            <h3>🔴 Lives Acontecendo Agora</h3>
+            <h3>Ao Vivo Agora</h3>
             <div id="lista-lives-ativas" style="margin-top:6px">Nenhuma live ao vivo no momento.</div>
           </div>
         </div>
 
+        <!-- PARCEIROS -->
         <div id="t-parc" class="box hide">
-          <div class="fb-card" style="padding:10px 14px">
-            <h3>🤝 Parceiros & Ofertas Oficiais</h3>
-            <p class="tag-info" style="margin-bottom:0">Descontos e empresas parceiras verificadas (disponível para todos os usuários).</p>
+          <div class="fb-card" style="padding:11px 14px">
+            <h3>
+              <svg class="ico" style="color:#1877f2" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              Feed de Parceiros & Ofertas
+            </h3>
+            <input id="filtro-parc" placeholder="Filtrar parceiros ou ofertas..." oninput="carregarParceiros()" style="margin-top:6px">
           </div>
           <div id="lista-parceiros"></div>
         </div>
 
+        <!-- GRUPOS -->
         <div id="t-grp" class="box hide">
           <div class="fb-card">
-            <h3 data-i18n="grp_titulo">🏢 Salas & Grupos Fechados</h3>
-            <p class="tag-info" data-i18n="grp_desc">Crie salas (#nome) com ou sem senha para turmas, setores, lojas ou família.</p>
-            <input id="g-nome" placeholder="Nome da sala (ex: familia, diretoria, vendas)" maxlength="20">
-            <input id="g-senha" type="tel" placeholder="Senha da sala (opcional)" maxlength="8">
-            <button onclick="criarOuEntrarGrupo()" class="btn-primary" data-i18n="btn_abrir_sala">➕ Criar / Entrar na Sala</button>
+            <h3 data-i18n="grp_titulo">Grupos & Salas (#)</h3>
+            <p class="tag-info" data-i18n="grp_desc">Crie salas com ou sem senha para amigos, família, vendas ou equipes.</p>
+            <input id="g-nome" placeholder="Nome do grupo (ex: familia, vendas, turma)" maxlength="20">
+            <input id="g-senha" type="tel" placeholder="Senha do grupo (opcional)" maxlength="8">
+            <button onclick="criarOuEntrarGrupo()" class="btn-wa" data-i18n="btn_abrir_sala">Criar / Entrar no Grupo</button>
           </div>
 
           <div class="fb-card">
-            <h3 data-i18n="grp_priv_lbl">💬 Conversa Privada (1 para 1)</h3>
+            <h3 data-i18n="grp_priv_lbl">Nova Conversa Privada</h3>
             <div class="row">
               <input id="p-user" placeholder="Digite o @apelido" style="margin:0">
-              <button onclick="abrirPrivado()" class="btn-fb" style="max-width:110px;margin:0" data-i18n="btn_conversar">Conversar</button>
+              <button onclick="abrirPrivado()" class="btn-fb" style="max-width:115px;margin:0" data-i18n="btn_conversar">Conversar</button>
             </div>
           </div>
 
           <div class="fb-card">
-            <h3 data-i18n="grp_modelos">⚡ Atalhos de Salas</h3>
+            <h3 data-i18n="grp_modelos">Grupos Rápidos</h3>
             <div class="row">
               <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('familia')">#familia</button>
               <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('diretoria')">#diretoria</button>
               <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('portaria')">#portaria</button>
             </div>
-            <div style="margin-top:10px"><b data-i18n="grp_salvos">Minhas Salas Salvas:</b></div>
+            <div style="margin-top:10px"><b data-i18n="grp_salvos">Meus Grupos Salvos:</b></div>
             <div id="lista-grupos"></div>
           </div>
         </div>
 
+        <!-- VIP & PIX -->
         <div id="t-pro" class="box hide">
           <div class="fb-card">
-            <h3 data-i18n="pro_titulo">⭐ ZapNick VIP — Sem Anúncios + Lives</h3>
-            <div id="status-plano-atual" style="background:rgba(0,168,132,0.14);padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:8px">Plano atual: <b>Grátis</b></div>
+            <h3 data-i18n="pro_titulo">ZapNick VIP — Sem Anúncios + Lives</h3>
+            <div id="status-plano-atual" style="background:var(--fb-blue-soft);padding:9px 11px;border-radius:10px;font-size:13px;margin-bottom:8px">Plano atual: <b>Grátis</b></div>
             <p class="tag-info" data-i18n="pro_beneficios">
               ✔ <b>Zero anúncios aleatórios</b> no app enquanto ativo<br>
               ✔ <b>Fazer Lives ao Vivo</b> liberado<br>
@@ -369,7 +475,7 @@ body.sol .bottom-nav{background:#ffffff}
               ✔ Mantém acesso à aba exclusiva de Parceiros
             </p>
 
-            <b>1. Toque para escolher seu Plano VIP:</b>
+            <b>1. Escolha seu Plano VIP:</b>
             <div id="card-plano-mensal" class="plan-card" onclick="selecionarCardPlano('mensal')">
               <div class="plan-top"><span>VIP Mensal</span><span class="plan-price">R$ 9,90/mês</span></div>
               <div style="font-size:11.5px;color:var(--text-sub)">30 dias sem anúncios + fazer Lives (volta para Grátis se não renovar)</div>
@@ -392,25 +498,25 @@ body.sol .bottom-nav{background:#ffffff}
             </select>
 
             <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)">
-              <b>2. Faça o Pix de <span id="valor-pix-exibido" style="color:#00a884">R$ 49,90</span>:</b>
+              <b>2. Faça o Pix de <span id="valor-pix-exibido" style="color:var(--wa-green)">R$ 49,90</span>:</b>
               <div style="font-size:11.5px;color:var(--text-sub);margin-top:3px">Chave Pix Aleatória:</div>
-              <div style="background:var(--bg-app);padding:8px;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all;margin:4px 0">ca123b16-72d7-4505-a8e4-4ee1218af073</div>
-              <button onclick="copiarPix()" class="btn-primary" data-i18n="btn_pix">📋 Copiar Chave Pix</button>
+              <div style="background:var(--bg-app);padding:9px;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all;margin:4px 0">ca123b16-72d7-4505-a8e4-4ee1218af073</div>
+              <button onclick="copiarPix()" class="btn-wa" data-i18n="btn_pix">Copiar Chave Pix</button>
             </div>
 
             <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)">
               <b>3. Envie o print do comprovante:</b>
               <input type="file" id="input-comprovante-pix" accept="image/*">
-              <button id="btn-enviar-comprovante" onclick="enviarComprovantePix()" class="btn-fb">📤 Enviar Comprovante para Liberação</button>
+              <button id="btn-enviar-comprovante" onclick="enviarComprovantePix()" class="btn-fb">Enviar Comprovante para Liberação</button>
             </div>
           </div>
 
           <div class="fb-card">
-            <h3 data-i18n="intl_titulo">🌍 Suporte & Pagamento Internacional</h3>
+            <h3 data-i18n="intl_titulo">Suporte & Pagamento Internacional</h3>
             <p class="tag-info" data-i18n="intl_desc">Precisa de ajuda ou está fora do Brasil? Fale direto com o suporte:</p>
             <div class="row">
-              <button onclick="abrirSuporteWhatsApp()" class="btn-wpp" data-i18n="btn_sup_wpp">💬 WhatsApp</button>
-              <button onclick="abrirSuporteEmail()" class="btn-mail" data-i18n="btn_sup_email">✉️ E-mail</button>
+              <button onclick="abrirSuporteWhatsApp()" class="btn-wpp" data-i18n="btn_sup_wpp">WhatsApp</button>
+              <button onclick="abrirSuporteEmail()" class="btn-fb" data-i18n="btn_sup_email">E-mail</button>
             </div>
           </div>
 
@@ -423,58 +529,65 @@ body.sol .bottom-nav{background:#ffffff}
           </div>
         </div>
 
+        <!-- MENU -->
         <div id="t-mais" class="box hide">
           <div class="fb-card">
-            <h3>☰ Ferramentas & Configurações</h3>
-            <button onclick="tab('hw')" style="text-align:left">📡 Rádio LoRa, GPS, Lanterna & Bússola</button>
-            <button onclick="tab('cad')" style="text-align:left">📒 Bloco de Notas Offline</button>
-            <button onclick="tab('calc')" style="text-align:left">🧮 Calculadora Rápida</button>
-            <button onclick="tab('guia')" style="text-align:left">📘 Guia de Compatibilidade & SOS</button>
-            <button id="btn-menu-admin" class="hide btn-fb" onclick="tab('admin')" style="text-align:left">🛡️ Painel Admin (Aprovar Pix & Parceiros)</button>
-            <button onclick="sair()" style="background:#991b1b;color:#fff;margin-top:8px" data-i18n="btn_sair">🚪 Sair / Trocar Conta</button>
+            <h3>Menu & Ferramentas</h3>
+            <button onclick="tab('hw')" style="justify-content:flex-start">📡 Rádio LoRa, GPS, Lanterna & Bússola</button>
+            <button onclick="tab('cad')" style="justify-content:flex-start">📒 Bloco de Notas Offline</button>
+            <button onclick="tab('calc')" style="justify-content:flex-start">🧮 Calculadora Rápida</button>
+            <button onclick="tab('guia')" style="justify-content:flex-start">📘 Guia & Regras de Uso</button>
+            <button id="btn-menu-admin" class="hide btn-fb" onclick="tab('admin')" style="justify-content:flex-start">🛡️ Painel Admin (Aprovar Pix & Parceiros)</button>
+            <button onclick="sair()" style="background:#991b1b;color:#fff;margin-top:8px" data-i18n="btn_sair">Sair / Trocar Conta</button>
           </div>
         </div>
 
+        <!-- SENSORES & RÁDIO -->
         <div id="t-hw" class="box hide">
           <div class="fb-card">
-            <h3 data-i18n="hw_titulo">📡 Recursos do Aparelho & Rádio</h3>
+            <h3 data-i18n="hw_titulo">Recursos do Aparelho & Rádio</h3>
             <div id="hw-cap-aviso" class="tag-info">Verificando hardware...</div>
-            <button id="btn-gps" onclick="enviarGPS()" class="btn-primary" data-i18n="btn_gps">📍 Enviar Localização GPS no Chat</button>
-            <button id="btn-lanterna" onclick="toggleLanterna()" data-i18n="btn_lanterna">🔦 Lanterna Sinalizadora</button>
-            <button id="btn-bussola" onclick="testarBussola()" data-i18n="btn_bussola">🧭 Checar Bússola / Sensores</button>
-            <button id="btn-som" onclick="toggleSom()">🔔 Alerta Sonoro & Vibração: ON</button>
+            <button id="btn-gps" onclick="enviarGPS()" class="btn-wa" data-i18n="btn_gps">Enviar Localização GPS no Chat</button>
+            <button id="btn-lanterna" onclick="toggleLanterna()" data-i18n="btn_lanterna">Lanterna Sinalizadora</button>
+            <button id="btn-bussola" onclick="testarBussola()" data-i18n="btn_bussola">Checar Bússola / Sensores</button>
+            <button id="btn-som" onclick="toggleSom()">Alerta Sonoro & Vibração: ON</button>
             <hr style="border-color:var(--border-subtle);margin:8px 0">
             <b data-i18n="hw_pro_lbl">Recursos VIP:</b>
-            <button id="btn-voz-ht" onclick="toggleHT()">📻 Rádio Falante / Intercom: OFF</button>
-            <button id="btn-bt-on" onclick="conectarRadioBT()" class="btn-fb">🔗 Parear Placa LoRa / Bluetooth</button>
+            <button id="btn-voz-ht" onclick="toggleHT()">Rádio Falante / Intercom: OFF</button>
+            <button id="btn-bt-on" onclick="conectarRadioBT()" class="btn-fb">Parear Placa LoRa / Bluetooth</button>
             <button onclick="desconectarRadioBT()" id="btn-bt-off" class="hide" style="background:#475569;color:#fff">Desconectar Rádio</button>
             <div id="hw-info" class="tag-info">Pronto.</div>
           </div>
         </div>
 
+        <!-- GUIA -->
         <div id="t-guia" class="box hide">
           <div class="fb-card">
-            <h3 data-i18n="guia_titulo">📘 Guia Rápido ZapNick</h3>
-            <p class="tag-info"><b>1. Apelido Único:</b> Cada usuário possui um @apelido exclusivo que não pode ser repetido.</p>
-            <p class="tag-info"><b>2. Planos VIP e Renovação:</b> Planos Mensais (30 dias) e Anuais (365 dias) voltam automaticamente para o modo Grátis após o vencimento caso não sejam renovados. O plano Vitalício nunca expira.</p>
-            <p class="tag-info"><b>3. 💜 SOS MULHER:</b> Envia alerta discreto com sua localização e oferece discagem direta para <b>180</b>.</p>
+            <h3 data-i18n="guia_titulo">Guia Rápido ZapNick</h3>
+            <p class="tag-info"><b>1. Apelido Único:</b> Cada usuário possui um @apelido exclusivo.</p>
+            <p class="tag-info"><b>2. Planos VIP e Renovação:</b> Mensal (30 dias) e Anual (365 dias) voltam automaticamente para o modo Grátis após o vencimento caso não sejam renovados. Vitalício nunca expira.</p>
+            <p class="tag-info"><b>3. 💜 SOS MULHER:</b> Envia alerta discreto com localização e oferece discagem direta para <b>180</b>.</p>
           </div>
         </div>
 
+        <!-- CADERNO COM MÚLTIPLAS NOTAS -->
         <div id="t-cad" class="box hide">
           <div class="fb-card">
-            <h3 data-i18n="cad_titulo">📒 Bloco de Notas Offline</h3>
-            <textarea id="nota" rows="6" placeholder="Anote senhas de salas, telefones, recados..."></textarea>
+            <h3 data-i18n="cad_titulo">Bloco de Notas Offline</h3>
+            <input id="nota-titulo" placeholder="Título da nota (ex: Senhas, Compras, Recados)">
+            <textarea id="nota" rows="5" placeholder="Escreva sua anotação..."></textarea>
             <div class="row">
-              <button onclick="salvarNota()" class="btn-primary" data-i18n="btn_salvar_nota">💾 Salvar</button>
-              <button onclick="enviarNota()" class="btn-fb" data-i18n="btn_enviar_nota">📤 Enviar no Chat</button>
+              <button onclick="salvarNota()" class="btn-wa" data-i18n="btn_salvar_nota">Salvar Nota</button>
+              <button onclick="enviarNota()" class="btn-fb" data-i18n="btn_enviar_nota">Enviar no Chat</button>
             </div>
+            <div id="lista-notas" style="margin-top:10px"></div>
           </div>
         </div>
 
+        <!-- CALCULADORA -->
         <div id="t-calc" class="box hide">
           <div class="fb-card">
-            <h3 data-i18n="calc_titulo">🧮 Calculadora Rápida</h3>
+            <h3 data-i18n="calc_titulo">Calculadora Rápida</h3>
             <input id="c-val" type="number" placeholder="Digite um número" oninput="calc()">
             <select id="c-un" onchange="calc()">
               <option value="pct">Porcentagens (10%, 15%, 20%)</option>
@@ -483,34 +596,55 @@ body.sol .bottom-nav{background:#ffffff}
               <option value="ha">Hectares para m² e Alqueire</option>
             </select>
             <div id="c-res" class="tag-info" style="font-size:14px;margin-top:6px">Digite um valor acima.</div>
+            <button onclick="copiarResultadoCalc()" style="margin-top:6px">Copiar Resultado</button>
           </div>
         </div>
 
+        <!-- PAINEL ADMIN -->
         <div id="t-admin" class="box hide">
           <div class="fb-card">
-            <h3>🛡️ Painel Admin — Aprovar Pix</h3>
+            <h3>Painel Admin — Aprovar Pix</h3>
             <p class="tag-info">Confira o valor no seu banco e toque em <b>Aprovar VIP</b> para liberar na hora.</p>
             <div id="lista-pendentes-admin">Carregando...</div>
           </div>
 
           <div class="fb-card">
-            <h3>🏪 Publicar na Aba Parceiros</h3>
+            <h3>Publicar na Aba Parceiros</h3>
             <input id="parc-nome" placeholder="Nome da empresa parceira">
             <input id="parc-desc" placeholder="Descrição da oferta ou cupom">
             <input id="parc-link" placeholder="Link (ex: https://wa.me/... ou loja)">
-            <button onclick="adicionarParceiroAdmin()" class="btn-fb">➕ Publicar Parceiro</button>
+            <button onclick="adicionarParceiroAdmin()" class="btn-fb">Publicar Parceiro</button>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- NAVEGAÇÃO INFERIOR -->
     <div class="bottom-nav">
-      <button id="b-chat" class="ativo" onclick="tab('chat')"><span class="nav-ico">💬</span><span data-i18n="nav_chat">Chat</span></button>
-      <button id="b-live" onclick="tab('live')"><span class="nav-ico">🎥</span><span>Lives</span></button>
-      <button id="b-parc" onclick="tab('parc')"><span class="nav-ico">🤝</span><span>Parceiros</span></button>
-      <button id="b-grp" onclick="tab('grp')"><span class="nav-ico">🏢</span><span data-i18n="nav_salas">Salas</span></button>
-      <button id="b-pro" onclick="tab('pro')"><span class="nav-ico">⭐</span><span>VIP</span></button>
-      <button id="b-mais" onclick="tab('mais')"><span class="nav-ico">☰</span><span>Menu</span></button>
+      <button id="b-chat" class="ativo" onclick="tab('chat')">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></span>
+        <span data-i18n="nav_chat">Conversas</span>
+      </button>
+      <button id="b-live" onclick="tab('live')">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></span>
+        <span>Lives</span>
+      </button>
+      <button id="b-parc" onclick="tab('parc')">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+        <span>Parceiros</span>
+      </button>
+      <button id="b-grp" onclick="tab('grp')">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z"/></svg></span>
+        <span data-i18n="nav_salas">Grupos</span>
+      </button>
+      <button id="b-pro" onclick="tab('pro')">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+        <span>VIP</span>
+      </button>
+      <button id="b-mais" onclick="tab('mais')">
+        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></span>
+        <span>Menu</span>
+      </button>
     </div>
 
   </div>
@@ -519,7 +653,6 @@ body.sol .bottom-nav{background:#ffffff}
 <audio id="remoto-audio" autoplay></audio>
 
 <script>
-/* LIMPA CACHE ANTIGO DE SERVICE WORKER PARA NUNCA TRAVAR NA VERSÃO VELHA */
 (function limparCacheAntigo(){
   try{
     if("serviceWorker" in navigator){
@@ -561,56 +694,67 @@ var CAP = {
 
 var I18N = {
   pt: {
-    banner_ad: "✨ Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (a partir de R$ 9,90)",
+    banner_ad: "Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (R$ 9,90/mês)",
     btn_instalar: "📲 INSTALAR ZAPNICK NO CELULAR",
-    nav_chat: "Chat", nav_salas: "Salas", nav_sol: "☀️",
-    login_titulo: "Bem-vindo ao ZapNick",
-    login_desc: "Converse, crie grupos, assista e faça Lives ao vivo com seu @apelido único em qualquer aparelho.",
-    btn_ja_tenho: "🔑 Já Tenho Conta", btn_criar_conta: "✨ Criar Conta Nova",
+    nav_chat: "Conversas", nav_salas: "Grupos",
+    login_titulo: "Entrar no ZapNick",
+    login_desc: "Mensagens estilo WhatsApp + Lives e Comunidade estilo Facebook com seu @apelido único.",
+    btn_ja_tenho: "Já Tenho Conta", btn_criar_conta: "Criar Nova Conta",
     hint_entrar: "Digite seu @apelido e PIN de 4 dígitos:",
     hint_criar: "Escolha um @apelido único (não pode repetir) e crie um PIN de 4 dígitos:",
-    btn_entrar: "ENTRAR NO ZAPNICK", btn_cadastrar: "CRIAR CONTA ÚNICA",
-    btn_ler_guia: "📘 Como Usar & Emergência SOS",
+    btn_entrar: "ENTRAR", btn_cadastrar: "CRIAR CONTA ÚNICA",
+    btn_ler_guia: "Como Usar & Emergência SOS",
     btn_limpar: "Limpar",
     btn_sos_geral: "🚨 SOS / PÂNICO", btn_sos_mulher: "💜 SOS MULHER",
     btn_encerrar: "Encerrar Chamada",
-    grp_titulo: "🏢 Salas & Grupos Fechados",
-    grp_desc: "Crie salas (#nome) com ou sem senha para turmas, setores, lojas ou família.",
-    btn_abrir_sala: "➕ Criar / Entrar na Sala",
-    grp_modelos: "⚡ Atalhos de Salas", grp_priv_lbl: "💬 Conversa Privada (1 para 1)",
-    btn_conversar: "Conversar", grp_salvos: "Minhas Salas Salvas:",
-    hw_titulo: "📡 Recursos do Aparelho & Rádio",
-    btn_gps: "📍 Enviar Localização GPS no Chat",
-    btn_lanterna: "🔦 Lanterna Sinalizadora",
-    btn_bussola: "🧭 Checar Bússola / Sensores",
+    grp_titulo: "Grupos & Salas (#)",
+    grp_desc: "Crie salas com ou sem senha para amigos, família, vendas ou equipes.",
+    btn_abrir_sala: "Criar / Entrar no Grupo",
+    grp_modelos: "Grupos Rápidos", grp_priv_lbl: "Nova Conversa Privada",
+    btn_conversar: "Conversar", grp_salvos: "Meus Grupos Salvos:",
+    hw_titulo: "Recursos do Aparelho & Rádio",
+    btn_gps: "Enviar Localização GPS no Chat",
+    btn_lanterna: "Lanterna Sinalizadora",
+    btn_bussola: "Checar Bússola / Sensores",
     hw_pro_lbl: "Recursos VIP:",
-    guia_titulo: "📘 Guia Rápido ZapNick",
-    cad_titulo: "📒 Bloco de Notas Offline",
-    btn_salvar_nota: "💾 Salvar", btn_enviar_nota: "📤 Enviar no Chat",
-    calc_titulo: "🧮 Calculadora Rápida",
-    pro_titulo: "⭐ ZapNick VIP — Sem Anúncios + Lives",
-    btn_pix: "📋 Copiar Chave Pix",
-    intl_titulo: "🌍 Suporte & Pagamento Internacional",
+    guia_titulo: "Guia Rápido ZapNick",
+    cad_titulo: "Bloco de Notas Offline",
+    btn_salvar_nota: "Salvar Nota", btn_enviar_nota: "Enviar no Chat",
+    calc_titulo: "Calculadora Rápida",
+    pro_titulo: "ZapNick VIP — Sem Anúncios + Lives",
+    btn_pix: "Copiar Chave Pix",
+    intl_titulo: "Suporte & Pagamento Internacional",
     intl_desc: "Precisa de ajuda ou está fora do Brasil? Fale direto com o suporte:",
-    btn_sup_wpp: "💬 WhatsApp",
-    btn_sup_email: "✉️ E-mail",
-    btn_ativar: "Ativar", btn_sair: "🚪 Sair / Trocar Conta"
+    btn_sup_wpp: "WhatsApp",
+    btn_sup_email: "E-mail",
+    btn_ativar: "Ativar", btn_sair: "Sair / Trocar Conta"
   },
   en: {
-    banner_ad: "✨ Go VIP: Remove random ads and unlock Live Streaming",
+    banner_ad: "Go VIP: Remove random ads and unlock Live Streaming",
     btn_instalar: "📲 INSTALL ZAPNICK ON YOUR PHONE",
-    nav_chat: "Chat", nav_salas: "Rooms", nav_sol: "☀️",
-    login_titulo: "Welcome to ZapNick",
-    login_desc: "Chat, create rooms, watch and host Live streams with your unique @nickname.",
-    btn_ja_tenho: "🔑 Sign In", btn_criar_conta: "✨ New Account",
+    nav_chat: "Chats", nav_salas: "Groups",
+    login_titulo: "Sign in to ZapNick",
+    login_desc: "WhatsApp-style chat + Facebook-style Live & Community with your unique @nickname.",
+    btn_ja_tenho: "Sign In", btn_criar_conta: "New Account",
     hint_entrar: "Enter your existing @nickname and 4-digit PIN:",
     hint_criar: "Choose a unique @nickname and create a 4-digit PIN:",
     btn_entrar: "SIGN IN", btn_cadastrar: "CREATE ACCOUNT",
-    btn_ler_guia: "📘 How to Use & SOS",
+    btn_ler_guia: "How to Use & SOS",
     btn_sos_geral: "🚨 SOS / PANIC", btn_sos_mulher: "💜 WOMEN SOS",
-    pro_titulo: "⭐ ZapNick VIP — Ad-Free + Lives",
-    btn_pix: "📋 Copy Pix Key",
-    btn_sair: "🚪 Sign Out"
+    pro_titulo: "ZapNick VIP — Ad-Free + Lives",
+    btn_pix: "Copy Pix Key",
+    btn_sair: "Sign Out"
+  },
+  es: {
+    banner_ad: "Hazte VIP: Quita anuncios aleatorios y desbloquea Lives",
+    btn_instalar: "📲 INSTALAR ZAPNICK EN TU CELULAR",
+    nav_chat: "Chats", nav_salas: "Grupos",
+    login_titulo: "Entrar en ZapNick",
+    btn_ja_tenho: "Ya Tengo Cuenta", btn_criar_conta: "Crear Cuenta",
+    btn_entrar: "ENTRAR", btn_cadastrar: "CREAR CUENTA",
+    btn_sos_geral: "🚨 SOS / PÁNICO", btn_sos_mulher: "💜 SOS MUJER",
+    btn_pix: "Copiar Clave Pix",
+    btn_sair: "Salir"
   }
 };
 
@@ -622,7 +766,7 @@ function getJsonStore(k, def){
     var raw = localStorage.getItem(k);
     if(!raw) return def;
     var parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : def;
+    return parsed || def;
   }catch(e){ return def; }
 }
 
@@ -635,7 +779,6 @@ function mudarIdioma(lang){
   setStore("sl_lang", lang);
   if($("sel-idioma")) $("sel-idioma").value = lang;
   document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   var base = I18N.pt, dic = I18N[lang];
   var els = document.querySelectorAll("[data-i18n]");
   for(var i=0; i<els.length; i++){
@@ -649,12 +792,12 @@ function modoLogin(modo){
   modoLoginAtual = modo;
   var dic = I18N[idiomaAtual] || I18N.pt;
   if(modo === "entrar"){
-    $("tab-entrar-existente").className = "btn-primary";
+    $("tab-entrar-existente").className = "btn-fb";
     $("tab-criar-nova").className = "";
     $("aviso-modo-login").innerText = dic.hint_entrar || I18N.pt.hint_entrar;
     $("btn-submit-login").innerText = dic.btn_entrar || I18N.pt.btn_entrar;
   } else {
-    $("tab-criar-nova").className = "btn-primary";
+    $("tab-criar-nova").className = "btn-fb";
     $("tab-entrar-existente").className = "";
     $("aviso-modo-login").innerText = dic.hint_criar || I18N.pt.hint_criar;
     $("btn-submit-login").innerText = dic.btn_cadastrar || I18N.pt.btn_cadastrar;
@@ -673,7 +816,13 @@ var favs = getJsonStore("sl_favs", ["TODOS"]);
 var meusGrupos = getJsonStore("sl_grupos", []);
 var filaOffline = getJsonStore("sl_fila", []);
 var msgsLocaisRadio = getJsonStore("sl_radio_msgs", []);
+var notasSalvas = getJsonStore("sl_notas_lista", []);
+var curtidasParc = getJsonStore("sl_curtidas_parc", []);
 var livesCache = [];
+
+var respostaAtual = null;
+var fotoPendenteBase64 = "";
+var msgFixadaTexto = getStore("sl_msg_fixada", "");
 
 var chavesVistas = {};
 var sinaisVistos = {};
@@ -756,8 +905,7 @@ function exigirPro(nome){
 }
 
 function atualizarVisualPro(){
-  $("perfil-hw").innerText = CAP.isFeaturePhone ? "Modo Leve · v2.0" : "Online · v2.0";
-
+  $("perfil-hw").innerText = CAP.isFeaturePhone ? "Modo Leve · Online" : "Online · WhatsApp & Facebook UI";
   var resumoHw = "GPS/Rede: " + (CAP.gps ? "OK" : "Manual") +
     " | Voz/Vídeo: " + (CAP.webrtc ? (CAP.camera ? "Voz + Vídeo" : "Só Voz") : "Não suportado") +
     " | LoRa BT: " + (CAP.bluetooth ? "Disponível" : "Não suportado");
@@ -765,7 +913,7 @@ function atualizarVisualPro(){
 
   var anuncios = document.querySelectorAll(".anuncio-aleatorio");
   for(var a=0; a<anuncios.length; a++){
-    anuncios[a].style.display = pro ? "none" : "block";
+    anuncios[a].style.display = pro ? "none" : "flex";
   }
 
   var infoVencimento = "";
@@ -784,27 +932,27 @@ function atualizarVisualPro(){
   $("badge-topo-plano").innerText = pro ? nomePlano.toUpperCase() : "FREE";
 
   if(pro){
-    $("btn-voz-ht").innerText = CAP.tts ? ("📻 Rádio Falante: " + (htAtivo ? "ON" : "OFF")) : "📻 Voz não suportada";
-    $("btn-bt-on").innerText = CAP.bluetooth ? "🔗 Parear Placa LoRa / BT" : "🔗 Bluetooth não suportado";
-    $("btn-iniciar-live").innerText = "🎥 Iniciar Transmissão ao Vivo";
+    $("btn-voz-ht").innerText = CAP.tts ? ("Rádio Falante: " + (htAtivo ? "ON" : "OFF")) : "Voz não suportada";
+    $("btn-bt-on").innerText = CAP.bluetooth ? "Parear Placa LoRa / BT" : "Bluetooth não suportado";
+    $("btn-iniciar-live").innerText = "Iniciar Transmissão ao Vivo";
   } else {
-    $("btn-voz-ht").innerText = "📻 Rádio Falante (VIP) 🔒";
-    $("btn-bt-on").innerText = "🔗 Parear LoRa (VIP) 🔒";
-    $("btn-iniciar-live").innerText = "🎥 Iniciar Transmissão ao Vivo (VIP) 🔒";
+    $("btn-voz-ht").innerText = "Rádio Falante (VIP) 🔒";
+    $("btn-bt-on").innerText = "Parear LoRa (VIP) 🔒";
+    $("btn-iniciar-live").innerText = "Transmitir ao Vivo (VIP) 🔒";
   }
 
   if(isAdmin){
-    $("b-admin").className = "icon-btn";
+    $("b-admin").className = "admin-pill";
     $("btn-menu-admin").className = "btn-fb";
   }
 }
 
 function atualizarStatus(){
   var tagPlano = pro ? ("[" + (planoUsuario === "vitalicio" ? "VITALÍCIO" : "VIP") + "]") : "[GRÁTIS]";
-  $("st-user").innerHTML = eu ? ("👤 <b>" + esc(eu) + "</b> " + tagPlano) : "👤 Visitante";
-  $("st-net").innerText = (navigator.onLine !== false) ? "🌐 Online" : "📴 Offline";
-  $("st-fila").innerText = "📥 " + filaOffline.length;
-  $("st-bt").innerText = (btDevice && btDevice.gatt && btDevice.gatt.connected) ? "📡 LoRa: On" : "📡 LoRa: Off";
+  $("st-user").innerHTML = eu ? ("<b>" + esc(eu) + "</b> " + tagPlano) : "Visitante";
+  $("st-net").innerText = (navigator.onLine !== false) ? "Online" : "Offline";
+  $("st-fila").innerText = "Fila: " + filaOffline.length;
+  $("st-bt").innerText = (btDevice && btDevice.gatt && btDevice.gatt.connected) ? "LoRa: On" : "LoRa: Off";
   atualizarVisualPro();
 }
 window.addEventListener("online", function(){ atualizarStatus(); processarFila(); });
@@ -844,7 +992,7 @@ function tocar(tipo){
 function toggleSom(){
   somAtivo = !somAtivo;
   setStore("sl_som", somAtivo ? "1" : "0");
-  $("btn-som").innerText = "🔔 Alerta Sonoro & Vibração: " + (somAtivo ? "ON" : "OFF");
+  $("btn-som").innerText = "Alerta Sonoro & Vibração: " + (somAtivo ? "ON" : "OFF");
   if(somAtivo) tocar("msg");
 }
 
@@ -861,18 +1009,97 @@ function sol(){
   document.body.className = document.body.className === "sol" ? "" : "sol";
 }
 
+function alternarBuscaMsg(){
+  var box = $("box-busca-msg");
+  var escondido = box.className.indexOf("hide") > -1;
+  box.className = escondido ? "search-msg-bar" : "search-msg-bar hide";
+  if(escondido) $("busca-msg-input").focus();
+  else { $("busca-msg-input").value = ""; lerMsgs(); }
+}
+
+function notificarDigitando(){
+  if(!eu || navigator.onLine === false) return;
+  var chave = eu.replace("@", "");
+  fb("digitando/" + chave, "PUT", {
+    de: eu,
+    destino: normalizarDestino($("destino").value),
+    em: agoraReal()
+  });
+}
+
+function renderBarraFixada(){
+  var bar = $("pinned-msg-bar");
+  if(msgFixadaTexto){
+    bar.className = "pinned-bar";
+    $("pinned-texto").innerText = msgFixadaTexto;
+  } else {
+    bar.className = "pinned-bar hide";
+  }
+}
+
+function fixarMsg(txt){
+  msgFixadaTexto = txt;
+  setStore("sl_msg_fixada", txt);
+  renderBarraFixada();
+}
+
+function desafixarMsg(){
+  msgFixadaTexto = "";
+  setStore("sl_msg_fixada", "");
+  renderBarraFixada();
+}
+
+function prepararResposta(de, texto){
+  respostaAtual = { de: de, texto: texto };
+  fotoPendenteBase64 = "";
+  $("composer-preview").className = "composer-preview";
+  $("preview-label").innerHTML = "↩ Respondendo a <b>" + esc(de) + "</b>: " + esc(texto.slice(0, 60));
+  $("txt").focus();
+}
+
+function prepararFotoChat(input){
+  if(!input.files || !input.files[0]) return;
+  comprimirImagem(input.files[0], 520, 0.6, function(base64){
+    fotoPendenteBase64 = base64;
+    respostaAtual = null;
+    $("composer-preview").className = "composer-preview";
+    $("preview-label").innerHTML = "📷 Foto pronta para envio! Adicione uma legenda ou toque em Enviar.";
+    $("txt").focus();
+  });
+  input.value = "";
+}
+
+function limparPrevia(){
+  respostaAtual = null;
+  fotoPendenteBase64 = "";
+  $("composer-preview").className = "composer-preview hide";
+}
+
+function reagirMsg(msgId, emoji){
+  if(!msgId || !emoji) return;
+  fb("mensagens/" + msgId + "/reacoes/" + eu.replace("@",""), "PUT", emoji, function(){
+    lerMsgs();
+  });
+}
+
+function copiarTexto(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ tocar("msg"); });
+  }
+}
+
 function renderStories(){
   var bar = $("stories-bar");
   if(!bar) return;
-  var html = '<div class="story-item" onclick="tab(\'live\')">' +
-    '<div class="story-ring live"><div class="story-avatar" style="background:#f02849;color:#fff">+🎥</div><span class="story-tag">LIVE</span></div>' +
-    '<span class="story-name">Fazer Live</span></div>';
+  var html = '<div class="story-card" onclick="tab(\'live\')">' +
+    '<div class="story-ring fb-live"><div class="story-avatar" style="background:#1877f2;color:#fff">+</div><span class="story-badge-live">LIVE</span></div>' +
+    '<span class="story-name">Criar Live</span></div>';
 
   for(var l=0; l<livesCache.length; l++){
     var lv = livesCache[l];
     var iniL = lv.host.replace("@","").charAt(0).toUpperCase() || "L";
-    html += '<div class="story-item" onclick="entrarChatLive(\'' + escAttr(lv.host) + '\')">' +
-      '<div class="story-ring live"><div class="story-avatar">' + esc(iniL) + '</div><span class="story-tag">AO VIVO</span></div>' +
+    html += '<div class="story-card" onclick="entrarChatLive(\'' + escAttr(lv.host) + '\')">' +
+      '<div class="story-ring fb-live"><div class="story-avatar">' + esc(iniL) + '</div><span class="story-badge-live">AO VIVO</span></div>' +
       '<span class="story-name">' + esc(lv.host) + '</span></div>';
   }
 
@@ -880,8 +1107,8 @@ function renderStories(){
   for(var i=0; i<favs.length; i++){
     var f = favs[i];
     var ini = f === "TODOS" ? "🌐" : f.replace(/^[@#]/,"").charAt(0).toUpperCase();
-    var clsRing = (f === atual) ? "story-ring ativo" : "story-ring";
-    html += '<div class="story-item" onclick="setDest(\'' + escAttr(f) + '\')">' +
+    var clsRing = (f === atual) ? "story-ring wa-status" : "story-ring";
+    html += '<div class="story-card" onclick="setDest(\'' + escAttr(f) + '\')">' +
       '<div class="' + clsRing + '"><div class="story-avatar">' + esc(ini) + '</div></div>' +
       '<span class="story-name">' + esc(f) + '</span></div>';
   }
@@ -893,7 +1120,8 @@ function renderFavs(){
   var html = "";
   for(var i=0; i<favs.length; i++){
     var cls = favs[i] === atual ? ' class="ativo-chip"' : '';
-    html += '<button' + cls + ' onclick="setDest(\'' + escAttr(favs[i]) + '\')">' + esc(favs[i]) + '</button>';
+    var label = favs[i] === "TODOS" ? "Todas" : favs[i];
+    html += '<button' + cls + ' onclick="setDest(\'' + escAttr(favs[i]) + '\')">' + esc(label) + '</button>';
   }
   $("lista-favs").innerHTML = html;
   renderStories();
@@ -928,14 +1156,14 @@ function limparFavs(){
 function renderGrupos(){
   var el = $("lista-grupos");
   if(!meusGrupos.length){
-    el.innerHTML = "<p class='tag-info'>Nenhuma sala salva ainda.</p>";
+    el.innerHTML = "<p class='tag-info'>Nenhum grupo salvo ainda.</p>";
     return;
   }
   var html = "";
   for(var i=0; i<meusGrupos.length; i++){
     var g = meusGrupos[i];
     html += '<div class="grupo-item"><span><b>' + esc(g) + '</b></span><div style="display:flex;gap:6px">' +
-      '<button style="width:auto;padding:5px 12px;margin:0;font-size:12px" class="btn-primary" onclick="setDest(\'' + escAttr(g) + '\')">Abrir</button>' +
+      '<button style="width:auto;padding:5px 12px;margin:0;font-size:12px" class="btn-wa" onclick="setDest(\'' + escAttr(g) + '\')">Abrir</button>' +
       '<button style="width:auto;padding:5px 10px;margin:0;font-size:12px;background:#475569;color:#fff" onclick="sairGrupo(\'' + escAttr(g) + '\')">Sair</button>' +
       '</div></div>';
   }
@@ -950,13 +1178,13 @@ function atalhoGrupo(nome){
 function criarOuEntrarGrupo(){
   var nome = $("g-nome").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
   var senha = $("g-senha").value.trim();
-  if(!nome) return alert("Digite um nome para a sala.");
+  if(!nome) return alert("Digite um nome para o grupo.");
   var tagGrupo = "#" + nome;
 
   fb("grupos/" + nome, "GET", null, function(existente){
     if(existente && !existente.erro){
       if(existente.senha && String(existente.senha) !== String(senha)){
-        return alert("Esta sala exige senha! Digite a senha correta.");
+        return alert("Este grupo exige senha! Digite a senha correta.");
       }
       finalizarEntradaGrupo(tagGrupo);
     } else {
@@ -1014,10 +1242,13 @@ function tab(t){
   }
   var navBtns = document.querySelectorAll(".bottom-nav button");
   for(var i=0; i<navBtns.length; i++){
-    navBtns[i].className = navBtns[i].className.replace("ativo","").trim();
+    navBtns[i].className = "";
   }
-  if($("b-"+t)) $("b-"+t).className += " ativo";
-  else if($("b-mais")) $("b-mais").className += " ativo";
+  var fbTabs = ["live", "parc", "pro", "mais"];
+  var btnAtivo = $("b-"+t) || $("b-mais");
+  if(btnAtivo){
+    btnAtivo.className = (fbTabs.indexOf(t) > -1) ? "ativo-fb" : "ativo";
+  }
 
   var abas = ["chat","live","parc","grp","pro","mais","hw","guia","cad","calc","admin"];
   if(window.innerWidth < 860){
@@ -1035,6 +1266,7 @@ function tab(t){
 
   if(t === "parc") carregarParceiros();
   if(t === "live") carregarLivesAtivas();
+  if(t === "cad") renderNotas();
   if(t === "admin" && isAdmin) carregarPendentesAdmin();
 }
 
@@ -1076,7 +1308,7 @@ function entrar(){
     }
     if(modoLoginAtual === "entrar"){
       if(!user || user.pin === undefined || user.pin === null){
-        return alert("Conta não encontrada! Clique em 'Criar Conta Nova' se for seu primeiro acesso.");
+        return alert("Conta não encontrada! Clique em 'Criar Nova Conta' se for seu primeiro acesso.");
       }
       if(String(user.pin) !== String(p)) return alert("PIN incorreto para este apelido!");
       eu = apelidoCompleto;
@@ -1170,8 +1402,9 @@ function sair(){
 function iniciarApp(){
   $("v-login").className = "hide";
   $("v-app").className = "";
-  $("btn-som").innerText = "🔔 Alerta Sonoro & Vibração: " + (somAtivo ? "ON" : "OFF");
-  $("nota").value = getStore("sl_nota", "");
+  $("btn-som").innerText = "Alerta Sonoro & Vibração: " + (somAtivo ? "ON" : "OFF");
+  renderBarraFixada();
+  renderNotas();
   sincronizarRelogioServidor();
   renderFavs();
   renderGrupos();
@@ -1183,14 +1416,36 @@ function iniciarApp(){
   if(window.innerWidth >= 860) $("t-live").className = "box";
   processarFila();
   lerMsgs();
+  lerDigitando();
   var intervalo = CAP.isFeaturePhone ? 6000 : 4000;
   if(timer) clearInterval(timer);
   timer = setInterval(function(){
     verificarValidadeVipAgora();
     processarFila();
     lerMsgs();
+    lerDigitando();
     sincronizarPerfil();
   }, intervalo);
+}
+
+function lerDigitando(){
+  if(!eu) return;
+  fb("digitando", "GET", null, function(dados){
+    var destinoAtual = normalizarDestino($("destino").value);
+    var texto = "";
+    if(dados && typeof dados === "object" && !dados.erro){
+      var agora = agoraReal();
+      var keys = Object.keys(dados);
+      for(var i=0; i<keys.length; i++){
+        var d = dados[keys[i]];
+        if(d && d.de && d.de !== eu && (agora - (d.em || 0)) < 5000 && d.destino === destinoAtual){
+          texto = d.de + " digitando...";
+          break;
+        }
+      }
+    }
+    if($("st-digitando")) $("st-digitando").innerText = texto;
+  });
 }
 
 function selecionarCardPlano(plano){
@@ -1223,19 +1478,18 @@ function copiarPix(){
   alert("Chave Pix Aleatória copiada:\n" + CHAVE_PIX_ALEATORIA);
 }
 
-function comprimirImagemComprovante(arquivo, cb){
+function comprimirImagem(arquivo, maxW, qualidade, cb){
   var leitor = new FileReader();
   leitor.onload = function(e){
     var img = new Image();
     img.onload = function(){
       var canvas = document.createElement("canvas");
-      var maxW = 480;
       var escala = img.width > maxW ? (maxW / img.width) : 1;
       canvas.width = Math.round(img.width * escala);
       canvas.height = Math.round(img.height * escala);
       var ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      cb(canvas.toDataURL("image/jpeg", 0.55));
+      cb(canvas.toDataURL("image/jpeg", qualidade));
     };
     img.src = e.target.result;
   };
@@ -1254,7 +1508,7 @@ function enviarComprovantePix(){
   btn.disabled = true;
   btn.innerText = "Enviando comprovante...";
 
-  comprimirImagemComprovante(input.files[0], function(base64){
+  comprimirImagem(input.files[0], 480, 0.55, function(base64){
     var pedido = {
       usuario_chave: eu.replace("@", ""),
       apelido: eu,
@@ -1266,7 +1520,7 @@ function enviarComprovantePix(){
     };
     fb("solicitacoes_vip", "POST", pedido, function(res){
       btn.disabled = false;
-      btn.innerText = "📤 Enviar Comprovante para Liberação";
+      btn.innerText = "Enviar Comprovante para Liberação";
       if(!res || res.erro){
         return alert("Erro ao enviar comprovante. Verifique sua internet e tente novamente.");
       }
@@ -1299,8 +1553,8 @@ function carregarPendentesAdmin(){
           '<small style="color:var(--text-sub)">' + esc(dt) + '</small><br>' +
           '<img src="' + escAttr(item.comprovante) + '" style="max-width:100%;max-height:220px;margin:8px 0;border-radius:8px"><br>' +
           '<div class="row">' +
-            '<button onclick="aprovarVipAdmin(\'' + escAttr(id) + '\',\'' + escAttr(item.usuario_chave) + '\',\'' + escAttr(item.plano) + '\')" class="btn-primary">✅ Aprovar VIP</button>' +
-            '<button onclick="recusarVipAdmin(\'' + escAttr(id) + '\')" style="background:#dc2626;color:#fff">❌ Recusar</button>' +
+            '<button onclick="aprovarVipAdmin(\'' + escAttr(id) + '\',\'' + escAttr(item.usuario_chave) + '\',\'' + escAttr(item.plano) + '\')" class="btn-wa">Aprovar VIP</button>' +
+            '<button onclick="recusarVipAdmin(\'' + escAttr(id) + '\')" style="background:#dc2626;color:#fff">Recusar</button>' +
           '</div>' +
         '</div>';
       }
@@ -1342,6 +1596,7 @@ function recusarVipAdmin(pedidoId){
 function carregarParceiros(){
   fb("parceiros", "GET", null, function(dados){
     var box = $("lista-parceiros");
+    var termo = ($("filtro-parc") ? $("filtro-parc").value : "").trim().toLowerCase();
     var html = "";
     if(dados && typeof dados === "object" && !dados.erro){
       var keys = Object.keys(dados);
@@ -1349,27 +1604,53 @@ function carregarParceiros(){
         var id = keys[i];
         var p = dados[id];
         if(!p || !p.nome) continue;
+        var textoBusca = (p.nome + " " + (p.desc || "")).toLowerCase();
+        if(termo && textoBusca.indexOf(termo) === -1) continue;
+
         var ini = p.nome.charAt(0).toUpperCase();
         var linkSeguro = limparUrl(p.link);
+        var curtiu = curtidasParc.indexOf(id) > -1;
         html += '<div class="fb-post">' +
           '<div class="fb-post-head">' +
             '<div class="fb-post-ava">' + esc(ini) + '</div>' +
-            '<div><b>' + esc(p.nome) + '</b><div style="font-size:11px;color:var(--text-sub)">Patrocinado · Parceiro Oficial 🤝</div></div>' +
+            '<div><b>' + esc(p.nome) + '<span class="fb-verified"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg></span></b>' +
+            '<div style="font-size:11px;color:var(--text-sub)">Patrocinado · Parceiro Oficial</div></div>' +
           '</div>' +
-          '<p style="margin-bottom:10px">' + esc(p.desc || "") + '</p>' +
-          (linkSeguro ? '<button class="btn-fb" onclick="window.open(\'' + escAttr(linkSeguro) + '\', \'_blank\')">🔗 Ver Oferta / Contato</button>' : '') +
-          (isAdmin ? '<button onclick="removerParceiroAdmin(\'' + escAttr(id) + '\')" style="background:#991b1b;color:#fff;margin-top:4px;font-size:12px">🗑️ Excluir Parceiro</button>' : '') +
+          '<p style="margin-bottom:8px">' + esc(p.desc || "") + '</p>' +
+          '<div class="fb-post-actions">' +
+            '<button onclick="curtirParceiro(\'' + escAttr(id) + '\')">' + (curtiu ? "❤️ Curtido" : "👍 Curtir") + '</button>' +
+            (linkSeguro ? '<button class="btn-fb" style="color:#fff" onclick="window.open(\'' + escAttr(linkSeguro) + '\', \'_blank\')">Acessar</button>' : '') +
+            '<button onclick="compartilharTexto(\'' + escAttr(p.nome + " - " + (p.desc || "")) + '\')">Enviar</button>' +
+          '</div>' +
+          (isAdmin ? '<button onclick="removerParceiroAdmin(\'' + escAttr(id) + '\')" style="background:#991b1b;color:#fff;margin-top:6px;font-size:12px">Excluir Parceiro</button>' : '') +
         '</div>';
       }
     }
     if(!html){
       html = '<div class="fb-post">' +
         '<div class="fb-post-head"><div class="fb-post-ava">Z</div><div><b>Espaço Parceiros ZapNick</b><div style="font-size:11px;color:var(--text-sub)">Vitrine Oficial</div></div></div>' +
-        '<p class="tag-info">Aqui aparecem ofertas e lojas parceiras oficiais, sem interromper suas conversas.</p>' +
+        '<p class="tag-info">Aqui aparecem ofertas e lojas parceiras oficiais no estilo feed, sem interromper suas conversas.</p>' +
       '</div>';
     }
     box.innerHTML = html;
   });
+}
+
+function curtirParceiro(id){
+  var idx = curtidasParc.indexOf(id);
+  if(idx > -1) curtidasParc.splice(idx, 1);
+  else curtidasParc.push(id);
+  setStore("sl_curtidas_parc", JSON.stringify(curtidasParc));
+  carregarParceiros();
+}
+
+function compartilharTexto(txt){
+  if(navigator.share){
+    navigator.share({ title: "ZapNick Parceiros", text: txt }).catch(function(){});
+  } else if(navigator.clipboard){
+    navigator.clipboard.writeText(txt);
+    alert("Texto copiado para compartilhar!");
+  }
 }
 
 function adicionarParceiroAdmin(){
@@ -1455,9 +1736,9 @@ function carregarLivesAtivas(){
         if(l && l.ativa && (agora - (l.criada_em || agora)) < 4 * 3600 * 1000){
           livesCache.push(l);
           html += '<div class="fb-post">' +
-            '<span class="badge-live">🔴 AO VIVO</span> <b>' + esc(l.host) + '</b><br>' +
+            '<span class="badge-live">AO VIVO</span> <b>' + esc(l.host) + '</b><br>' +
             '<p class="tag-info">' + esc(l.titulo) + '</p>' +
-            '<button class="btn-fb" onclick="entrarChatLive(\'' + escAttr(l.host) + '\')">💬 Entrar no Chat da Live</button>' +
+            '<button class="btn-fb" onclick="entrarChatLive(\'' + escAttr(l.host) + '\')">Entrar no Chat da Live</button>' +
           '</div>';
         }
       }
@@ -1502,6 +1783,7 @@ function lerMsgs(){
   if(!eu) return;
   fb("mensagens", "GET", null, function(dados){
     var filtroAtual = normalizarDestino($("destino").value);
+    var busca = ($("busca-msg-input") ? $("busca-msg-input").value : "").trim().toLowerCase();
     var html = "", alertaNovo = "", ultimaFala = "";
 
     if(dados && typeof dados === "object" && !dados.erro){
@@ -1526,10 +1808,10 @@ function lerMsgs(){
             else if(m.tipo === "chamada") alertaNovo = "chamada";
             else if(m.tipo === "aviso"){
               alertaNovo = "aviso";
-              ultimaFala = m.de_usuario + ": " + m.conteudo;
+              ultimaFala = m.de_usuario + ": " + (m.conteudo || "");
             } else {
               alertaNovo = "msg";
-              ultimaFala = m.de_usuario + ": " + m.conteudo;
+              ultimaFala = m.de_usuario + ": " + (m.conteudo || "");
             }
           }
         }
@@ -1552,6 +1834,8 @@ function lerMsgs(){
           if(filtroAtual === "TODOS" && m.para_usuario.charAt(0) === "#") continue;
         }
 
+        if(busca && ((m.conteudo || "") + " " + m.de_usuario).toLowerCase().indexOf(busca) === -1) continue;
+
         var souEu = m.de_usuario === eu;
         var cls = "m" + (souEu ? " eu" : "");
         if(m.tipo === "sos") cls += " msos";
@@ -1570,24 +1854,49 @@ function lerMsgs(){
           var dt = new Date(m.criado_em);
           hora = ("0"+dt.getHours()).slice(-2) + ":" + ("0"+dt.getMinutes()).slice(-2);
         }
-        var checks = souEu ? '<span class="m-checks">✓✓</span>' : '';
+
+        var replyHtml = m.resposta_para ? '<div class="m-reply-box">↩ ' + esc(m.resposta_para) + '</div>' : '';
+        var imgHtml = m.foto ? '<img class="m-img" src="' + escAttr(m.foto) + '" alt="Foto">' : '';
+
+        var reacoesResumo = "";
+        if(m.reacoes && typeof m.reacoes === "object"){
+          var rKeys = Object.keys(m.reacoes);
+          var emojis = [];
+          for(var r=0; r<rKeys.length; r++){ emojis.push(m.reacoes[rKeys[r]]); }
+          if(emojis.length) reacoesResumo = ' <span style="background:rgba(255,255,255,0.12);padding:1px 6px;border-radius:99px">' + esc(emojis.join(" ")) + '</span>';
+        }
+
+        var checks = souEu ? '<span class="m-checks"><svg style="width:15px;height:15px;fill:#53bdeb" viewBox="0 0 24 24"><path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z"/></svg></span>' : '';
+        var txtSafe = escAttr(m.conteudo || "");
+        var deSafe = escAttr(m.de_usuario);
+
         html += '<div class="' + cls + '">' +
           '<span class="m-sender">' + esc(m.de_usuario + tag) + '</span>' +
-          '<div>' + esc(m.conteudo) + '</div>' +
+          replyHtml +
+          '<div>' + esc(m.conteudo || "") + '</div>' +
+          imgHtml +
+          '<div class="m-tools">' +
+            '<span onclick="prepararResposta(\'' + deSafe + '\',\'' + txtSafe + '\')">↩ Responder</span>' +
+            '<span onclick="reagirMsg(\'' + escAttr(key) + '\',\'❤️\')">❤️</span>' +
+            '<span onclick="reagirMsg(\'' + escAttr(key) + '\',\'👍\')">👍</span>' +
+            '<span onclick="fixarMsg(\'' + txtSafe + '\')">📌 Fixar</span>' +
+            '<span onclick="copiarTexto(\'' + txtSafe + '\')">Copiar</span>' +
+            reacoesResumo +
+          '</div>' +
           '<div class="m-meta"><span>' + hora + '</span>' + checks + '</div>' +
         '</div>';
       }
     }
 
     for(var r=0; r<msgsLocaisRadio.length; r++){
-      html += '<div class="m mradio"><span class="m-sender">📡 [LoRa] ' + esc(msgsLocaisRadio[r].de) + '</span><div>' + esc(msgsLocaisRadio[r].txt) + '</div><div class="m-meta">' + esc(msgsLocaisRadio[r].hora) + '</div></div>';
+      html += '<div class="m mradio"><span class="m-sender">[LoRa] ' + esc(msgsLocaisRadio[r].de) + '</span><div>' + esc(msgsLocaisRadio[r].txt) + '</div><div class="m-meta">' + esc(msgsLocaisRadio[r].hora) + '</div></div>';
     }
 
     if(alertaNovo) tocar(alertaNovo);
     if(ultimaFala) falar(ultimaFala);
 
     var box = $("msgs");
-    var fim = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    var fim = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
     box.innerHTML = html || "<div class='m' style='align-self:center;text-align:center'>Nenhuma mensagem em <b>" + esc(filtroAtual) + "</b> ainda. Envie um oi!</div>";
     if(fim) box.scrollTop = box.scrollHeight;
   });
@@ -1595,16 +1904,27 @@ function lerMsgs(){
 
 function enviar(tipo, textoFixo, destinoForcado){
   var t = textoFixo || $("txt").value.trim();
-  if(!t) return;
+  if(!t && !fotoPendenteBase64) return;
   var dest = destinoForcado || normalizarDestino($("destino").value);
   addFav(dest);
   if(!textoFixo) $("txt").value = "";
 
-  if(verificarValidadeVipAgora() && btCharWrite){
+  if(t && verificarValidadeVipAgora() && btCharWrite){
     transmitirPacoteLoRa(eu + " -> " + dest + ": " + t);
   }
 
-  var pacote = {de_usuario: eu, para_usuario: dest, tipo: tipo || "texto", conteudo: t, criado_em: agoraReal()};
+  var pacote = {
+    de_usuario: eu,
+    para_usuario: dest,
+    tipo: tipo || "texto",
+    conteudo: t || (fotoPendenteBase64 ? "📷 Foto" : ""),
+    resposta_para: respostaAtual ? (respostaAtual.de + ": " + respostaAtual.texto.slice(0, 45)) : "",
+    foto: fotoPendenteBase64 || "",
+    criado_em: agoraReal()
+  };
+
+  limparPrevia();
+
   fb("mensagens", "POST", pacote, function(ok){
     if(!ok || ok.erro){
       filaOffline.push(pacote);
@@ -1682,7 +2002,7 @@ function toggleLanterna(forcarLigar){
 function testarBussola(){
   if("DeviceOrientationEvent" in window){
     window.addEventListener("deviceorientation", function handler(e){
-      $("hw-info").innerText = "🧭 Bússola: " + (e.alpha ? Math.round(e.alpha) + "°" : "Ativa");
+      $("hw-info").innerText = "Bússola: " + (e.alpha ? Math.round(e.alpha) + "°" : "Ativa");
       window.removeEventListener("deviceorientation", handler);
     });
   } else {
@@ -1759,7 +2079,7 @@ function registrarMsgRadio(remetente, texto){
 function iniciarChamada(comVideo){
   if(!CAP.webrtc){
     var destBotao = normalizarDestino($("destino").value);
-    if(confirm("📞 Este aparelho não suporta chamada pela internet.\n\nDeseja enviar pedido de retorno para " + destBotao + " ou abrir o discador?")){
+    if(confirm("Este aparelho não suporta chamada pela internet.\n\nDeseja enviar pedido de retorno para " + destBotao + " ou abrir o discador?")){
       if(destBotao !== "TODOS") enviar("texto", "📞 Por favor, me ligue no telefone normal!");
       window.location.href = "tel:";
     }
@@ -1776,7 +2096,7 @@ function iniciarChamada(comVideo){
     localStream = stream;
     $("voz-status").className = "";
     $("voz-status").style.background = comVideo ? "#1877f2" : "#008069";
-    $("voz-txt").innerText = (comVideo ? "📹 Vídeo: " : "📞 Voz: ") + dest + "...";
+    $("voz-txt").innerText = (comVideo ? "Vídeo: " : "Voz: ") + dest + "...";
     if(comVideo){
       $("area-videos").className = "video-box";
       $("vid-local").srcObject = localStream;
@@ -1816,7 +2136,7 @@ function tratarSinalVoz(m){
 
   if(sdp.type === "offer"){
     if(!verificarValidadeVipAgora()) return;
-    if(!confirm((querVideo ? "📹 Vídeo" : "📞 Voz") + " de " + m.de_usuario + ". Atender?")) return;
+    if(!confirm((querVideo ? "Vídeo" : "Voz") + " de " + m.de_usuario + ". Atender?")) return;
     var usarVid = querVideo && CAP.camera;
     navigator.mediaDevices.getUserMedia({audio:true, video: usarVid ? {facingMode:"user"} : false}).then(function(stream){
       localStream = stream;
@@ -1864,8 +2184,51 @@ function encerrarVoz(){
   $("voz-status").className = "hide";
 }
 
-function salvarNota(){ setStore("sl_nota", $("nota").value); alert("Nota salva no aparelho!"); }
-function enviarNota(){ var n = $("nota").value.trim(); if(n){ enviar("texto", "[Nota] " + n); tab("chat"); } }
+/* BLOCO DE NOTAS MÚLTIPLAS */
+function salvarNota(){
+  var texto = $("nota").value.trim();
+  if(!texto) return alert("Digite algo na nota antes de salvar.");
+  var titulo = $("nota-titulo").value.trim() || ("Nota " + (notasSalvas.length + 1));
+  notasSalvas.unshift({ id: Date.now(), titulo: titulo, texto: texto });
+  if(notasSalvas.length > 30) notasSalvas.pop();
+  setStore("sl_notas_lista", JSON.stringify(notasSalvas));
+  $("nota-titulo").value = "";
+  $("nota").value = "";
+  renderNotas();
+}
+
+function renderNotas(){
+  var box = $("lista-notas");
+  if(!box) return;
+  if(!notasSalvas.length){
+    box.innerHTML = "<p class='tag-info'>Nenhuma nota salva ainda.</p>";
+    return;
+  }
+  var html = "";
+  for(var i=0; i<notasSalvas.length; i++){
+    var n = notasSalvas[i];
+    html += '<div class="grupo-item" style="flex-direction:column;align-items:stretch;gap:4px">' +
+      '<b>' + esc(n.titulo) + '</b>' +
+      '<div style="font-size:13px;white-space:pre-wrap">' + esc(n.texto) + '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:4px">' +
+        '<button style="padding:5px 10px;margin:0;font-size:12px" class="btn-fb" onclick="enviar(\'texto\',\'' + escAttr("[Nota: " + n.titulo + "] " + n.texto) + '\');tab(\'chat\')">Enviar</button>' +
+        '<button style="padding:5px 10px;margin:0;font-size:12px;background:#991b1b;color:#fff" onclick="excluirNota(' + i + ')">Excluir</button>' +
+      '</div>' +
+    '</div>';
+  }
+  box.innerHTML = html;
+}
+
+function excluirNota(idx){
+  notasSalvas.splice(idx, 1);
+  setStore("sl_notas_lista", JSON.stringify(notasSalvas));
+  renderNotas();
+}
+
+function enviarNota(){
+  var n = $("nota").value.trim();
+  if(n){ enviar("texto", "[Nota] " + n); tab("chat"); }
+}
 
 function calc(){
   var v = parseFloat($("c-val").value) || 0;
@@ -1879,6 +2242,11 @@ function calc(){
   } else {
     $("c-res").innerHTML = "• Hectares: <b>" + v.toFixed(2) + " ha</b><br>• Metros²: <b>" + (v*10000) + " m²</b><br>• Alqueire: <b>" + (v/2.42).toFixed(2) + " alq</b>";
   }
+}
+
+function copiarResultadoCalc(){
+  var txt = $("c-res").innerText || "";
+  if(txt) copiarTexto(txt);
 }
 
 function abrirSuporteWhatsApp(){
