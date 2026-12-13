@@ -3,415 +3,549 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
-<meta name="theme-color" content="#091316">
+<meta name="theme-color" content="#111b21">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230d9488'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'>📡</text></svg>">
-<title>SinalLivre PRO — Comunicação Universal (Smartphones & Celulares de Botão)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2300a884'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff'>💬</text></svg>">
+<title>ZapNick — Mensagens, Lives & Comunidade</title>
 <style>
-/* ESTILO BASE COMPATÍVEL COM NAVEGADORES LEVES (OPERA MINI, KAIOS, POSITIVO P26/P51, WAP) E SMARTPHONES */
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,Helvetica,sans-serif}
-body{background:#0b1215;color:#f1f5f9;font-size:14px;padding:6px;line-height:1.35}
-body.sol{background:#ffffff;color:#000000}
-
-.wrap{max-width:480px;margin:0 auto}
-.topbar{background:#111d22;border:1px solid #14b8a6;padding:6px 8px;border-radius:8px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
-body.sol .topbar{background:#e2e8f0;border-color:#000}
-.brand{font-weight:bold;font-size:15px;color:#14b8a6}
-body.sol .brand{color:#000}
-
-select,input,textarea,button{width:100%;padding:8px;margin:3px 0;border:2px solid #2dd4bf;background:#131f24;color:#ffffff;font-size:14px;border-radius:8px}
-body.sol select,body.sol input,body.sol textarea{background:#ffffff;color:#000000;border-color:#000000}
-select.lang-select{width:auto;padding:4px 6px;font-size:12px}
-
-button{font-weight:bold;cursor:pointer;background:#0f766e;color:#ffffff;border:2px solid #14b8a6}
-body.sol button{background:#ccfbf1;color:#000000;border-color:#000000}
-button:focus,input:focus,select:focus,textarea:focus{outline:3px solid #facc15;border-color:#ef4444}
-
-.btn-primary{background:#14b8a6;color:#042f2e;border-color:#5eead4}
-.btn-wpp{background:#16a34a;color:#ffffff;border-color:#4ade80}
-.btn-mail{background:#0284c7;color:#ffffff;border-color:#38bdf8}
-.pro-ban{background:#f59e0b;color:#000000;padding:6px;text-align:center;font-weight:bold;font-size:12px;border-radius:6px;margin-bottom:5px;cursor:pointer}
-.inst-ban{background:#0d9488;color:#ffffff;padding:7px;text-align:center;font-weight:bold;font-size:12px;border-radius:6px;margin-bottom:5px;cursor:pointer}
-
-.status-bar{font-size:11.5px;background:#111d22;border:1px solid #334155;padding:5px 7px;margin-bottom:5px;border-radius:6px}
-body.sol .status-bar{background:#f1f5f9;border-color:#000}
-
-.nav{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px}
-.nav button{width:auto;flex:1 1 18%;padding:6px 4px;font-size:11.5px}
-.nav button.ativo{background:#14b8a6;color:#042f2e;border-color:#ffffff}
-body.sol .nav button.ativo{background:#000000;color:#ffffff}
-
-.box{background:#111d22;border:1px solid #334155;padding:8px;margin-top:4px;border-radius:8px}
-body.sol .box{background:#ffffff;border:2px solid #000000}
-.box h3{font-size:14.5px;margin-bottom:6px;color:#2dd4bf;border-bottom:1px solid #334155;padding-bottom:4px}
-body.sol .box h3{color:#000;border-color:#000}
-
-.row{display:flex;gap:4px;align-items:center}
-.row>*{flex:1}
-
-.favs{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0}
-.favs button{width:auto;padding:4px 8px;font-size:11.5px;background:#163038}
-
-#msgs{height:210px;overflow-y:auto;border:1px solid #334155;background:#070c0e;padding:6px;margin:5px 0;border-radius:6px}
-body.sol #msgs{background:#f8fafc;border-color:#000}
-
-.m{border-bottom:1px dashed #334155;padding:5px;margin-bottom:4px;border-radius:4px;word-wrap:break-word}
-.m small{color:#94a3b8;font-size:11px;float:right}
-body.sol .m small{color:#334155}
-.m.eu{background:#0f2e2e}
-body.sol .m.eu{background:#e2e8f0}
-.m.priv{border-left:4px solid #38bdf8}
-.m.grp{border-left:4px solid #14b8a6}
-.m.maviso{background:#7c2d12;color:#ffedd5;border-left:4px solid #fb923c}
-.m.msos{background:#9f1239;color:#ffffff;border:2px solid #fda4af}
-.m.msos-m{background:#6b21a8;color:#ffffff;border:2px solid #e9d5ff}
-.m.mradio{border-left:4px solid #f59e0b}
-
-.sos{background:#e11d48;color:#ffffff;border-color:#fda4af}
-.sos-mulher{background:#9333ea;color:#ffffff;border-color:#e9d5ff}
-.btn-lock{background:#1e293b;color:#94a3b8;border-color:#475569}
-.tag-info{font-size:12px;color:#cbd5e1;margin:4px 0}
-body.sol .tag-info{color:#1e293b}
-.card-guia{background:#0b1215;border:1px solid #334155;padding:7px;margin:5px 0;border-radius:6px}
-body.sol .card-guia{background:#f1f5f9;border-color:#000}
-.card-parceiro{background:#0f2429;border:1px solid #14b8a6;padding:8px;margin:6px 0;border-radius:8px}
-body.sol .card-parceiro{background:#ecfdf5;border-color:#000}
-.badge-live{background:#dc2626;color:#fff;padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:bold}
-.grupo-item{display:flex;justify-content:space-between;align-items:center;border:1px solid #334155;padding:6px;margin:4px 0;border-radius:6px}
-.video-box{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px}
-.video-box video{width:100%;height:140px;background:#000;border:1px solid #fff}
-.hide{display:none}
-
-/* MELHORIAS PROGRESSIVAS APENAS PARA SMARTPHONES MODERNOS */
-@supports (backdrop-filter: blur(8px)) {
-  body{background-image:radial-gradient(circle at top right,#0f292e 0%,#080e11 65%)}
-  body.sol{background-image:none}
-  .box,.topbar,.status-bar{box-shadow:0 6px 18px rgba(0,0,0,0.4);border-radius:14px}
-  button,input,select,textarea{border-radius:11px}
+/* TEMA MODERNO INSPIRADO NO WHATSAPP & FACEBOOK */
+:root{
+  --bg-app:#0b141a;
+  --bg-header:#111b21;
+  --bg-card:#202c33;
+  --bg-card-hover:#2a3942;
+  --bg-input:#2a3942;
+  --msg-out:#005c4b;
+  --msg-in:#202c33;
+  --text-main:#e9edef;
+  --text-sub:#8696a0;
+  --wa-green:#00a884;
+  --wa-green-dark:#008069;
+  --fb-blue:#1877f2;
+  --border-subtle:#222d34;
 }
-@media(min-width:820px){
-  .wrap{max-width:1060px}
-  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:10px}
-  #msgs{height:410px}
+body.sol{
+  --bg-app:#efeae2;
+  --bg-header:#008069;
+  --bg-card:#ffffff;
+  --bg-card-hover:#f0f2f5;
+  --bg-input:#ffffff;
+  --msg-out:#d9fdd3;
+  --msg-in:#ffffff;
+  --text-main:#111b21;
+  --text-sub:#54656f;
+  --wa-green:#00a884;
+  --wa-green-dark:#008069;
+  --fb-blue:#1877f2;
+  --border-subtle:#d1d7db;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:var(--bg-app);color:var(--text-main);font-size:14.5px;line-height:1.4;padding-bottom:68px}
+
+.wrap{max-width:520px;margin:0 auto}
+
+/* TOP BAR ESTILO WHATSAPP + FACEBOOK */
+.topbar{background:var(--bg-header);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border-subtle);box-shadow:0 1px 4px rgba(0,0,0,0.25)}
+.brand-area{display:flex;align-items:center;gap:9px}
+.brand-logo{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#00a884,#1877f2);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;font-weight:bold;flex-shrink:0}
+.brand{font-weight:700;font-size:18px;color:#ffffff;letter-spacing:-0.3px;display:flex;align-items:center;gap:6px}
+.badge-plano{background:rgba(255,255,255,0.16);color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;letter-spacing:0.4px}
+.sub-hw{font-size:11px;color:rgba(255,255,255,0.75)}
+
+.top-actions{display:flex;align-items:center;gap:6px}
+.icon-btn{width:auto;padding:6px 10px;margin:0;border:none;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.icon-btn:active{transform:scale(0.96)}
+select.lang-select{width:auto;padding:5px 8px;margin:0;border:none;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;font-weight:600}
+select.lang-select option{background:#111b21;color:#fff}
+
+/* BANNERS E STATUS */
+.pro-ban{background:linear-gradient(90deg,#1877f2,#00a884);color:#ffffff;padding:8px 12px;text-align:center;font-weight:600;font-size:12.5px;cursor:pointer}
+.inst-ban{background:#00a884;color:#042f2e;padding:9px 12px;text-align:center;font-weight:700;font-size:12.5px;cursor:pointer}
+.status-bar{font-size:11.5px;background:var(--bg-header);color:var(--text-sub);padding:5px 14px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+body.sol .status-bar{background:#f0f2f5}
+
+/* INPUTS E BOTÕES MODERNOS */
+input,select,textarea{width:100%;padding:11px 14px;margin:5px 0;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:14.5px;border-radius:10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--wa-green)}
+button{width:100%;padding:11px 14px;margin:5px 0;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;background:var(--bg-card-hover);color:var(--text-main);transition:opacity 0.15s}
+button:active{opacity:0.85}
+.btn-primary{background:var(--wa-green);color:#ffffff}
+.btn-fb{background:var(--fb-blue);color:#ffffff}
+.btn-wpp{background:#25d366;color:#ffffff}
+.btn-mail{background:#1877f2;color:#ffffff}
+
+/* STORIES / LIVES HORIZONTAIS (ESTILO FACEBOOK + STATUS WHATSAPP) */
+.stories-strip{display:flex;gap:10px;overflow-x:auto;padding:10px 12px;background:var(--bg-header);border-bottom:1px solid var(--border-subtle);scrollbar-width:none}
+body.sol .stories-strip{background:#ffffff}
+.stories-strip::-webkit-scrollbar{display:none}
+.story-item{display:flex;flex-direction:column;align-items:center;min-width:64px;max-width:68px;cursor:pointer;text-align:center}
+.story-ring{width:52px;height:52px;border-radius:50%;padding:2.5px;background:var(--border-subtle);display:flex;align-items:center;justify-content:center;position:relative}
+.story-ring.live{background:linear-gradient(45deg,#f02849,#1877f2)}
+.story-ring.ativo{background:var(--wa-green)}
+.story-avatar{width:100%;height:100%;border-radius:50%;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--text-main);border:2px solid var(--bg-header)}
+body.sol .story-avatar{border-color:#ffffff}
+.story-tag{position:absolute;bottom:-3px;background:#f02849;color:#fff;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:4px}
+.story-name{font-size:11px;color:var(--text-main);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+
+/* CARDS ESTILO FACEBOOK FEED */
+.box{padding:10px 12px}
+.fb-card{background:var(--bg-card);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,0.18);border:1px solid var(--border-subtle)}
+.fb-card h3{font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.tag-info{font-size:12.5px;color:var(--text-sub);margin:4px 0 8px 0}
+
+/* CABEÇALHO DA CONVERSA (WHATSAPP) */
+.chat-header{background:var(--bg-header);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border-subtle)}
+body.sol .chat-header{background:#f0f2f5}
+.chat-dest-box{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.chat-avatar{width:38px;height:38px;border-radius:50%;background:var(--wa-green-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.chat-dest-input{background:transparent;border:none;padding:2px 4px;margin:0;font-weight:700;font-size:15px;color:var(--text-main);width:100%}
+.chat-dest-input:focus{border-bottom:1px solid var(--wa-green);border-radius:0}
+.chat-tools{display:flex;gap:4px;flex-shrink:0}
+.chat-tools button{width:auto;padding:7px 9px;margin:0;border-radius:50%;font-size:14px;background:var(--bg-card)}
+
+/* CHIPS DE FAVORITOS */
+.favs{display:flex;gap:6px;overflow-x:auto;padding:6px 12px;background:var(--bg-app);scrollbar-width:none}
+.favs::-webkit-scrollbar{display:none}
+.favs button{width:auto;padding:5px 12px;margin:0;font-size:12px;border-radius:99px;background:var(--bg-card);color:var(--text-sub);white-space:nowrap;border:1px solid var(--border-subtle)}
+.favs button.ativo-chip{background:rgba(0,168,132,0.2);color:var(--wa-green);border-color:var(--wa-green)}
+
+/* ÁREA DE MENSAGENS COM BOLHAS WHATSAPP */
+#msgs{
+  height:320px;
+  overflow-y:auto;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  background-color:var(--bg-app);
+  background-image:radial-gradient(rgba(134,150,160,0.08) 1px, transparent 1px);
+  background-size:18px 18px;
+}
+.m{
+  max-width:82%;
+  align-self:flex-start;
+  background:var(--msg-in);
+  color:var(--text-main);
+  padding:8px 11px 6px 11px;
+  border-radius:2px 12px 12px 12px;
+  box-shadow:0 1px 1px rgba(0,0,0,0.18);
+  word-wrap:break-word;
+  position:relative;
+  font-size:14px;
+}
+.m.eu{
+  align-self:flex-end;
+  background:var(--msg-out);
+  border-radius:12px 2px 12px 12px;
+}
+.m-sender{font-size:12px;font-weight:700;color:#53bdeb;display:block;margin-bottom:2px}
+.m.eu .m-sender{display:none}
+.m-meta{font-size:10.5px;color:var(--text-sub);text-align:right;margin-top:3px;display:flex;justify-content:flex-end;align-items:center;gap:4px}
+.m.eu .m-checks{color:#53bdeb;font-weight:bold}
+.m.priv{border-left:3px solid var(--fb-blue)}
+.m.grp{border-left:3px solid var(--wa-green)}
+.m.maviso{align-self:stretch;max-width:100%;background:#1c2b3a;color:#e0f2fe;border-left:4px solid var(--fb-blue);border-radius:10px}
+body.sol .m.maviso{background:#e7f3ff;color:#050505}
+.m.msos{align-self:stretch;max-width:100%;background:#b91c1c;color:#ffffff;border-radius:10px;font-weight:600}
+.m.msos-m{align-self:stretch;max-width:100%;background:#6b21a8;color:#ffffff;border-radius:10px;font-weight:600}
+.m.mradio{border-left:3px solid #f59e0b}
+
+/* BARRA DE DIGITAÇÃO WHATSAPP */
+.wa-composer{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg-header);border-top:1px solid var(--border-subtle)}
+body.sol .wa-composer{background:#f0f2f5}
+.wa-pill{display:flex;align-items:center;flex:1;background:var(--bg-input);border-radius:24px;padding:2px 8px 2px 14px;border:1px solid var(--border-subtle)}
+.wa-pill input{border:none;background:transparent;padding:9px 4px;margin:0;font-size:14.5px}
+.wa-pill button{width:auto;padding:6px 8px;margin:0;background:transparent;color:var(--text-sub);font-size:15px}
+.wa-send-btn{width:44px;height:44px;border-radius:50%;background:var(--wa-green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;margin:0;flex-shrink:0}
+
+/* BARRA RÁPIDA SOS */
+.sos-strip{display:flex;gap:6px;padding:6px 10px;background:var(--bg-app)}
+.sos{background:#dc2626;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:8px}
+.sos-mulher{background:#7e22ce;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:8px}
+
+/* CARDS DE PLANOS VIP */
+.plan-card{border:2px solid var(--border-subtle);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:var(--bg-app);transition:border-color 0.15s}
+.plan-card.selecionado{border-color:var(--wa-green);background:rgba(0,168,132,0.1)}
+.plan-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.plan-price{color:var(--wa-green);font-size:16px;font-weight:800}
+.plan-tag{background:var(--fb-blue);color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;margin-left:6px}
+
+/* PARCEIROS ESTILO POST DO FACEBOOK */
+.fb-post{background:var(--bg-card);border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid var(--border-subtle)}
+.fb-post-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.fb-post-ava{width:40px;height:40px;border-radius:50%;background:var(--fb-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.badge-live{background:#f02849;color:#fff;padding:2px 7px;border-radius:5px;font-size:10.5px;font-weight:700}
+
+/* MENU INFERIOR FIXO (ESTILO WHATSAPP + FACEBOOK APP) */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg-header);border-top:1px solid var(--border-subtle);display:flex;justify-content:space-around;padding:5px 2px;z-index:60;max-width:520px;margin:0 auto}
+body.sol .bottom-nav{background:#ffffff}
+.bottom-nav button{flex:1;background:transparent;border:none;margin:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-sub);font-size:10.5px;font-weight:600;border-radius:8px}
+.bottom-nav button .nav-ico{font-size:18px;line-height:1.1;padding:2px 12px;border-radius:99px}
+.bottom-nav button.ativo{color:var(--wa-green)}
+.bottom-nav button.ativo .nav-ico{background:rgba(0,168,132,0.18)}
+
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1}
+.grupo-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-subtle);padding:8px 0}
+.video-box{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.video-box video{width:100%;height:140px;background:#000;border-radius:8px}
+.hide{display:none !important}
+
+@media(min-width:860px){
+  .wrap{max-width:1040px}
+  .bottom-nav{max-width:1040px}
+  .grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;padding:8px}
+  #msgs{height:430px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- TOPO COM IDIOMAS -->
+  <!-- TOPO ESTILO WHATSAPP / FACEBOOK -->
   <div class="topbar">
-    <div>
-      <div class="brand">📡 SinalLivre <span style="font-size:11px" id="badge-topo-plano">PRO</span></div>
-      <div style="font-size:10.5px;color:#94a3b8" id="perfil-hw">Detectando aparelho...</div>
+    <div class="brand-area">
+      <div class="brand-logo">Z</div>
+      <div>
+        <div class="brand">ZapNick <span class="badge-plano" id="badge-topo-plano">FREE</span></div>
+        <div class="sub-hw" id="perfil-hw">Conectando...</div>
+      </div>
     </div>
-    <select id="sel-idioma" class="lang-select" onchange="mudarIdioma(this.value)" aria-label="Idioma">
-      <option value="pt">🇧🇷 Português</option>
-      <option value="en">🇺🇸 English</option>
-      <option value="es">🇪🇸 Español</option>
-      <option value="fr">🇫🇷 Français</option>
-      <option value="de">🇩🇪 Deutsch</option>
-      <option value="it">🇮🇹 Italiano</option>
-      <option value="zh">🇨🇳 中文</option>
-      <option value="ja">🇯🇵 日本語</option>
-      <option value="ko">🇰🇷 한국어</option>
-      <option value="ar">🇸🇦 العربية</option>
-      <option value="ru">🇷🇺 Русский</option>
-      <option value="hi">🇮🇳 हिन्दी</option>
-    </select>
+    <div class="top-actions">
+      <button id="b-admin" class="icon-btn hide" onclick="tab('admin')" style="background:#1877f2">🛡️ Admin</button>
+      <button class="icon-btn" onclick="sol()" title="Claro / Escuro" data-i18n="nav_sol">☀️</button>
+      <select id="sel-idioma" class="lang-select" onchange="mudarIdioma(this.value)" aria-label="Idioma">
+        <option value="pt">🇧🇷 PT</option>
+        <option value="en">🇺🇸 EN</option>
+        <option value="es">🇪🇸 ES</option>
+        <option value="fr">🇫🇷 FR</option>
+        <option value="de">🇩🇪 DE</option>
+        <option value="it">🇮🇹 IT</option>
+        <option value="zh">🇨🇳 ZH</option>
+        <option value="ja">🇯🇵 JA</option>
+        <option value="ko">🇰🇷 KO</option>
+        <option value="ar">🇸🇦 AR</option>
+        <option value="ru">🇷🇺 RU</option>
+        <option value="hi">🇮🇳 HI</option>
+      </select>
+    </div>
   </div>
 
-  <!-- ANÚNCIO ALEATÓRIO (SOME AUTOMATICAMENTE PARA ASSINANTES VIP / VITALÍCIO) -->
-  <div id="ad" class="pro-ban anuncio-aleatorio" onclick="tab('pro')" data-i18n="banner_ad">📢 ANÚNCIO: Remova anúncios aleatórios e libere Lives ao Vivo por R$ 9,90/mês ou R$ 49,90/ano (aba VIP)</div>
+  <!-- ANÚNCIO ALEATÓRIO (SOME AUTOMATICAMENTE PARA ASSINANTES VIP) -->
+  <div id="ad" class="pro-ban anuncio-aleatorio" onclick="tab('pro')" data-i18n="banner_ad">✨ Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (a partir de R$ 9,90)</div>
 
-  <div id="btn-instalar" class="inst-ban hide" onclick="instalarPWA()" data-i18n="btn_instalar">📲 INSTALAR SINALLIVRE COMO APLICATIVO (OFFLINE)</div>
+  <div id="btn-instalar" class="inst-ban hide" onclick="instalarPWA()" data-i18n="btn_instalar">📲 INSTALAR ZAPNICK NO CELULAR</div>
 
   <div class="status-bar">
-    <span id="st-user">👤 Visitante</span> |
-    <span id="st-net">🌐 Online</span> |
-    <span id="st-bt">📡 LoRa: Off</span> |
-    <span id="st-fila">📥 Fila: 0</span>
-  </div>
-
-  <!-- NAVEGAÇÃO PRINCIPAL (TECLAS DIRECIONAIS E TOQUE) -->
-  <div class="nav">
-    <button id="b-chat" class="ativo" onclick="tab('chat')" data-i18n="nav_chat">💬 Chat</button>
-    <button id="b-live" onclick="tab('live')" style="background:#991b1b;color:#fff;border-color:#f87171">🎥 Lives</button>
-    <button id="b-parc" onclick="tab('parc')" style="background:#065f46;color:#fff;border-color:#34d399">🤝 Parceiros</button>
-    <button id="b-grp" onclick="tab('grp')" data-i18n="nav_salas">🏢 Salas</button>
-    <button id="b-hw" onclick="tab('hw')" data-i18n="nav_radio">📡 Rádio/GPS</button>
-    <button id="b-guia" onclick="tab('guia')" data-i18n="nav_guia">📘 Guia</button>
-    <button id="b-cad" onclick="tab('cad')" data-i18n="nav_notas">📒 Notas</button>
-    <button id="b-calc" onclick="tab('calc')" data-i18n="nav_calc">🧮 Calc</button>
-    <button onclick="sol()" data-i18n="nav_sol">☀️ Sol</button>
-    <button id="b-pro" onclick="tab('pro')" style="background:#b45309;color:#fff">⭐ VIP</button>
-    <button id="b-admin" class="hide" onclick="tab('admin')" style="background:#4f46e5;color:#fff;border-color:#a5b4fc">🛡️ Admin</button>
+    <span id="st-user">👤 Visitante</span>
+    <span><span id="st-net">🌐 Online</span> · <span id="st-bt">📡 LoRa: Off</span> · <span id="st-fila">📥 0</span></span>
   </div>
 
   <!-- TELA DE ENTRADA / CADASTRO -->
   <div id="v-login" class="box">
-    <h3 data-i18n="login_titulo">📡 Comunicação Universal — Smartphones & Celulares de Botão</h3>
-    <p class="tag-info" data-i18n="login_desc">Funciona em qualquer aparelho com navegador (Android, iPhone, KaiOS, Positivo P26/P51, PC) para escolas, empresas, famílias e emergências SOS.</p>
-    
-    <div class="row">
-      <button id="tab-entrar-existente" class="btn-primary" onclick="modoLogin('entrar')" data-i18n="btn_ja_tenho">🔑 Já Tenho Conta</button>
-      <button id="tab-criar-nova" onclick="modoLogin('criar')" data-i18n="btn_criar_conta">✨ Criar Conta Nova</button>
+    <div class="fb-card" style="text-align:center;padding:20px 16px">
+      <div class="brand-logo" style="width:56px;height:56px;font-size:26px;margin:0 auto 10px auto">Z</div>
+      <h3 style="justify-content:center;font-size:19px" data-i18n="login_titulo">Bem-vindo ao ZapNick</h3>
+      <p class="tag-info" data-i18n="login_desc">Converse, crie grupos, assista e faça Lives ao vivo com seu @apelido único em qualquer aparelho.</p>
+      
+      <div class="row" style="margin:12px 0">
+        <button id="tab-entrar-existente" class="btn-primary" onclick="modoLogin('entrar')" data-i18n="btn_ja_tenho">🔑 Já Tenho Conta</button>
+        <button id="tab-criar-nova" onclick="modoLogin('criar')" data-i18n="btn_criar_conta">✨ Criar Conta Nova</button>
+      </div>
+
+      <div id="aviso-modo-login" class="tag-info" style="font-weight:600;color:#00a884" data-i18n="hint_entrar">Digite seu @apelido e PIN de 4 dígitos:</div>
+
+      <input id="u-nome" placeholder="Seu @apelido único (ex: luana, joao)" maxlength="20">
+      <input id="u-pin" type="tel" placeholder="Senha PIN (4 números)" maxlength="4">
+      <button id="btn-submit-login" onclick="entrar()" class="btn-primary" style="margin-top:8px" data-i18n="btn_entrar">ENTRAR NO ZAPNICK</button>
+      <button onclick="tabLoginGuia()" style="margin-top:6px" data-i18n="btn_ler_guia">📘 Como Usar & Emergência SOS</button>
     </div>
-
-    <div id="aviso-modo-login" class="tag-info" style="font-weight:bold;color:#2dd4bf" data-i18n="hint_entrar">Digite seu @apelido e PIN de 4 dígitos já cadastrados:</div>
-
-    <input id="u-nome" placeholder="Seu @apelido único (ex: joao, portaria, ana)" maxlength="20">
-    <input id="u-pin" type="tel" placeholder="Senha PIN (4 números)" maxlength="4">
-    <button id="btn-submit-login" onclick="entrar()" class="btn-primary" data-i18n="btn_entrar">ENTRAR NA MINHA CONTA</button>
-    <button onclick="tabLoginGuia()" data-i18n="btn_ler_guia">📘 Como Usar em Celular de Botão & SOS</button>
   </div>
 
   <!-- APLICATIVO PRINCIPAL -->
-  <div id="v-app" class="grid hide">
-    
-    <!-- COLUNA ESQUERDA: CHAT / SALAS / VOZ / VÍDEO / SOS -->
-    <div id="t-chat" class="box">
-      <div class="row">
-        <span style="font-size:11.5px;font-weight:bold" data-i18n="lbl_canais">Canais e Contatos:</span>
-        <button style="max-width:95px;padding:3px 6px;font-size:11px" onclick="limparFavs()" data-i18n="btn_limpar">Limpar</button>
-      </div>
-      <div id="lista-favs" class="favs"></div>
-      
-      <div class="row">
-        <input id="destino" placeholder="TODOS, @pessoa ou #sala" value="TODOS" onchange="lerMsgs()">
-        <button id="btn-voz-call" style="max-width:66px;background:#0369a1" onclick="iniciarChamada(false)">📞 Voz</button>
-        <button id="btn-vid-call" style="max-width:72px;background:#6d28d9" onclick="iniciarChamada(true)">📹 Vídeo</button>
-        <button id="btn-lora-send" style="max-width:66px;background:#b45309" onclick="enviarViaRadioManual()">📡 LoRa</button>
-      </div>
+  <div id="v-app" class="hide">
 
-      <div id="voz-status" class="hide" style="background:#0369a1;color:#fff;padding:6px;margin:4px 0;border-radius:6px">
-        <span id="voz-txt" style="font-weight:bold">Chamando...</span>
-        <div id="area-videos" class="video-box hide">
-          <div><small>Contato:</small><video id="vid-remoto" autoplay playsinline></video></div>
-          <div><small>Você:</small><video id="vid-local" autoplay muted playsinline></video></div>
+    <!-- BARRA DE STORIES / LIVES AO VIVO (FACEBOOK + STATUS WHATSAPP) -->
+    <div id="stories-bar" class="stories-strip"></div>
+
+    <div class="grid">
+      <!-- COLUNA ESQUERDA: CONVERSAS (ESTILO WHATSAPP) -->
+      <div id="t-chat">
+        <div class="chat-header">
+          <div class="chat-dest-box">
+            <div class="chat-avatar" id="chat-avatar-atual">#</div>
+            <div style="flex:1;min-width:0">
+              <input id="destino" class="chat-dest-input" placeholder="TODOS, @pessoa ou #sala" value="TODOS" onchange="lerMsgs()">
+              <div style="font-size:11px;color:var(--text-sub)">Toque acima para digitar @apelido ou #sala</div>
+            </div>
+          </div>
+          <div class="chat-tools">
+            <button id="btn-voz-call" onclick="iniciarChamada(false)" title="Chamada de Voz">📞</button>
+            <button id="btn-vid-call" onclick="iniciarChamada(true)" title="Chamada de Vídeo">📹</button>
+            <button id="btn-lora-send" onclick="enviarViaRadioManual()" title="Enviar via Rádio LoRa">📡</button>
+          </div>
         </div>
-        <button onclick="encerrarVoz()" class="sos" style="margin-top:4px" data-i18n="btn_encerrar">Encerrar Chamada</button>
+
+        <!-- CHIPS DE CONTATOS E SALAS -->
+        <div style="display:flex;align-items:center;background:var(--bg-app);padding-right:8px">
+          <div id="lista-favs" class="favs" style="flex:1"></div>
+          <button style="width:auto;padding:4px 8px;margin:0;font-size:11px;border-radius:99px" onclick="limparFavs()" data-i18n="btn_limpar">Limpar</button>
+        </div>
+
+        <!-- PAINEL DE CHAMADA EM ANDAMENTO -->
+        <div id="voz-status" class="hide" style="background:#008069;color:#fff;padding:10px 12px">
+          <span id="voz-txt" style="font-weight:bold">Chamando...</span>
+          <div id="area-videos" class="video-box hide">
+            <div><small>Contato:</small><video id="vid-remoto" autoplay playsinline></video></div>
+            <div><small>Você:</small><video id="vid-local" autoplay muted playsinline></video></div>
+          </div>
+          <button onclick="encerrarVoz()" class="sos" style="margin-top:6px" data-i18n="btn_encerrar">Encerrar Chamada</button>
+        </div>
+
+        <!-- FEED DE MENSAGENS (BOLHAS WHATSAPP) -->
+        <div id="msgs">Carregando mensagens...</div>
+
+        <!-- BOTÕES RÁPIDOS DE EMERGÊNCIA -->
+        <div class="sos-strip">
+          <button class="sos" onclick="dispararSOS()" data-i18n="btn_sos_geral">🚨 SOS / PÂNICO</button>
+          <button class="sos-mulher" onclick="dispararSOSMulher()" data-i18n="btn_sos_mulher">💜 SOS MULHER</button>
+        </div>
+
+        <!-- BARRA DE ENVIO ESTILO WHATSAPP -->
+        <div class="wa-composer">
+          <div class="wa-pill">
+            <input id="txt" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')enviar('texto')">
+            <button onclick="enviar('aviso')" title="Enviar como Aviso Destacado">📢</button>
+          </div>
+          <button class="wa-send-btn" onclick="enviar('texto')" title="Enviar">➤</button>
+        </div>
       </div>
 
-      <div id="msgs">Carregando mensagens...</div>
+      <!-- COLUNA DIREITA / TELAS SECUNDÁRIAS (ESTILO FACEBOOK CARDS) -->
+      <div>
+        <!-- ABA LIVES AO VIVO -->
+        <div id="t-live" class="box hide">
+          <div class="fb-card">
+            <h3>🎥 Transmissões ao Vivo</h3>
+            <p class="tag-info">Assista às lives da comunidade ou inicie sua transmissão ao vivo (exclusivo assinantes VIP).</p>
+            <input id="live-titulo" placeholder="Sobre o que é sua live? (ex: Bate-papo ao vivo)" maxlength="45">
+            <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#f02849;color:#fff">🎥 Iniciar Transmissão ao Vivo 🔒</button>
+            <button id="btn-parar-live" class="hide sos" onclick="encerrarMinhaLive()">⏹️ Encerrar Minha Live</button>
+            <div id="box-minha-live" class="hide" style="margin-top:8px">
+              <span class="badge-live">🔴 AO VIVO</span> <span id="lbl-live-ativa" style="font-size:12.5px;font-weight:600"></span>
+              <video id="vid-minha-live" autoplay muted playsinline style="width:100%;max-height:220px;background:#000;border-radius:10px;margin-top:6px"></video>
+            </div>
+          </div>
 
-      <!-- BOTÕES DE EMERGÊNCIA -->
-      <div class="row">
-        <button class="sos" onclick="dispararSOS()" data-i18n="btn_sos_geral">🚨 SOS / PÂNICO</button>
-        <button class="sos-mulher" onclick="dispararSOSMulher()" data-i18n="btn_sos_mulher">💜 SOS MULHER</button>
-      </div>
-      
-      <div class="row">
-        <input id="txt" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')enviar('texto')">
-        <button style="max-width:74px;background:#c2410c" onclick="enviar('aviso')" data-i18n="btn_aviso">📢 Aviso</button>
-        <button style="max-width:56px" class="btn-primary" onclick="enviar('texto')">OK</button>
+          <div class="fb-card">
+            <h3>🔴 Lives Acontecendo Agora</h3>
+            <div id="lista-lives-ativas" style="margin-top:6px">Nenhuma live ao vivo no momento.</div>
+          </div>
+        </div>
+
+        <!-- ABA EXCLUSIVA DE EMPRESAS PARCEIRAS (FEED FACEBOOK) -->
+        <div id="t-parc" class="box hide">
+          <div class="fb-card" style="padding:10px 14px">
+            <h3>🤝 Parceiros & Ofertas Oficiais</h3>
+            <p class="tag-info" style="margin-bottom:0">Descontos e empresas parceiras verificadas (disponível para todos os usuários).</p>
+          </div>
+          <div id="lista-parceiros"></div>
+        </div>
+
+        <!-- ABA SALAS E GRUPOS -->
+        <div id="t-grp" class="box hide">
+          <div class="fb-card">
+            <h3 data-i18n="grp_titulo">🏢 Salas & Grupos Fechados</h3>
+            <p class="tag-info" data-i18n="grp_desc">Crie salas (#nome) com ou sem senha para turmas, setores, lojas ou família.</p>
+            <input id="g-nome" placeholder="Nome da sala (ex: familia, diretoria, vendas)" maxlength="20">
+            <input id="g-senha" type="tel" placeholder="Senha da sala (opcional)" maxlength="8">
+            <button onclick="criarOuEntrarGrupo()" class="btn-primary" data-i18n="btn_abrir_sala">➕ Criar / Entrar na Sala</button>
+          </div>
+
+          <div class="fb-card">
+            <h3 data-i18n="grp_priv_lbl">💬 Conversa Privada (1 para 1)</h3>
+            <div class="row">
+              <input id="p-user" placeholder="Digite o @apelido" style="margin:0">
+              <button onclick="abrirPrivado()" class="btn-fb" style="max-width:110px;margin:0" data-i18n="btn_conversar">Conversar</button>
+            </div>
+          </div>
+
+          <div class="fb-card">
+            <h3 data-i18n="grp_modelos">⚡ Atalhos de Salas</h3>
+            <div class="row">
+              <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('familia')">#familia</button>
+              <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('diretoria')">#diretoria</button>
+              <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('portaria')">#portaria</button>
+            </div>
+            <div style="margin-top:10px"><b data-i18n="grp_salvos">Minhas Salas Salvas:</b></div>
+            <div id="lista-grupos"></div>
+          </div>
+        </div>
+
+        <!-- ABA VIP & PIX ALEATÓRIO -->
+        <div id="t-pro" class="box hide">
+          <div class="fb-card">
+            <h3 data-i18n="pro_titulo">⭐ ZapNick VIP — Sem Anúncios + Lives</h3>
+            <div id="status-plano-atual" style="background:rgba(0,168,132,0.14);padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:8px">Plano atual: <b>Grátis</b></div>
+            <p class="tag-info" data-i18n="pro_beneficios">
+              ✔ <b>Zero anúncios aleatórios</b> no app<br>
+              ✔ <b>Fazer Lives ao Vivo</b> liberado<br>
+              ✔ Chamadas de Voz/Vídeo, Rádio Falante & LoRa<br>
+              ✔ Mantém acesso à aba exclusiva de Parceiros
+            </p>
+
+            <b>1. Toque para escolher seu Plano VIP:</b>
+            <div id="card-plano-mensal" class="plan-card" onclick="selecionarCardPlano('mensal')">
+              <div class="plan-top"><span>VIP Mensal</span><span class="plan-price">R$ 9,90/mês</span></div>
+              <div style="font-size:11.5px;color:var(--text-sub)">30 dias sem anúncios + fazer Lives</div>
+            </div>
+
+            <div id="card-plano-anual" class="plan-card selecionado" onclick="selecionarCardPlano('anual')">
+              <div class="plan-top"><span>VIP Anual <span class="plan-tag">MAIS ESCOLHIDO</span></span><span class="plan-price">R$ 49,90/ano</span></div>
+              <div style="font-size:11.5px;color:var(--text-sub)">1 ano completo (economize mais de 55%)</div>
+            </div>
+
+            <div id="card-plano-vitalicio" class="plan-card" onclick="selecionarCardPlano('vitalicio')">
+              <div class="plan-top"><span>VIP Vitalício</span><span class="plan-price">R$ 149,90 único</span></div>
+              <div style="font-size:11.5px;color:var(--text-sub)">Pague uma única vez e tenha VIP para sempre</div>
+            </div>
+
+            <select id="select-plano-vip" class="hide" onchange="atualizarValorPix()">
+              <option value="mensal" data-valor="9.90">Mensal</option>
+              <option value="anual" data-valor="49.90" selected>Anual</option>
+              <option value="vitalicio" data-valor="149.90">Vitalício</option>
+            </select>
+
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)">
+              <b>2. Faça o Pix de <span id="valor-pix-exibido" style="color:#00a884">R$ 49,90</span>:</b>
+              <div style="font-size:11.5px;color:var(--text-sub);margin-top:3px">Chave Pix Aleatória:</div>
+              <div style="background:var(--bg-app);padding:8px;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all;margin:4px 0">ca123b16-72d7-4505-a8e4-4ee1218af073</div>
+              <button onclick="copiarPix()" class="btn-primary" data-i18n="btn_pix">📋 Copiar Chave Pix</button>
+            </div>
+
+            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)">
+              <b>3. Envie o print do comprovante:</b>
+              <input type="file" id="input-comprovante-pix" accept="image/*">
+              <button id="btn-enviar-comprovante" onclick="enviarComprovantePix()" class="btn-fb">📤 Enviar Comprovante para Liberação</button>
+            </div>
+          </div>
+
+          <div class="fb-card">
+            <h3 data-i18n="intl_titulo">🌍 Suporte & Pagamento Internacional</h3>
+            <p class="tag-info" data-i18n="intl_desc">Precisa de ajuda ou está fora do Brasil? Fale direto com o suporte:</p>
+            <div class="row">
+              <button onclick="abrirSuporteWhatsApp()" class="btn-wpp" data-i18n="btn_sup_wpp">💬 WhatsApp</button>
+              <button onclick="abrirSuporteEmail()" class="btn-mail" data-i18n="btn_sup_email">✉️ E-mail</button>
+            </div>
+          </div>
+
+          <div class="fb-card">
+            <b>Tem um código promocional?</b>
+            <div class="row">
+              <input id="cod-pro" placeholder="Ex: AGRO-1001" style="margin:0">
+              <button onclick="ativarPro()" style="max-width:120px;margin:0;background:#b45309;color:#fff" data-i18n="btn_ativar">Ativar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA MENU / MAIS FERRAMENTAS (ESTILO MENU FACEBOOK) -->
+        <div id="t-mais" class="box hide">
+          <div class="fb-card">
+            <h3>☰ Ferramentas & Configurações</h3>
+            <button onclick="tab('hw')" style="text-align:left">📡 Rádio LoRa, GPS, Lanterna & Bússola</button>
+            <button onclick="tab('cad')" style="text-align:left">📒 Bloco de Notas Offline</button>
+            <button onclick="tab('calc')" style="text-align:left">🧮 Calculadora Rápida</button>
+            <button onclick="tab('guia')" style="text-align:left">📘 Guia de Compatibilidade & SOS</button>
+            <button id="btn-menu-admin" class="hide btn-fb" onclick="tab('admin')" style="text-align:left">🛡️ Painel Admin (Aprovar Pix & Parceiros)</button>
+            <button onclick="sair()" style="background:#991b1b;color:#fff;margin-top:8px" data-i18n="btn_sair">🚪 Sair / Trocar Conta</button>
+          </div>
+        </div>
+
+        <!-- ABA SENSORES & RÁDIO -->
+        <div id="t-hw" class="box hide">
+          <div class="fb-card">
+            <h3 data-i18n="hw_titulo">📡 Recursos do Aparelho & Rádio</h3>
+            <div id="hw-cap-aviso" class="tag-info">Verificando hardware...</div>
+            <button id="btn-gps" onclick="enviarGPS()" class="btn-primary" data-i18n="btn_gps">📍 Enviar Localização GPS no Chat</button>
+            <button id="btn-lanterna" onclick="toggleLanterna()" data-i18n="btn_lanterna">🔦 Lanterna Sinalizadora</button>
+            <button id="btn-bussola" onclick="testarBussola()" data-i18n="btn_bussola">🧭 Checar Bússola / Sensores</button>
+            <button id="btn-som" onclick="toggleSom()">🔔 Alerta Sonoro & Vibração: ON</button>
+            <hr style="border-color:var(--border-subtle);margin:8px 0">
+            <b data-i18n="hw_pro_lbl">Recursos VIP:</b>
+            <button id="btn-voz-ht" onclick="toggleHT()">📻 Rádio Falante / Intercom: OFF</button>
+            <button id="btn-bt-on" onclick="conectarRadioBT()" class="btn-fb">🔗 Parear Placa LoRa / Bluetooth</button>
+            <button onclick="desconectarRadioBT()" id="btn-bt-off" class="hide" style="background:#475569;color:#fff">Desconectar Rádio</button>
+            <div id="hw-info" class="tag-info">Pronto.</div>
+          </div>
+        </div>
+
+        <!-- ABA GUIA -->
+        <div id="t-guia" class="box hide">
+          <div class="fb-card">
+            <h3 data-i18n="guia_titulo">📘 Guia Rápido ZapNick</h3>
+            <p class="tag-info"><b>1. Apelido Único:</b> Cada usuário possui um @apelido exclusivo que não pode ser repetido.</p>
+            <p class="tag-info"><b>2. Celulares de Botão & Smartphones:</b> Funciona tanto em celulares simples quanto em Android, iPhone e PC.</p>
+            <p class="tag-info"><b>3. 💜 SOS MULHER:</b> Envia alerta discreto com sua localização e oferece discagem direta para <b>180</b>.</p>
+          </div>
+        </div>
+
+        <!-- ABA CADERNO OFFLINE -->
+        <div id="t-cad" class="box hide">
+          <div class="fb-card">
+            <h3 data-i18n="cad_titulo">📒 Bloco de Notas Offline</h3>
+            <textarea id="nota" rows="6" placeholder="Anote senhas de salas, telefones, recados..."></textarea>
+            <div class="row">
+              <button onclick="salvarNota()" class="btn-primary" data-i18n="btn_salvar_nota">💾 Salvar</button>
+              <button onclick="enviarNota()" class="btn-fb" data-i18n="btn_enviar_nota">📤 Enviar no Chat</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA CALCULADORA -->
+        <div id="t-calc" class="box hide">
+          <div class="fb-card">
+            <h3 data-i18n="calc_titulo">🧮 Calculadora Rápida</h3>
+            <input id="c-val" type="number" placeholder="Digite um número" oninput="calc()">
+            <select id="c-un" onchange="calc()">
+              <option value="pct">Porcentagens (10%, 15%, 20%)</option>
+              <option value="div">Dividir por 2, 3 e 4</option>
+              <option value="km">Km para Metros e Milhas</option>
+              <option value="ha">Hectares para m² e Alqueire</option>
+            </select>
+            <div id="c-res" class="tag-info" style="font-size:14px;margin-top:6px">Digite um valor acima.</div>
+          </div>
+        </div>
+
+        <!-- ABA PAINEL ADMIN (APARECE SOMENTE PARA VOCÊ QUANDO is_admin = true NO FIREBASE) -->
+        <div id="t-admin" class="box hide">
+          <div class="fb-card">
+            <h3>🛡️ Painel Admin — Aprovar Pix</h3>
+            <p class="tag-info">Confira o valor no seu banco e toque em <b>Aprovar VIP</b> para liberar na hora.</p>
+            <div id="lista-pendentes-admin">Carregando...</div>
+          </div>
+
+          <div class="fb-card">
+            <h3>🏪 Publicar na Aba Parceiros</h3>
+            <input id="parc-nome" placeholder="Nome da empresa parceira">
+            <input id="parc-desc" placeholder="Descrição da oferta ou cupom">
+            <input id="parc-link" placeholder="Link (ex: https://wa.me/... ou loja)">
+            <button onclick="adicionarParceiroAdmin()" class="btn-fb">➕ Publicar Parceiro</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- COLUNA DIREITA: LIVES, PARCEIROS, SALAS, SENSORES, GUIA, NOTAS, VIP E ADMIN -->
-    <div>
-      <!-- ABA TRANSMISSÕES AO VIVO (LIVES) -->
-      <div id="t-live" class="box hide">
-        <h3>🎥 Transmissões ao Vivo (Lives)</h3>
-        <p class="tag-info">Assista às lives da comunidade ou faça sua própria transmissão ao vivo (exclusivo para assinantes VIP).</p>
-
-        <div class="card-guia">
-          <b>Iniciar Minha Live (Exclusivo VIP):</b>
-          <input id="live-titulo" placeholder="Título da sua live (ex: Novidades, Bate-papo...)" maxlength="45">
-          <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#dc2626;color:#fff;border-color:#fca5a5">🎥 Iniciar Transmissão ao Vivo 🔒</button>
-          <button id="btn-parar-live" class="hide sos" onclick="encerrarMinhaLive()">⏹️ Encerrar Minha Live</button>
-          <div id="box-minha-live" class="hide" style="margin-top:6px">
-            <span class="badge-live">🔴 AO VIVO</span> <span id="lbl-live-ativa" style="font-size:12px"></span>
-            <video id="vid-minha-live" autoplay muted playsinline style="width:100%;max-height:200px;background:#000;border-radius:8px;margin-top:4px"></video>
-          </div>
-        </div>
-
-        <div class="card-guia">
-          <b>Lives Acontecendo Agora:</b>
-          <div id="lista-lives-ativas" style="margin-top:5px">Nenhuma live ao vivo no momento.</div>
-        </div>
-      </div>
-
-      <!-- ABA EXCLUSIVA DE EMPRESAS PARCEIRAS (VISÍVEL PARA TODOS OS PLANOS) -->
-      <div id="t-parc" class="box hide">
-        <h3>🤝 Empresas Parceiras & Ofertas</h3>
-        <p class="tag-info">Vitrine exclusiva de parceiros oficiais, cupons e lojas recomendadas (disponível para usuários Grátis e VIP).</p>
-        <div id="lista-parceiros"></div>
-      </div>
-
-      <!-- ABA SALAS E GRUPOS -->
-      <div id="t-grp" class="box hide">
-        <h3 data-i18n="grp_titulo">🏢 Salas de Escolas, Setores & Grupos</h3>
-        <p class="tag-info" data-i18n="grp_desc">Crie salas fechadas (#nome) com ou sem senha para turmas, setores, equipes ou família.</p>
-        
-        <div class="card-guia">
-          <b data-i18n="grp_criar_lbl">Criar ou Entrar em Sala (#nome):</b>
-          <input id="g-nome" placeholder="Ex: diretoria, portaria, familia" maxlength="20">
-          <input id="g-senha" type="tel" placeholder="Senha da sala (opcional)" maxlength="8">
-          <button onclick="criarOuEntrarGrupo()" class="btn-primary" data-i18n="btn_abrir_sala">➕ Criar / Abrir Sala</button>
-        </div>
-
-        <div class="card-guia">
-          <b data-i18n="grp_modelos">Atalhos Rápidos:</b>
-          <div class="row">
-            <button style="font-size:11px;padding:5px" onclick="atalhoGrupo('diretoria')">#diretoria</button>
-            <button style="font-size:11px;padding:5px" onclick="atalhoGrupo('professores')">#professores</button>
-            <button style="font-size:11px;padding:5px" onclick="atalhoGrupo('portaria')">#portaria</button>
-          </div>
-          <div class="row">
-            <button style="font-size:11px;padding:5px" onclick="atalhoGrupo('operacional')">#operacional</button>
-            <button style="font-size:11px;padding:5px" onclick="atalhoGrupo('logistica')">#logistica</button>
-            <button style="font-size:11px;padding:5px" onclick="atalhoGrupo('familia')">#familia</button>
-          </div>
-        </div>
-
-        <div class="card-guia">
-          <b data-i18n="grp_priv_lbl">Bate-Papo Privado (1 para 1):</b>
-          <div class="row">
-            <input id="p-user" placeholder="@apelido">
-            <button onclick="abrirPrivado()" style="max-width:105px;background:#0369a1" data-i18n="btn_conversar">💬 Abrir</button>
-          </div>
-        </div>
-
-        <b data-i18n="grp_salvos">Salas Salvas:</b>
-        <div id="lista-grupos"></div>
-      </div>
-
-      <!-- ABA SENSORES & RÁDIO -->
-      <div id="t-hw" class="box hide">
-        <h3 data-i18n="hw_titulo">📡 Recursos do Aparelho & Rádio</h3>
-        <div id="hw-cap-aviso" class="card-guia" style="font-size:12px">Verificando hardware deste celular...</div>
-        
-        <button id="btn-gps" onclick="enviarGPS()" data-i18n="btn_gps">📍 Enviar Localização GPS / Rede</button>
-        <button id="btn-lanterna" onclick="toggleLanterna()" data-i18n="btn_lanterna">🔦 Lanterna Sinalizadora</button>
-        <button id="btn-bussola" onclick="testarBussola()" data-i18n="btn_bussola">🧭 Checar Bússola / Sensores</button>
-        <button id="btn-som" onclick="toggleSom()">🔔 Alerta Sonoro & Vibração: ON</button>
-        
-        <hr style="border-color:#334155;margin:6px 0">
-        <b data-i18n="hw_pro_lbl">Recursos Plano VIP:</b>
-        <button id="btn-voz-ht" onclick="toggleHT()">📻 Rádio Falante / Intercom: OFF</button>
-        <button id="btn-bt-on" onclick="conectarRadioBT()" style="background:#b45309">🔗 Parear Placa LoRa / Bluetooth</button>
-        <button onclick="desconectarRadioBT()" id="btn-bt-off" class="hide" style="background:#475569">Desconectar Rádio</button>
-        <div id="hw-info" class="tag-info">Pronto.</div>
-      </div>
-
-      <!-- ABA GUIA DE COMPATIBILIDADE -->
-      <div id="t-guia" class="box hide">
-        <h3 data-i18n="guia_titulo">📘 Compatibilidade por Tipo de Aparelho</h3>
-        
-        <div class="card-guia">
-          <b>1. Celulares de Botão (Positivo P26, P51, Multilaser, Nokia, KaiOS):</b><br>
-          • <b>Como abrir:</b> Abra o navegador do aparelho (Internet / Opera Mini / Browser) e digite o link do app.<br>
-          • <b>Navegação:</b> Use as setas direcionais e a tecla central <b>OK</b>.<br>
-          • <b>O que funciona igual:</b> Chat Geral, Salas com senha, Bate-papo Privado, Avisos, SOS Geral, SOS Mulher (com discagem 180), Notas, Calculadora e aba Parceiros.
-        </div>
-
-        <div class="card-guia">
-          <b>2. Smartphones (Android / iPhone) & Computadores:</b><br>
-          • Funcionam no Wi-Fi, Starlink ou dados móveis, com instalação offline (PWA / APK), GPS por satélite, lanterna, leitura por voz, chamadas de Voz/Vídeo, Lives ao Vivo e conexão Bluetooth LoRa no plano VIP.
-        </div>
-
-        <div class="card-guia">
-          <b>3. Botão 💜 SOS MULHER (Discreto):</b><br>
-          • Envia alerta silencioso para seus grupos e canal geral, informando localização e abrindo discagem rápida para <b>180</b> (Central da Mulher).
-        </div>
-      </div>
-
-      <!-- ABA CADERNO OFFLINE -->
-      <div id="t-cad" class="box hide">
-        <h3 data-i18n="cad_titulo">📒 Bloco de Notas Offline</h3>
-        <textarea id="nota" rows="5" placeholder="Anote telefones, senhas de salas, recados..."></textarea>
-        <div class="row">
-          <button onclick="salvarNota()" class="btn-primary" data-i18n="btn_salvar_nota">💾 Salvar</button>
-          <button onclick="enviarNota()" data-i18n="btn_enviar_nota">📤 Enviar no Chat</button>
-        </div>
-      </div>
-
-      <!-- ABA CALCULADORA -->
-      <div id="t-calc" class="box hide">
-        <h3 data-i18n="calc_titulo">🧮 Calculadora Rápida</h3>
-        <input id="c-val" type="number" placeholder="Digite um número" oninput="calc()">
-        <select id="c-un" onchange="calc()">
-          <option value="pct">Porcentagens (10%, 15%, 20%)</option>
-          <option value="div">Dividir por 2, 3 e 4</option>
-          <option value="km">Km para Metros e Milhas</option>
-          <option value="ha">Hectares para m² e Alqueire</option>
-        </select>
-        <div id="c-res" class="card-guia">Digite um valor acima.</div>
-      </div>
-
-      <!-- ABA VIP & PAGAMENTO PIX -->
-      <div id="t-pro" class="box hide">
-        <h3 data-i18n="pro_titulo">⭐ Seja VIP — Sem Anúncios Aleatórios + Lives ao Vivo</h3>
-        <div id="status-plano-atual" class="card-guia" style="border-color:#f59e0b">Plano atual: <b>Grátis</b></div>
-        
-        <p class="tag-info" data-i18n="pro_beneficios">
-          ✔ <b>Zero anúncios aleatórios</b> na tela principal<br>
-          ✔ <b>Fazer Lives (Transmissão ao Vivo)</b> liberado<br>
-          ✔ Voz e Vídeo ao Vivo + Rádio Falante + Bluetooth LoRa<br>
-          ✔ Acesso mantido à aba exclusiva de Parceiros & Ofertas
-        </p>
-
-        <div class="card-guia">
-          <b>1. Escolha o seu Plano VIP:</b>
-          <select id="select-plano-vip" onchange="atualizarValorPix()">
-            <option value="mensal" data-valor="9.90">VIP Mensal — R$ 9,90 / mês</option>
-            <option value="anual" data-valor="49.90" selected>VIP Anual — R$ 49,90 / ano (Mais escolhido)</option>
-            <option value="vitalicio" data-valor="149.90">VIP Vitalício — R$ 149,90 (Pagamento único)</option>
-          </select>
-
-          <div style="margin-top:6px">
-            <b>2. Faça o Pix no valor de <span id="valor-pix-exibido" style="color:#2dd4bf">R$ 49,90</span>:</b><br>
-            <span style="font-size:11.5px;color:#94a3b8">Chave Pix Aleatória:</span><br>
-            <b style="color:#2dd4bf;font-size:12px;word-break:break-all">ca123b16-72d7-4505-a8e4-4ee1218af073</b>
-            <button onclick="copiarPix()" class="btn-primary" style="margin-top:5px" data-i18n="btn_pix">📋 Copiar Chave Pix</button>
-          </div>
-
-          <div style="margin-top:8px">
-            <b>3. Envie a foto do comprovante para liberação:</b>
-            <input type="file" id="input-comprovante-pix" accept="image/*">
-            <button id="btn-enviar-comprovante" onclick="enviarComprovantePix()" style="background:#16a34a;color:#fff;border-color:#4ade80">📤 Enviar Comprovante Pix</button>
-          </div>
-        </div>
-
-        <div class="card-guia">
-          <b data-i18n="intl_titulo">🌍 Clientes Internacionais / Suporte Direto:</b><br>
-          <span class="tag-info" data-i18n="intl_desc">Fora do Brasil ou precisa de ajuda? Fale com nosso suporte:</span>
-          <div class="row" style="margin-top:5px">
-            <button onclick="abrirSuporteWhatsApp()" class="btn-wpp" data-i18n="btn_sup_wpp">💬 Suporte WhatsApp</button>
-            <button onclick="abrirSuporteEmail()" class="btn-mail" data-i18n="btn_sup_email">✉️ Suporte E-mail</button>
-          </div>
-        </div>
-
-        <div class="card-guia">
-          <b>Tem um código promocional de ativação?</b>
-          <input id="cod-pro" placeholder="Código (ex: AGRO-1001)">
-          <button onclick="ativarPro()" style="background:#b45309;color:#fff" data-i18n="btn_ativar">🔓 ATIVAR CÓDIGO</button>
-        </div>
-
-        <button onclick="sair()" style="margin-top:8px;background:#7f1d1d;color:#fff" data-i18n="btn_sair">🚪 Sair / Trocar Conta</button>
-      </div>
-
-      <!-- ABA PAINEL ADMIN (APARECE SOMENTE PARA VOCÊ QUANDO is_admin = true NO FIREBASE) -->
-      <div id="t-admin" class="box hide">
-        <h3>🛡️ Painel Admin — Aprovação Pix & Parceiros</h3>
-        <p class="tag-info">Confira o valor no extrato do seu banco e clique em <b>Aprovar VIP</b> para liberar o acesso do usuário na hora.</p>
-        
-        <div class="card-guia">
-          <b>Comprovantes Pix Aguardando Conferência:</b>
-          <div id="lista-pendentes-admin" style="margin-top:6px">Carregando...</div>
-        </div>
-
-        <div class="card-guia">
-          <b>Adicionar Anúncio na Aba Parceiros:</b>
-          <input id="parc-nome" placeholder="Nome da empresa parceira">
-          <input id="parc-desc" placeholder="Descrição da oferta ou cupom">
-          <input id="parc-link" placeholder="Link (ex: https://wa.me/... ou loja)">
-          <button onclick="adicionarParceiroAdmin()" class="btn-primary">➕ Publicar Parceiro</button>
-        </div>
-      </div>
+    <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA (ESTILO WHATSAPP & FACEBOOK) -->
+    <div class="bottom-nav">
+      <button id="b-chat" class="ativo" onclick="tab('chat')"><span class="nav-ico">💬</span><span data-i18n="nav_chat">Chat</span></button>
+      <button id="b-live" onclick="tab('live')"><span class="nav-ico">🎥</span><span>Lives</span></button>
+      <button id="b-parc" onclick="tab('parc')"><span class="nav-ico">🤝</span><span>Parceiros</span></button>
+      <button id="b-grp" onclick="tab('grp')"><span class="nav-ico">🏢</span><span data-i18n="nav_salas">Salas</span></button>
+      <button id="b-pro" onclick="tab('pro')"><span class="nav-ico">⭐</span><span>VIP</span></button>
+      <button id="b-mais" onclick="tab('mais')"><span class="nav-ico">☰</span><span>Menu</span></button>
     </div>
 
   </div>
@@ -425,7 +559,6 @@ var CHAVE_PIX_ALEATORIA = "ca123b16-72d7-4505-a8e4-4ee1218af073";
 var SUPORTE_WPP = "555496139284";
 var SUPORTE_EMAIL = "luanabelusso9@gmail.com";
 
-/* DETECÇÃO INTELIGENTE DE CAPACIDADES DO APARELHO (FEATURE PHONE VS SMARTPHONE) */
 var CAP = {
   isFeaturePhone: false,
   webrtc: !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
@@ -447,60 +580,56 @@ var CAP = {
 
 var I18N = {
   pt: {
-    banner_ad: "📢 ANÚNCIO: Remova anúncios aleatórios e libere Lives ao Vivo por R$ 9,90/mês ou R$ 49,90/ano (aba VIP)",
-    btn_instalar: "📲 INSTALAR SINALLIVRE COMO APLICATIVO (OFFLINE)",
-    nav_chat: "💬 Chat", nav_salas: "🏢 Salas", nav_radio: "📡 Rádio/GPS", nav_guia: "📘 Guia", nav_notas: "📒 Notas", nav_calc: "🧮 Calc", nav_sol: "☀️ Sol",
-    login_titulo: "📡 Comunicação Universal — Smartphones & Celulares de Botão",
-    login_desc: "Funciona em qualquer aparelho com navegador (Android, iPhone, KaiOS, Positivo P26/P51, PC) para escolas, empresas, famílias e emergências SOS.",
+    banner_ad: "✨ Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (a partir de R$ 9,90)",
+    btn_instalar: "📲 INSTALAR ZAPNICK NO CELULAR",
+    nav_chat: "Chat", nav_salas: "Salas", nav_sol: "☀️",
+    login_titulo: "Bem-vindo ao ZapNick",
+    login_desc: "Converse, crie grupos, assista e faça Lives ao vivo com seu @apelido único em qualquer aparelho.",
     btn_ja_tenho: "🔑 Já Tenho Conta", btn_criar_conta: "✨ Criar Conta Nova",
-    hint_entrar: "Digite seu @apelido e PIN de 4 dígitos já cadastrados:",
+    hint_entrar: "Digite seu @apelido e PIN de 4 dígitos:",
     hint_criar: "Escolha um @apelido único (não pode repetir) e crie um PIN de 4 dígitos:",
-    btn_entrar: "ENTRAR NA MINHA CONTA", btn_cadastrar: "CRIAR CONTA ÚNICA",
-    btn_ler_guia: "📘 Como Usar em Celular de Botão & SOS",
-    lbl_canais: "Canais e Contatos:", btn_limpar: "Limpar",
+    btn_entrar: "ENTRAR NO ZAPNICK", btn_cadastrar: "CRIAR CONTA ÚNICA",
+    btn_ler_guia: "📘 Como Usar & Emergência SOS",
+    btn_limpar: "Limpar",
     btn_sos_geral: "🚨 SOS / PÂNICO", btn_sos_mulher: "💜 SOS MULHER",
-    btn_aviso: "📢 Aviso", btn_encerrar: "Encerrar Chamada",
-    grp_titulo: "🏢 Salas de Escolas, Setores & Grupos",
-    grp_desc: "Crie salas fechadas (#nome) com ou sem senha para turmas, setores, equipes ou família.",
-    grp_criar_lbl: "Criar ou Entrar em Sala (#nome):", btn_abrir_sala: "➕ Criar / Abrir Sala",
-    grp_modelos: "Atalhos Rápidos:", grp_priv_lbl: "Bate-Papo Privado (1 para 1):",
-    btn_conversar: "💬 Abrir", grp_salvos: "Salas Salvas:",
+    btn_encerrar: "Encerrar Chamada",
+    grp_titulo: "🏢 Salas & Grupos Fechados",
+    grp_desc: "Crie salas (#nome) com ou sem senha para turmas, setores, lojas ou família.",
+    btn_abrir_sala: "➕ Criar / Entrar na Sala",
+    grp_modelos: "⚡ Atalhos de Salas", grp_priv_lbl: "💬 Conversa Privada (1 para 1)",
+    btn_conversar: "Conversar", grp_salvos: "Minhas Salas Salvas:",
     hw_titulo: "📡 Recursos do Aparelho & Rádio",
-    btn_gps: "📍 Enviar Localização GPS / Rede",
+    btn_gps: "📍 Enviar Localização GPS no Chat",
     btn_lanterna: "🔦 Lanterna Sinalizadora",
     btn_bussola: "🧭 Checar Bússola / Sensores",
-    hw_pro_lbl: "Recursos Plano VIP:",
-    guia_titulo: "📘 Compatibilidade por Tipo de Aparelho",
+    hw_pro_lbl: "Recursos VIP:",
+    guia_titulo: "📘 Guia Rápido ZapNick",
     cad_titulo: "📒 Bloco de Notas Offline",
     btn_salvar_nota: "💾 Salvar", btn_enviar_nota: "📤 Enviar no Chat",
     calc_titulo: "🧮 Calculadora Rápida",
-    pro_titulo: "⭐ Seja VIP — Sem Anúncios Aleatórios + Lives ao Vivo",
+    pro_titulo: "⭐ ZapNick VIP — Sem Anúncios + Lives",
     btn_pix: "📋 Copiar Chave Pix",
-    intl_titulo: "🌍 Clientes Internacionais / Suporte Direto:",
-    intl_desc: "Fora do Brasil ou precisa de ajuda? Fale com nosso suporte:",
-    btn_sup_wpp: "💬 Suporte WhatsApp",
-    btn_sup_email: "✉️ Suporte E-mail",
-    btn_ativar: "🔓 ATIVAR CÓDIGO", btn_sair: "🚪 Sair / Trocar Conta"
+    intl_titulo: "🌍 Suporte & Pagamento Internacional",
+    intl_desc: "Precisa de ajuda ou está fora do Brasil? Fale direto com o suporte:",
+    btn_sup_wpp: "💬 WhatsApp",
+    btn_sup_email: "✉️ E-mail",
+    btn_ativar: "Ativar", btn_sair: "🚪 Sair / Trocar Conta"
   },
   en: {
-    banner_ad: "📢 AD: Remove random ads and unlock Live Streaming in the VIP tab",
-    btn_instalar: "📲 INSTALL SINALLIVRE AS AN APP (OFFLINE)",
-    nav_chat: "💬 Chat", nav_salas: "🏢 Rooms", nav_radio: "📡 Radio/GPS", nav_guia: "📘 Guide", nav_notas: "📒 Notes", nav_calc: "🧮 Calc", nav_sol: "☀️ Sun",
-    login_titulo: "📡 Universal Chat — Smartphones & Keypad Feature Phones",
-    login_desc: "Works on any browser device (Android, iPhone, KaiOS, keypad phones, PC) for schools, businesses, families & SOS.",
+    banner_ad: "✨ Go VIP: Remove random ads and unlock Live Streaming",
+    btn_instalar: "📲 INSTALL ZAPNICK ON YOUR PHONE",
+    nav_chat: "Chat", nav_salas: "Rooms", nav_sol: "☀️",
+    login_titulo: "Welcome to ZapNick",
+    login_desc: "Chat, create rooms, watch and host Live streams with your unique @nickname.",
     btn_ja_tenho: "🔑 Sign In", btn_criar_conta: "✨ New Account",
-    hint_entrar: "Enter your existing @username and 4-digit PIN:",
-    hint_criar: "Choose a unique @username and create a 4-digit PIN:",
+    hint_entrar: "Enter your existing @nickname and 4-digit PIN:",
+    hint_criar: "Choose a unique @nickname and create a 4-digit PIN:",
     btn_entrar: "SIGN IN", btn_cadastrar: "CREATE ACCOUNT",
-    btn_ler_guia: "📘 How to Use on Keypad Phones & SOS",
-    btn_sos_geral: "🚨 SOS / PANIC", btn_sos_mulher: "💜 WOMEN SOS", btn_aviso: "📢 Notice",
-    pro_titulo: "⭐ Go VIP — Ad-Free + Live Streaming",
+    btn_ler_guia: "📘 How to Use & SOS",
+    btn_sos_geral: "🚨 SOS / PANIC", btn_sos_mulher: "💜 WOMEN SOS",
+    pro_titulo: "⭐ ZapNick VIP — Ad-Free + Lives",
     btn_pix: "📋 Copy Pix Key",
-    intl_titulo: "🌍 International Customers / Live Support:",
-    intl_desc: "Outside Brazil or need assistance? Contact our support team:",
-    btn_sup_wpp: "💬 WhatsApp Support",
-    btn_sup_email: "✉️ Email Support",
-    btn_ativar: "🔓 ACTIVATE CODE", btn_sair: "🚪 Sign Out"
+    btn_sair: "🚪 Sign Out"
   }
 };
 
@@ -553,6 +682,7 @@ var favs = JSON.parse(getStore("sl_favs", '["TODOS"]'));
 var meusGrupos = JSON.parse(getStore("sl_grupos", "[]"));
 var filaOffline = JSON.parse(getStore("sl_fila", "[]"));
 var msgsLocaisRadio = JSON.parse(getStore("sl_radio_msgs", "[]"));
+var livesCache = [];
 
 var chavesVistas = {};
 var sinaisVistos = {};
@@ -602,12 +732,11 @@ function exigirPro(nome){
 }
 
 function atualizarVisualPro(){
-  var modoLabel = CAP.isFeaturePhone ? "📟 Modo Aparelho de Botão / Leve" : "📱 Modo Smartphone / Completo";
-  $("perfil-hw").innerText = modoLabel;
+  $("perfil-hw").innerText = CAP.isFeaturePhone ? "Modo Leve Ativo" : "Online · Mensagens & Lives";
 
   var resumoHw = "GPS/Rede: " + (CAP.gps ? "OK" : "Manual") +
-    " | Voz/Vídeo: " + (CAP.webrtc ? (CAP.camera ? "Voz + Vídeo" : "Só Voz") : "Não suportado neste aparelho") +
-    " | Bluetooth LoRa: " + (CAP.bluetooth ? "Disponível" : "Não suportado");
+    " | Voz/Vídeo: " + (CAP.webrtc ? (CAP.camera ? "Voz + Vídeo" : "Só Voz") : "Não suportado") +
+    " | LoRa BT: " + (CAP.bluetooth ? "Disponível" : "Não suportado");
   $("hw-cap-aviso").innerText = resumoHw;
 
   var anuncios = document.querySelectorAll(".anuncio-aleatorio");
@@ -617,28 +746,23 @@ function atualizarVisualPro(){
 
   var nomePlano = planoUsuario === "vitalicio" ? "VIP Vitalício" : planoUsuario === "anual" ? "VIP Anual" : planoUsuario === "mensal" ? "VIP Mensal" : (pro ? "VIP Ativo" : "Grátis");
   if($("status-plano-atual")){
-    $("status-plano-atual").innerHTML = "Plano atual: <b>" + nomePlano + "</b>" + (pro ? " (Anúncios aleatórios removidos + Lives liberadas)" : " (Com anúncios aleatórios)");
+    $("status-plano-atual").innerHTML = "Plano atual: <b>" + nomePlano + "</b>" + (pro ? " (Sem anúncios + Lives liberadas)" : " (Com anúncios aleatórios)");
   }
   $("badge-topo-plano").innerText = pro ? nomePlano.toUpperCase() : "FREE";
 
   if(pro){
-    $("btn-voz-call").innerText = CAP.webrtc ? "📞 Voz" : "📞 N/D";
-    $("btn-vid-call").innerText = (CAP.webrtc && CAP.camera) ? "📹 Vídeo" : "📹 S/Câm";
-    $("btn-lora-send").innerText = CAP.bluetooth ? "📡 LoRa" : "📡 N/D";
     $("btn-voz-ht").innerText = CAP.tts ? ("📻 Rádio Falante: " + (htAtivo ? "ON" : "OFF")) : "📻 Voz não suportada";
     $("btn-bt-on").innerText = CAP.bluetooth ? "🔗 Parear Placa LoRa / BT" : "🔗 Bluetooth não suportado";
     $("btn-iniciar-live").innerText = "🎥 Iniciar Transmissão ao Vivo";
   } else {
-    $("btn-voz-call").innerText = "📞 Voz 🔒";
-    $("btn-vid-call").innerText = "📹 Vídeo 🔒";
-    $("btn-lora-send").innerText = "📡 LoRa 🔒";
     $("btn-voz-ht").innerText = "📻 Rádio Falante (VIP) 🔒";
     $("btn-bt-on").innerText = "🔗 Parear LoRa (VIP) 🔒";
     $("btn-iniciar-live").innerText = "🎥 Iniciar Transmissão ao Vivo (VIP) 🔒";
   }
 
   if(isAdmin){
-    $("b-admin").className = "";
+    $("b-admin").className = "icon-btn";
+    $("btn-menu-admin").className = "btn-fb";
   }
 }
 
@@ -646,7 +770,7 @@ function atualizarStatus(){
   var tagPlano = pro ? ("[" + (planoUsuario === "vitalicio" ? "VITALÍCIO" : "VIP") + "]") : "[GRÁTIS]";
   $("st-user").innerHTML = eu ? ("👤 <b>" + eu + "</b> " + tagPlano) : "👤 Visitante";
   $("st-net").innerText = (navigator.onLine !== false) ? "🌐 Online" : "📴 Offline";
-  $("st-fila").innerText = "📥 Fila: " + filaOffline.length;
+  $("st-fila").innerText = "📥 " + filaOffline.length;
   $("st-bt").innerText = (btDevice && btDevice.gatt && btDevice.gatt.connected) ? "📡 LoRa: On" : "📡 LoRa: Off";
   atualizarVisualPro();
 }
@@ -704,19 +828,55 @@ function sol(){
   document.body.className = document.body.className === "sol" ? "" : "sol";
 }
 
+/* RENDERIZA STORIES / LIVES NO TOPO (ESTILO FACEBOOK + STATUS WHATSAPP) */
+function renderStories(){
+  var bar = $("stories-bar");
+  if(!bar) return;
+  var html = '<div class="story-item" onclick="tab(\'live\')">' +
+    '<div class="story-ring live"><div class="story-avatar" style="background:#f02849;color:#fff">+🎥</div><span class="story-tag">LIVE</span></div>' +
+    '<span class="story-name">Fazer Live</span></div>';
+
+  for(var l=0; l<livesCache.length; l++){
+    var lv = livesCache[l];
+    var iniL = lv.host.replace("@","").charAt(0).toUpperCase() || "L";
+    html += '<div class="story-item" onclick="entrarChatLive(\'' + esc(lv.host) + '\')">' +
+      '<div class="story-ring live"><div class="story-avatar">' + iniL + '</div><span class="story-tag">AO VIVO</span></div>' +
+      '<span class="story-name">' + esc(lv.host) + '</span></div>';
+  }
+
+  var atual = normalizarDestino($("destino").value);
+  for(var i=0; i<favs.length; i++){
+    var f = favs[i];
+    var ini = f === "TODOS" ? "🌐" : f.replace(/^[@#]/,"").charAt(0).toUpperCase();
+    var clsRing = (f === atual) ? "story-ring ativo" : "story-ring";
+    html += '<div class="story-item" onclick="setDest(\'' + f + '\')">' +
+      '<div class="' + clsRing + '"><div class="story-avatar">' + ini + '</div></div>' +
+      '<span class="story-name">' + esc(f) + '</span></div>';
+  }
+  bar.innerHTML = html;
+}
+
 function renderFavs(){
+  var atual = normalizarDestino($("destino").value);
   var html = "";
   for(var i=0; i<favs.length; i++){
-    html += '<button onclick="setDest(\'' + favs[i] + '\')">' + favs[i] + '</button>';
+    var cls = favs[i] === atual ? ' class="ativo-chip"' : '';
+    html += '<button' + cls + ' onclick="setDest(\'' + favs[i] + '\')">' + favs[i] + '</button>';
   }
   $("lista-favs").innerHTML = html;
+  renderStories();
 }
+
 function setDest(d){
   $("destino").value = d;
+  var ava = $("chat-avatar-atual");
+  if(ava) ava.innerText = d === "TODOS" ? "🌐" : d.replace(/^[@#]/,"").charAt(0).toUpperCase();
+  renderFavs();
   lerMsgs();
-  if(window.innerWidth < 820) tab("chat");
+  if(window.innerWidth < 860) tab("chat");
   $("txt").focus();
 }
+
 function addFav(d){
   if(!d || d === eu) return;
   if(favs.indexOf(d) === -1){
@@ -726,6 +886,7 @@ function addFav(d){
     renderFavs();
   }
 }
+
 function limparFavs(){
   favs = ["TODOS"].concat(meusGrupos);
   setStore("sl_favs", JSON.stringify(favs));
@@ -741,9 +902,9 @@ function renderGrupos(){
   var html = "";
   for(var i=0; i<meusGrupos.length; i++){
     var g = meusGrupos[i];
-    html += '<div class="grupo-item"><span><b>' + g + '</b></span><div>' +
-      '<button style="width:auto;padding:4px 8px;font-size:11.5px" class="btn-primary" onclick="setDest(\'' + g + '\')">Abrir</button> ' +
-      '<button style="width:auto;padding:4px 8px;font-size:11.5px;background:#475569" onclick="sairGrupo(\'' + g + '\')">Sair</button>' +
+    html += '<div class="grupo-item"><span><b>' + g + '</b></span><div style="display:flex;gap:6px">' +
+      '<button style="width:auto;padding:5px 12px;margin:0;font-size:12px" class="btn-primary" onclick="setDest(\'' + g + '\')">Abrir</button>' +
+      '<button style="width:auto;padding:5px 10px;margin:0;font-size:12px;background:#475569;color:#fff" onclick="sairGrupo(\'' + g + '\')">Sair</button>' +
       '</div></div>';
   }
   el.innerHTML = html;
@@ -807,32 +968,33 @@ function abrirPrivado(){
 }
 
 function tabLoginGuia(){
-  $("v-login").className = "box hide";
-  $("v-app").className = "grid";
-  $("t-chat").className = "box hide";
+  $("v-login").className = "hide";
+  $("v-app").className = "";
+  $("t-chat").className = "hide";
   $("t-guia").className = "box";
 }
 
 function tab(t){
   if(!eu && t !== "guia"){
-    $("v-app").className = "grid hide";
+    $("v-app").className = "hide";
     $("v-login").className = "box";
     return;
   }
-  var navBtns = document.querySelectorAll(".nav button");
+  var navBtns = document.querySelectorAll(".bottom-nav button");
   for(var i=0; i<navBtns.length; i++){
     navBtns[i].className = navBtns[i].className.replace("ativo","").trim();
   }
   if($("b-"+t)) $("b-"+t).className += " ativo";
+  else if($("b-mais")) $("b-mais").className += " ativo";
 
-  var abas = ["chat","live","parc","grp","hw","guia","cad","calc","pro","admin"];
-  if(window.innerWidth < 820){
+  var abas = ["chat","live","parc","grp","pro","mais","hw","guia","cad","calc","admin"];
+  if(window.innerWidth < 860){
     for(var j=0; j<abas.length; j++){
-      if($("t-"+abas[j])) $("t-"+abas[j]).className = "box hide";
+      if($("t-"+abas[j])) $("t-"+abas[j]).className = (abas[j] === "chat") ? "hide" : "box hide";
     }
-    if($("t-"+t)) $("t-"+t).className = "box";
+    if($("t-"+t)) $("t-"+t).className = (t === "chat") ? "" : "box";
   } else {
-    $("t-chat").className = "box";
+    $("t-chat").className = "";
     for(var k=1; k<abas.length; k++){
       if($("t-"+abas[k])) $("t-"+abas[k]).className = "box hide";
     }
@@ -844,7 +1006,6 @@ function tab(t){
   if(t === "admin" && isAdmin) carregarPendentesAdmin();
 }
 
-/* COMUNICAÇÃO UNIVERSAL (XMLHttpRequest COMPATÍVEL COM TODOS OS NAVEGADORES ANTIGOS E NOVOS) */
 function fb(caminho, metodo, dados, cb){
   try{
     var xhr = new XMLHttpRequest();
@@ -890,7 +1051,6 @@ function entrar(){
       aplicarDadosUsuario(user);
       concluirLogin(apelidoCompleto);
     } else {
-      /* GARANTE QUE NINGUÉM PODE CRIAR UM APELIDO QUE JÁ EXISTE */
       if(user && (user.pin || user.apelido)){
         return alert("O apelido " + apelidoCompleto + " já está sendo usado por outra pessoa! Escolha um apelido diferente.");
       }
@@ -957,8 +1117,8 @@ function sair(){
 }
 
 function iniciarApp(){
-  $("v-login").className = "box hide";
-  $("v-app").className = "grid";
+  $("v-login").className = "hide";
+  $("v-app").className = "";
   $("btn-som").innerText = "🔔 Alerta Sonoro & Vibração: " + (somAtivo ? "ON" : "OFF");
   $("nota").value = getStore("sl_nota", "");
   renderFavs();
@@ -968,7 +1128,7 @@ function iniciarApp(){
   carregarParceiros();
   carregarLivesAtivas();
   atualizarStatus();
-  if(window.innerWidth >= 820) $("t-grp").className = "box";
+  if(window.innerWidth >= 860) $("t-live").className = "box";
   processarFila();
   lerMsgs();
   var intervalo = CAP.isFeaturePhone ? 6000 : 4000;
@@ -979,9 +1139,17 @@ function iniciarApp(){
   }, intervalo);
 }
 
-/* =========================================================
-   SISTEMA VIP VIA PIX ALEATÓRIO + PAINEL ADMIN 1 CLIQUE
-   ========================================================= */
+/* PLANOS VIP & PIX ALEATÓRIO */
+function selecionarCardPlano(plano){
+  var sel = $("select-plano-vip");
+  sel.value = plano;
+  ["mensal", "anual", "vitalicio"].forEach(function(p){
+    var el = $("card-plano-" + p);
+    if(el) el.className = (p === plano) ? "plan-card selecionado" : "plan-card";
+  });
+  atualizarValorPix();
+}
+
 function atualizarValorPix(){
   var sel = $("select-plano-vip");
   var val = sel.options[sel.selectedIndex].getAttribute("data-valor");
@@ -1045,12 +1213,12 @@ function enviarComprovantePix(){
     };
     fb("solicitacoes_vip", "POST", pedido, function(res){
       btn.disabled = false;
-      btn.innerText = "📤 Enviar Comprovante Pix";
+      btn.innerText = "📤 Enviar Comprovante para Liberação";
       if(!res || res.erro){
         return alert("Erro ao enviar comprovante. Verifique sua internet e tente novamente.");
       }
       input.value = "";
-      alert("✅ Comprovante enviado! Assim que o Pix for conferido no banco, seu acesso VIP e as Lives serão liberados automaticamente.");
+      alert("✅ Comprovante enviado! Assim que o Pix for conferido no banco, seu acesso VIP e as Lives serão liberados.");
     });
   });
 }
@@ -1072,14 +1240,14 @@ function carregarPendentesAdmin(){
       if(item && item.status === "pendente"){
         qtd++;
         var dt = item.criado_em ? new Date(item.criado_em).toLocaleString("pt-BR") : "";
-        html += '<div class="card-parceiro">' +
+        html += '<div class="fb-post">' +
           '<b>Usuário:</b> ' + esc(item.apelido) + '<br>' +
           '<b>Plano:</b> ' + esc(item.plano).toUpperCase() + ' — <b>R$ ' + esc(item.valor) + '</b><br>' +
-          '<small style="color:#94a3b8">' + dt + '</small><br>' +
-          '<img src="' + item.comprovante + '" style="max-width:100%;max-height:220px;margin:6px 0;border-radius:6px;border:1px solid #fff"><br>' +
+          '<small style="color:var(--text-sub)">' + dt + '</small><br>' +
+          '<img src="' + item.comprovante + '" style="max-width:100%;max-height:220px;margin:8px 0;border-radius:8px"><br>' +
           '<div class="row">' +
-            '<button onclick="aprovarVipAdmin(\'' + id + '\',\'' + item.usuario_chave + '\',\'' + item.plano + '\')" style="background:#16a34a;color:#fff">✅ Aprovar VIP</button>' +
-            '<button onclick="recusarVipAdmin(\'' + id + '\')" style="background:#991b1b;color:#fff">❌ Recusar</button>' +
+            '<button onclick="aprovarVipAdmin(\'' + id + '\',\'' + item.usuario_chave + '\',\'' + item.plano + '\')" class="btn-primary">✅ Aprovar VIP</button>' +
+            '<button onclick="recusarVipAdmin(\'' + id + '\')" style="background:#dc2626;color:#fff">❌ Recusar</button>' +
           '</div>' +
         '</div>';
       }
@@ -1117,9 +1285,7 @@ function recusarVipAdmin(pedidoId){
   });
 }
 
-/* =========================================================
-   ABA EXCLUSIVA DE EMPRESAS PARCEIRAS (PARA TODOS OS PLANOS)
-   ========================================================= */
+/* PARCEIROS ESTILO FACEBOOK POST */
 function carregarParceiros(){
   fb("parceiros", "GET", null, function(dados){
     var box = $("lista-parceiros");
@@ -1130,18 +1296,22 @@ function carregarParceiros(){
         var id = keys[i];
         var p = dados[id];
         if(!p || !p.nome) continue;
-        html += '<div class="card-parceiro">' +
-          '<div style="font-size:14px;font-weight:bold;color:#2dd4bf">🏪 ' + esc(p.nome) + '</div>' +
-          '<p class="tag-info">' + esc(p.desc || "") + '</p>' +
-          (p.link ? '<button class="btn-primary" onclick="window.open(\'' + esc(p.link) + '\', \'_blank\')">🔗 Ver Oferta / Contato</button>' : '') +
-          (isAdmin ? '<button onclick="removerParceiroAdmin(\'' + id + '\')" style="background:#7f1d1d;color:#fff;margin-top:4px;font-size:11px">🗑️ Excluir Parceiro</button>' : '') +
+        var ini = p.nome.charAt(0).toUpperCase();
+        html += '<div class="fb-post">' +
+          '<div class="fb-post-head">' +
+            '<div class="fb-post-ava">' + esc(ini) + '</div>' +
+            '<div><b>' + esc(p.nome) + '</b><div style="font-size:11px;color:var(--text-sub)">Patrocinado · Parceiro Oficial 🤝</div></div>' +
+          '</div>' +
+          '<p style="margin-bottom:10px">' + esc(p.desc || "") + '</p>' +
+          (p.link ? '<button class="btn-fb" onclick="window.open(\'' + esc(p.link) + '\', \'_blank\')">🔗 Ver Oferta / Contato</button>' : '') +
+          (isAdmin ? '<button onclick="removerParceiroAdmin(\'' + id + '\')" style="background:#991b1b;color:#fff;margin-top:4px;font-size:12px">🗑️ Excluir Parceiro</button>' : '') +
         '</div>';
       }
     }
     if(!html){
-      html = '<div class="card-parceiro">' +
-        '<b>🏪 Espaço para Empresas Parceiras</b>' +
-        '<p class="tag-info">Aqui aparecem ofertas, lojas parceiras e descontos exclusivos (sem interromper seu chat).</p>' +
+      html = '<div class="fb-post">' +
+        '<div class="fb-post-head"><div class="fb-post-ava">Z</div><div><b>Espaço Parceiros ZapNick</b><div style="font-size:11px;color:var(--text-sub)">Vitrine Oficial</div></div></div>' +
+        '<p class="tag-info">Aqui aparecem ofertas e lojas parceiras oficiais, sem interromper suas conversas.</p>' +
       '</div>';
     }
     box.innerHTML = html;
@@ -1168,9 +1338,7 @@ function removerParceiroAdmin(id){
   fb("parceiros/" + id, "DELETE", null, function(){ carregarParceiros(); });
 }
 
-/* =========================================================
-   SISTEMA DE TRANSMISSÃO AO VIVO (LIVES — EXCLUSIVO VIP)
-   ========================================================= */
+/* LIVES AO VIVO */
 function iniciarMinhaLive(){
   if(!exigirPro("Fazer Live (Transmissão ao Vivo)")) return;
   if(!CAP.webrtc || !CAP.camera){
@@ -1221,21 +1389,24 @@ function carregarLivesAtivas(){
   fb("lives", "GET", null, function(dados){
     var box = $("lista-lives-ativas");
     var html = "";
+    livesCache = [];
     var agora = Date.now();
     if(dados && typeof dados === "object" && !dados.erro){
       var keys = Object.keys(dados);
       for(var i=0; i<keys.length; i++){
         var l = dados[keys[i]];
         if(l && l.ativa && (agora - (l.criada_em || agora)) < 4 * 3600 * 1000){
-          html += '<div class="card-parceiro">' +
+          livesCache.push(l);
+          html += '<div class="fb-post">' +
             '<span class="badge-live">🔴 AO VIVO</span> <b>' + esc(l.host) + '</b><br>' +
-            '<span class="tag-info">' + esc(l.titulo) + '</span><br>' +
-            '<button class="btn-primary" style="margin-top:4px" onclick="entrarChatLive(\'' + esc(l.host) + '\')">💬 Participar / Comentar na Live</button>' +
+            '<p class="tag-info">' + esc(l.titulo) + '</p>' +
+            '<button class="btn-fb" onclick="entrarChatLive(\'' + esc(l.host) + '\')">💬 Entrar no Chat da Live</button>' +
           '</div>';
         }
       }
     }
-    box.innerHTML = html || "<p class='tag-info'>Nenhuma live acontecendo agora.</p>";
+    if(box) box.innerHTML = html || "<p class='tag-info'>Nenhuma live acontecendo agora.</p>";
+    renderStories();
   });
 }
 
@@ -1249,9 +1420,7 @@ function entrarChatLive(host){
   setDest(salaLive);
 }
 
-/* =========================================================
-   MENSAGENS, FILA OFFLINE, GPS, SOS, VOZ/VÍDEO E RÁDIO LORA
-   ========================================================= */
+/* MENSAGENS, FILA, GPS, SOS, VOZ/VÍDEO E RÁDIO */
 function processarFila(){
   if(!filaOffline.length || navigator.onLine === false) return;
   var item = filaOffline[0];
@@ -1327,7 +1496,8 @@ function lerMsgs(){
           if(filtroAtual === "TODOS" && m.para_usuario.charAt(0) === "#") continue;
         }
 
-        var cls = "m" + (m.de_usuario === eu ? " eu" : "");
+        var souEu = m.de_usuario === eu;
+        var cls = "m" + (souEu ? " eu" : "");
         if(m.tipo === "sos") cls += " msos";
         else if(m.tipo === "sos_mulher") cls += " msos-m";
         else if(m.tipo === "aviso") cls += " maviso";
@@ -1335,29 +1505,34 @@ function lerMsgs(){
         else if(m.para_usuario !== "TODOS") cls += " priv";
 
         var tag = "";
-        if(m.tipo === "aviso") tag += " [📢]";
-        if(m.para_usuario.charAt(0) === "#") tag += " [" + m.para_usuario + "]";
-        else if(m.para_usuario !== "TODOS") tag += " [Priv->" + m.para_usuario + "]";
+        if(m.tipo === "aviso") tag += " · Aviso";
+        if(m.para_usuario.charAt(0) === "#") tag += " · " + m.para_usuario;
+        else if(m.para_usuario !== "TODOS") tag += " · Privado";
 
         var hora = "";
         if(m.criado_em){
           var dt = new Date(m.criado_em);
           hora = ("0"+dt.getHours()).slice(-2) + ":" + ("0"+dt.getMinutes()).slice(-2);
         }
-        html += '<div class="' + cls + '"><small>' + hora + '</small><b>' + m.de_usuario + tag + '</b><br>' + esc(m.conteudo) + '</div>';
+        var checks = souEu ? '<span class="m-checks">✓✓</span>' : '';
+        html += '<div class="' + cls + '">' +
+          '<span class="m-sender">' + esc(m.de_usuario + tag) + '</span>' +
+          '<div>' + esc(m.conteudo) + '</div>' +
+          '<div class="m-meta"><span>' + hora + '</span>' + checks + '</div>' +
+        '</div>';
       }
     }
 
     for(var r=0; r<msgsLocaisRadio.length; r++){
-      html += '<div class="m mradio"><small>' + msgsLocaisRadio[r].hora + '</small><b>📡 [LoRa] ' + esc(msgsLocaisRadio[r].de) + '</b><br>' + esc(msgsLocaisRadio[r].txt) + '</div>';
+      html += '<div class="m mradio"><span class="m-sender">📡 [LoRa] ' + esc(msgsLocaisRadio[r].de) + '</span><div>' + esc(msgsLocaisRadio[r].txt) + '</div><div class="m-meta">' + msgsLocaisRadio[r].hora + '</div></div>';
     }
 
     if(alertaNovo) tocar(alertaNovo);
     if(ultimaFala) falar(ultimaFala);
 
     var box = $("msgs");
-    var fim = box.scrollTop + box.clientHeight >= box.scrollHeight - 25;
-    box.innerHTML = html || "<div class='m'>Nenhuma mensagem em <b>" + esc(filtroAtual) + "</b> ainda.</div>";
+    var fim = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.innerHTML = html || "<div class='m' style='align-self:center;text-align:center'>Nenhuma mensagem em <b>" + esc(filtroAtual) + "</b> ainda. Envie um oi!</div>";
     if(fim) box.scrollTop = box.scrollHeight;
   });
 }
@@ -1429,7 +1604,7 @@ function dispararSOSMulher(){
 
 function toggleLanterna(forcarLigar){
   if(!CAP.webrtc){
-    $("hw-info").innerText = "Neste celular de botão, use a tecla dedicada da lanterna física do aparelho.";
+    $("hw-info").innerText = "Use a tecla física da lanterna neste aparelho.";
     return;
   }
   try{
@@ -1460,7 +1635,7 @@ function testarBussola(){
 }
 
 function conectarRadioBT(){
-  if(!CAP.bluetooth) return alert("Este celular/navegador não suporta Bluetooth BLE pelo navegador. Use o chat de texto via rede!");
+  if(!CAP.bluetooth) return alert("Este navegador não suporta Bluetooth BLE.");
   if(!exigirPro("Rádio LoRa Bluetooth")) return;
   var NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
   var NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
@@ -1505,7 +1680,7 @@ function enviarViaRadioManual(){
   var t = $("txt").value.trim();
   if(!t) return alert("Digite uma mensagem primeiro.");
   if(!btCharWrite){
-    alert("Conecte seu rádio LoRa na aba Rádio/GPS primeiro.");
+    alert("Conecte seu rádio LoRa no Menu > Rádio LoRa primeiro.");
     tab("hw");
     return;
   }
@@ -1528,7 +1703,7 @@ function registrarMsgRadio(remetente, texto){
 function iniciarChamada(comVideo){
   if(!CAP.webrtc){
     var destBotao = normalizarDestino($("destino").value);
-    if(confirm("📞 Este celular de botão não suporta chamada pela internet (WebRTC).\n\nDeseja enviar um pedido de retorno por texto para " + destBotao + " ou abrir o discador do telefone?")){
+    if(confirm("📞 Este aparelho não suporta chamada pela internet.\n\nDeseja enviar pedido de retorno para " + destBotao + " ou abrir o discador?")){
       if(destBotao !== "TODOS") enviar("texto", "📞 Por favor, me ligue no telefone normal!");
       window.location.href = "tel:";
     }
@@ -1536,7 +1711,7 @@ function iniciarChamada(comVideo){
   }
   if(!exigirPro(comVideo ? "Vídeo ao Vivo" : "Ligação de Voz")) return;
   var dest = normalizarDestino($("destino").value);
-  if(!dest || dest === "TODOS" || dest.charAt(0) === "#") return alert("Digite o @apelido da pessoa para ligar.");
+  if(!dest || dest === "TODOS" || dest.charAt(0) === "#") return alert("Digite o @apelido da pessoa no topo do chat para ligar.");
   if(comVideo && !CAP.camera) comVideo = false;
 
   addFav(dest);
@@ -1544,7 +1719,7 @@ function iniciarChamada(comVideo){
   navigator.mediaDevices.getUserMedia({audio:true, video: comVideo ? {facingMode:"user"} : false}).then(function(stream){
     localStream = stream;
     $("voz-status").className = "";
-    $("voz-status").style.background = comVideo ? "#6d28d9" : "#0369a1";
+    $("voz-status").style.background = comVideo ? "#1877f2" : "#008069";
     $("voz-txt").innerText = (comVideo ? "📹 Vídeo: " : "📞 Voz: ") + dest + "...";
     if(comVideo){
       $("area-videos").className = "video-box";
@@ -1651,14 +1826,14 @@ function calc(){
 
 function abrirSuporteWhatsApp(){
   var userTag = eu || "Visitante";
-  var msg = encodeURIComponent("Hello! / Olá! I want to activate SinalLivre VIP (User: " + userTag + " | Language: " + idiomaAtual.toUpperCase() + ").");
+  var msg = encodeURIComponent("Olá! Quero suporte / ativar ZapNick VIP (Usuário: " + userTag + ").");
   window.open("https://wa.me/" + SUPORTE_WPP + "?text=" + msg, "_blank");
 }
 
 function abrirSuporteEmail(){
   var userTag = eu || "Visitante";
-  var assunto = encodeURIComponent("SinalLivre VIP - International Payment / Support (" + userTag + ")");
-  var corpo = encodeURIComponent("Hello! / Olá!\n\nI would like to purchase/activate SinalLivre VIP.\nUser: " + userTag + "\nLanguage: " + idiomaAtual.toUpperCase() + "\n\nPlease send payment instructions.");
+  var assunto = encodeURIComponent("ZapNick VIP - Suporte (" + userTag + ")");
+  var corpo = encodeURIComponent("Olá!\n\nPreciso de suporte com o ZapNick VIP.\nUsuário: " + userTag);
   window.location.href = "mailto:" + SUPORTE_EMAIL + "?subject=" + assunto + "&body=" + corpo;
 }
 
