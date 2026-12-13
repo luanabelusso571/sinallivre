@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#075e54" />
   <title>ZapNick</title>
   <link rel="manifest" href="manifest.json" />
   <style>
@@ -29,13 +30,16 @@
       --border: #e2e8f0;
       --gold: #f59e0b;
       --danger: #ef4444;
+      --kids-purple: #7c3aed;
+      --kids-purple-dark: #5b21b6;
     }
 
     html, body {
       height: 100%;
+      height: 100dvh;
       background: var(--feed-bg);
       color: var(--text-main);
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     body {
@@ -46,13 +50,404 @@
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
     }
 
+    /* TEMA VISUAL QUANDO O MODO KIDS ESTÁ ATIVO */
+    body.kids-active {
+      --top-bar: #7c3aed;
+      --top-bar-dark: #5b21b6;
+    }
+
+    /* TELA DE PRIMEIRO ACESSO */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--top-bar), var(--top-bar-dark));
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .onboarding-overlay.active {
+      display: flex;
+    }
+
+    .onboarding-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin: auto;
+    }
+
+    .onboarding-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .onboarding-logo .logo-circle {
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
+    }
+
+    .onboarding-photo-pick {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* MODAL PIN MODO KIDS */
+    .kids-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 110;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .kids-modal-overlay.active {
+      display: flex;
+    }
+
+    .kids-modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 360px;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* FAIXA DE CONTROLE PARENTAL ATIVO */
+    .kids-banner-strip {
+      background: linear-gradient(90deg, #ede9fe, #f3e8ff);
+      border-bottom: 1px solid #ddd6fe;
+      color: #4c1d95;
+      padding: 6px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .kids-banner-strip.active {
+      display: flex;
+    }
+
+    .btn-kids-unlock {
+      background: var(--kids-purple);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .kids-toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .kids-toggle-item span {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .kids-toggle-item small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--text-sub);
+    }
+
+    .kids-toggle-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--kids-purple);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* PLAYER / PALCO DE LIVE NO APP */
+    .live-stage-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0b141a;
+      color: #ffffff;
+      z-index: 95;
+      display: none;
+      flex-direction: column;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .live-stage-overlay.active {
+      display: flex;
+    }
+
+    .live-stage-header {
+      background: rgba(17, 27, 33, 0.95);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .live-badge-pulse {
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      animation: pulseRec 1.2s infinite;
+      flex-shrink: 0;
+    }
+
+    .live-video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 44vh;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .live-video-box video,
+    .live-video-box img,
+    .live-video-box iframe {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+    }
+
+    .live-status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.68);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 3;
+    }
+
+    .live-controls-bar {
+      background: #111b21;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .btn-live-ctrl {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-live-end {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .live-chat-box {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #0f1a20;
+    }
+
+    .live-chat-item {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .live-chat-item strong {
+      color: var(--accent-green);
+      margin-right: 5px;
+    }
+
+    .live-chat-form {
+      background: #111b21;
+      padding: 8px 10px;
+      display: flex;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .live-chat-form input {
+      flex: 1;
+      min-width: 0;
+      background: #202c33;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    /* SELETOR DE MODO DE LIVE */
+    .live-mode-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .live-mode-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .live-mode-btn.active {
+      background: #ffffff;
+      color: var(--top-bar);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .check-divulgar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-divulgar-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--top-bar);
+      cursor: pointer;
+    }
+
+    .badge-live-app {
+      display: inline-block;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+
+    .badge-live-ext {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+
+    .feed-live-card {
+      background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     /* CABEÇALHO */
     .top-header {
       background: linear-gradient(135deg, var(--top-bar), var(--top-bar-dark));
       color: #fff;
-      padding: 12px 14px 0;
-      position: sticky;
-      top: 0;
+      padding: 10px 14px 0;
+      flex-shrink: 0;
       z-index: 30;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
     }
@@ -62,7 +457,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .logo-area {
@@ -82,15 +477,16 @@
       justify-content: center;
       font-weight: 900;
       font-size: 1.05rem;
+      flex-shrink: 0;
     }
 
     .logo-title {
-      font-size: 1.18rem;
+      font-size: 1.16rem;
       font-weight: 800;
     }
 
     .logo-sub {
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       opacity: 0.85;
       display: block;
     }
@@ -99,40 +495,62 @@
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.35);
       color: #fff;
-      padding: 5px 10px;
+      padding: 4px 10px 4px 5px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
+      cursor: pointer;
+      max-width: 62%;
     }
 
-    .online-dot {
-      width: 8px;
-      height: 8px;
+    .adm-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-avatar-top {
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      background: #4ade80;
+      background: var(--accent-green);
+      color: #052e16;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mini-avatar-top img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     /* ABAS */
     .tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 2px;
+      display: flex;
+      gap: 1px;
     }
 
     .tab-btn {
+      flex: 1;
       background: transparent;
       border: none;
       color: rgba(255, 255, 255, 0.78);
-      padding: 10px 2px;
-      font-size: 0.74rem;
+      padding: 9px 1px;
+      font-size: 0.69rem;
       font-weight: 700;
       text-transform: uppercase;
       border-bottom: 3px solid transparent;
       cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
     }
 
     .tab-btn.active {
@@ -149,6 +567,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
       z-index: 20;
     }
 
@@ -188,7 +607,7 @@
     }
 
     .sponsor-tag {
-      font-size: 0.63rem;
+      font-size: 0.62rem;
       font-weight: 700;
       color: var(--accent-blue);
       text-transform: uppercase;
@@ -237,9 +656,10 @@
       cursor: pointer;
     }
 
-    /* VIEWS */
+    /* ÁREA PRINCIPAL ROLÁVEL */
     .views-wrapper {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
@@ -253,6 +673,11 @@
 
     .view-section.active {
       display: flex;
+    }
+
+    #view-chat.active {
+      height: 100%;
+      overflow: hidden;
     }
 
     /* FEED SOCIAL */
@@ -328,8 +753,8 @@
     }
 
     .user-avatar {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--top-bar), var(--accent-green));
       color: #fff;
@@ -338,10 +763,33 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .user-avatar img, .contact-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .contact-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--top-bar);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
     }
 
     .composer-input {
       flex: 1;
+      min-width: 0;
       background: #f0f2f5;
       border: none;
       border-radius: 20px;
@@ -350,12 +798,56 @@
       outline: none;
     }
 
+    .composer-preview-wrap {
+      position: relative;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .composer-preview-wrap.active {
+      display: block;
+    }
+
+    .composer-preview-wrap img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .btn-clear-preview {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(17, 27, 33, 0.78);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .composer-actions {
       display: flex;
       justify-content: space-between;
       align-items: center;
       border-top: 1px solid #f1f5f9;
       padding-top: 8px;
+      gap: 8px;
+    }
+
+    .btn-photo-feed {
+      background: #f0f2f5;
+      color: var(--text-main);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .btn-post {
@@ -372,8 +864,16 @@
     .post-header {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 9px;
       margin-bottom: 8px;
+    }
+
+    .post-author-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
     }
 
     .post-author-name {
@@ -381,13 +881,22 @@
       font-weight: 700;
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 4px;
     }
 
     .verified-badge {
       background: var(--accent-blue);
       color: #fff;
-      font-size: 0.64rem;
+      font-size: 0.62rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .vip-badge {
+      background: var(--gold);
+      color: #fff;
+      font-size: 0.62rem;
       padding: 1px 6px;
       border-radius: 999px;
     }
@@ -402,6 +911,15 @@
       line-height: 1.42;
       margin-bottom: 8px;
       word-break: break-word;
+    }
+
+    .post-img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: block;
     }
 
     .post-footer {
@@ -428,7 +946,56 @@
       background: #e7f3ff;
     }
 
-    /* CONVERSAS (CONTATOS + CHAT MULTIMÍDIA) */
+    /* PERFIL */
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .profile-photo-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--top-bar), var(--accent-green));
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 3px solid var(--accent-green);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .profile-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-bio-preview {
+      font-size: 0.84rem;
+      color: var(--text-sub);
+      margin-top: 4px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .lock-notice {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+    }
+
+    /* CONVERSAS */
     .chat-header-strip {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
@@ -437,6 +1004,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .chat-target-info {
@@ -458,6 +1026,9 @@
     .chat-target-sub {
       font-size: 0.72rem;
       color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn-switch-room {
@@ -474,16 +1045,17 @@
 
     .chat-wrapper {
       flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       background-color: var(--chat-bg);
       background-image: radial-gradient(#d4cdc3 1px, transparent 1px);
       background-size: 18px 18px;
-      min-height: calc(100vh - 190px);
     }
 
     .chat-messages {
       flex: 1;
+      min-height: 0;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -511,11 +1083,27 @@
       border-top-left-radius: 2px;
     }
 
+    .msg-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
     .msg-sender {
       font-size: 0.73rem;
       font-weight: 700;
       color: var(--top-bar);
-      margin-bottom: 3px;
+    }
+
+    .msg-del-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.72rem;
+      cursor: pointer;
+      padding: 0 2px;
     }
 
     .msg-content {
@@ -555,7 +1143,6 @@
       margin-top: 3px;
     }
 
-    /* BARRA DE ENVIO (TEXTO, FOTO, VÍDEO, VOZ) */
     .recording-bar {
       background: #fee2e2;
       color: #b91c1c;
@@ -565,6 +1152,7 @@
       display: none;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .recording-bar.active {
@@ -577,8 +1165,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      position: sticky;
-      bottom: 0;
+      flex-shrink: 0;
       border-top: 1px solid #d1d7db;
     }
 
@@ -606,7 +1193,7 @@
 
     @keyframes pulseRec {
       0% { transform: scale(1); }
-      50% { transform: scale(1.08); }
+      50% { transform: scale(1.06); }
       100% { transform: scale(1); }
     }
 
@@ -670,18 +1257,42 @@
       gap: 8px;
     }
 
-    .ui-input, .ui-select {
+    .ui-input, .ui-select, .ui-textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       font-size: 0.9rem;
       background: #f8fafc;
+      color: var(--text-main);
       outline: none;
+    }
+
+    .ui-input[readonly] {
+      background: #e2e8f0;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .ui-textarea {
+      min-height: 76px;
+      resize: vertical;
+      font-family: inherit;
     }
 
     .btn-green {
       background: var(--top-bar);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-purple {
+      background: var(--kids-purple);
       color: #fff;
       border: none;
       border-radius: 10px;
@@ -698,6 +1309,17 @@
       border-radius: 10px;
       padding: 10px 14px;
       font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-gray {
+      background: #e2e8f0;
+      color: var(--text-main);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -727,6 +1349,11 @@
       padding-bottom: 0;
     }
 
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
     .item-info strong {
       display: block;
       font-size: 0.9rem;
@@ -737,6 +1364,7 @@
       font-size: 0.77rem;
       color: var(--text-sub);
       margin-top: 2px;
+      word-break: break-word;
     }
 
     .empty-box {
@@ -757,9 +1385,11 @@
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 600;
-      z-index: 99;
+      z-index: 120;
       display: none;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      max-width: 90%;
+      text-align: center;
     }
 
     .toast-msg.show {
@@ -769,19 +1399,107 @@
 </head>
 <body>
 
+  <!-- TELA DE PRIMEIRO ACESSO -->
+  <div id="onboarding-overlay" class="onboarding-overlay">
+    <div class="onboarding-card">
+      <div class="onboarding-logo">
+        <div class="logo-circle">Z</div>
+        <div>
+          <strong style="font-size:1.15rem;color:var(--top-bar);display:block;">Bem-vindo ao ZapNick</strong>
+          <span style="font-size:0.76rem;color:var(--text-sub);">Configure seu perfil uma única vez para começar</span>
+        </div>
+      </div>
+
+      <div class="lock-notice">
+        ⚠️ Escolha com atenção: após confirmar, seu <strong>Nome</strong> e seu <strong>@Nickname</strong> ficam bloqueados e não podem ser trocados (apenas foto e bio).
+      </div>
+
+      <div class="onboarding-photo-pick" onclick="document.getElementById('input-foto-perfil').click()">
+        <div class="user-avatar" id="onb-foto-preview" style="width:48px;height:48px;">📷</div>
+        <div>
+          <strong style="font-size:0.86rem;display:block;">Escolher foto de perfil (opcional)</strong>
+          <span style="font-size:0.74rem;color:var(--text-sub);">Toque aqui para abrir a galeria ou câmera</span>
+        </div>
+      </div>
+
+      <form class="form-col" onsubmit="concluirPrimeiroAcesso(event)">
+        <input type="text" id="onb-nome" class="ui-input" placeholder="Seu nome completo ou apelido" required />
+        <input type="text" id="onb-nick" class="ui-input" placeholder="Seu @nickname (ex: @joao)" required />
+        <textarea id="onb-bio" class="ui-textarea" maxlength="180" placeholder="Escreva sua bio (opcional)..."></textarea>
+        <input type="password" id="onb-senha-adm" class="ui-input" placeholder="Senha ADM (apenas para @lulu)" />
+        <button type="submit" class="btn-green" style="padding:12px;">✅ Confirmar e Entrar no ZapNick</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE PIN PARA CONTROLE PARENTAL / SAIR DO MODO KIDS -->
+  <div id="kids-pin-modal" class="kids-modal-overlay">
+    <div class="kids-modal-card">
+      <strong id="kids-modal-titulo" style="font-size:1rem;color:var(--kids-purple);">🔐 Acesso dos Pais</strong>
+      <p id="kids-modal-sub" class="ui-sub" style="margin-bottom:2px;">
+        Digite o PIN de 4 dígitos dos pais para desbloquear as configurações ou sair do Modo Kids.
+      </p>
+      <form class="form-col" onsubmit="confirmarPinKidsModal(event)">
+        <input
+          type="password"
+          id="input-modal-pin-kids"
+          class="ui-input"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="Digite o PIN dos pais"
+          required
+        />
+        <div class="form-row">
+          <button type="button" class="btn-gray" style="flex:1;" onclick="fecharModalPinKids()">Cancelar</button>
+          <button type="submit" class="btn-purple" style="flex:1;">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PALCO / PLAYER DE LIVE RODANDO NO PRÓPRIO ZAPNICK -->
+  <div id="live-stage-overlay" class="live-stage-overlay">
+    <div class="live-stage-header">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span class="live-badge-pulse">🔴 AO VIVO</span>
+        <div style="min-width:0;">
+          <strong id="stage-live-titulo" style="font-size:0.9rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Transmissão Ao Vivo</strong>
+          <span id="stage-live-sub" style="font-size:0.71rem;color:#94a3b8;display:block;">@usuario • 👁️ 1 assistindo</span>
+        </div>
+      </div>
+      <button type="button" class="btn-live-end" id="btn-stage-fechar" onclick="sairOuEncerrarLive()">Sair</button>
+    </div>
+
+    <div class="live-video-box" id="live-video-container">
+      <div class="live-status-pill" id="stage-conexao-status">Conectando transmissão...</div>
+      <video id="live-video-el" autoplay playsinline></video>
+      <img id="live-fallback-img" alt="Transmissão ao vivo" style="display:none;" />
+      <iframe id="live-embed-iframe" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="display:none;"></iframe>
+    </div>
+
+    <div class="live-controls-bar" id="live-controls-bar"></div>
+
+    <div id="live-chat-mensagens" class="live-chat-box"></div>
+
+    <form id="form-live-chat" class="live-chat-form" onsubmit="enviarComentarioLive(event)">
+      <input type="text" id="input-live-chat" placeholder="Comentar na live..." autocomplete="off" />
+      <button type="submit" class="btn-green" style="border-radius:20px;padding:8px 14px;">Enviar</button>
+    </form>
+  </div>
+
   <!-- CABEÇALHO -->
   <header class="top-header">
     <div class="top-row">
       <div class="logo-area">
-        <div class="logo-circle">Z</div>
+        <div class="logo-circle" id="header-logo-circle">Z</div>
         <div>
-          <span class="logo-title">ZapNick</span>
+          <span class="logo-title" id="header-logo-title">ZapNick</span>
           <span class="logo-sub" id="status-rede">Conectando...</span>
         </div>
       </div>
-      <div class="adm-pill">
-        <span class="online-dot"></span>
-        <span>👑 Luana Belusso (@lulu)</span>
+      <div class="adm-pill" onclick="aoClicarHeaderPerfil()" title="Perfil e Modo Kids">
+        <div class="mini-avatar-top" id="header-mini-avatar">Z</div>
+        <span id="header-user-label">Carregando...</span>
       </div>
     </div>
 
@@ -789,14 +1507,22 @@
       <button type="button" class="tab-btn active" data-view="feed" onclick="abrirAba('feed')">Feed</button>
       <button type="button" class="tab-btn" data-view="contatos" onclick="abrirAba('contatos')">Contatos</button>
       <button type="button" class="tab-btn" data-view="chat" onclick="abrirAba('chat')">Conversa</button>
+      <button type="button" class="tab-btn" data-view="perfil" onclick="abrirAba('perfil')">Perfil</button>
       <button type="button" class="tab-btn" data-view="grupos" onclick="abrirAba('grupos')">Grupos</button>
-      <button type="button" class="tab-btn" data-view="adm" onclick="abrirAba('adm')">👑 ADM</button>
+      <button type="button" id="tab-kids-btn" class="tab-btn" data-view="kids" onclick="abrirAba('kids')">🧸 Kids</button>
+      <button type="button" id="tab-adm-btn" class="tab-btn" data-view="adm" onclick="abrirAba('adm')" style="display:none;">👑 ADM</button>
     </nav>
   </header>
 
+  <!-- FAIXA AVISO MODO KIDS ATIVO -->
+  <div id="kids-banner-strip" class="kids-banner-strip">
+    <span>🧸 Modo Kids Ativo • Funções controladas pelos pais</span>
+    <button type="button" class="btn-kids-unlock" onclick="solicitarDesbloqueioPais()">🔐 Pais</button>
+  </div>
+
   <!-- BANNER DE ANÚNCIOS -->
-  <div class="sponsor-strip">
-    <a id="banner-link" href="#adm" class="sponsor-main">
+  <div id="sponsor-strip" class="sponsor-strip">
+    <a id="banner-link" href="#feed" class="sponsor-main">
       <div class="sponsor-icon" id="banner-icon">⭐</div>
       <div class="sponsor-info">
         <div class="sponsor-tag" id="banner-tag">Patrocinado</div>
@@ -805,7 +1531,7 @@
       </div>
     </a>
     <div class="sponsor-actions">
-      <a id="banner-btn" href="#adm" class="btn-visit">Ver</a>
+      <a id="banner-btn" href="#feed" class="btn-visit">Ver</a>
       <button type="button" class="btn-next-ad" onclick="sortearProximoAnuncio()" title="Próximo">↻</button>
     </div>
   </div>
@@ -817,31 +1543,46 @@
     <section id="view-feed" class="view-section active">
       <div class="feed-container">
         <div class="stories-row">
-          <div class="story-card" onclick="abrirAba('contatos')">
+          <div class="story-card" data-kids-story="perfil" onclick="abrirAba('perfil')">
+            <div class="story-ring"><div class="story-avatar">🖼️</div></div>
+            <span class="story-name">Foto & Bio</span>
+          </div>
+          <div class="story-card" data-kids-story="contatos" onclick="abrirAba('contatos')">
             <div class="story-ring"><div class="story-avatar">➕</div></div>
             <span class="story-name">Add @Nick</span>
           </div>
-          <div class="story-card" onclick="abrirConversaGeral()">
+          <div class="story-card" data-kids-story="chat" onclick="abrirConversaGeral()">
             <div class="story-ring"><div class="story-avatar">💬</div></div>
             <span class="story-name">Chat Geral</span>
           </div>
-          <div class="story-card" onclick="abrirAba('grupos')">
-            <div class="story-ring"><div class="story-avatar">👥</div></div>
-            <span class="story-name">Grupos</span>
+          <div class="story-card" data-kids-story="lives" onclick="abrirAba('grupos')">
+            <div class="story-ring"><div class="story-avatar">📡</div></div>
+            <span class="story-name">Lives</span>
           </div>
-          <div class="story-card" onclick="abrirAba('adm')">
-            <div class="story-ring"><div class="story-avatar">👑</div></div>
-            <span class="story-name">Painel ADM</span>
+          <div class="story-card" onclick="abrirAba('kids')">
+            <div class="story-ring"><div class="story-avatar">🧸</div></div>
+            <span class="story-name">Modo Kids</span>
           </div>
         </div>
 
-        <div class="composer-card">
+        <div id="feed-composer-card" class="composer-card">
           <div class="composer-top">
-            <div class="user-avatar">LB</div>
-            <input type="text" id="input-post-feed" class="composer-input" placeholder="No que você está pensando, Luana?" />
+            <div class="user-avatar" data-role="meu-avatar" onclick="abrirAba('perfil')">Z</div>
+            <input type="text" id="input-post-feed" class="composer-input" placeholder="No que você está pensando?" />
           </div>
+
+          <div id="preview-foto-feed-box" class="composer-preview-wrap">
+            <img id="preview-foto-feed-img" src="" alt="Prévia" />
+            <button type="button" class="btn-clear-preview" onclick="limparFotoFeed()">✕ Remover foto</button>
+          </div>
+
+          <input type="file" id="input-foto-feed" accept="image/*" style="display:none" onchange="selecionarFotoFeed(event)" />
+
           <div class="composer-actions">
-            <span style="font-size:0.75rem;color:var(--text-sub);">📢 Público • @lulu</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" id="btn-foto-feed" class="btn-photo-feed" onclick="document.getElementById('input-foto-feed').click()">📷 Foto</button>
+              <span id="composer-autor-tag" style="font-size:0.74rem;color:var(--text-sub);">📢 Público</span>
+            </div>
             <button type="button" class="btn-post" onclick="publicarNoFeed()">Publicar</button>
           </div>
         </div>
@@ -850,27 +1591,29 @@
       </div>
     </section>
 
-    <!-- 2. CONTATOS (ADICIONAR POR @NICKNAME) -->
+    <!-- 2. CONTATOS -->
     <section id="view-contatos" class="view-section">
       <div class="panel-container">
-        <div class="ui-card">
+        <div id="card-add-contato" class="ui-card">
           <h3>🔎 Adicionar Pessoa pelo @Nickname</h3>
           <p class="ui-sub">
-            Digite o <strong>@nickname</strong> da pessoa para adicionar aos seus contatos e iniciar uma conversa privada com texto, foto, vídeo e áudio.
+            Digite o <strong>@nickname</strong> da pessoa para adicionar aos seus contatos, carregar automaticamente a foto e bio dela e iniciar uma conversa.
           </p>
           <form class="form-col" onsubmit="adicionarContatoPorNick(event)">
-            <input type="text" id="novo-contato-nick" class="ui-input" placeholder="Ex: @joao ou maria123" required />
+            <input type="text" id="novo-contato-nick" class="ui-input" placeholder="Ex: @lulu ou @joao" required />
             <input type="text" id="novo-contato-apelido" class="ui-input" placeholder="Nome de exibição (opcional)" />
+            <input type="text" id="novo-contato-bio" class="ui-input" placeholder="Bio do contato (opcional)" />
             <button type="submit" class="btn-green">➕ Adicionar e Abrir Conversa</button>
           </form>
         </div>
 
         <div class="ui-card">
           <h3>💬 Suas Conversas e Contatos</h3>
-          <div class="item-row">
+          <div id="row-chat-geral-contatos" class="item-row">
+            <div class="contact-avatar">🌐</div>
             <div class="item-info">
-              <strong>🌐 Chat Geral da Comunidade</strong>
-              <span>Todos os usuários conectados</span>
+              <strong>Chat Geral da Comunidade</strong>
+              <span>Todos os usuários conectados • Texto, voz, foto e vídeo</span>
             </div>
             <button type="button" class="btn-blue" style="padding:6px 12px;font-size:0.78rem;" onclick="abrirConversaGeral()">Abrir</button>
           </div>
@@ -879,46 +1622,150 @@
       </div>
     </section>
 
-    <!-- 3. CONVERSA (TEXTO, VOZ, FOTO E VÍDEO) -->
+    <!-- 3. CONVERSA -->
     <section id="view-chat" class="view-section">
       <div class="chat-header-strip">
         <div class="chat-target-info">
-          <div class="user-avatar" id="chat-avatar-atual" style="width:34px;height:34px;font-size:0.85rem;">🌐</div>
-          <div>
+          <div class="contact-avatar" id="chat-avatar-atual" style="width:36px;height:36px;font-size:0.85rem;">🌐</div>
+          <div style="min-width:0;">
             <div class="chat-target-title" id="chat-titulo-atual">Chat Geral</div>
             <div class="chat-target-sub" id="chat-sub-atual">Envie texto, áudio, foto ou vídeo</div>
           </div>
         </div>
-        <button type="button" class="btn-switch-room" onclick="abrirAba('contatos')">👥 Contatos</button>
+        <button type="button" id="btn-chat-contatos" class="btn-switch-room" onclick="abrirAba('contatos')">👥 Contatos</button>
       </div>
 
       <div class="chat-wrapper">
         <div id="chat-lista" class="chat-messages"></div>
 
-        <!-- Barra de gravação de voz -->
         <div id="recording-bar" class="recording-bar">
           <span>🔴 Gravando áudio... <strong id="rec-timer">00:00</strong></span>
           <button type="button" class="btn-red" onclick="pararEEnviarAudio()">Enviar Áudio</button>
         </div>
 
-        <!-- Inputs ocultos para foto e vídeo -->
         <input type="file" id="input-foto" accept="image/*" style="display:none" onchange="enviarFotoSelecionada(event)" />
         <input type="file" id="input-video" accept="video/*" style="display:none" onchange="enviarVideoSelecionado(event)" />
 
-        <form class="chat-input-bar" onsubmit="enviarTextoChat(event)">
-          <button type="button" class="media-btn" onclick="document.getElementById('input-foto').click()" title="Enviar Foto">📷</button>
-          <button type="button" class="media-btn" onclick="document.getElementById('input-video').click()" title="Enviar Vídeo">🎥</button>
+        <form id="chat-input-bar" class="chat-input-bar" onsubmit="enviarTextoChat(event)">
+          <button type="button" id="btn-chat-foto" class="media-btn" onclick="document.getElementById('input-foto').click()" title="Enviar Foto">📷</button>
+          <button type="button" id="btn-chat-video" class="media-btn" onclick="document.getElementById('input-video').click()" title="Enviar Vídeo">🎥</button>
           <input type="text" id="input-chat-msg" placeholder="Mensagem..." autocomplete="off" />
           <button type="button" id="btn-mic" class="media-btn" onclick="alternarGravacaoVoz()" title="Mensagem de Voz">🎤</button>
-          <button type="submit" class="btn-send-round" title="Enviar Texto">➤</button>
+          <button type="submit" id="btn-chat-send" class="btn-send-round" title="Enviar Texto">➤</button>
         </form>
       </div>
     </section>
 
-    <!-- 4. GRUPOS & LIVES -->
-    <section id="view-grupos" class="view-section">
+    <!-- 4. PERFIL -->
+    <section id="view-perfil" class="view-section">
       <div class="panel-container">
         <div class="ui-card">
+          <h3>🖼️ Perfil, Foto e Bio</h3>
+          <p class="ui-sub">
+            Você pode alterar sua <strong>foto de perfil</strong> e sua <strong>bio</strong> a qualquer momento. Seu nome e @nickname são permanentes.
+          </p>
+
+          <div class="profile-hero">
+            <div class="profile-photo-box" id="perfil-foto-preview" onclick="document.getElementById('input-foto-perfil').click()">
+              Z
+            </div>
+            <div style="flex:1;min-width:0;">
+              <strong id="perfil-nome-display" style="font-size:1rem;display:block;">Usuário</strong>
+              <span id="perfil-cargo-display" style="font-size:0.75rem;color:var(--gold);font-weight:700;">👤 Membro do ZapNick</span>
+              <p class="profile-bio-preview" id="perfil-bio-texto">Adicione sua bio abaixo...</p>
+            </div>
+          </div>
+
+          <input type="file" id="input-foto-perfil" accept="image/*" style="display:none" onchange="alterarFotoPerfil(event)" />
+
+          <div class="form-row" style="margin-bottom:10px;">
+            <button type="button" class="btn-blue" style="flex:1;" onclick="document.getElementById('input-foto-perfil').click()">
+              📷 Escolher Foto de Perfil
+            </button>
+            <button type="button" class="btn-gray" onclick="removerFotoPerfil()">Remover Foto</button>
+          </div>
+
+          <form class="form-col" onsubmit="salvarDadosPerfil(event)">
+            <div class="lock-notice">
+              🔒 Nome e @nickname bloqueados permanentemente. Apenas foto de perfil e bio podem ser editados.
+            </div>
+
+            <label for="input-nome-usuario" style="font-size:0.8rem;font-weight:700;color:var(--text-main);">Nome (Fixo)</label>
+            <input type="text" id="input-nome-usuario" class="ui-input" readonly required />
+
+            <label for="input-nick-usuario" style="font-size:0.8rem;font-weight:700;color:var(--text-main);">@Nickname (Fixo)</label>
+            <input type="text" id="input-nick-usuario" class="ui-input" readonly required />
+
+            <label for="input-bio-usuario" style="font-size:0.8rem;font-weight:700;color:var(--text-main);">Sua Bio (Editável)</label>
+            <textarea
+              id="input-bio-usuario"
+              class="ui-textarea"
+              maxlength="180"
+              placeholder="Escreva uma bio curta sobre você..."
+            ></textarea>
+
+            <button type="submit" class="btn-green">💾 Salvar Bio</button>
+          </form>
+        </div>
+
+        <div class="ui-card">
+          <h3>⭐ Ativar Código VIP</h3>
+          <p class="ui-sub">Possui um código promocional criado pela administração? Ative aqui para ganhar o selo VIP.</p>
+          <form class="form-row" onsubmit="resgatarCupomVip(event)">
+            <input type="text" id="input-resgatar-cupom" class="ui-input" placeholder="Ex: VITAL30" required />
+            <button type="submit" class="btn-blue" style="white-space:nowrap;">Ativar VIP</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. GRUPOS & DIVULGAR LIVES -->
+    <section id="view-grupos" class="view-section">
+      <div class="panel-container">
+        <div id="card-lives-section" class="ui-card">
+          <h3>📡 Divulgar Live (No Próprio ZapNick ou Terceiros)</h3>
+          <p class="ui-sub">
+            Escolha se deseja <strong>divulgar e iniciar uma live no próprio ZapNick</strong> ou <strong>divulgar o link de uma live de terceiros</strong>.
+          </p>
+
+          <div id="live-creator-box">
+            <div class="live-mode-tabs">
+              <button type="button" id="btn-modo-live-app" class="live-mode-btn active" onclick="selecionarModoLive('app')">
+                🎥 Live no Próprio ZapNick
+              </button>
+              <button type="button" id="btn-modo-live-ext" class="live-mode-btn" onclick="selecionarModoLive('terceiros')">
+                🔗 Live de Terceiros
+              </button>
+            </div>
+
+            <!-- OPÇÃO 1: DIVULGAR LIVE NO PRÓPRIO ZAPNICK -->
+            <form id="form-live-app" class="form-col" onsubmit="iniciarEDivulgarLiveZapNick(event)">
+              <input type="text" id="live-app-titulo" class="ui-input" placeholder="Título da sua live no ZapNick" required />
+              <input type="text" id="live-app-desc" class="ui-input" placeholder="Descrição ou tema da live (opcional)" />
+              <label class="check-divulgar-row">
+                <input type="checkbox" id="chk-divulgar-app-feed" checked />
+                <span>📢 Divulgar automaticamente no Feed do ZapNick para todos entrarem</span>
+              </label>
+              <button type="submit" class="btn-green" style="background:#dc2626;">🔴 Iniciar e Divulgar Live no ZapNick</button>
+            </form>
+
+            <!-- OPÇÃO 2: DIVULGAR LIVE DE TERCEIROS -->
+            <form id="form-live-ext" class="form-col" style="display:none;" onsubmit="divulgarLiveTerceiros(event)">
+              <input type="text" id="live-titulo" class="ui-input" placeholder="Título da live de terceiros" required />
+              <input type="url" id="live-url" class="ui-input" placeholder="Link da live (YouTube, Instagram, TikTok, Twitch...)" required />
+              <input type="text" id="live-ext-desc" class="ui-input" placeholder="Descrição ou plataforma (opcional)" />
+              <label class="check-divulgar-row">
+                <input type="checkbox" id="chk-divulgar-ext-feed" checked />
+                <span>📢 Divulgar também no Feed do ZapNick</span>
+              </label>
+              <button type="submit" class="btn-blue">🔗 Divulgar Live de Terceiros</button>
+            </form>
+          </div>
+
+          <div id="lives-lista" style="margin-top:12px;"></div>
+        </div>
+
+        <div id="card-criar-grupo" class="ui-card">
           <h3>👥 Criar Novo Grupo</h3>
           <form class="form-col" onsubmit="criarNovoGrupo(event)">
             <input type="text" id="grupo-nome" class="ui-input" placeholder="Nome do grupo" required />
@@ -926,38 +1773,188 @@
             <button type="submit" class="btn-green">Criar Grupo</button>
           </form>
         </div>
-        <div class="ui-card">
+
+        <div id="card-grupos-ativos" class="ui-card">
           <h3>Grupos Ativos</h3>
           <div id="grupos-lista"></div>
-        </div>
-
-        <div class="ui-card">
-          <h3>📡 Divulgar Live</h3>
-          <form class="form-col" onsubmit="criarNovaLive(event)">
-            <input type="text" id="live-titulo" class="ui-input" placeholder="Título da live" required />
-            <input type="url" id="live-url" class="ui-input" placeholder="Link da transmissão (https://...)" required />
-            <button type="submit" class="btn-blue">Publicar Live</button>
-          </form>
-          <div id="lives-lista" style="margin-top:10px;"></div>
         </div>
       </div>
     </section>
 
-    <!-- 5. PAINEL ADM -->
+    <!-- 6. MODO KIDS (CONTROLE PARENTAL) -->
+    <section id="view-kids" class="view-section">
+      <div class="panel-container">
+        <!-- TELA BLOQUEADA PARA A CRIANÇA -->
+        <div id="kids-locked-view" class="ui-card" style="border-left: 4px solid var(--kids-purple); display:none;">
+          <h3>🧸 Modo Kids Ativado</h3>
+          <p class="ui-sub">
+            Este aplicativo está configurado com controle parental. Somente as funções liberadas pelos pais ficam visíveis para a criança.
+          </p>
+          <div id="kids-resumo-permissoes" style="background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:10px;font-size:0.8rem;color:#4c1d95;margin-bottom:10px;line-height:1.45;"></div>
+          <button type="button" class="btn-purple" style="width:100%;" onclick="solicitarDesbloqueioPais()">
+            🔐 Área dos Pais (Digitar PIN para Configurar ou Sair)
+          </button>
+        </div>
+
+        <!-- PAINEL DE CONFIGURAÇÃO DOS PAIS -->
+        <div id="kids-parent-panel" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="ui-card" style="border-left: 4px solid var(--kids-purple);">
+            <h3>🧸 Controle Parental — Modo Kids</h3>
+            <p class="ui-sub" style="margin-bottom:0;">
+              Defina um <strong>PIN dos pais</strong> e escolha exatamente o que a criança pode ver e fazer no ZapNick.
+            </p>
+          </div>
+
+          <div class="ui-card">
+            <h3>🔐 1. PIN dos Pais & Ativação</h3>
+            <div class="form-col">
+              <label for="kids-pin-input" style="font-size:0.8rem;font-weight:700;">PIN de Segurança dos Pais (4 a 6 números)</label>
+              <input
+                type="password"
+                id="kids-pin-input"
+                class="ui-input"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="Ex: 1234"
+              />
+              <label class="kids-toggle-item" style="background:#f5f3ff;border-color:#c4b5fd;">
+                <div>
+                  <span>Ativar Modo Kids neste aparelho</span>
+                  <small>Bloqueia alterações sem o PIN dos pais</small>
+                </div>
+                <input type="checkbox" id="kids-enabled-chk" />
+              </label>
+            </div>
+          </div>
+
+          <div class="ui-card">
+            <h3>✅ 2. Escolha o que a criança pode fazer</h3>
+            <p class="ui-sub">Marque apenas as funções permitidas para a criança:</p>
+            <div class="form-col">
+              <label class="kids-toggle-item">
+                <div>
+                  <span>📰 Ver o Feed</span>
+                  <small>Visualizar postagens da comunidade</small>
+                </div>
+                <input type="checkbox" id="perm-verFeed" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>✍️ Publicar e Curtir no Feed</span>
+                  <small>Criar postagens, enviar fotos no feed e curtir</small>
+                </div>
+                <input type="checkbox" id="perm-publicarFeed" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>🌐 Chat Geral da Comunidade</span>
+                  <small>Participar da conversa pública com todos</small>
+                </div>
+                <input type="checkbox" id="perm-chatGeral" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>💬 Conversas com Contatos Aprovados</span>
+                  <small>Conversar com os contatos já salvos na lista</small>
+                </div>
+                <input type="checkbox" id="perm-chatContatos" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>➕ Adicionar Novos Contatos (@nick)</span>
+                  <small>Permite buscar e adicionar novas pessoas</small>
+                </div>
+                <input type="checkbox" id="perm-addContatos" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>🎤 Enviar Mensagens de Voz</span>
+                  <small>Habilita o botão de microfone nas conversas</small>
+                </div>
+                <input type="checkbox" id="perm-enviarAudio" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>📷🎥 Enviar Fotos e Vídeos</span>
+                  <small>Habilita câmera e galeria nas conversas</small>
+                </div>
+                <input type="checkbox" id="perm-enviarMidia" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>👥 Entrar e Criar Grupos</span>
+                  <small>Acessar a aba de grupos da comunidade</small>
+                </div>
+                <input type="checkbox" id="perm-grupos" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>📺 Assistir Lives</span>
+                  <small>Assistir transmissões no ZapNick e links externos</small>
+                </div>
+                <input type="checkbox" id="perm-assistirLives" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>🔴 Fazer / Divulgar Lives</span>
+                  <small>Abrir câmera ao vivo ou divulgar links de live</small>
+                </div>
+                <input type="checkbox" id="perm-fazerLives" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>🖼️ Editar Foto e Bio do Perfil</span>
+                  <small>Permite trocar a própria foto e bio</small>
+                </div>
+                <input type="checkbox" id="perm-editarPerfil" />
+              </label>
+
+              <label class="kids-toggle-item">
+                <div>
+                  <span>📢 Exibir Banner de Anúncios</span>
+                  <small>Desmarque para deixar o app sem anúncios para a criança</small>
+                </div>
+                <input type="checkbox" id="perm-verAnuncios" />
+              </label>
+            </div>
+
+            <div class="form-row" style="margin-top:12px;">
+              <button type="button" class="btn-purple" style="flex:1;" onclick="salvarConfiguracoesKids()">
+                💾 Salvar e Aplicar Controle Parental
+              </button>
+              <button type="button" id="btn-bloquear-painel-pais" class="btn-gray" style="display:none;" onclick="bloquearPainelPaisNovamente()">
+                🔒 Bloquear Tela
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PAINEL ADM -->
     <section id="view-adm" class="view-section">
       <div class="panel-container">
         <div class="ui-card" style="border-left: 4px solid var(--gold);">
           <h3>👑 Painel Administrativo Mestre</h3>
           <p class="ui-sub" style="margin-bottom:0;">
-            Logada automaticamente como <strong>Luana Belusso</strong> (<code>@lulu</code>) • Senha ADM ativa.
+            ADM Mestre: <strong>Luana Belusso</strong> (<code>@lulu</code>) • Senha: <code>21211920a</code>.
           </p>
         </div>
 
-        <!-- ANÚNCIOS DE PARCEIROS -->
         <div class="ui-card">
           <h3>📢 Anúncios de Parceiros (Manual)</h3>
           <p class="ui-sub">
-            Adicione parceiros abaixo. Eles rodam automaticamente em ordem aleatória junto com os anúncios automáticos.
+            Adicione parceiros abaixo. Eles rodam automaticamente em ordem aleatória para todos os usuários junto com os anúncios automáticos.
           </p>
           <form class="form-col" onsubmit="salvarParceiroManual(event)">
             <input type="text" id="parc-nome" class="ui-input" placeholder="Nome do parceiro (ex: Belusso Store)" required />
@@ -969,7 +1966,6 @@
           <div id="parceiros-lista" style="margin-top:10px;"></div>
         </div>
 
-        <!-- CUPONS VIP -->
         <div class="ui-card">
           <h3>🎟️ Códigos Promocionais VIP</h3>
           <form class="form-col" onsubmit="criarCupomVip(event)">
@@ -1003,12 +1999,13 @@
 
   <script>
     // ============================================================
-    // 1. ADM E FIREBASE
+    // 1. CONFIGURAÇÃO ADM E FIREBASE
     // ============================================================
-    const ADM_ATUAL = {
+    const ADM_PADRAO = {
       nome: "Luana Belusso",
       apelido: "lulu",
       senha: "21211920a",
+      bio: "Administradora do ZapNick • @lulu",
       admin: true
     };
 
@@ -1025,30 +2022,335 @@
 
     let db = null;
     let salaAtualId = "geral";
-    let salaAtualNome = "Chat Geral";
     let listenerChatRef = null;
+    const perfisCache = {};
+
+    let identidadeTravada = localStorage.getItem("zapnick_nome_travado") === "true";
+    let usuarioAtivo = {
+      nome: localStorage.getItem("zapnick_nome") || "",
+      apelido: (localStorage.getItem("zapnick_apelido") || "").replace(/^@/, "").toLowerCase(),
+      senha: localStorage.getItem("zapnick_senha") || "",
+      bio: localStorage.getItem("zapnick_bio") || "",
+      admin: localStorage.getItem("zapnick_admin") === "true",
+      vip: localStorage.getItem("zapnick_vip") === "true"
+    };
+
+    let fotoPerfilAtual = localStorage.getItem("zapnick_foto_perfil") || "";
+
+    // ============================================================
+    // 1.1 ESTADO DO MODO KIDS (CONTROLE PARENTAL)
+    // ============================================================
+    const KIDS_PERMS_PADRAO = {
+      verFeed: true,
+      publicarFeed: false,
+      chatGeral: false,
+      chatContatos: true,
+      addContatos: false,
+      enviarAudio: true,
+      enviarMidia: false,
+      grupos: false,
+      assistirLives: true,
+      fazerLives: false,
+      editarPerfil: false,
+      verAnuncios: false
+    };
+
+    let kidsConfig = (() => {
+      try {
+        const salvo = JSON.parse(localStorage.getItem("zapnick_kids_config") || "null");
+        if (salvo && typeof salvo === "object") {
+          return {
+            ativo: Boolean(salvo.ativo),
+            pin: String(salvo.pin || ""),
+            permissoes: { ...KIDS_PERMS_PADRAO, ...(salvo.permissoes || {}) }
+          };
+        }
+      } catch (e) {}
+      return {
+        ativo: false,
+        pin: "",
+        permissoes: { ...KIDS_PERMS_PADRAO }
+      };
+    })();
+
+    let painelPaisDesbloqueado = false;
+
+    function podeNoKids(permKey) {
+      if (!kidsConfig.ativo) return true;
+      return Boolean(kidsConfig.permissoes && kidsConfig.permissoes[permKey]);
+    }
+
+    function aplicarRegrasModoKids() {
+      const ativo = kidsConfig.ativo;
+      document.body.classList.toggle("kids-active", ativo);
+
+      const strip = document.getElementById("kids-banner-strip");
+      if (strip) strip.classList.toggle("active", ativo);
+
+      const logoTitle = document.getElementById("header-logo-title");
+      if (logoTitle) logoTitle.textContent = ativo ? "ZapNick Kids" : "ZapNick";
+
+      // Abas visíveis conforme permissões
+      const permiteContatos = !ativo || podeNoKids("chatContatos") || podeNoKids("addContatos");
+      const permiteChat = !ativo || podeNoKids("chatGeral") || podeNoKids("chatContatos") || podeNoKids("grupos");
+      const permiteGruposOuLives = !ativo || podeNoKids("grupos") || podeNoKids("assistirLives") || podeNoKids("fazerLives");
+
+      const tabFeed = document.querySelector('.tab-btn[data-view="feed"]');
+      const tabContatos = document.querySelector('.tab-btn[data-view="contatos"]');
+      const tabChat = document.querySelector('.tab-btn[data-view="chat"]');
+      const tabPerfil = document.querySelector('.tab-btn[data-view="perfil"]');
+      const tabGrupos = document.querySelector('.tab-btn[data-view="grupos"]');
+      const tabAdm = document.getElementById("tab-adm-btn");
+
+      if (tabFeed) tabFeed.style.display = (!ativo || podeNoKids("verFeed")) ? "block" : "none";
+      if (tabContatos) tabContatos.style.display = permiteContatos ? "block" : "none";
+      if (tabChat) tabChat.style.display = permiteChat ? "block" : "none";
+      if (tabPerfil) tabPerfil.style.display = (!ativo || podeNoKids("editarPerfil")) ? "block" : "none";
+      if (tabGrupos) tabGrupos.style.display = permiteGruposOuLives ? "block" : "none";
+      if (tabAdm) tabAdm.style.display = (!ativo && usuarioAtivo.admin) ? "block" : "none";
+
+      // Anúncios
+      const sponsorStrip = document.getElementById("sponsor-strip");
+      if (sponsorStrip) {
+        sponsorStrip.style.display = (!ativo || podeNoKids("verAnuncios")) ? "flex" : "none";
+      }
+
+      // Stories rápidos no Feed
+      const sPerfil = document.querySelector('[data-kids-story="perfil"]');
+      const sContatos = document.querySelector('[data-kids-story="contatos"]');
+      const sChat = document.querySelector('[data-kids-story="chat"]');
+      const sLives = document.querySelector('[data-kids-story="lives"]');
+      if (sPerfil) sPerfil.style.display = (!ativo || podeNoKids("editarPerfil")) ? "flex" : "none";
+      if (sContatos) sContatos.style.display = (!ativo || podeNoKids("addContatos")) ? "flex" : "none";
+      if (sChat) sChat.style.display = (!ativo || podeNoKids("chatGeral")) ? "flex" : "none";
+      if (sLives) sLives.style.display = (!ativo || podeNoKids("assistirLives") || podeNoKids("fazerLives")) ? "flex" : "none";
+
+      // Feed composer
+      const feedComposer = document.getElementById("feed-composer-card");
+      if (feedComposer) {
+        feedComposer.style.display = (!ativo || podeNoKids("publicarFeed")) ? "block" : "none";
+      }
+
+      // Contatos
+      const cardAddContato = document.getElementById("card-add-contato");
+      if (cardAddContato) {
+        cardAddContato.style.display = (!ativo || podeNoKids("addContatos")) ? "block" : "none";
+      }
+      const rowChatGeral = document.getElementById("row-chat-geral-contatos");
+      if (rowChatGeral) {
+        rowChatGeral.style.display = (!ativo || podeNoKids("chatGeral")) ? "flex" : "none";
+      }
+
+      // Chat botões
+      const btnChatFoto = document.getElementById("btn-chat-foto");
+      const btnChatVideo = document.getElementById("btn-chat-video");
+      const btnMic = document.getElementById("btn-mic");
+      const btnChatContatos = document.getElementById("btn-chat-contatos");
+      if (btnChatFoto) btnChatFoto.style.display = (!ativo || podeNoKids("enviarMidia")) ? "flex" : "none";
+      if (btnChatVideo) btnChatVideo.style.display = (!ativo || podeNoKids("enviarMidia")) ? "flex" : "none";
+      if (btnMic) btnMic.style.display = (!ativo || podeNoKids("enviarAudio")) ? "flex" : "none";
+      if (btnChatContatos) btnChatContatos.style.display = permiteContatos ? "inline-block" : "none";
+
+      // Grupos e Lives
+      const cardLives = document.getElementById("card-lives-section");
+      const liveCreatorBox = document.getElementById("live-creator-box");
+      const cardCriarGrupo = document.getElementById("card-criar-grupo");
+      const cardGruposAtivos = document.getElementById("card-grupos-ativos");
+
+      if (cardLives) {
+        cardLives.style.display = (!ativo || podeNoKids("assistirLives") || podeNoKids("fazerLives")) ? "block" : "none";
+      }
+      if (liveCreatorBox) {
+        liveCreatorBox.style.display = (!ativo || podeNoKids("fazerLives")) ? "block" : "none";
+      }
+      if (cardCriarGrupo) {
+        cardCriarGrupo.style.display = (!ativo || podeNoKids("grupos")) ? "block" : "none";
+      }
+      if (cardGruposAtivos) {
+        cardGruposAtivos.style.display = (!ativo || podeNoKids("grupos")) ? "block" : "none";
+      }
+
+      // Se a sala de chat atual não for mais permitida no Modo Kids, redireciona
+      if (ativo) {
+        if (salaAtualId === "geral" && !podeNoKids("chatGeral")) {
+          if (podeNoKids("chatContatos") && contatosLocais.length > 0) {
+            const primeiro = contatosLocais[0];
+            salaAtualId = gerarIdSalaPrivada(usuarioAtivo.apelido, primeiro.nick);
+            document.getElementById("chat-avatar-atual").textContent = iniciaisNome(primeiro.nome || primeiro.nick);
+            document.getElementById("chat-titulo-atual").textContent = `${primeiro.nome} (@${primeiro.nick})`;
+            document.getElementById("chat-sub-atual").textContent = "Contato aprovado pelos pais";
+            conectarSalaChat();
+          } else {
+            document.getElementById("chat-lista").innerHTML = `<div class="empty-box" style="background:#fff;border-radius:10px;margin:auto;">🧸 Chat geral bloqueado pelos pais. Peça aos pais para liberar um contato aprovado.</div>`;
+          }
+        }
+      }
+
+      // Atualiza UI da aba Kids
+      renderizarPainelKidsUI();
+
+      // Garante que a aba aberta atual seja permitida
+      const abaAtualEl = document.querySelector(".view-section.active");
+      const abaAtualId = abaAtualEl ? abaAtualEl.id.replace("view-", "") : "feed";
+      if (!verificarAcessoAbaKids(abaAtualId, true)) {
+        const ordem = ["feed", "contatos", "chat", "grupos", "perfil", "kids"];
+        const primeiraPermitida = ordem.find((ab) => verificarAcessoAbaKids(ab, true)) || "kids";
+        abrirAba(primeiraPermitida);
+      }
+    }
+
+    function verificarAcessoAbaKids(nomeAba, silencioso) {
+      if (!kidsConfig.ativo) return true;
+      let permitido = true;
+      if (nomeAba === "feed") permitido = podeNoKids("verFeed");
+      else if (nomeAba === "contatos") permitido = podeNoKids("chatContatos") || podeNoKids("addContatos");
+      else if (nomeAba === "chat") permitido = podeNoKids("chatGeral") || podeNoKids("chatContatos") || podeNoKids("grupos");
+      else if (nomeAba === "perfil") permitido = podeNoKids("editarPerfil");
+      else if (nomeAba === "grupos") permitido = podeNoKids("grupos") || podeNoKids("assistirLives") || podeNoKids("fazerLives");
+      else if (nomeAba === "adm") permitido = false;
+      else if (nomeAba === "kids") permitido = true;
+
+      if (!permitido && !silencioso) {
+        avisar("🧸 Função bloqueada pelo controle parental dos pais.");
+      }
+      return permitido;
+    }
+
+    function renderizarPainelKidsUI() {
+      const pinInput = document.getElementById("kids-pin-input");
+      const enabledChk = document.getElementById("kids-enabled-chk");
+      if (pinInput && document.activeElement !== pinInput) pinInput.value = kidsConfig.pin || "";
+      if (enabledChk) enabledChk.checked = kidsConfig.ativo;
+
+      Object.keys(KIDS_PERMS_PADRAO).forEach((k) => {
+        const el = document.getElementById("perm-" + k);
+        if (el) el.checked = Boolean(kidsConfig.permissoes[k]);
+      });
+
+      const lockedView = document.getElementById("kids-locked-view");
+      const parentPanel = document.getElementById("kids-parent-panel");
+      const btnBloquear = document.getElementById("btn-bloquear-painel-pais");
+
+      if (kidsConfig.ativo && !painelPaisDesbloqueado) {
+        if (lockedView) lockedView.style.display = "block";
+        if (parentPanel) parentPanel.style.display = "none";
+
+        const labels = {
+          verFeed: "Ver Feed",
+          publicarFeed: "Publicar/Curtir no Feed",
+          chatGeral: "Chat Geral",
+          chatContatos: "Conversar com Contatos",
+          addContatos: "Adicionar Contatos",
+          enviarAudio: "Mensagens de Voz",
+          enviarMidia: "Enviar Fotos e Vídeos",
+          grupos: "Grupos",
+          assistirLives: "Assistir Lives",
+          fazerLives: "Fazer/Divulgar Lives",
+          editarPerfil: "Editar Foto/Bio",
+          verAnuncios: "Ver Anúncios"
+        };
+        const liberadas = Object.entries(labels)
+          .filter(([k]) => kidsConfig.permissoes[k])
+          .map(([, label]) => "✅ " + label);
+
+        const resumoEl = document.getElementById("kids-resumo-permissoes");
+        if (resumoEl) {
+          resumoEl.innerHTML = liberadas.length
+            ? `<strong>Funções liberadas pelos pais:</strong><br>${liberadas.join(" • ")}`
+            : `<strong>Nenhuma função externa liberada no momento.</strong>`;
+        }
+      } else {
+        if (lockedView) lockedView.style.display = "none";
+        if (parentPanel) parentPanel.style.display = "flex";
+        if (btnBloquear) btnBloquear.style.display = kidsConfig.ativo ? "inline-block" : "none";
+      }
+    }
+
+    function solicitarDesbloqueioPais() {
+      document.getElementById("input-modal-pin-kids").value = "";
+      document.getElementById("kids-pin-modal").classList.add("active");
+      setTimeout(() => document.getElementById("input-modal-pin-kids").focus(), 80);
+    }
+
+    function fecharModalPinKids() {
+      document.getElementById("kids-pin-modal").classList.remove("active");
+    }
+
+    function confirmarPinKidsModal(e) {
+      e.preventDefault();
+      const digitado = document.getElementById("input-modal-pin-kids").value.trim();
+      if (digitado !== kidsConfig.pin && !(usuarioAtivo.admin && digitado === ADM_PADRAO.senha)) {
+        return avisar("PIN incorreto!");
+      }
+      painelPaisDesbloqueado = true;
+      fecharModalPinKids();
+      abrirAba("kids");
+      renderizarPainelKidsUI();
+      avisar("Área dos pais desbloqueada!");
+    }
+
+    function bloquearPainelPaisNovamente() {
+      painelPaisDesbloqueado = false;
+      renderizarPainelKidsUI();
+      avisar("Tela dos pais bloqueada novamente.");
+    }
+
+    function salvarConfiguracoesKids() {
+      const pin = document.getElementById("kids-pin-input").value.trim();
+      const ativo = document.getElementById("kids-enabled-chk").checked;
+
+      if (ativo && (!pin || pin.length < 4)) {
+        return avisar("Crie um PIN numérico de pelo menos 4 dígitos antes de ativar o Modo Kids.");
+      }
+
+      const novasPerms = {};
+      Object.keys(KIDS_PERMS_PADRAO).forEach((k) => {
+        const el = document.getElementById("perm-" + k);
+        novasPerms[k] = el ? el.checked : KIDS_PERMS_PADRAO[k];
+      });
+
+      kidsConfig = {
+        ativo,
+        pin,
+        permissoes: novasPerms
+      };
+
+      localStorage.setItem("zapnick_kids_config", JSON.stringify(kidsConfig));
+      if (db && usuarioAtivo.apelido) {
+        db.ref("usuarios/" + usuarioAtivo.apelido + "/modoKids").set({
+          ativo: kidsConfig.ativo,
+          permissoes: kidsConfig.permissoes,
+          atualizadoEm: Date.now()
+        }).catch(() => {});
+      }
+
+      painelPaisDesbloqueado = false;
+      aplicarRegrasModoKids();
+      renderizarFeed(postsLocais);
+      renderizarContatos();
+      renderizarLives();
+      avisar(ativo ? "🧸 Modo Kids ativado e bloqueado com PIN dos pais!" : "Modo Kids desativado.");
+    }
+
+    function aoClicarHeaderPerfil() {
+      if (kidsConfig.ativo && !podeNoKids("editarPerfil")) {
+        abrirAba("kids");
+        return;
+      }
+      abrirAba("perfil");
+    }
 
     function iniciarConexao() {
-      localStorage.setItem("zapnick_nome", ADM_ATUAL.nome);
-      localStorage.setItem("zapnick_apelido", ADM_ATUAL.apelido);
-      localStorage.setItem("zapnick_senha", ADM_ATUAL.senha);
-      localStorage.setItem("zapnick_admin", "true");
-
       try {
         if (typeof firebase !== "undefined") {
           if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           db = firebase.database();
           document.getElementById("status-rede").textContent = "Online • Sincronizado";
-
-          db.ref("config_admin/codigo_adm").set(ADM_ATUAL.senha).catch(() => {});
-          db.ref("usuarios/" + ADM_ATUAL.apelido).update({
-            nome: ADM_ATUAL.nome,
-            apelido: ADM_ATUAL.apelido,
-            senha: ADM_ATUAL.senha,
-            admin: true,
-            vip: true,
-            ultimoAcesso: Date.now()
-          }).catch(() => {});
+          db.ref("config_admin/codigo_adm").set(ADM_PADRAO.senha).catch(() => {});
+          if (identidadeTravada && usuarioAtivo.apelido) {
+            sincronizarUsuarioNoFirebase();
+          }
+          iniciarListenersGlobais();
         } else {
           document.getElementById("status-rede").textContent = "Online • Modo Local";
         }
@@ -1057,7 +2359,121 @@
       }
     }
 
+    function sincronizarUsuarioNoFirebase() {
+      if (!db || !usuarioAtivo.apelido) return;
+      const dados = {
+        nome: usuarioAtivo.nome,
+        apelido: usuarioAtivo.apelido,
+        bio: usuarioAtivo.bio,
+        admin: usuarioAtivo.admin,
+        vip: usuarioAtivo.vip || usuarioAtivo.admin,
+        ultimoAcesso: Date.now()
+      };
+      if (usuarioAtivo.admin) {
+        dados.senha = ADM_PADRAO.senha;
+      }
+      if (fotoPerfilAtual) {
+        dados.fotoPerfil = fotoPerfilAtual;
+      }
+      perfisCache[usuarioAtivo.apelido] = { ...dados, fotoPerfil: fotoPerfilAtual };
+      db.ref("usuarios/" + usuarioAtivo.apelido).update(dados).catch(() => {});
+    }
+
+    async function carregarPerfilUsuario(nick) {
+      const limpo = (nick || "").replace(/^@/, "").toLowerCase();
+      if (!limpo) return null;
+      if (limpo === usuarioAtivo.apelido) {
+        return { ...usuarioAtivo, fotoPerfil: fotoPerfilAtual };
+      }
+      if (perfisCache[limpo]) return perfisCache[limpo];
+      if (!db) return null;
+      try {
+        const snap = await db.ref("usuarios/" + limpo).once("value");
+        if (snap.exists()) {
+          perfisCache[limpo] = snap.val();
+          return perfisCache[limpo];
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function concluirPrimeiroAcesso(e) {
+      e.preventDefault();
+      if (identidadeTravada) return;
+
+      let nome = document.getElementById("onb-nome").value.trim();
+      const rawNick = document.getElementById("onb-nick").value.trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9._]/g, "");
+      const bio = document.getElementById("onb-bio").value.trim();
+      const senhaAdm = document.getElementById("onb-senha-adm").value.trim();
+
+      if (!nome || !rawNick) {
+        return avisar("Preencha seu nome e um @nickname válido.");
+      }
+
+      const ehLulu = rawNick === ADM_PADRAO.apelido;
+      if (ehLulu && senhaAdm !== ADM_PADRAO.senha) {
+        return avisar("O @lulu é reservado à ADM. Digite a senha ADM ou escolha outro @nickname.");
+      }
+
+      if (db) {
+        try {
+          const snap = await db.ref("usuarios/" + rawNick).once("value");
+          if (snap.exists()) {
+            if (ehLulu) {
+              const existente = snap.val();
+              if (!fotoPerfilAtual && existente.fotoPerfil) {
+                fotoPerfilAtual = existente.fotoPerfil;
+                try { localStorage.setItem("zapnick_foto_perfil", fotoPerfilAtual); } catch (err) {}
+              }
+              if (!bio && existente.bio) {
+                document.getElementById("onb-bio").value = existente.bio;
+              }
+            } else {
+              return avisar(`O @${rawNick} já está em uso! Escolha outro @nickname.`);
+            }
+          }
+        } catch (err) {}
+      }
+
+      if (ehLulu) {
+        nome = ADM_PADRAO.nome;
+      }
+
+      const bioFinal = document.getElementById("onb-bio").value.trim() || (ehLulu ? ADM_PADRAO.bio : "");
+
+      usuarioAtivo = {
+        nome,
+        apelido: rawNick,
+        senha: ehLulu ? ADM_PADRAO.senha : "",
+        bio: bioFinal,
+        admin: ehLulu,
+        vip: ehLulu
+      };
+
+      identidadeTravada = true;
+      localStorage.setItem("zapnick_nome_travado", "true");
+      localStorage.setItem("zapnick_nome", usuarioAtivo.nome);
+      localStorage.setItem("zapnick_apelido", usuarioAtivo.apelido);
+      localStorage.setItem("zapnick_senha", usuarioAtivo.senha);
+      localStorage.setItem("zapnick_bio", usuarioAtivo.bio);
+      localStorage.setItem("zapnick_admin", usuarioAtivo.admin ? "true" : "false");
+      localStorage.setItem("zapnick_vip", usuarioAtivo.vip ? "true" : "false");
+
+      sincronizarUsuarioNoFirebase();
+      document.getElementById("onboarding-overlay").classList.remove("active");
+      renderizarPerfilUI();
+      aplicarRegrasModoKids();
+      renderizarFeed(postsLocais);
+      avisar(`Bem-vindo(a), ${usuarioAtivo.nome} (@${usuarioAtivo.apelido})!`);
+    }
+
     function abrirAba(nome) {
+      if (nome === "adm" && !usuarioAtivo.admin) {
+        return avisar("Acesso exclusivo da ADM Luana Belusso.");
+      }
+      if (!verificarAcessoAbaKids(nome, false)) {
+        return;
+      }
       document.querySelectorAll(".view-section").forEach((el) => el.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach((el) => el.classList.remove("active"));
       const sec = document.getElementById("view-" + nome);
@@ -1071,7 +2487,7 @@
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => t.classList.remove("show"), 2800);
+      window._tTimer = setTimeout(() => t.classList.remove("show"), 3000);
     }
 
     function esc(str) {
@@ -1079,11 +2495,192 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function iniciaisNome(nome) {
+      const partes = (nome || "Z").trim().split(/\s+/);
+      if (partes.length >= 2) {
+        return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+      }
+      return (nome || "Z").slice(0, 2).toUpperCase();
     }
 
     // ============================================================
-    // 2. CONTATOS POR @NICKNAME
+    // 2. FOTO DE PERFIL, BIO E VIP
+    // ============================================================
+    function renderizarPerfilUI() {
+      const iniciais = iniciaisNome(usuarioAtivo.nome || usuarioAtivo.apelido);
+      const imgTag = fotoPerfilAtual ? `<img src="${fotoPerfilAtual}" alt="Foto de perfil" />` : "";
+
+      const onbPreview = document.getElementById("onb-foto-preview");
+      if (onbPreview) onbPreview.innerHTML = imgTag || "📷";
+
+      const tabAdmBtn = document.getElementById("tab-adm-btn");
+      if (tabAdmBtn) {
+        tabAdmBtn.style.display = (usuarioAtivo.admin && !kidsConfig.ativo) ? "block" : "none";
+      }
+
+      const headerMini = document.getElementById("header-mini-avatar");
+      if (headerMini) headerMini.innerHTML = imgTag || iniciais;
+
+      const headerLabel = document.getElementById("header-user-label");
+      if (headerLabel) {
+        const selo = kidsConfig.ativo ? "🧸 " : usuarioAtivo.admin ? "👑 " : usuarioAtivo.vip ? "⭐ " : "";
+        headerLabel.textContent = usuarioAtivo.apelido
+          ? `${selo}${usuarioAtivo.nome} (@${usuarioAtivo.apelido})`
+          : "ZapNick";
+      }
+
+      const composerTag = document.getElementById("composer-autor-tag");
+      if (composerTag) {
+        composerTag.textContent = usuarioAtivo.apelido ? `📢 @${usuarioAtivo.apelido}` : "📢 Público";
+      }
+
+      document.querySelectorAll('[data-role="meu-avatar"]').forEach((el) => {
+        el.innerHTML = imgTag || iniciais;
+      });
+
+      const perfilBox = document.getElementById("perfil-foto-preview");
+      if (perfilBox) perfilBox.innerHTML = imgTag || iniciais;
+
+      const nomeDisplay = document.getElementById("perfil-nome-display");
+      if (nomeDisplay) nomeDisplay.textContent = `${usuarioAtivo.nome} (@${usuarioAtivo.apelido})`;
+
+      const cargoDisplay = document.getElementById("perfil-cargo-display");
+      if (cargoDisplay) {
+        if (kidsConfig.ativo) {
+          cargoDisplay.textContent = "🧸 Conta com Controle Parental";
+        } else if (usuarioAtivo.admin) {
+          cargoDisplay.textContent = "👑 Administradora Mestre";
+        } else if (usuarioAtivo.vip) {
+          cargoDisplay.textContent = "⭐ Membro VIP Oficial";
+        } else {
+          cargoDisplay.textContent = "👤 Membro do ZapNick";
+        }
+      }
+
+      const bioPreview = document.getElementById("perfil-bio-texto");
+      if (bioPreview) bioPreview.textContent = usuarioAtivo.bio || "Adicione sua bio abaixo...";
+
+      const nomeInput = document.getElementById("input-nome-usuario");
+      if (nomeInput) {
+        nomeInput.value = usuarioAtivo.nome;
+        nomeInput.readOnly = true;
+      }
+
+      const nickInput = document.getElementById("input-nick-usuario");
+      if (nickInput) {
+        nickInput.value = usuarioAtivo.apelido ? "@" + usuarioAtivo.apelido : "";
+        nickInput.readOnly = true;
+      }
+
+      const bioInput = document.getElementById("input-bio-usuario");
+      if (bioInput && document.activeElement !== bioInput) {
+        bioInput.value = usuarioAtivo.bio || "";
+      }
+    }
+
+    function alterarFotoPerfil(e) {
+      if (identidadeTravada && !podeNoKids("editarPerfil")) {
+        e.target.value = "";
+        return avisar("🧸 Edição de perfil bloqueada pelos pais.");
+      }
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const tamanho = 240;
+          canvas.width = tamanho;
+          canvas.height = tamanho;
+          const ctx = canvas.getContext("2d");
+
+          const menorLado = Math.min(img.width, img.height);
+          const sx = (img.width - menorLado) / 2;
+          const sy = (img.height - menorLado) / 2;
+          ctx.drawImage(img, sx, sy, menorLado, menorLado, 0, 0, tamanho, tamanho);
+
+          fotoPerfilAtual = canvas.toDataURL("image/jpeg", 0.75);
+          try {
+            localStorage.setItem("zapnick_foto_perfil", fotoPerfilAtual);
+          } catch (err) {}
+
+          if (identidadeTravada) {
+            sincronizarUsuarioNoFirebase();
+          }
+          renderizarPerfilUI();
+          renderizarFeed(postsLocais);
+          avisar("Foto de perfil atualizada!");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function removerFotoPerfil() {
+      if (!podeNoKids("editarPerfil")) {
+        return avisar("🧸 Edição de perfil bloqueada pelos pais.");
+      }
+      fotoPerfilAtual = "";
+      localStorage.removeItem("zapnick_foto_perfil");
+      if (db && usuarioAtivo.apelido) {
+        db.ref("usuarios/" + usuarioAtivo.apelido + "/fotoPerfil").remove().catch(() => {});
+      }
+      renderizarPerfilUI();
+      renderizarFeed(postsLocais);
+      avisar("Foto de perfil removida.");
+    }
+
+    function salvarDadosPerfil(e) {
+      e.preventDefault();
+      if (!podeNoKids("editarPerfil")) {
+        return avisar("🧸 Edição de perfil bloqueada pelos pais.");
+      }
+      const novaBio = document.getElementById("input-bio-usuario").value.trim();
+      usuarioAtivo.bio = novaBio;
+      localStorage.setItem("zapnick_bio", usuarioAtivo.bio);
+
+      sincronizarUsuarioNoFirebase();
+      renderizarPerfilUI();
+      avisar("Bio atualizada!");
+    }
+
+    async function resgatarCupomVip(e) {
+      e.preventDefault();
+      if (kidsConfig.ativo) {
+        return avisar("🧸 Ativação de códigos desativada no Modo Kids.");
+      }
+      const cod = document.getElementById("input-resgatar-cupom").value.trim().toUpperCase();
+      if (!cod) return;
+
+      let valido = cuponsLocais.some((c) => c.codigo === cod);
+      if (!valido && db) {
+        try {
+          const snap = await db.ref("codigos_ativacao/" + cod).once("value");
+          if (snap.exists()) valido = true;
+        } catch (err) {}
+      }
+
+      if (!valido) {
+        return avisar("Código inválido ou expirado.");
+      }
+
+      usuarioAtivo.vip = true;
+      localStorage.setItem("zapnick_vip", "true");
+      sincronizarUsuarioNoFirebase();
+      renderizarPerfilUI();
+      document.getElementById("input-resgatar-cupom").value = "";
+      avisar("Parabéns! Selo VIP ativado no seu perfil!");
+    }
+
+    // ============================================================
+    // 3. CONTATOS POR @NICKNAME
     // ============================================================
     let contatosLocais = JSON.parse(localStorage.getItem("zapnick_contatos") || "[]");
 
@@ -1095,82 +2692,141 @@
     function renderizarContatos() {
       const box = document.getElementById("lista-contatos-salvos");
       if (!contatosLocais.length) {
-        box.innerHTML = `<div class="empty-box">Nenhum contato adicionado ainda. Digite um @nickname acima!</div>`;
+        box.innerHTML = `<div class="empty-box">Nenhum contato adicionado ainda.</div>`;
         return;
       }
       box.innerHTML = "";
+      const podeConversar = podeNoKids("chatContatos");
+      const podeRemover = !kidsConfig.ativo || podeNoKids("addContatos");
+
       contatosLocais.forEach((c, idx) => {
+        const perfilVivo = perfisCache[c.nick] || {};
+        const nomeMostrar = perfilVivo.nome || c.nome || "@" + c.nick;
+        const bioMostrar = perfilVivo.bio !== undefined ? perfilVivo.bio : (c.bio || "");
+        const fotoMostrar = perfilVivo.fotoPerfil || c.foto || "";
+
+        const avatarHtml = fotoMostrar
+          ? `<img src="${fotoMostrar}" alt="Avatar" />`
+          : esc(iniciaisNome(nomeMostrar));
+
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
+          <div class="contact-avatar">${avatarHtml}</div>
           <div class="item-info">
-            <strong>👤 ${esc(c.nome || "@" + c.nick)}</strong>
-            <span>@${esc(c.nick)} • ${c.existeNoBanco ? "Usuário cadastrado" : "Convite direto"}</span>
+            <strong>${perfilVivo.admin ? "👑 " : "👤 "}${esc(nomeMostrar)}</strong>
+            <span>@${esc(c.nick)}${bioMostrar ? " • " + esc(bioMostrar) : ""}</span>
           </div>
           <div style="display:flex;gap:6px;">
-            <button type="button" class="btn-green" style="padding:6px 11px;font-size:0.78rem;" onclick="abrirConversaPrivada('${esc(c.nick)}', '${esc(c.nome || "@" + c.nick)}')">Conversar</button>
-            <button type="button" class="btn-red" onclick="removerContato(${idx})">✕</button>
+            ${podeConversar ? `<button type="button" class="btn-green" style="padding:6px 11px;font-size:0.78rem;" onclick="abrirConversaPorIndice(${idx})">Conversar</button>` : ""}
+            ${podeRemover ? `<button type="button" class="btn-red" onclick="removerContato(${idx})">✕</button>` : ""}
           </div>
         `;
         box.appendChild(row);
       });
     }
 
+    async function atualizarPerfisContatosSalvos() {
+      if (!db || !contatosLocais.length) return;
+      let mudou = false;
+      for (const c of contatosLocais) {
+        const dados = await carregarPerfilUsuario(c.nick);
+        if (dados) {
+          if (dados.nome && dados.nome !== c.nome) { c.nome = dados.nome; mudou = true; }
+          if (dados.bio !== undefined && dados.bio !== c.bio) { c.bio = dados.bio; mudou = true; }
+          if (dados.fotoPerfil && dados.fotoPerfil !== c.foto) { c.foto = dados.fotoPerfil; mudou = true; }
+        }
+      }
+      if (mudou) {
+        try { localStorage.setItem("zapnick_contatos", JSON.stringify(contatosLocais)); } catch (e) {}
+        renderizarContatos();
+      }
+    }
+
     async function adicionarContatoPorNick(e) {
       e.preventDefault();
-      const rawNick = document.getElementById("novo-contato-nick").value.trim().replace(/^@/, "").toLowerCase();
+      if (!podeNoKids("addContatos")) {
+        return avisar("🧸 Adicionar novos contatos foi bloqueado pelos pais.");
+      }
+      const rawNick = document.getElementById("novo-contato-nick").value.trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9._]/g, "");
       const nomeCustom = document.getElementById("novo-contato-apelido").value.trim();
+      const bioCustom = document.getElementById("novo-contato-bio").value.trim();
       if (!rawNick) return;
-      if (rawNick === ADM_ATUAL.apelido) {
+      if (rawNick === usuarioAtivo.apelido) {
         return avisar("Esse já é o seu próprio @nickname!");
       }
 
       let nomeFinal = nomeCustom || "@" + rawNick;
-      let existeNoBanco = false;
+      let bioFinal = bioCustom || "";
+      let fotoFinal = "";
 
-      if (db) {
-        try {
-          const snap = await db.ref("usuarios/" + rawNick).once("value");
-          if (snap.exists()) {
-            existeNoBanco = true;
-            const dadosUser = snap.val();
-            if (!nomeCustom && dadosUser.nome) {
-              nomeFinal = dadosUser.nome;
-            }
-          }
-        } catch (err) {}
+      const dadosUser = await carregarPerfilUsuario(rawNick);
+      if (dadosUser) {
+        if (!nomeCustom && dadosUser.nome) nomeFinal = dadosUser.nome;
+        if (!bioCustom && dadosUser.bio) bioFinal = dadosUser.bio;
+        if (dadosUser.fotoPerfil) fotoFinal = dadosUser.fotoPerfil;
       }
 
-      const jaExiste = contatosLocais.find((c) => c.nick === rawNick);
-      if (!jaExiste) {
-        contatosLocais.push({ nick: rawNick, nome: nomeFinal, existeNoBanco });
+      const idxExistente = contatosLocais.findIndex((c) => c.nick === rawNick);
+      if (idxExistente === -1) {
+        contatosLocais.push({ nick: rawNick, nome: nomeFinal, bio: bioFinal, foto: fotoFinal });
+      } else {
+        contatosLocais[idxExistente] = { nick: rawNick, nome: nomeFinal, bio: bioFinal, foto: fotoFinal };
+      }
+
+      try {
         localStorage.setItem("zapnick_contatos", JSON.stringify(contatosLocais));
-        if (db) {
-          db.ref(`usuarios/${ADM_ATUAL.apelido}/contatos/${rawNick}`).set({
-            nick: rawNick,
-            nome: nomeFinal,
-            adicionadoEm: Date.now()
-          }).catch(() => {});
-        }
+      } catch (err) {}
+
+      if (db && usuarioAtivo.apelido) {
+        db.ref(`usuarios/${usuarioAtivo.apelido}/contatos/${rawNick}`).set({
+          nick: rawNick,
+          nome: nomeFinal,
+          bio: bioFinal,
+          adicionadoEm: Date.now()
+        }).catch(() => {});
       }
 
       document.getElementById("novo-contato-nick").value = "";
       document.getElementById("novo-contato-apelido").value = "";
+      document.getElementById("novo-contato-bio").value = "";
       renderizarContatos();
-      avisar(`Contato @${rawNick} adicionado!`);
-      abrirConversaPrivada(rawNick, nomeFinal);
+      avisar(`Contato @${rawNick} pronto!`);
+      if (podeNoKids("chatContatos")) {
+        abrirConversaPrivada(rawNick, nomeFinal, bioFinal, fotoFinal);
+      }
     }
 
     function removerContato(idx) {
+      if (kidsConfig.ativo && !podeNoKids("addContatos")) {
+        return avisar("🧸 Remoção de contatos bloqueada pelos pais.");
+      }
       contatosLocais.splice(idx, 1);
       localStorage.setItem("zapnick_contatos", JSON.stringify(contatosLocais));
       renderizarContatos();
       avisar("Contato removido.");
     }
 
+    function abrirConversaPorIndice(idx) {
+      if (!podeNoKids("chatContatos")) {
+        return avisar("🧸 Conversa com contatos bloqueada pelos pais.");
+      }
+      const c = contatosLocais[idx];
+      if (!c) return;
+      const perfilVivo = perfisCache[c.nick] || {};
+      abrirConversaPrivada(
+        c.nick,
+        perfilVivo.nome || c.nome || "@" + c.nick,
+        perfilVivo.bio !== undefined ? perfilVivo.bio : (c.bio || ""),
+        perfilVivo.fotoPerfil || c.foto || ""
+      );
+    }
+
     function abrirConversaGeral() {
+      if (!podeNoKids("chatGeral")) {
+        return avisar("🧸 Chat geral bloqueado pelos pais.");
+      }
       salaAtualId = "geral";
-      salaAtualNome = "Chat Geral";
       document.getElementById("chat-avatar-atual").textContent = "🌐";
       document.getElementById("chat-titulo-atual").textContent = "Chat Geral da Comunidade";
       document.getElementById("chat-sub-atual").textContent = "Texto, áudio, foto e vídeo para todos";
@@ -1178,18 +2834,21 @@
       conectarSalaChat();
     }
 
-    function abrirConversaPrivada(nick, nome) {
-      salaAtualId = gerarIdSalaPrivada(ADM_ATUAL.apelido, nick);
-      salaAtualNome = nome;
-      document.getElementById("chat-avatar-atual").textContent = (nome || nick)[0].toUpperCase();
+    function abrirConversaPrivada(nick, nome, bio, foto) {
+      if (!podeNoKids("chatContatos")) {
+        return avisar("🧸 Conversas privadas bloqueadas pelos pais.");
+      }
+      salaAtualId = gerarIdSalaPrivada(usuarioAtivo.apelido, nick);
+      const avEl = document.getElementById("chat-avatar-atual");
+      avEl.innerHTML = foto ? `<img src="${foto}" alt="Avatar" />` : esc(iniciaisNome(nome || nick));
       document.getElementById("chat-titulo-atual").textContent = `${nome} (@${nick})`;
-      document.getElementById("chat-sub-atual").textContent = "Conversa privada • Texto, voz, foto e vídeo";
+      document.getElementById("chat-sub-atual").textContent = bio || "Conversa privada • Texto, voz, foto e vídeo";
       abrirAba("chat");
       conectarSalaChat();
     }
 
     // ============================================================
-    // 3. MENSAGENS DE TEXTO, VOZ, FOTO E VÍDEO
+    // 4. MENSAGENS DE TEXTO, VOZ, FOTO E VÍDEO
     // ============================================================
     function obterStorageKeySala() {
       return "zapnick_msgs_" + salaAtualId;
@@ -1199,16 +2858,25 @@
       return salaAtualId === "geral" ? "mensagens" : `mensagens_privadas/${salaAtualId}`;
     }
 
+    function verificarPermissaoSalaAtual() {
+      if (!kidsConfig.ativo) return true;
+      if (salaAtualId === "geral") return podeNoKids("chatGeral");
+      if (salaAtualId.startsWith("grupo_")) return podeNoKids("grupos");
+      if (salaAtualId.startsWith("privado_")) return podeNoKids("chatContatos");
+      return false;
+    }
+
     function renderizarMensagensChat(lista) {
       const box = document.getElementById("chat-lista");
       if (!lista || !lista.length) {
-        box.innerHTML = `<div class="empty-box" style="background:rgba(255,255,255,0.8);border-radius:10px;margin:auto;">Nenhuma mensagem nesta conversa ainda. Envie texto, áudio, foto ou vídeo abaixo!</div>`;
+        box.innerHTML = `<div class="empty-box" style="background:rgba(255,255,255,0.85);border-radius:10px;margin:auto;">Nenhuma mensagem nesta conversa ainda.</div>`;
         return;
       }
 
       box.innerHTML = "";
       lista.forEach((m) => {
-        const souEu = m.apelido === ADM_ATUAL.apelido;
+        const souEu = m.apelido === usuarioAtivo.apelido;
+        const podeApagar = (souEu || usuarioAtivo.admin) && m._key && db && !kidsConfig.ativo;
         const div = document.createElement("div");
         div.className = "msg-bubble " + (souEu ? "me" : "other");
 
@@ -1226,7 +2894,10 @@
         }
 
         div.innerHTML = `
-          <div class="msg-sender">${m.apelido === "lulu" ? "👑 " : ""}${esc(m.nome || m.apelido)}</div>
+          <div class="msg-top-row">
+            <span class="msg-sender">${m.apelido === ADM_PADRAO.apelido ? "👑 " : ""}${esc(m.nome || m.apelido)}</span>
+            ${podeApagar ? `<button type="button" class="msg-del-btn" onclick="apagarMensagemChat('${esc(m._key)}')" title="Apagar">✕</button>` : ""}
+          </div>
           ${corpoHtml}
           <div class="msg-time">${esc(m.hora || "")}</div>
         `;
@@ -1235,7 +2906,17 @@
       box.scrollTop = box.scrollHeight;
     }
 
+    function apagarMensagemChat(key) {
+      if (!db || !key || kidsConfig.ativo) return;
+      db.ref(`${obterCaminhoFirebaseSala()}/${key}`).remove().catch(() => {});
+    }
+
     function conectarSalaChat() {
+      if (!verificarPermissaoSalaAtual()) {
+        document.getElementById("chat-lista").innerHTML = `<div class="empty-box" style="background:#fff;border-radius:10px;margin:auto;">🧸 Esta conversa está bloqueada pelo controle parental.</div>`;
+        return;
+      }
+
       const locais = JSON.parse(localStorage.getItem(obterStorageKeySala()) || "[]");
       renderizarMensagensChat(locais);
 
@@ -1244,11 +2925,15 @@
         listenerChatRef.off();
       }
 
-      listenerChatRef = db.ref(obterCaminhoFirebaseSala()).limitToLast(40);
+      listenerChatRef = db.ref(obterCaminhoFirebaseSala()).limitToLast(45);
       listenerChatRef.on("value", (snap) => {
         const val = snap.val();
-        if (!val) return;
-        const arr = Object.values(val).map((m) => ({
+        if (!val) {
+          renderizarMensagensChat([]);
+          return;
+        }
+        const arr = Object.entries(val).map(([key, m]) => ({
+          _key: key,
           nome: m.nome || m.apelido,
           apelido: m.apelido || "user",
           tipo: m.tipo || "texto",
@@ -1258,16 +2943,22 @@
             ? new Date(m.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
             : m.hora || ""
         }));
-        localStorage.setItem(obterStorageKeySala(), JSON.stringify(arr.slice(-30)));
+        const somenteLeves = arr.filter((item) => item.tipo === "texto").slice(-25);
+        try {
+          localStorage.setItem(obterStorageKeySala(), JSON.stringify(somenteLeves));
+        } catch (e) {}
         renderizarMensagensChat(arr);
       });
     }
 
     function salvarEEnviarMensagem(payload) {
+      if (!verificarPermissaoSalaAtual()) {
+        return avisar("🧸 Envio bloqueado pelo controle parental.");
+      }
       const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
       const msgCompleta = {
-        nome: ADM_ATUAL.nome,
-        apelido: ADM_ATUAL.apelido,
+        nome: usuarioAtivo.nome,
+        apelido: usuarioAtivo.apelido,
         tipo: payload.tipo || "texto",
         texto: payload.texto || "",
         midia: payload.midia || "",
@@ -1275,24 +2966,26 @@
         timestamp: Date.now()
       };
 
-      const atuais = JSON.parse(localStorage.getItem(obterStorageKeySala()) || "[]");
-      atuais.push(msgCompleta);
-      try {
-        localStorage.setItem(obterStorageKeySala(), JSON.stringify(atuais.slice(-25)));
-      } catch (e) {
-        localStorage.setItem(obterStorageKeySala(), JSON.stringify(atuais.slice(-5)));
+      if (!db) {
+        const atuais = JSON.parse(localStorage.getItem(obterStorageKeySala()) || "[]");
+        atuais.push(msgCompleta);
+        try {
+          localStorage.setItem(obterStorageKeySala(), JSON.stringify(atuais.slice(-20)));
+        } catch (e) {}
+        renderizarMensagensChat(atuais);
+        return;
       }
-      renderizarMensagensChat(atuais);
 
-      if (db) {
-        db.ref(obterCaminhoFirebaseSala()).push(msgCompleta).catch(() => {
-          avisar("Arquivo grande; salvo localmente no aparelho.");
-        });
-      }
+      db.ref(obterCaminhoFirebaseSala()).push(msgCompleta).catch(() => {
+        avisar("Falha ao enviar arquivo; tente um menor.");
+      });
     }
 
     function enviarTextoChat(e) {
       e.preventDefault();
+      if (!verificarPermissaoSalaAtual()) {
+        return avisar("🧸 Conversa bloqueada pelos pais.");
+      }
       const input = document.getElementById("input-chat-msg");
       const texto = input.value.trim();
       if (!texto) return;
@@ -1301,6 +2994,10 @@
     }
 
     function enviarFotoSelecionada(e) {
+      if (!podeNoKids("enviarMidia") || !verificarPermissaoSalaAtual()) {
+        e.target.value = "";
+        return avisar("🧸 Envio de fotos bloqueado pelos pais.");
+      }
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
@@ -1336,6 +3033,10 @@
     }
 
     function enviarVideoSelecionado(e) {
+      if (!podeNoKids("enviarMidia") || !verificarPermissaoSalaAtual()) {
+        e.target.value = "";
+        return avisar("🧸 Envio de vídeos bloqueado pelos pais.");
+      }
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
@@ -1360,6 +3061,9 @@
     let recSegundos = 0;
 
     async function alternarGravacaoVoz() {
+      if (!podeNoKids("enviarAudio") || !verificarPermissaoSalaAtual()) {
+        return avisar("🧸 Mensagens de voz bloqueadas pelos pais.");
+      }
       if (mediaRecorder && mediaRecorder.state === "recording") {
         pararEEnviarAudio();
         return;
@@ -1368,7 +3072,12 @@
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
+        const mimeTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+        const mimeSuportado = mimeTypes.find(
+          (t) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)
+        ) || "";
+
+        mediaRecorder = mimeSuportado ? new MediaRecorder(stream, { mimeType: mimeSuportado }) : new MediaRecorder(stream);
 
         mediaRecorder.ondataavailable = (ev) => {
           if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
@@ -1376,7 +3085,7 @@
 
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach((t) => t.stop());
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
           const reader = new FileReader();
           reader.onloadend = () => {
             salvarEEnviarMensagem({ tipo: "audio", midia: reader.result });
@@ -1414,46 +3123,162 @@
     }
 
     // ============================================================
-    // 4. FEED, GRUPOS, LIVES, ANÚNCIOS E ADM
+    // 5. FEED (INCLUINDO DIVULGAÇÃO DE LIVES) E GRUPOS
     // ============================================================
+    let fotoFeedPendente = "";
     let postsLocais = JSON.parse(localStorage.getItem("zapnick_posts") || "null") || [
       {
         id: "p1",
-        autor: "Luana Belusso",
-        apelido: "lulu",
+        autor: ADM_PADRAO.nome,
+        apelido: ADM_PADRAO.apelido,
         admin: true,
-        texto: "Bem-vindos ao ZapNick! Adicione amigos pelo @nickname e envie mensagens de voz, texto, foto e vídeo.",
-        curtidas: 15,
-        curtiu: false,
+        texto: "Bem-vindos ao ZapNick! Agora com Modo Kids para controle parental completo, além de chat, fotos, vídeos e lives.",
+        curtidasPor: { lulu: true },
         hora: "Agora"
       }
     ];
 
+    function selecionarFotoFeed(e) {
+      if (!podeNoKids("publicarFeed")) {
+        e.target.value = "";
+        return avisar("🧸 Publicações bloqueadas pelos pais.");
+      }
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxLado = 720;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxLado || h > maxLado) {
+            if (w > h) {
+              h = Math.round((h * maxLado) / w);
+              w = maxLado;
+            } else {
+              w = Math.round((w * maxLado) / h);
+              h = maxLado;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          fotoFeedPendente = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("preview-foto-feed-img").src = fotoFeedPendente;
+          document.getElementById("preview-foto-feed-box").classList.add("active");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    function limparFotoFeed() {
+      fotoFeedPendente = "";
+      document.getElementById("preview-foto-feed-img").src = "";
+      document.getElementById("preview-foto-feed-box").classList.remove("active");
+    }
+
+    function registrarPostNoFeed(dadosPost) {
+      const novo = {
+        id: "post_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        autor: usuarioAtivo.nome,
+        apelido: usuarioAtivo.apelido,
+        admin: usuarioAtivo.admin,
+        vip: usuarioAtivo.vip,
+        texto: dadosPost.texto || "",
+        imagem: dadosPost.imagem || "",
+        liveDivulgada: dadosPost.liveDivulgada || null,
+        curtidasPor: { [usuarioAtivo.apelido]: true },
+        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        timestamp: Date.now()
+      };
+
+      if (db) {
+        db.ref("feed").push(novo).catch(() => avisar("Erro ao publicar."));
+      } else {
+        postsLocais.push(novo);
+        try { localStorage.setItem("zapnick_posts", JSON.stringify(postsLocais.slice(-20))); } catch (e) {}
+        renderizarFeed(postsLocais);
+      }
+    }
+
     function renderizarFeed(lista) {
       const box = document.getElementById("feed-posts-lista");
       box.innerHTML = "";
+      const podeInteragirFeed = podeNoKids("publicarFeed");
+      const podeVerLives = podeNoKids("assistirLives");
+
       lista.slice().reverse().forEach((p) => {
+        const perfilAutor = perfisCache[p.apelido] || {};
+        const fotoAutor = p.apelido === usuarioAtivo.apelido
+          ? fotoPerfilAtual
+          : (perfilAutor.fotoPerfil || p.fotoAutor || "");
+        const avContent = fotoAutor
+          ? `<img src="${fotoAutor}" alt="Avatar" />`
+          : esc(iniciaisNome(p.autor || "Z"));
+
+        const curtidasObj = p.curtidasPor || {};
+        const totalCurtidas = Object.keys(curtidasObj).length || p.curtidas || 0;
+        const euCurti = Boolean(usuarioAtivo.apelido && curtidasObj[usuarioAtivo.apelido]);
+        const podeExcluir = (usuarioAtivo.admin || p.apelido === usuarioAtivo.apelido) && p._key && db && !kidsConfig.ativo;
+
+        let liveCardHtml = "";
+        if (p.liveDivulgada && podeVerLives) {
+          const lv = p.liveDivulgada;
+          const ehApp = lv.tipo === "app";
+          const linkValido = lv.url && /^https?:\/\//i.test(lv.url) ? lv.url : "";
+          liveCardHtml = `
+            <div class="feed-live-card">
+              <div style="min-width:0;flex:1;">
+                <span class="${ehApp ? "badge-live-app" : "badge-live-ext"}">
+                  ${ehApp ? "🔴 LIVE NO PRÓPRIO ZAPNICK" : "🔗 LIVE DE TERCEIROS"}
+                </span>
+                <strong style="display:block;font-size:0.88rem;color:var(--text-main);">${esc(lv.titulo)}</strong>
+                <span style="display:block;font-size:0.74rem;color:var(--text-sub);">${esc(lv.desc || "Toque para assistir agora")}</span>
+              </div>
+              ${
+                ehApp
+                  ? `<button type="button" class="btn-green" style="background:#dc2626;padding:7px 11px;font-size:0.76rem;white-space:nowrap;" onclick="entrarLivePorId('${esc(lv.id)}')">📺 Assistir</button>`
+                  : linkValido
+                  ? `<a href="${esc(linkValido)}" target="_blank" rel="noopener noreferrer" class="btn-blue" style="text-decoration:none;padding:7px 11px;font-size:0.76rem;white-space:nowrap;">↗️ Abrir Live</a>`
+                  : ""
+              }
+            </div>
+          `;
+        }
+
         const card = document.createElement("div");
         card.className = "post-card";
         card.innerHTML = `
           <div class="post-header">
-            <div class="user-avatar">${esc((p.autor || "L")[0]).toUpperCase()}</div>
-            <div>
-              <div class="post-author-name">
-                ${esc(p.autor)}
-                ${p.admin ? '<span class="verified-badge">👑 ADM</span>' : ""}
+            <div class="post-author-left">
+              <div class="user-avatar">${avContent}</div>
+              <div>
+                <div class="post-author-name">
+                  ${esc(p.autor)}
+                  ${p.admin ? '<span class="verified-badge">👑 ADM</span>' : ""}
+                  ${!p.admin && (p.vip || perfilAutor.vip) ? '<span class="vip-badge">⭐ VIP</span>' : ""}
+                </div>
+                <div class="post-time">@${esc(p.apelido)} • ${esc(p.hora || "Hoje")}</div>
               </div>
-              <div class="post-time">@${esc(p.apelido)} • ${esc(p.hora || "Hoje")}</div>
             </div>
+            ${podeExcluir ? `<button type="button" class="btn-red" onclick="excluirPostFeed('${esc(p._key)}')">✕</button>` : ""}
           </div>
-          <div class="post-body">${esc(p.texto)}</div>
+          ${p.texto ? `<div class="post-body">${esc(p.texto)}</div>` : ""}
+          ${liveCardHtml}
+          ${p.imagem ? `<img src="${p.imagem}" alt="Publicação" class="post-img" />` : ""}
           <div class="post-footer">
-            <button type="button" class="post-action-btn ${p.curtiu ? "liked" : ""}" onclick="curtirPost('${p.id}')">
-              👍 Curtir (${p.curtidas || 0})
+            <button type="button" class="post-action-btn ${euCurti ? "liked" : ""}" onclick="curtirPost('${esc(p._key || p.id)}')">
+              👍 Curtir (${totalCurtidas})
             </button>
-            <button type="button" class="post-action-btn" onclick="abrirConversaGeral()">
-              💬 Comentar
-            </button>
+            ${
+              podeNoKids("chatGeral") && podeInteragirFeed
+                ? `<button type="button" class="post-action-btn" onclick="abrirConversaGeral()">💬 Comentar</button>`
+                : ""
+            }
           </div>
         `;
         box.appendChild(card);
@@ -1461,43 +3286,65 @@
     }
 
     function publicarNoFeed() {
+      if (!podeNoKids("publicarFeed")) {
+        return avisar("🧸 Publicações no feed bloqueadas pelos pais.");
+      }
       const input = document.getElementById("input-post-feed");
       const texto = input.value.trim();
-      if (!texto) return;
+      if (!texto && !fotoFeedPendente) return;
 
-      const novo = {
-        id: "post_" + Date.now(),
-        autor: ADM_ATUAL.nome,
-        apelido: ADM_ATUAL.apelido,
-        admin: true,
+      registrarPostNoFeed({
         texto,
-        curtidas: 1,
-        curtiu: true,
-        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-      };
+        imagem: fotoFeedPendente || ""
+      });
 
-      postsLocais.push(novo);
-      localStorage.setItem("zapnick_posts", JSON.stringify(postsLocais));
-      renderizarFeed(postsLocais);
-      if (db) db.ref("feed").push(novo).catch(() => {});
       input.value = "";
+      limparFotoFeed();
       avisar("Publicado no feed!");
     }
 
-    function curtirPost(id) {
+    function excluirPostFeed(key) {
+      if (!db || !key || kidsConfig.ativo) return;
+      db.ref("feed/" + key).remove().catch(() => {});
+      avisar("Publicação removida.");
+    }
+
+    function curtirPost(idOuKey) {
+      if (!podeNoKids("publicarFeed")) {
+        return avisar("🧸 Curtidas bloqueadas pelos pais.");
+      }
+      const nick = usuarioAtivo.apelido;
+      if (!nick) return;
+
+      if (db) {
+        const alvo = postsLocais.find((p) => p._key === idOuKey || p.id === idOuKey);
+        if (alvo && alvo._key) {
+          const jaCurtiu = Boolean(alvo.curtidasPor && alvo.curtidasPor[nick]);
+          const refLike = db.ref(`feed/${alvo._key}/curtidasPor/${nick}`);
+          if (jaCurtiu) {
+            refLike.remove().catch(() => {});
+          } else {
+            refLike.set(true).catch(() => {});
+          }
+          return;
+        }
+      }
+
       postsLocais = postsLocais.map((p) => {
-        if (p.id === id) {
-          p.curtiu = !p.curtiu;
-          p.curtidas = (p.curtidas || 0) + (p.curtiu ? 1 : -1);
+        if (p.id === idOuKey || p._key === idOuKey) {
+          p.curtidasPor = p.curtidasPor || {};
+          if (p.curtidasPor[nick]) {
+            delete p.curtidasPor[nick];
+          } else {
+            p.curtidasPor[nick] = true;
+          }
         }
         return p;
       });
-      localStorage.setItem("zapnick_posts", JSON.stringify(postsLocais));
       renderizarFeed(postsLocais);
     }
 
     let gruposLocais = JSON.parse(localStorage.getItem("zapnick_grupos") || "[]");
-    let livesLocais = JSON.parse(localStorage.getItem("zapnick_lives") || "[]");
 
     function renderizarGrupos() {
       const box = document.getElementById("grupos-lista");
@@ -1514,67 +3361,760 @@
             <strong>👥 ${esc(g.nome)}</strong>
             <span>${esc(g.desc || "Grupo oficial")}</span>
           </div>
-          <button type="button" class="btn-green" style="padding:6px 12px;font-size:0.78rem;" onclick="abrirConversaGeral()">Entrar</button>
+          <button type="button" class="btn-green" style="padding:6px 12px;font-size:0.78rem;" onclick="abrirSalaGrupo('${esc(g._key || g.nome)}', '${esc(g.nome)}')">Entrar</button>
         `;
         box.appendChild(row);
       });
     }
 
+    function abrirSalaGrupo(idGrupo, nomeGrupo) {
+      if (!podeNoKids("grupos")) {
+        return avisar("🧸 Acesso a grupos bloqueado pelos pais.");
+      }
+      const slug = String(idGrupo).replace(/[^a-zA-Z0-9_-]/g, "_");
+      salaAtualId = "grupo_" + slug;
+      document.getElementById("chat-avatar-atual").textContent = "👥";
+      document.getElementById("chat-titulo-atual").textContent = nomeGrupo;
+      document.getElementById("chat-sub-atual").textContent = "Grupo da comunidade • Texto, voz, foto e vídeo";
+      abrirAba("chat");
+      conectarSalaChat();
+    }
+
     function criarNovoGrupo(e) {
       e.preventDefault();
+      if (!podeNoKids("grupos")) {
+        return avisar("🧸 Criação de grupos bloqueada pelos pais.");
+      }
       const nome = document.getElementById("grupo-nome").value.trim();
       const desc = document.getElementById("grupo-desc").value.trim();
       if (!nome) return;
-      const g = { nome, desc, criador: ADM_ATUAL.apelido };
-      gruposLocais.push(g);
-      localStorage.setItem("zapnick_grupos", JSON.stringify(gruposLocais));
-      renderizarGrupos();
-      if (db) db.ref("grupos").push(g).catch(() => {});
+      const g = { nome, desc, criador: usuarioAtivo.apelido, timestamp: Date.now() };
+      if (db) {
+        db.ref("grupos").push(g).catch(() => {});
+      } else {
+        gruposLocais.push(g);
+        localStorage.setItem("zapnick_grupos", JSON.stringify(gruposLocais));
+        renderizarGrupos();
+      }
       document.getElementById("grupo-nome").value = "";
       document.getElementById("grupo-desc").value = "";
       avisar("Grupo criado!");
     }
 
+    // ============================================================
+    // 6. DIVULGAR LIVE NO PRÓPRIO ZAPNICK E LIVE DE TERCEIROS
+    // ============================================================
+    let livesLocais = JSON.parse(localStorage.getItem("zapnick_lives") || "[]");
+    let liveAtivaSessao = null;
+    let liveLocalStream = null;
+    let liveFacingMode = "user";
+    let liveMicMudo = false;
+    let livePeersMap = {};
+    let liveViewerPc = null;
+    let liveFrameTimer = null;
+    let liveChatListener = null;
+    let liveViewersListener = null;
+    let liveFrameListener = null;
+
+    const RTC_CONFIG = {
+      iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" }
+      ]
+    };
+
+    function selecionarModoLive(modo) {
+      const ehApp = modo === "app";
+      document.getElementById("btn-modo-live-app").classList.toggle("active", ehApp);
+      document.getElementById("btn-modo-live-ext").classList.toggle("active", !ehApp);
+      document.getElementById("form-live-app").style.display = ehApp ? "flex" : "none";
+      document.getElementById("form-live-ext").style.display = ehApp ? "none" : "flex";
+    }
+
+    function extrairEmbedTerceiros(url) {
+      try {
+        const u = new URL(url);
+        const host = u.hostname.replace(/^www\./, "");
+        if (host === "youtube.com" || host === "m.youtube.com") {
+          const v = u.searchParams.get("v");
+          if (v) return `https://www.youtube.com/embed/${encodeURIComponent(v)}?autoplay=1&playsinline=1`;
+          const parts = u.pathname.split("/").filter(Boolean);
+          if ((parts[0] === "live" || parts[0] === "embed" || parts[0] === "shorts") && parts[1]) {
+            return `https://www.youtube.com/embed/${encodeURIComponent(parts[1])}?autoplay=1&playsinline=1`;
+          }
+        }
+        if (host === "youtu.be") {
+          const id = u.pathname.replace("/", "").split("/")[0];
+          if (id) return `https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&playsinline=1`;
+        }
+      } catch (e) {}
+      return "";
+    }
+
+    function divulgarLiveNoFeedPorIndice(idx) {
+      if (!podeNoKids("fazerLives") || !podeNoKids("publicarFeed")) {
+        return avisar("🧸 Divulgação no feed bloqueada pelo controle parental.");
+      }
+      const alvo = livesLocais[idx];
+      if (!alvo) return;
+      const ehApp = alvo.tipo === "app";
+      registrarPostNoFeed({
+        texto: ehApp
+          ? `🔴 Estou ao vivo agora no ZapNick: "${alvo.titulo}"! Venha assistir!`
+          : `🔗 Confira esta live: "${alvo.titulo}"!`,
+        liveDivulgada: {
+          id: alvo._key || alvo.id,
+          tipo: alvo.tipo || "terceiros",
+          titulo: alvo.titulo,
+          desc: alvo.desc || `Por ${alvo.autor || "Usuário"}`,
+          url: alvo.url || ""
+        }
+      });
+      avisar("Live divulgada no Feed do ZapNick!");
+    }
+
+    function entrarLivePorId(liveId) {
+      if (!podeNoKids("assistirLives")) {
+        return avisar("🧸 Assistir lives foi bloqueado pelos pais.");
+      }
+      const idx = livesLocais.findIndex((l) => l._key === liveId || l.id === liveId);
+      if (idx === -1) {
+        return avisar("Esta live já foi encerrada.");
+      }
+      assistirLiveNoApp(idx);
+    }
+
     function renderizarLives() {
       const box = document.getElementById("lives-lista");
       if (!livesLocais.length) {
-        box.innerHTML = `<div class="empty-box">Nenhuma live ativa no momento.</div>`;
+        box.innerHTML = `<div class="empty-box">Nenhuma live divulgada no momento.</div>`;
         return;
       }
       box.innerHTML = "";
-      livesLocais.forEach((l) => {
+      const podeAssistir = podeNoKids("assistirLives");
+      const podeFazer = podeNoKids("fazerLives");
+
+      livesLocais.forEach((l, idx) => {
+        const ehNoApp = l.tipo === "app";
+        const linkValido = l.url && /^https?:\/\//i.test(l.url) ? l.url : "";
+        const embedUrl = !ehNoApp && linkValido ? extrairEmbedTerceiros(linkValido) : "";
+        const podeEncerrar = (usuarioAtivo.admin || l.apelido === usuarioAtivo.apelido) && !kidsConfig.ativo;
+
         const row = document.createElement("div");
         row.className = "item-row";
+
+        let botoesHtml = "";
+        if (podeAssistir) {
+          if (ehNoApp) {
+            botoesHtml += `<button type="button" class="btn-green" style="background:#dc2626;padding:6px 10px;font-size:0.75rem;" onclick="assistirLiveNoApp(${idx})">📺 Assistir</button>`;
+          } else {
+            if (embedUrl) {
+              botoesHtml += `<button type="button" class="btn-green" style="padding:6px 10px;font-size:0.75rem;" onclick="assistirLiveNoApp(${idx})">📺 No App</button>`;
+            }
+            if (linkValido) {
+              botoesHtml += `<a href="${esc(linkValido)}" target="_blank" rel="noopener noreferrer" class="btn-blue" style="text-decoration:none;padding:6px 10px;font-size:0.75rem;">↗️ Abrir Link</a>`;
+            }
+          }
+        }
+
+        if (podeFazer && podeNoKids("publicarFeed")) {
+          botoesHtml += `<button type="button" class="btn-gray" style="padding:6px 9px;font-size:0.74rem;" onclick="divulgarLiveNoFeedPorIndice(${idx})" title="Divulgar no Feed">📢 Feed</button>`;
+        }
+
+        if (podeEncerrar) {
+          botoesHtml += `<button type="button" class="btn-red" onclick="removerLiveLista(${idx})" title="Encerrar">✕</button>`;
+        }
+
         row.innerHTML = `
           <div class="item-info">
-            <strong>🔴 ${esc(l.titulo)}</strong>
-            <span>Por ${esc(l.autor || "Luana Belusso")}</span>
+            <span class="${ehNoApp ? "badge-live-app" : "badge-live-ext"}">
+              ${ehNoApp ? "🔴 LIVE NO PRÓPRIO ZAPNICK" : "🔗 LIVE DE TERCEIROS"}
+            </span>
+            <strong>${esc(l.titulo)}</strong>
+            <span>Por ${esc(l.autor || "Usuário")} (@${esc(l.apelido || "user")})${l.desc ? " • " + esc(l.desc) : ""}</span>
           </div>
-          <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn-blue" style="text-decoration:none;padding:6px 12px;font-size:0.78rem;">Assistir</a>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+            ${botoesHtml}
+          </div>
         `;
         box.appendChild(row);
       });
     }
 
-    function criarNovaLive(e) {
+    function divulgarLiveTerceiros(e) {
       e.preventDefault();
+      if (!podeNoKids("fazerLives")) {
+        return avisar("🧸 Divulgação de lives bloqueada pelos pais.");
+      }
       const titulo = document.getElementById("live-titulo").value.trim();
       const url = document.getElementById("live-url").value.trim();
-      if (!titulo || !url) return;
-      const l = { titulo, url, autor: ADM_ATUAL.nome };
-      livesLocais.push(l);
-      localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
-      renderizarLives();
-      if (db) db.ref("lives").push(l).catch(() => {});
+      const desc = document.getElementById("live-ext-desc").value.trim();
+      const divulgarNoFeed = document.getElementById("chk-divulgar-ext-feed").checked;
+
+      if (!titulo || !url || !/^https?:\/\//i.test(url)) {
+        return avisar("Digite um título e um link válido (https://...).");
+      }
+
+      const id = "live_ext_" + Date.now();
+      const l = {
+        id,
+        tipo: "terceiros",
+        titulo,
+        desc,
+        url,
+        autor: usuarioAtivo.nome,
+        apelido: usuarioAtivo.apelido,
+        timestamp: Date.now()
+      };
+
+      if (db) {
+        db.ref("lives/" + id).set(l).catch(() => {});
+      } else {
+        livesLocais.push(l);
+        localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
+        renderizarLives();
+      }
+
+      if (divulgarNoFeed && podeNoKids("publicarFeed")) {
+        registrarPostNoFeed({
+          texto: `🔗 Divulgando live de terceiros: "${titulo}"${desc ? " — " + desc : ""}`,
+          liveDivulgada: {
+            id,
+            tipo: "terceiros",
+            titulo,
+            desc: desc || `Indicado por ${usuarioAtivo.nome}`,
+            url
+          }
+        });
+      }
+
       document.getElementById("live-titulo").value = "";
       document.getElementById("live-url").value = "";
-      avisar("Live publicada!");
+      document.getElementById("live-ext-desc").value = "";
+      avisar("Live de terceiros divulgada!");
     }
 
-    // ANÚNCIOS MANUAIS + ALEATÓRIOS
+    async function iniciarEDivulgarLiveZapNick(e) {
+      e.preventDefault();
+      if (!podeNoKids("fazerLives")) {
+        return avisar("🧸 Iniciar lives ao vivo foi bloqueado pelos pais.");
+      }
+      const titulo = document.getElementById("live-app-titulo").value.trim();
+      const desc = document.getElementById("live-app-desc").value.trim();
+      const divulgarNoFeed = document.getElementById("chk-divulgar-app-feed").checked;
+      if (!titulo) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return avisar("Seu navegador não suporta acesso à câmera/microfone.");
+      }
+
+      try {
+        liveFacingMode = "user";
+        liveMicMudo = false;
+        liveLocalStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: liveFacingMode, width: { ideal: 640 }, height: { ideal: 360 } },
+          audio: true
+        });
+      } catch (err) {
+        return avisar("Permita o acesso à câmera e microfone para iniciar sua live no ZapNick.");
+      }
+
+      const liveId = "live_app_" + usuarioAtivo.apelido + "_" + Date.now();
+      const liveObj = {
+        id: liveId,
+        tipo: "app",
+        titulo,
+        desc,
+        autor: usuarioAtivo.nome,
+        apelido: usuarioAtivo.apelido,
+        timestamp: Date.now()
+      };
+
+      if (db) {
+        db.ref("lives/" + liveId).set(liveObj).catch(() => {});
+        db.ref("lives/" + liveId).onDisconnect().remove().catch(() => {});
+      } else {
+        livesLocais.push(liveObj);
+        localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
+        renderizarLives();
+      }
+
+      if (divulgarNoFeed && podeNoKids("publicarFeed")) {
+        registrarPostNoFeed({
+          texto: `🔴 Estou ao vivo agora no próprio ZapNick: "${titulo}"${desc ? " — " + desc : ""}`,
+          liveDivulgada: {
+            id: liveId,
+            tipo: "app",
+            titulo,
+            desc: desc || `Ao vivo por ${usuarioAtivo.nome}`,
+            url: ""
+          }
+        });
+      }
+
+      document.getElementById("live-app-titulo").value = "";
+      document.getElementById("live-app-desc").value = "";
+      abrirPalcoLive(liveObj, true);
+    }
+
+    function assistirLiveNoApp(idx) {
+      if (!podeNoKids("assistirLives")) {
+        return avisar("🧸 Assistir lives foi bloqueado pelos pais.");
+      }
+      const alvo = livesLocais[idx];
+      if (!alvo) return;
+      const ehHost = alvo.tipo === "app" && alvo.apelido === usuarioAtivo.apelido && liveLocalStream;
+      abrirPalcoLive(alvo, Boolean(ehHost));
+    }
+
+    function abrirPalcoLive(liveObj, ehHost) {
+      limparConexoesLive(false);
+      liveAtivaSessao = { ...liveObj, ehHost };
+
+      const liveId = liveObj._key || liveObj.id;
+      document.getElementById("stage-live-titulo").textContent = liveObj.titulo;
+      document.getElementById("stage-live-sub").textContent = `@${liveObj.apelido || "user"} • 👁️ 1 assistindo`;
+      document.getElementById("btn-stage-fechar").textContent = ehHost ? "Encerrar Live" : "Sair";
+
+      const videoEl = document.getElementById("live-video-el");
+      const fallbackImg = document.getElementById("live-fallback-img");
+      const embedIframe = document.getElementById("live-embed-iframe");
+      const statusPill = document.getElementById("stage-conexao-status");
+      const controlsBar = document.getElementById("live-controls-bar");
+      const formLiveChat = document.getElementById("form-live-chat");
+
+      if (formLiveChat) {
+        formLiveChat.style.display = (!kidsConfig.ativo || podeNoKids("chatGeral")) ? "flex" : "none";
+      }
+
+      videoEl.style.display = "none";
+      videoEl.srcObject = null;
+      fallbackImg.style.display = "none";
+      fallbackImg.src = "";
+      embedIframe.style.display = "none";
+      embedIframe.src = "";
+
+      if (liveObj.tipo === "terceiros") {
+        const embedUrl = extrairEmbedTerceiros(liveObj.url || "");
+        statusPill.textContent = "🔗 Live de Terceiros";
+        if (embedUrl) {
+          embedIframe.src = embedUrl;
+          embedIframe.style.display = "block";
+        }
+        controlsBar.innerHTML = `
+          <a href="${esc(liveObj.url)}" target="_blank" rel="noopener noreferrer" class="btn-live-ctrl" style="text-decoration:none;">↗️ Abrir no Navegador / App Original</a>
+        `;
+      } else if (ehHost) {
+        videoEl.muted = true;
+        videoEl.srcObject = liveLocalStream;
+        videoEl.style.display = "block";
+        statusPill.textContent = "🔴 Ao vivo no ZapNick";
+
+        controlsBar.innerHTML = `
+          <button type="button" class="btn-live-ctrl" onclick="alternarCameraLive()">🔄 Virar Câmera</button>
+          <button type="button" class="btn-live-ctrl" id="btn-live-mic" onclick="alternarMicLive()">🎤 Microfone Ativo</button>
+          <button type="button" class="btn-live-ctrl" onclick="divulgarLiveAtivaNoFeed()">📢 Divulgar no Feed</button>
+          <button type="button" class="btn-live-end" onclick="sairOuEncerrarLive()">⏹️ Encerrar</button>
+        `;
+
+        iniciarTransmissaoHostFirebase(liveId);
+      } else {
+        videoEl.muted = false;
+        videoEl.style.display = "block";
+        statusPill.textContent = "Conectando ao vídeo ao vivo...";
+
+        controlsBar.innerHTML = `
+          <button type="button" class="btn-live-ctrl" onclick="ativarAudioViewerLive()">🔊 Ativar Áudio</button>
+          ${podeNoKids("fazerLives") && podeNoKids("publicarFeed") ? `<button type="button" class="btn-live-ctrl" onclick="divulgarLiveAtivaNoFeed()">📢 Compartilhar no Feed</button>` : ""}
+          <button type="button" class="btn-live-end" onclick="sairOuEncerrarLive()">Sair</button>
+        `;
+
+        conectarViewerLiveFirebase(liveId);
+      }
+
+      conectarChatDaLive(liveId);
+      document.getElementById("live-stage-overlay").classList.add("active");
+    }
+
+    function divulgarLiveAtivaNoFeed() {
+      if (!liveAtivaSessao) return;
+      if (!podeNoKids("fazerLives") || !podeNoKids("publicarFeed")) {
+        return avisar("🧸 Compartilhamento bloqueado pelos pais.");
+      }
+      const liveId = liveAtivaSessao._key || liveAtivaSessao.id;
+      registrarPostNoFeed({
+        texto: `🔴 Assistam agora a live "${liveAtivaSessao.titulo}" no ZapNick!`,
+        liveDivulgada: {
+          id: liveId,
+          tipo: liveAtivaSessao.tipo || "app",
+          titulo: liveAtivaSessao.titulo,
+          desc: liveAtivaSessao.desc || `Por ${liveAtivaSessao.autor || "Usuário"}`,
+          url: liveAtivaSessao.url || ""
+        }
+      });
+      avisar("Live divulgada no Feed!");
+    }
+
+    async function alternarCameraLive() {
+      if (!liveAtivaSessao || !liveAtivaSessao.ehHost) return;
+      liveFacingMode = liveFacingMode === "user" ? "environment" : "user";
+      try {
+        const novoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: liveFacingMode, width: { ideal: 640 }, height: { ideal: 360 } },
+          audio: true
+        });
+        const novaTrackVideo = novoStream.getVideoTracks()[0];
+        const novaTrackAudio = novoStream.getAudioTracks()[0];
+        if (novaTrackAudio) novaTrackAudio.enabled = !liveMicMudo;
+
+        Object.values(livePeersMap).forEach((pc) => {
+          pc.getSenders().forEach((sender) => {
+            if (sender.track && sender.track.kind === "video" && novaTrackVideo) {
+              sender.replaceTrack(novaTrackVideo);
+            }
+            if (sender.track && sender.track.kind === "audio" && novaTrackAudio) {
+              sender.replaceTrack(novaTrackAudio);
+            }
+          });
+        });
+
+        if (liveLocalStream) {
+          liveLocalStream.getTracks().forEach((t) => t.stop());
+        }
+        liveLocalStream = novoStream;
+        document.getElementById("live-video-el").srcObject = liveLocalStream;
+        avisar(liveFacingMode === "environment" ? "Câmera traseira ativada" : "Câmera frontal ativada");
+      } catch (err) {
+        avisar("Não foi possível alternar a câmera.");
+      }
+    }
+
+    function alternarMicLive() {
+      if (!liveLocalStream) return;
+      liveMicMudo = !liveMicMudo;
+      liveLocalStream.getAudioTracks().forEach((t) => {
+        t.enabled = !liveMicMudo;
+      });
+      const btn = document.getElementById("btn-live-mic");
+      if (btn) {
+        btn.textContent = liveMicMudo ? "🔇 Microfone Mudo" : "🎤 Microfone Ativo";
+      }
+    }
+
+    function ativarAudioViewerLive() {
+      const videoEl = document.getElementById("live-video-el");
+      videoEl.muted = false;
+      videoEl.play().catch(() => {});
+      avisar("Áudio ativado!");
+    }
+
+    function iniciarTransmissaoHostFirebase(liveId) {
+      if (!db || !liveLocalStream) return;
+
+      const rtcBaseRef = db.ref("lives_rtc/" + liveId);
+      rtcBaseRef.onDisconnect().remove().catch(() => {});
+
+      liveViewersListener = rtcBaseRef;
+      rtcBaseRef.on("value", (snap) => {
+        const total = snap.exists() ? Object.keys(snap.val()).length + 1 : 1;
+        document.getElementById("stage-live-sub").textContent = `@${usuarioAtivo.apelido} • 👁️ ${total} assistindo`;
+      });
+
+      rtcBaseRef.on("child_added", async (snap) => {
+        const viewerId = snap.key;
+        if (!viewerId || livePeersMap[viewerId]) return;
+
+        const pc = new RTCPeerConnection(RTC_CONFIG);
+        livePeersMap[viewerId] = pc;
+
+        liveLocalStream.getTracks().forEach((track) => {
+          pc.addTrack(track, liveLocalStream);
+        });
+
+        pc.onicecandidate = (ev) => {
+          if (ev.candidate) {
+            rtcBaseRef.child(`${viewerId}/hostCandidates`).push(ev.candidate.toJSON()).catch(() => {});
+          }
+        };
+
+        try {
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await rtcBaseRef.child(`${viewerId}/offer`).set({
+            type: offer.type,
+            sdp: offer.sdp
+          });
+        } catch (err) {}
+
+        rtcBaseRef.child(`${viewerId}/answer`).on("value", async (ansSnap) => {
+          const ans = ansSnap.val();
+          if (ans && !pc.currentRemoteDescription) {
+            try {
+              await pc.setRemoteDescription(new RTCSessionDescription(ans));
+            } catch (e) {}
+          }
+        });
+
+        rtcBaseRef.child(`${viewerId}/viewerCandidates`).on("child_added", async (candSnap) => {
+          const cand = candSnap.val();
+          if (cand) {
+            try {
+              await pc.addIceCandidate(new RTCIceCandidate(cand));
+            } catch (e) {}
+          }
+        });
+      });
+
+      rtcBaseRef.on("child_removed", (snap) => {
+        const viewerId = snap.key;
+        if (livePeersMap[viewerId]) {
+          livePeersMap[viewerId].close();
+          delete livePeersMap[viewerId];
+        }
+      });
+
+      const videoEl = document.getElementById("live-video-el");
+      const canvas = document.createElement("canvas");
+      canvas.width = 320;
+      canvas.height = 180;
+      const ctx = canvas.getContext("2d");
+
+      db.ref("lives_frames/" + liveId).onDisconnect().remove().catch(() => {});
+      clearInterval(liveFrameTimer);
+      liveFrameTimer = setInterval(() => {
+        if (!liveAtivaSessao || !liveAtivaSessao.ehHost || videoEl.readyState < 2) return;
+        try {
+          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          const frameData = canvas.toDataURL("image/jpeg", 0.45);
+          db.ref("lives_frames/" + liveId).set({
+            img: frameData,
+            ts: Date.now()
+          }).catch(() => {});
+        } catch (e) {}
+      }, 1300);
+    }
+
+    function conectarViewerLiveFirebase(liveId) {
+      if (!db) {
+        document.getElementById("stage-conexao-status").textContent = "Conecte-se à internet para assistir";
+        return;
+      }
+
+      const viewerId = `${usuarioAtivo.apelido || "visitante"}_${Math.floor(1000 + Math.random() * 9000)}`;
+      const viewerRef = db.ref(`lives_rtc/${liveId}/${viewerId}`);
+      viewerRef.onDisconnect().remove().catch(() => {});
+
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      liveViewerPc = pc;
+      let recebeuVideoWebRTC = false;
+
+      const videoEl = document.getElementById("live-video-el");
+      const fallbackImg = document.getElementById("live-fallback-img");
+      const statusPill = document.getElementById("stage-conexao-status");
+
+      pc.ontrack = (ev) => {
+        recebeuVideoWebRTC = true;
+        fallbackImg.style.display = "none";
+        videoEl.style.display = "block";
+        if (ev.streams && ev.streams[0]) {
+          videoEl.srcObject = ev.streams[0];
+          videoEl.play().catch(() => {
+            videoEl.muted = true;
+            videoEl.play().catch(() => {});
+          });
+        }
+        statusPill.textContent = "🔴 Ao vivo no ZapNick";
+      };
+
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          viewerRef.child("viewerCandidates").push(ev.candidate.toJSON()).catch(() => {});
+        }
+      };
+
+      viewerRef.set({ joinedAt: Date.now() }).catch(() => {});
+
+      viewerRef.child("offer").on("value", async (offerSnap) => {
+        const offer = offerSnap.val();
+        if (!offer || pc.currentRemoteDescription) return;
+        try {
+          await pc.setRemoteDescription(new RTCSessionDescription(offer));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await viewerRef.child("answer").set({
+            type: answer.type,
+            sdp: answer.sdp
+          });
+        } catch (e) {}
+      });
+
+      viewerRef.child("hostCandidates").on("child_added", async (candSnap) => {
+        const cand = candSnap.val();
+        if (cand) {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(cand));
+          } catch (e) {}
+        }
+      });
+
+      liveFrameListener = db.ref("lives_frames/" + liveId);
+      liveFrameListener.on("value", (snap) => {
+        if (recebeuVideoWebRTC) return;
+        const val = snap.val();
+        if (val && val.img) {
+          videoEl.style.display = "none";
+          fallbackImg.src = val.img;
+          fallbackImg.style.display = "block";
+          statusPill.textContent = "🔴 Ao vivo no ZapNick";
+        }
+      });
+
+      liveViewersListener = db.ref("lives_rtc/" + liveId);
+      liveViewersListener.on("value", (snap) => {
+        const total = snap.exists() ? Object.keys(snap.val()).length + 1 : 1;
+        const hostNick = (liveAtivaSessao && liveAtivaSessao.apelido) || "user";
+        document.getElementById("stage-live-sub").textContent = `@${hostNick} • 👁️ ${total} assistindo`;
+      });
+    }
+
+    function conectarChatDaLive(liveId) {
+      const box = document.getElementById("live-chat-mensagens");
+      box.innerHTML = `<div class="live-chat-item"><strong>ZapNick:</strong> Bem-vindo ao chat ao vivo da transmissão!</div>`;
+
+      if (!db) return;
+      if (liveChatListener) liveChatListener.off();
+
+      liveChatListener = db.ref("lives_chat/" + liveId).limitToLast(35);
+      liveChatListener.on("value", (snap) => {
+        const val = snap.val();
+        box.innerHTML = "";
+        if (!val) {
+          box.innerHTML = `<div class="live-chat-item"><strong>ZapNick:</strong> Envie o primeiro comentário da live!</div>`;
+          return;
+        }
+        Object.values(val).forEach((msg) => {
+          const item = document.createElement("div");
+          item.className = "live-chat-item";
+          item.innerHTML = `<strong>${esc(msg.autor || "Usuário")}:</strong> ${esc(msg.texto || "")}`;
+          box.appendChild(item);
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    function enviarComentarioLive(e) {
+      e.preventDefault();
+      if (!liveAtivaSessao) return;
+      if (kidsConfig.ativo && !podeNoKids("chatGeral")) {
+        return avisar("🧸 Comentários na live bloqueados pelos pais.");
+      }
+      const input = document.getElementById("input-live-chat");
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      const liveId = liveAtivaSessao._key || liveAtivaSessao.id;
+      if (db) {
+        db.ref("lives_chat/" + liveId).push({
+          autor: usuarioAtivo.nome,
+          apelido: usuarioAtivo.apelido,
+          texto,
+          timestamp: Date.now()
+        }).catch(() => {});
+      } else {
+        const box = document.getElementById("live-chat-mensagens");
+        const item = document.createElement("div");
+        item.className = "live-chat-item";
+        item.innerHTML = `<strong>${esc(usuarioAtivo.nome)}:</strong> ${esc(texto)}`;
+        box.appendChild(item);
+        box.scrollTop = box.scrollHeight;
+      }
+      input.value = "";
+    }
+
+    function limparConexoesLive(encerrarNoBanco) {
+      clearInterval(liveFrameTimer);
+
+      Object.values(livePeersMap).forEach((pc) => {
+        try { pc.close(); } catch (e) {}
+      });
+      livePeersMap = {};
+
+      if (liveViewerPc) {
+        try { liveViewerPc.close(); } catch (e) {}
+        liveViewerPc = null;
+      }
+
+      if (liveChatListener) {
+        liveChatListener.off();
+        liveChatListener = null;
+      }
+      if (liveViewersListener) {
+        liveViewersListener.off();
+        liveViewersListener = null;
+      }
+      if (liveFrameListener) {
+        liveFrameListener.off();
+        liveFrameListener = null;
+      }
+
+      if (liveAtivaSessao && liveAtivaSessao.ehHost) {
+        if (liveLocalStream) {
+          liveLocalStream.getTracks().forEach((t) => t.stop());
+          liveLocalStream = null;
+        }
+        const liveId = liveAtivaSessao._key || liveAtivaSessao.id;
+        if (encerrarNoBanco && db && liveId) {
+          db.ref("lives/" + liveId).remove().catch(() => {});
+          db.ref("lives_rtc/" + liveId).remove().catch(() => {});
+          db.ref("lives_frames/" + liveId).remove().catch(() => {});
+        } else if (encerrarNoBanco) {
+          livesLocais = livesLocais.filter((item) => item.id !== liveId);
+          localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
+          renderizarLives();
+        }
+      }
+
+      const embedIframe = document.getElementById("live-embed-iframe");
+      if (embedIframe) embedIframe.src = "";
+    }
+
+    function sairOuEncerrarLive() {
+      const eraHost = liveAtivaSessao && liveAtivaSessao.ehHost;
+      limparConexoesLive(true);
+      liveAtivaSessao = null;
+      document.getElementById("live-stage-overlay").classList.remove("active");
+      if (eraHost) {
+        avisar("Transmissão encerrada.");
+      }
+    }
+
+    function removerLiveLista(idx) {
+      if (kidsConfig.ativo) return;
+      const alvo = livesLocais[idx];
+      if (!alvo) return;
+      const liveId = alvo._key || alvo.id;
+      if (liveAtivaSessao && (liveAtivaSessao._key === liveId || liveAtivaSessao.id === liveId)) {
+        sairOuEncerrarLive();
+        return;
+      }
+      if (db && liveId) {
+        db.ref("lives/" + liveId).remove().catch(() => {});
+        db.ref("lives_rtc/" + liveId).remove().catch(() => {});
+        db.ref("lives_frames/" + liveId).remove().catch(() => {});
+      } else {
+        livesLocais.splice(idx, 1);
+        localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
+        renderizarLives();
+      }
+      avisar("Live removida.");
+    }
+
+    // ============================================================
+    // 7. ANÚNCIOS E ADM
+    // ============================================================
     const ANUNCIOS_AUTO = [
-      { tag: "Destaque VIP", titulo: "ZapNick VIP Vitalício — 30% OFF", desc: "Cupom VITAL30 ativo por R$ 104,93!", link: "#adm", img: "" },
-      { tag: "Espaço Parceiro", titulo: "Anuncie sua marca no ZapNick", desc: "Adicione parceiros no Painel ADM.", link: "#adm", img: "" }
+      { tag: "Destaque VIP", titulo: "ZapNick VIP Vitalício — 30% OFF", desc: "Cupom VITAL30 ativo por R$ 104,93!", link: "#perfil", img: "" },
+      { tag: "Espaço Parceiro", titulo: "Anuncie sua marca no ZapNick", desc: "Fale com @lulu para divulgar aqui.", link: "#contatos", img: "" }
     ];
     let parceirosLocais = JSON.parse(localStorage.getItem("zapnick_parceiros") || "[]");
     let idxAd = -1;
@@ -1597,11 +4137,12 @@
 
       const linkEl = document.getElementById("banner-link");
       const btnEl = document.getElementById("banner-btn");
-      if (ad.link === "#adm") {
+      if (ad.link.startsWith("#")) {
+        const alvo = ad.link.replace("#", "") || "feed";
         linkEl.removeAttribute("target");
         btnEl.removeAttribute("target");
-        linkEl.onclick = (ev) => { ev.preventDefault(); abrirAba("adm"); };
-        btnEl.onclick = (ev) => { ev.preventDefault(); abrirAba("adm"); };
+        linkEl.onclick = (ev) => { ev.preventDefault(); abrirAba(alvo); };
+        btnEl.onclick = (ev) => { ev.preventDefault(); abrirAba(alvo); };
       } else {
         linkEl.href = ad.link;
         btnEl.href = ad.link;
@@ -1636,6 +4177,7 @@
 
     function salvarParceiroManual(e) {
       e.preventDefault();
+      if (!usuarioAtivo.admin || kidsConfig.ativo) return;
       const nome = document.getElementById("parc-nome").value.trim();
       const texto = document.getElementById("parc-texto").value.trim();
       const link = document.getElementById("parc-link").value.trim();
@@ -1643,28 +4185,36 @@
       if (!nome || !texto || !link) return;
 
       const novo = { nome, texto, link, img };
-      parceirosLocais.push(novo);
-      localStorage.setItem("zapnick_parceiros", JSON.stringify(parceirosLocais));
-      if (db) db.ref("parceiros").push(novo).catch(() => {});
+      if (db) {
+        db.ref("parceiros").push(novo).catch(() => {});
+      } else {
+        parceirosLocais.push(novo);
+        localStorage.setItem("zapnick_parceiros", JSON.stringify(parceirosLocais));
+        renderizarParceiros();
+        sortearProximoAnuncio();
+      }
 
       document.getElementById("parc-nome").value = "";
       document.getElementById("parc-texto").value = "";
       document.getElementById("parc-link").value = "";
       document.getElementById("parc-img").value = "";
-      renderizarParceiros();
-      sortearProximoAnuncio();
       avisar("Parceiro adicionado!");
     }
 
     function removerParceiro(idx) {
-      parceirosLocais.splice(idx, 1);
-      localStorage.setItem("zapnick_parceiros", JSON.stringify(parceirosLocais));
-      renderizarParceiros();
-      sortearProximoAnuncio();
+      if (!usuarioAtivo.admin || kidsConfig.ativo) return;
+      const alvo = parceirosLocais[idx];
+      if (db && alvo && alvo._key) {
+        db.ref("parceiros/" + alvo._key).remove().catch(() => {});
+      } else {
+        parceirosLocais.splice(idx, 1);
+        localStorage.setItem("zapnick_parceiros", JSON.stringify(parceirosLocais));
+        renderizarParceiros();
+        sortearProximoAnuncio();
+      }
       avisar("Parceiro removido.");
     }
 
-    // CUPONS VIP
     let cuponsLocais = JSON.parse(localStorage.getItem("zapnick_cupons") || "[]");
 
     function renderizarCupons() {
@@ -1694,6 +4244,7 @@
 
     function criarCupomVip(e) {
       e.preventDefault();
+      if (!usuarioAtivo.admin || kidsConfig.ativo) return;
       const codigo = document.getElementById("cupom-cod").value.trim().toUpperCase();
       const plano = document.getElementById("cupom-plano").value;
       const vagas = document.getElementById("cupom-vagas").value || 20;
@@ -1701,40 +4252,104 @@
       if (!codigo) return;
 
       const item = { codigo, plano, vagas, dias };
-      cuponsLocais.push(item);
-      localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
-      if (db) db.ref("codigos_ativacao/" + codigo).set(item).catch(() => {});
-      renderizarCupons();
+      if (db) {
+        db.ref("codigos_ativacao/" + codigo).set(item).catch(() => {});
+      } else {
+        cuponsLocais.push(item);
+        localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
+        renderizarCupons();
+      }
       avisar(`Código ${codigo} criado!`);
     }
 
     function removerCupom(idx) {
-      cuponsLocais.splice(idx, 1);
-      localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
-      renderizarCupons();
+      if (!usuarioAtivo.admin || kidsConfig.ativo) return;
+      const alvo = cuponsLocais[idx];
+      if (db && alvo && alvo.codigo) {
+        db.ref("codigos_ativacao/" + alvo.codigo).remove().catch(() => {});
+      } else {
+        cuponsLocais.splice(idx, 1);
+        localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
+        renderizarCupons();
+      }
       avisar("Código removido.");
+    }
+
+    function iniciarListenersGlobais() {
+      if (!db) return;
+
+      db.ref("feed").limitToLast(30).on("value", async (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const arr = Object.entries(val).map(([key, p]) => ({ ...p, _key: key }));
+        postsLocais = arr;
+        const autoresUnicos = [...new Set(arr.map((p) => p.apelido).filter(Boolean))];
+        await Promise.all(autoresUnicos.map((nick) => carregarPerfilUsuario(nick)));
+        renderizarFeed(postsLocais);
+      });
+
+      db.ref("grupos").limitToLast(30).on("value", (snap) => {
+        const val = snap.val();
+        gruposLocais = val ? Object.entries(val).map(([key, g]) => ({ ...g, _key: key })) : [];
+        localStorage.setItem("zapnick_grupos", JSON.stringify(gruposLocais));
+        renderizarGrupos();
+      });
+
+      db.ref("lives").limitToLast(20).on("value", (snap) => {
+        const val = snap.val();
+        livesLocais = val ? Object.entries(val).map(([key, l]) => ({ ...l, _key: key })) : [];
+        localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
+        renderizarLives();
+      });
+
+      db.ref("parceiros").on("value", (snap) => {
+        const val = snap.val();
+        parceirosLocais = val ? Object.entries(val).map(([key, p]) => ({ ...p, _key: key })) : [];
+        localStorage.setItem("zapnick_parceiros", JSON.stringify(parceirosLocais));
+        renderizarParceiros();
+        sortearProximoAnuncio();
+      });
+
+      db.ref("codigos_ativacao").on("value", (snap) => {
+        const val = snap.val();
+        cuponsLocais = val ? Object.values(val) : [];
+        localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
+        renderizarCupons();
+      });
     }
 
     async function iniciarAdMobNativo() {
       try {
+        if (kidsConfig.ativo && !podeNoKids("verAnuncios")) return;
         const cap = window.Capacitor;
         if (!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
         const AdMob = cap.Plugins && cap.Plugins.AdMob;
         if (!AdMob) return;
-        await AdMob.initialize({ initializeForTesting: true });
+        await AdMob.initialize();
         await AdMob.showBanner({
           adId: "ca-app-pub-6060926380662086/1028740007",
           adSize: "ADAPTIVE_BANNER",
-          position: "BOTTOM_CENTER",
-          isTesting: true
+          position: "BOTTOM_CENTER"
         });
       } catch (e) {}
     }
 
+    window.addEventListener("beforeunload", () => {
+      if (liveAtivaSessao && liveAtivaSessao.ehHost) {
+        limparConexoesLive(true);
+      }
+    });
+
     document.addEventListener("DOMContentLoaded", () => {
       iniciarConexao();
+      if (!identidadeTravada || !usuarioAtivo.apelido) {
+        document.getElementById("onboarding-overlay").classList.add("active");
+      }
+      renderizarPerfilUI();
+      aplicarRegrasModoKids();
       renderizarFeed(postsLocais);
       renderizarContatos();
+      atualizarPerfisContatosSalvos();
       conectarSalaChat();
       renderizarGrupos();
       renderizarLives();
