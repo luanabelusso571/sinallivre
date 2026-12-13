@@ -28,7 +28,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Preparar Web e Capacitor do zero
+      - name: Preparar Web, Capacitor e configuracao ZapNick
         run: |
           rm -rf www android package.json package-lock.json node_modules capacitor.config.json capacitor.config.ts
           mkdir -p www
@@ -38,6 +38,20 @@ jobs:
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "ZapNick" "com.zapnick.app" --web-dir=www
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.zapnick.app",
+            "appName": "ZapNick",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https",
+              "cleartext": true
+            },
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
           npx cap add android
           npx cap sync android
 
