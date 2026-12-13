@@ -46,7 +46,7 @@
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
     }
 
-    /* TOPO */
+    /* CABEÇALHO */
     .top-header {
       background: linear-gradient(135deg, var(--top-bar), var(--top-bar-dark));
       color: #fff;
@@ -1024,7 +1024,7 @@
     };
 
     let db = null;
-    let salaAtualId = "geral"; // "geral" ou "privado_lulu_nick"
+    let salaAtualId = "geral";
     let salaAtualNome = "Chat Geral";
     let listenerChatRef = null;
 
@@ -1280,14 +1280,13 @@
       try {
         localStorage.setItem(obterStorageKeySala(), JSON.stringify(atuais.slice(-25)));
       } catch (e) {
-        // Se exceder cota local com vídeo grande, mantém apenas as últimas mensagens
         localStorage.setItem(obterStorageKeySala(), JSON.stringify(atuais.slice(-5)));
       }
       renderizarMensagensChat(atuais);
 
       if (db) {
         db.ref(obterCaminhoFirebaseSala()).push(msgCompleta).catch(() => {
-          avisar("Arquivo muito grande para nuvem; salvo localmente.");
+          avisar("Arquivo grande; salvo localmente no aparelho.");
         });
       }
     }
@@ -1301,7 +1300,6 @@
       input.value = "";
     }
 
-    // ENVIO DE FOTO (com redimensionamento automático para ficar leve e rápido)
     function enviarFotoSelecionada(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1337,12 +1335,10 @@
       e.target.value = "";
     }
 
-    // ENVIO DE VÍDEO
     function enviarVideoSelecionado(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
-      // Limite de 8 MB para não travar o WebView nem o Realtime Database
       if (file.size > 8 * 1024 * 1024) {
         e.target.value = "";
         return avisar("Escolha um vídeo curto de até 8 MB.");
@@ -1358,7 +1354,6 @@
       e.target.value = "";
     }
 
-    // GRAVAÇÃO E ENVIO DE MENSAGEM DE VOZ
     let mediaRecorder = null;
     let audioChunks = [];
     let recInterval = null;
@@ -1402,7 +1397,7 @@
           const min = String(Math.floor(recSegundos / 60)).padStart(2, "0");
           const seg = String(recSegundos % 60).padStart(2, "0");
           document.getElementById("rec-timer").textContent = `${min}:${seg}`;
-          if (recSegundos >= 60) pararEEnviarAudio(); // Limite de 1 minuto por áudio
+          if (recSegundos >= 60) pararEEnviarAudio();
         }, 1000);
       } catch (err) {
         avisar("Permita o acesso ao microfone para gravar áudio.");
