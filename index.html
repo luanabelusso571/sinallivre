@@ -46,7 +46,7 @@
       box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
     }
 
-    /* TOPO ESTILO MENSAGEIRO + SOCIAL */
+    /* TOPO */
     .top-header {
       background: linear-gradient(135deg, var(--top-bar), var(--top-bar-dark));
       color: #fff;
@@ -82,13 +82,11 @@
       justify-content: center;
       font-weight: 900;
       font-size: 1.05rem;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     }
 
     .logo-title {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
     }
 
     .logo-sub {
@@ -103,7 +101,7 @@
       color: #fff;
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -116,10 +114,9 @@
       height: 8px;
       border-radius: 50%;
       background: #4ade80;
-      display: inline-block;
     }
 
-    /* ABAS SUPERIORES */
+    /* ABAS */
     .tabs-bar {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -131,13 +128,11 @@
       border: none;
       color: rgba(255, 255, 255, 0.78);
       padding: 10px 2px;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
       border-bottom: 3px solid transparent;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .tab-btn.active {
@@ -145,11 +140,11 @@
       border-bottom-color: var(--accent-green);
     }
 
-    /* BANNER PATROCINADO COMPACTO */
+    /* BANNER PATROCINADO */
     .sponsor-strip {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -168,9 +163,9 @@
     }
 
     .sponsor-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
       background: linear-gradient(135deg, var(--accent-blue), #3b82f6);
       color: #fff;
       font-weight: 800;
@@ -178,7 +173,6 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-size: 1rem;
       overflow: hidden;
     }
 
@@ -194,23 +188,22 @@
     }
 
     .sponsor-tag {
-      font-size: 0.65rem;
+      font-size: 0.63rem;
       font-weight: 700;
       color: var(--accent-blue);
       text-transform: uppercase;
     }
 
     .sponsor-title {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     .sponsor-desc {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-sub);
       white-space: nowrap;
       overflow: hidden;
@@ -227,10 +220,9 @@
     .btn-visit {
       background: #e7f3ff;
       color: var(--accent-blue);
-      border: none;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-decoration: none;
     }
@@ -239,14 +231,13 @@
       background: #f1f5f9;
       color: var(--text-sub);
       border: none;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      font-size: 0.85rem;
       cursor: pointer;
     }
 
-    /* CONTEÚDO PRINCIPAL */
+    /* VIEWS */
     .views-wrapper {
       flex: 1;
       display: flex;
@@ -264,7 +255,7 @@
       display: flex;
     }
 
-    /* ==================== 1. FEED SOCIAL ==================== */
+    /* FEED SOCIAL */
     .feed-container {
       padding: 10px;
       display: flex;
@@ -283,24 +274,21 @@
     }
 
     .story-card {
-      min-width: 74px;
+      min-width: 72px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       text-align: center;
       cursor: pointer;
     }
 
     .story-ring {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       padding: 2px;
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .story-avatar {
@@ -310,7 +298,6 @@
       background: #fff;
       color: var(--top-bar);
       font-weight: 800;
-      font-size: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -318,16 +305,15 @@
     }
 
     .story-name {
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
-      color: var(--text-main);
-      max-width: 72px;
+      max-width: 70px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .composer-card {
+    .composer-card, .post-card, .ui-card {
       background: var(--card-bg);
       border-radius: 12px;
       padding: 12px;
@@ -342,8 +328,8 @@
     }
 
     .user-avatar {
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--top-bar), var(--accent-green));
       color: #fff;
@@ -361,7 +347,6 @@
       border-radius: 20px;
       padding: 10px 14px;
       font-size: 0.9rem;
-      color: var(--text-main);
       outline: none;
     }
 
@@ -371,11 +356,6 @@
       align-items: center;
       border-top: 1px solid #f1f5f9;
       padding-top: 8px;
-    }
-
-    .composer-tag {
-      font-size: 0.76rem;
-      color: var(--text-sub);
     }
 
     .btn-post {
@@ -389,24 +369,11 @@
       cursor: pointer;
     }
 
-    .post-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-    }
-
     .post-header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .post-author-box {
-      display: flex;
-      align-items: center;
       gap: 9px;
+      margin-bottom: 8px;
     }
 
     .post-author-name {
@@ -420,28 +387,27 @@
     .verified-badge {
       background: var(--accent-blue);
       color: #fff;
-      font-size: 0.65rem;
-      padding: 1px 5px;
+      font-size: 0.64rem;
+      padding: 1px 6px;
       border-radius: 999px;
     }
 
     .post-time {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--text-sub);
     }
 
     .post-body {
       font-size: 0.92rem;
-      line-height: 1.45;
-      color: var(--text-main);
-      margin-bottom: 10px;
+      line-height: 1.42;
+      margin-bottom: 8px;
       word-break: break-word;
     }
 
     .post-footer {
       display: flex;
       border-top: 1px solid #f1f5f9;
-      padding-top: 8px;
+      padding-top: 6px;
       gap: 8px;
     }
 
@@ -451,14 +417,10 @@
       border: none;
       padding: 6px;
       border-radius: 6px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-sub);
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
     }
 
     .post-action-btn.liked {
@@ -466,7 +428,50 @@
       background: #e7f3ff;
     }
 
-    /* ==================== 2. CHAT ESTILO MENSAGEIRO ==================== */
+    /* CONVERSAS (CONTATOS + CHAT MULTIMÍDIA) */
+    .chat-header-strip {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chat-target-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .chat-target-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--top-bar);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-target-sub {
+      font-size: 0.72rem;
+      color: var(--text-sub);
+    }
+
+    .btn-switch-room {
+      background: #f0f2f5;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .chat-wrapper {
       flex: 1;
       display: flex;
@@ -474,7 +479,7 @@
       background-color: var(--chat-bg);
       background-image: radial-gradient(#d4cdc3 1px, transparent 1px);
       background-size: 18px 18px;
-      min-height: calc(100vh - 148px);
+      min-height: calc(100vh - 190px);
     }
 
     .chat-messages {
@@ -487,11 +492,10 @@
     }
 
     .msg-bubble {
-      max-width: 82%;
+      max-width: 84%;
       padding: 8px 11px;
       border-radius: 12px;
       box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
-      position: relative;
       word-break: break-word;
     }
 
@@ -508,54 +512,84 @@
     }
 
     .msg-sender {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       color: var(--top-bar);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .msg-content {
       font-size: 0.92rem;
       line-height: 1.38;
-      color: var(--text-main);
+    }
+
+    .msg-media-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .msg-media-video {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      margin-top: 4px;
+      display: block;
+      background: #000;
+    }
+
+    .msg-media-audio {
+      width: 220px;
+      max-width: 100%;
+      height: 36px;
+      margin-top: 4px;
+      display: block;
     }
 
     .msg-time {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       color: var(--text-sub);
       text-align: right;
       margin-top: 3px;
     }
 
+    /* BARRA DE ENVIO (TEXTO, FOTO, VÍDEO, VOZ) */
+    .recording-bar {
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .recording-bar.active {
+      display: flex;
+    }
+
     .chat-input-bar {
       background: #f0f2f5;
-      padding: 8px 10px;
+      padding: 7px 8px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       position: sticky;
       bottom: 0;
       border-top: 1px solid #d1d7db;
     }
 
-    .chat-input-bar input {
-      flex: 1;
-      background: #ffffff;
-      border: none;
-      border-radius: 22px;
-      padding: 10px 15px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .btn-send-round {
-      width: 42px;
-      height: 42px;
+    .media-btn {
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: var(--top-bar);
-      color: #fff;
-      border: none;
-      font-size: 1.05rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: var(--text-main);
+      font-size: 1rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -563,7 +597,46 @@
       flex-shrink: 0;
     }
 
-    /* ==================== CARDS GERAIS (GRUPOS, LIVES, ADM) ==================== */
+    .media-btn.recording {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .chat-input-bar input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      background: #ffffff;
+      border: none;
+      border-radius: 20px;
+      padding: 9px 13px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .btn-send-round {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--top-bar);
+      color: #fff;
+      border: none;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* PAINÉIS GERAIS */
     .panel-container {
       padding: 12px;
       display: flex;
@@ -571,24 +644,16 @@
       gap: 12px;
     }
 
-    .ui-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
-    }
-
     .ui-card h3 {
-      font-size: 1rem;
+      font-size: 0.98rem;
       margin-bottom: 8px;
-      color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
     .ui-sub {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-sub);
       margin-bottom: 10px;
       line-height: 1.4;
@@ -612,13 +677,7 @@
       border-radius: 10px;
       font-size: 0.9rem;
       background: #f8fafc;
-      color: var(--text-main);
       outline: none;
-    }
-
-    .ui-input:focus, .ui-select:focus {
-      border-color: var(--top-bar);
-      background: #fff;
     }
 
     .btn-green {
@@ -627,7 +686,7 @@
       border: none;
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -638,7 +697,7 @@
       border: none;
       border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -649,7 +708,7 @@
       border: none;
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -675,7 +734,7 @@
 
     .item-info span {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--text-sub);
       margin-top: 2px;
     }
@@ -683,13 +742,13 @@
     .empty-box {
       text-align: center;
       color: var(--text-sub);
-      font-size: 0.84rem;
-      padding: 14px 6px;
+      font-size: 0.83rem;
+      padding: 12px 6px;
     }
 
     .toast-msg {
       position: fixed;
-      bottom: 72px;
+      bottom: 74px;
       left: 50%;
       transform: translateX(-50%);
       background: #111b21;
@@ -728,14 +787,14 @@
 
     <nav class="tabs-bar">
       <button type="button" class="tab-btn active" data-view="feed" onclick="abrirAba('feed')">Feed</button>
-      <button type="button" class="tab-btn" data-view="chat" onclick="abrirAba('chat')">Conversas</button>
+      <button type="button" class="tab-btn" data-view="contatos" onclick="abrirAba('contatos')">Contatos</button>
+      <button type="button" class="tab-btn" data-view="chat" onclick="abrirAba('chat')">Conversa</button>
       <button type="button" class="tab-btn" data-view="grupos" onclick="abrirAba('grupos')">Grupos</button>
-      <button type="button" class="tab-btn" data-view="lives" onclick="abrirAba('lives')">Lives</button>
       <button type="button" class="tab-btn" data-view="adm" onclick="abrirAba('adm')">👑 ADM</button>
     </nav>
   </header>
 
-  <!-- BANNER DE ANÚNCIOS (PARCEIROS MANUAIS + ALEATÓRIOS) -->
+  <!-- BANNER DE ANÚNCIOS -->
   <div class="sponsor-strip">
     <a id="banner-link" href="#adm" class="sponsor-main">
       <div class="sponsor-icon" id="banner-icon">⭐</div>
@@ -747,32 +806,32 @@
     </a>
     <div class="sponsor-actions">
       <a id="banner-btn" href="#adm" class="btn-visit">Ver</a>
-      <button type="button" class="btn-next-ad" onclick="sortearProximoAnuncio()" title="Próximo anúncio">↻</button>
+      <button type="button" class="btn-next-ad" onclick="sortearProximoAnuncio()" title="Próximo">↻</button>
     </div>
   </div>
 
-  <!-- ÁREA DAS TELAS -->
+  <!-- CONTEÚDO PRINCIPAL -->
   <main class="views-wrapper">
 
     <!-- 1. FEED SOCIAL -->
     <section id="view-feed" class="view-section active">
       <div class="feed-container">
         <div class="stories-row">
-          <div class="story-card" onclick="abrirAba('adm')">
-            <div class="story-ring"><div class="story-avatar">👑</div></div>
-            <span class="story-name">Luana ADM</span>
+          <div class="story-card" onclick="abrirAba('contatos')">
+            <div class="story-ring"><div class="story-avatar">➕</div></div>
+            <span class="story-name">Add @Nick</span>
           </div>
-          <div class="story-card" onclick="abrirAba('lives')">
-            <div class="story-ring"><div class="story-avatar">📡</div></div>
-            <span class="story-name">Lives</span>
+          <div class="story-card" onclick="abrirConversaGeral()">
+            <div class="story-ring"><div class="story-avatar">💬</div></div>
+            <span class="story-name">Chat Geral</span>
           </div>
           <div class="story-card" onclick="abrirAba('grupos')">
             <div class="story-ring"><div class="story-avatar">👥</div></div>
             <span class="story-name">Grupos</span>
           </div>
-          <div class="story-card" onclick="abrirAba('chat')">
-            <div class="story-ring"><div class="story-avatar">💬</div></div>
-            <span class="story-name">Chat Geral</span>
+          <div class="story-card" onclick="abrirAba('adm')">
+            <div class="story-ring"><div class="story-avatar">👑</div></div>
+            <span class="story-name">Painel ADM</span>
           </div>
         </div>
 
@@ -782,7 +841,7 @@
             <input type="text" id="input-post-feed" class="composer-input" placeholder="No que você está pensando, Luana?" />
           </div>
           <div class="composer-actions">
-            <span class="composer-tag">📢 Público • @lulu (ADM)</span>
+            <span style="font-size:0.75rem;color:var(--text-sub);">📢 Público • @lulu</span>
             <button type="button" class="btn-post" onclick="publicarNoFeed()">Publicar</button>
           </div>
         </div>
@@ -791,18 +850,72 @@
       </div>
     </section>
 
-    <!-- 2. CONVERSAS (CHAT EM TEMPO REAL) -->
+    <!-- 2. CONTATOS (ADICIONAR POR @NICKNAME) -->
+    <section id="view-contatos" class="view-section">
+      <div class="panel-container">
+        <div class="ui-card">
+          <h3>🔎 Adicionar Pessoa pelo @Nickname</h3>
+          <p class="ui-sub">
+            Digite o <strong>@nickname</strong> da pessoa para adicionar aos seus contatos e iniciar uma conversa privada com texto, foto, vídeo e áudio.
+          </p>
+          <form class="form-col" onsubmit="adicionarContatoPorNick(event)">
+            <input type="text" id="novo-contato-nick" class="ui-input" placeholder="Ex: @joao ou maria123" required />
+            <input type="text" id="novo-contato-apelido" class="ui-input" placeholder="Nome de exibição (opcional)" />
+            <button type="submit" class="btn-green">➕ Adicionar e Abrir Conversa</button>
+          </form>
+        </div>
+
+        <div class="ui-card">
+          <h3>💬 Suas Conversas e Contatos</h3>
+          <div class="item-row">
+            <div class="item-info">
+              <strong>🌐 Chat Geral da Comunidade</strong>
+              <span>Todos os usuários conectados</span>
+            </div>
+            <button type="button" class="btn-blue" style="padding:6px 12px;font-size:0.78rem;" onclick="abrirConversaGeral()">Abrir</button>
+          </div>
+          <div id="lista-contatos-salvos"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CONVERSA (TEXTO, VOZ, FOTO E VÍDEO) -->
     <section id="view-chat" class="view-section">
+      <div class="chat-header-strip">
+        <div class="chat-target-info">
+          <div class="user-avatar" id="chat-avatar-atual" style="width:34px;height:34px;font-size:0.85rem;">🌐</div>
+          <div>
+            <div class="chat-target-title" id="chat-titulo-atual">Chat Geral</div>
+            <div class="chat-target-sub" id="chat-sub-atual">Envie texto, áudio, foto ou vídeo</div>
+          </div>
+        </div>
+        <button type="button" class="btn-switch-room" onclick="abrirAba('contatos')">👥 Contatos</button>
+      </div>
+
       <div class="chat-wrapper">
         <div id="chat-lista" class="chat-messages"></div>
-        <form class="chat-input-bar" onsubmit="enviarChat(event)">
-          <input type="text" id="input-chat-msg" placeholder="Mensagem como Luana Belusso..." autocomplete="off" required />
-          <button type="submit" class="btn-send-round" title="Enviar">➤</button>
+
+        <!-- Barra de gravação de voz -->
+        <div id="recording-bar" class="recording-bar">
+          <span>🔴 Gravando áudio... <strong id="rec-timer">00:00</strong></span>
+          <button type="button" class="btn-red" onclick="pararEEnviarAudio()">Enviar Áudio</button>
+        </div>
+
+        <!-- Inputs ocultos para foto e vídeo -->
+        <input type="file" id="input-foto" accept="image/*" style="display:none" onchange="enviarFotoSelecionada(event)" />
+        <input type="file" id="input-video" accept="video/*" style="display:none" onchange="enviarVideoSelecionado(event)" />
+
+        <form class="chat-input-bar" onsubmit="enviarTextoChat(event)">
+          <button type="button" class="media-btn" onclick="document.getElementById('input-foto').click()" title="Enviar Foto">📷</button>
+          <button type="button" class="media-btn" onclick="document.getElementById('input-video').click()" title="Enviar Vídeo">🎥</button>
+          <input type="text" id="input-chat-msg" placeholder="Mensagem..." autocomplete="off" />
+          <button type="button" id="btn-mic" class="media-btn" onclick="alternarGravacaoVoz()" title="Mensagem de Voz">🎤</button>
+          <button type="submit" class="btn-send-round" title="Enviar Texto">➤</button>
         </form>
       </div>
     </section>
 
-    <!-- 3. GRUPOS -->
+    <!-- 4. GRUPOS & LIVES -->
     <section id="view-grupos" class="view-section">
       <div class="panel-container">
         <div class="ui-card">
@@ -814,31 +927,23 @@
           </form>
         </div>
         <div class="ui-card">
-          <h3>Comunidades e Grupos</h3>
+          <h3>Grupos Ativos</h3>
           <div id="grupos-lista"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- 4. LIVES -->
-    <section id="view-lives" class="view-section">
-      <div class="panel-container">
         <div class="ui-card">
-          <h3>📡 Divulgar Transmissão ao Vivo</h3>
+          <h3>📡 Divulgar Live</h3>
           <form class="form-col" onsubmit="criarNovaLive(event)">
             <input type="text" id="live-titulo" class="ui-input" placeholder="Título da live" required />
             <input type="url" id="live-url" class="ui-input" placeholder="Link da transmissão (https://...)" required />
             <button type="submit" class="btn-blue">Publicar Live</button>
           </form>
-        </div>
-        <div class="ui-card">
-          <h3>Lives no Ar</h3>
-          <div id="lives-lista"></div>
+          <div id="lives-lista" style="margin-top:10px;"></div>
         </div>
       </div>
     </section>
 
-    <!-- 5. PAINEL ADM (LUANA BELUSSO) -->
+    <!-- 5. PAINEL ADM -->
     <section id="view-adm" class="view-section">
       <div class="panel-container">
         <div class="ui-card" style="border-left: 4px solid var(--gold);">
@@ -848,11 +953,11 @@
           </p>
         </div>
 
-        <!-- ANÚNCIOS MANUAIS DE PARCEIROS -->
+        <!-- ANÚNCIOS DE PARCEIROS -->
         <div class="ui-card">
-          <h3>📢 Adicionar Anúncio de Parceiro</h3>
+          <h3>📢 Anúncios de Parceiros (Manual)</h3>
           <p class="ui-sub">
-            Cadastre parceiros manualmente abaixo. Eles entram automaticamente na rotação aleatória do topo junto com os anúncios automáticos.
+            Adicione parceiros abaixo. Eles rodam automaticamente em ordem aleatória junto com os anúncios automáticos.
           </p>
           <form class="form-col" onsubmit="salvarParceiroManual(event)">
             <input type="text" id="parc-nome" class="ui-input" placeholder="Nome do parceiro (ex: Belusso Store)" required />
@@ -885,21 +990,6 @@
           </form>
           <div id="cupons-lista" style="margin-top:10px;"></div>
         </div>
-
-        <!-- PROMOVER OUTRO ADM -->
-        <div class="ui-card">
-          <h3>🔑 Código Mestre & Promover ADM</h3>
-          <div class="form-col">
-            <div class="form-row">
-              <input type="password" id="adm-senha-mestre" class="ui-input" value="21211920a" />
-              <button type="button" class="btn-green" onclick="atualizarSenhaMestre()">Salvar</button>
-            </div>
-            <div class="form-row">
-              <input type="text" id="adm-novo-user" class="ui-input" placeholder="@apelido para tornar ADM" />
-              <button type="button" class="btn-blue" onclick="promoverNovoAdm()">Promover</button>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -913,7 +1003,7 @@
 
   <script>
     // ============================================================
-    // 1. DADOS DA ADM E CONFIGURAÇÃO FIREBASE
+    // 1. ADM E FIREBASE
     // ============================================================
     const ADM_ATUAL = {
       nome: "Luana Belusso",
@@ -934,6 +1024,9 @@
     };
 
     let db = null;
+    let salaAtualId = "geral"; // "geral" ou "privado_lulu_nick"
+    let salaAtualNome = "Chat Geral";
+    let listenerChatRef = null;
 
     function iniciarConexao() {
       localStorage.setItem("zapnick_nome", ADM_ATUAL.nome);
@@ -990,7 +1083,343 @@
     }
 
     // ============================================================
-    // 2. FEED SOCIAL
+    // 2. CONTATOS POR @NICKNAME
+    // ============================================================
+    let contatosLocais = JSON.parse(localStorage.getItem("zapnick_contatos") || "[]");
+
+    function gerarIdSalaPrivada(nick1, nick2) {
+      const ordenados = [nick1.toLowerCase(), nick2.toLowerCase()].sort();
+      return `privado_${ordenados[0]}_${ordenados[1]}`;
+    }
+
+    function renderizarContatos() {
+      const box = document.getElementById("lista-contatos-salvos");
+      if (!contatosLocais.length) {
+        box.innerHTML = `<div class="empty-box">Nenhum contato adicionado ainda. Digite um @nickname acima!</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      contatosLocais.forEach((c, idx) => {
+        const row = document.createElement("div");
+        row.className = "item-row";
+        row.innerHTML = `
+          <div class="item-info">
+            <strong>👤 ${esc(c.nome || "@" + c.nick)}</strong>
+            <span>@${esc(c.nick)} • ${c.existeNoBanco ? "Usuário cadastrado" : "Convite direto"}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-green" style="padding:6px 11px;font-size:0.78rem;" onclick="abrirConversaPrivada('${esc(c.nick)}', '${esc(c.nome || "@" + c.nick)}')">Conversar</button>
+            <button type="button" class="btn-red" onclick="removerContato(${idx})">✕</button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function adicionarContatoPorNick(e) {
+      e.preventDefault();
+      const rawNick = document.getElementById("novo-contato-nick").value.trim().replace(/^@/, "").toLowerCase();
+      const nomeCustom = document.getElementById("novo-contato-apelido").value.trim();
+      if (!rawNick) return;
+      if (rawNick === ADM_ATUAL.apelido) {
+        return avisar("Esse já é o seu próprio @nickname!");
+      }
+
+      let nomeFinal = nomeCustom || "@" + rawNick;
+      let existeNoBanco = false;
+
+      if (db) {
+        try {
+          const snap = await db.ref("usuarios/" + rawNick).once("value");
+          if (snap.exists()) {
+            existeNoBanco = true;
+            const dadosUser = snap.val();
+            if (!nomeCustom && dadosUser.nome) {
+              nomeFinal = dadosUser.nome;
+            }
+          }
+        } catch (err) {}
+      }
+
+      const jaExiste = contatosLocais.find((c) => c.nick === rawNick);
+      if (!jaExiste) {
+        contatosLocais.push({ nick: rawNick, nome: nomeFinal, existeNoBanco });
+        localStorage.setItem("zapnick_contatos", JSON.stringify(contatosLocais));
+        if (db) {
+          db.ref(`usuarios/${ADM_ATUAL.apelido}/contatos/${rawNick}`).set({
+            nick: rawNick,
+            nome: nomeFinal,
+            adicionadoEm: Date.now()
+          }).catch(() => {});
+        }
+      }
+
+      document.getElementById("novo-contato-nick").value = "";
+      document.getElementById("novo-contato-apelido").value = "";
+      renderizarContatos();
+      avisar(`Contato @${rawNick} adicionado!`);
+      abrirConversaPrivada(rawNick, nomeFinal);
+    }
+
+    function removerContato(idx) {
+      contatosLocais.splice(idx, 1);
+      localStorage.setItem("zapnick_contatos", JSON.stringify(contatosLocais));
+      renderizarContatos();
+      avisar("Contato removido.");
+    }
+
+    function abrirConversaGeral() {
+      salaAtualId = "geral";
+      salaAtualNome = "Chat Geral";
+      document.getElementById("chat-avatar-atual").textContent = "🌐";
+      document.getElementById("chat-titulo-atual").textContent = "Chat Geral da Comunidade";
+      document.getElementById("chat-sub-atual").textContent = "Texto, áudio, foto e vídeo para todos";
+      abrirAba("chat");
+      conectarSalaChat();
+    }
+
+    function abrirConversaPrivada(nick, nome) {
+      salaAtualId = gerarIdSalaPrivada(ADM_ATUAL.apelido, nick);
+      salaAtualNome = nome;
+      document.getElementById("chat-avatar-atual").textContent = (nome || nick)[0].toUpperCase();
+      document.getElementById("chat-titulo-atual").textContent = `${nome} (@${nick})`;
+      document.getElementById("chat-sub-atual").textContent = "Conversa privada • Texto, voz, foto e vídeo";
+      abrirAba("chat");
+      conectarSalaChat();
+    }
+
+    // ============================================================
+    // 3. MENSAGENS DE TEXTO, VOZ, FOTO E VÍDEO
+    // ============================================================
+    function obterStorageKeySala() {
+      return "zapnick_msgs_" + salaAtualId;
+    }
+
+    function obterCaminhoFirebaseSala() {
+      return salaAtualId === "geral" ? "mensagens" : `mensagens_privadas/${salaAtualId}`;
+    }
+
+    function renderizarMensagensChat(lista) {
+      const box = document.getElementById("chat-lista");
+      if (!lista || !lista.length) {
+        box.innerHTML = `<div class="empty-box" style="background:rgba(255,255,255,0.8);border-radius:10px;margin:auto;">Nenhuma mensagem nesta conversa ainda. Envie texto, áudio, foto ou vídeo abaixo!</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+      lista.forEach((m) => {
+        const souEu = m.apelido === ADM_ATUAL.apelido;
+        const div = document.createElement("div");
+        div.className = "msg-bubble " + (souEu ? "me" : "other");
+
+        let corpoHtml = "";
+        if (m.tipo === "foto" && m.midia) {
+          corpoHtml += `<img src="${m.midia}" alt="Foto" class="msg-media-img" />`;
+          if (m.texto) corpoHtml += `<div class="msg-content" style="margin-top:4px;">${esc(m.texto)}</div>`;
+        } else if (m.tipo === "video" && m.midia) {
+          corpoHtml += `<video src="${m.midia}" controls playsinline class="msg-media-video"></video>`;
+          if (m.texto) corpoHtml += `<div class="msg-content" style="margin-top:4px;">${esc(m.texto)}</div>`;
+        } else if (m.tipo === "audio" && m.midia) {
+          corpoHtml += `<audio src="${m.midia}" controls class="msg-media-audio"></audio>`;
+        } else {
+          corpoHtml += `<div class="msg-content">${esc(m.texto)}</div>`;
+        }
+
+        div.innerHTML = `
+          <div class="msg-sender">${m.apelido === "lulu" ? "👑 " : ""}${esc(m.nome || m.apelido)}</div>
+          ${corpoHtml}
+          <div class="msg-time">${esc(m.hora || "")}</div>
+        `;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function conectarSalaChat() {
+      const locais = JSON.parse(localStorage.getItem(obterStorageKeySala()) || "[]");
+      renderizarMensagensChat(locais);
+
+      if (!db) return;
+      if (listenerChatRef) {
+        listenerChatRef.off();
+      }
+
+      listenerChatRef = db.ref(obterCaminhoFirebaseSala()).limitToLast(40);
+      listenerChatRef.on("value", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const arr = Object.values(val).map((m) => ({
+          nome: m.nome || m.apelido,
+          apelido: m.apelido || "user",
+          tipo: m.tipo || "texto",
+          texto: m.texto || "",
+          midia: m.midia || "",
+          hora: m.timestamp
+            ? new Date(m.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+            : m.hora || ""
+        }));
+        localStorage.setItem(obterStorageKeySala(), JSON.stringify(arr.slice(-30)));
+        renderizarMensagensChat(arr);
+      });
+    }
+
+    function salvarEEnviarMensagem(payload) {
+      const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      const msgCompleta = {
+        nome: ADM_ATUAL.nome,
+        apelido: ADM_ATUAL.apelido,
+        tipo: payload.tipo || "texto",
+        texto: payload.texto || "",
+        midia: payload.midia || "",
+        hora,
+        timestamp: Date.now()
+      };
+
+      const atuais = JSON.parse(localStorage.getItem(obterStorageKeySala()) || "[]");
+      atuais.push(msgCompleta);
+      try {
+        localStorage.setItem(obterStorageKeySala(), JSON.stringify(atuais.slice(-25)));
+      } catch (e) {
+        // Se exceder cota local com vídeo grande, mantém apenas as últimas mensagens
+        localStorage.setItem(obterStorageKeySala(), JSON.stringify(atuais.slice(-5)));
+      }
+      renderizarMensagensChat(atuais);
+
+      if (db) {
+        db.ref(obterCaminhoFirebaseSala()).push(msgCompleta).catch(() => {
+          avisar("Arquivo muito grande para nuvem; salvo localmente.");
+        });
+      }
+    }
+
+    function enviarTextoChat(e) {
+      e.preventDefault();
+      const input = document.getElementById("input-chat-msg");
+      const texto = input.value.trim();
+      if (!texto) return;
+      salvarEEnviarMensagem({ tipo: "texto", texto });
+      input.value = "";
+    }
+
+    // ENVIO DE FOTO (com redimensionamento automático para ficar leve e rápido)
+    function enviarFotoSelecionada(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement("canvas");
+          const maxLado = 720;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxLado || h > maxLado) {
+            if (w > h) {
+              h = Math.round((h * maxLado) / w);
+              w = maxLado;
+            } else {
+              w = Math.round((w * maxLado) / h);
+              h = maxLado;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+          salvarEEnviarMensagem({ tipo: "foto", midia: dataUrl });
+          avisar("Foto enviada!");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    // ENVIO DE VÍDEO
+    function enviarVideoSelecionado(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      // Limite de 8 MB para não travar o WebView nem o Realtime Database
+      if (file.size > 8 * 1024 * 1024) {
+        e.target.value = "";
+        return avisar("Escolha um vídeo curto de até 8 MB.");
+      }
+
+      avisar("Preparando vídeo...");
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        salvarEEnviarMensagem({ tipo: "video", midia: ev.target.result });
+        avisar("Vídeo enviado!");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+
+    // GRAVAÇÃO E ENVIO DE MENSAGEM DE VOZ
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recInterval = null;
+    let recSegundos = 0;
+
+    async function alternarGravacaoVoz() {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        pararEEnviarAudio();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            salvarEEnviarMensagem({ tipo: "audio", midia: reader.result });
+            avisar("Mensagem de voz enviada!");
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+        recSegundos = 0;
+        document.getElementById("rec-timer").textContent = "00:00";
+        document.getElementById("recording-bar").classList.add("active");
+        document.getElementById("btn-mic").classList.add("recording");
+
+        clearInterval(recInterval);
+        recInterval = setInterval(() => {
+          recSegundos++;
+          const min = String(Math.floor(recSegundos / 60)).padStart(2, "0");
+          const seg = String(recSegundos % 60).padStart(2, "0");
+          document.getElementById("rec-timer").textContent = `${min}:${seg}`;
+          if (recSegundos >= 60) pararEEnviarAudio(); // Limite de 1 minuto por áudio
+        }, 1000);
+      } catch (err) {
+        avisar("Permita o acesso ao microfone para gravar áudio.");
+      }
+    }
+
+    function pararEEnviarAudio() {
+      clearInterval(recInterval);
+      document.getElementById("recording-bar").classList.remove("active");
+      document.getElementById("btn-mic").classList.remove("recording");
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    }
+
+    // ============================================================
+    // 4. FEED, GRUPOS, LIVES, ANÚNCIOS E ADM
     // ============================================================
     let postsLocais = JSON.parse(localStorage.getItem("zapnick_posts") || "null") || [
       {
@@ -998,8 +1427,8 @@
         autor: "Luana Belusso",
         apelido: "lulu",
         admin: true,
-        texto: "Bem-vindos ao ZapNick! Aqui você conversa em tempo real, participa de grupos, acompanha lives e publica no feed.",
-        curtidas: 12,
+        texto: "Bem-vindos ao ZapNick! Adicione amigos pelo @nickname e envie mensagens de voz, texto, foto e vídeo.",
+        curtidas: 15,
         curtiu: false,
         hora: "Agora"
       }
@@ -1007,25 +1436,19 @@
 
     function renderizarFeed(lista) {
       const box = document.getElementById("feed-posts-lista");
-      if (!lista || lista.length === 0) {
-        box.innerHTML = `<div class="ui-card empty-box">Nenhuma publicação ainda. Escreva algo acima!</div>`;
-        return;
-      }
       box.innerHTML = "";
       lista.slice().reverse().forEach((p) => {
         const card = document.createElement("div");
         card.className = "post-card";
         card.innerHTML = `
           <div class="post-header">
-            <div class="post-author-box">
-              <div class="user-avatar">${esc((p.autor || "L")[0]).toUpperCase()}</div>
-              <div>
-                <div class="post-author-name">
-                  ${esc(p.autor)}
-                  ${p.admin ? '<span class="verified-badge">👑 ADM</span>' : ""}
-                </div>
-                <div class="post-time">@${esc(p.apelido)} • ${esc(p.hora || "Hoje")}</div>
+            <div class="user-avatar">${esc((p.autor || "L")[0]).toUpperCase()}</div>
+            <div>
+              <div class="post-author-name">
+                ${esc(p.autor)}
+                ${p.admin ? '<span class="verified-badge">👑 ADM</span>' : ""}
               </div>
+              <div class="post-time">@${esc(p.apelido)} • ${esc(p.hora || "Hoje")}</div>
             </div>
           </div>
           <div class="post-body">${esc(p.texto)}</div>
@@ -1033,8 +1456,8 @@
             <button type="button" class="post-action-btn ${p.curtiu ? "liked" : ""}" onclick="curtirPost('${p.id}')">
               👍 Curtir (${p.curtidas || 0})
             </button>
-            <button type="button" class="post-action-btn" onclick="abrirAba('chat')">
-              💬 Comentar no Chat
+            <button type="button" class="post-action-btn" onclick="abrirConversaGeral()">
+              💬 Comentar
             </button>
           </div>
         `;
@@ -1062,7 +1485,6 @@
       localStorage.setItem("zapnick_posts", JSON.stringify(postsLocais));
       renderizarFeed(postsLocais);
       if (db) db.ref("feed").push(novo).catch(() => {});
-
       input.value = "";
       avisar("Publicado no feed!");
     }
@@ -1079,91 +1501,17 @@
       renderizarFeed(postsLocais);
     }
 
-    // ============================================================
-    // 3. CONVERSAS (CHAT)
-    // ============================================================
-    let msgsLocais = JSON.parse(localStorage.getItem("zapnick_msgs") || "null") || [
-      {
-        nome: "Luana Belusso",
-        apelido: "lulu",
-        texto: "Olá! O chat está liberado e funcionando.",
-        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-      }
-    ];
-
-    function renderizarChat(lista) {
-      const box = document.getElementById("chat-lista");
-      box.innerHTML = "";
-      lista.forEach((m) => {
-        const souEu = m.apelido === ADM_ATUAL.apelido;
-        const div = document.createElement("div");
-        div.className = "msg-bubble " + (souEu ? "me" : "other");
-        div.innerHTML = `
-          <div class="msg-sender">${m.apelido === "lulu" ? "👑 " : ""}${esc(m.nome || m.apelido)}</div>
-          <div class="msg-content">${esc(m.texto)}</div>
-          <div class="msg-time">${esc(m.hora || "")}</div>
-        `;
-        box.appendChild(div);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function iniciarChat() {
-      renderizarChat(msgsLocais);
-      if (!db) return;
-
-      db.ref("mensagens").limitToLast(50).on("value", (snap) => {
-        const val = snap.val();
-        if (!val) return;
-        const arr = Object.values(val).map((m) => ({
-          nome: m.nome || m.apelido,
-          apelido: m.apelido || "user",
-          texto: m.texto,
-          hora: m.timestamp
-            ? new Date(m.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-            : m.hora || ""
-        }));
-        renderizarChat(arr);
-      });
-    }
-
-    function enviarChat(e) {
-      e.preventDefault();
-      const input = document.getElementById("input-chat-msg");
-      const texto = input.value.trim();
-      if (!texto) return;
-
-      const hora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-      const item = {
-        nome: ADM_ATUAL.nome,
-        apelido: ADM_ATUAL.apelido,
-        texto,
-        hora,
-        timestamp: Date.now()
-      };
-
-      msgsLocais.push(item);
-      localStorage.setItem("zapnick_msgs", JSON.stringify(msgsLocais));
-      renderizarChat(msgsLocais);
-      if (db) db.ref("mensagens").push(item).catch(() => {});
-
-      input.value = "";
-    }
-
-    // ============================================================
-    // 4. GRUPOS & LIVES
-    // ============================================================
     let gruposLocais = JSON.parse(localStorage.getItem("zapnick_grupos") || "[]");
     let livesLocais = JSON.parse(localStorage.getItem("zapnick_lives") || "[]");
 
-    function renderizarGrupos(lista) {
+    function renderizarGrupos() {
       const box = document.getElementById("grupos-lista");
-      if (!lista.length) {
+      if (!gruposLocais.length) {
         box.innerHTML = `<div class="empty-box">Nenhum grupo criado ainda.</div>`;
         return;
       }
       box.innerHTML = "";
-      lista.forEach((g) => {
+      gruposLocais.forEach((g) => {
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
@@ -1171,7 +1519,7 @@
             <strong>👥 ${esc(g.nome)}</strong>
             <span>${esc(g.desc || "Grupo oficial")}</span>
           </div>
-          <button type="button" class="btn-green" style="padding:6px 12px;font-size:0.78rem;" onclick="abrirAba('chat')">Entrar</button>
+          <button type="button" class="btn-green" style="padding:6px 12px;font-size:0.78rem;" onclick="abrirConversaGeral()">Entrar</button>
         `;
         box.appendChild(row);
       });
@@ -1182,32 +1530,30 @@
       const nome = document.getElementById("grupo-nome").value.trim();
       const desc = document.getElementById("grupo-desc").value.trim();
       if (!nome) return;
-
       const g = { nome, desc, criador: ADM_ATUAL.apelido };
       gruposLocais.push(g);
       localStorage.setItem("zapnick_grupos", JSON.stringify(gruposLocais));
-      renderizarGrupos(gruposLocais);
+      renderizarGrupos();
       if (db) db.ref("grupos").push(g).catch(() => {});
-
       document.getElementById("grupo-nome").value = "";
       document.getElementById("grupo-desc").value = "";
       avisar("Grupo criado!");
     }
 
-    function renderizarLives(lista) {
+    function renderizarLives() {
       const box = document.getElementById("lives-lista");
-      if (!lista.length) {
+      if (!livesLocais.length) {
         box.innerHTML = `<div class="empty-box">Nenhuma live ativa no momento.</div>`;
         return;
       }
       box.innerHTML = "";
-      lista.forEach((l) => {
+      livesLocais.forEach((l) => {
         const row = document.createElement("div");
         row.className = "item-row";
         row.innerHTML = `
           <div class="item-info">
             <strong>🔴 ${esc(l.titulo)}</strong>
-            <span>Transmitido por ${esc(l.autor || "Luana Belusso")}</span>
+            <span>Por ${esc(l.autor || "Luana Belusso")}</span>
           </div>
           <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="btn-blue" style="text-decoration:none;padding:6px 12px;font-size:0.78rem;">Assistir</a>
         `;
@@ -1220,38 +1566,21 @@
       const titulo = document.getElementById("live-titulo").value.trim();
       const url = document.getElementById("live-url").value.trim();
       if (!titulo || !url) return;
-
       const l = { titulo, url, autor: ADM_ATUAL.nome };
       livesLocais.push(l);
       localStorage.setItem("zapnick_lives", JSON.stringify(livesLocais));
-      renderizarLives(livesLocais);
+      renderizarLives();
       if (db) db.ref("lives").push(l).catch(() => {});
-
       document.getElementById("live-titulo").value = "";
       document.getElementById("live-url").value = "";
       avisar("Live publicada!");
     }
 
-    // ============================================================
-    // 5. ANÚNCIOS (PARCEIROS MANUAIS + ALEATÓRIOS + ADMOB)
-    // ============================================================
+    // ANÚNCIOS MANUAIS + ALEATÓRIOS
     const ANUNCIOS_AUTO = [
-      {
-        tag: "Destaque VIP",
-        titulo: "ZapNick VIP Vitalício — 30% OFF",
-        desc: "Cupom VITAL30 ativo por R$ 104,93!",
-        link: "#adm",
-        img: ""
-      },
-      {
-        tag: "Espaço Parceiro",
-        titulo: "Divulgue sua loja aqui no ZapNick",
-        desc: "Adicione parceiros no Painel ADM em segundos.",
-        link: "#adm",
-        img: ""
-      }
+      { tag: "Destaque VIP", titulo: "ZapNick VIP Vitalício — 30% OFF", desc: "Cupom VITAL30 ativo por R$ 104,93!", link: "#adm", img: "" },
+      { tag: "Espaço Parceiro", titulo: "Anuncie sua marca no ZapNick", desc: "Adicione parceiros no Painel ADM.", link: "#adm", img: "" }
     ];
-
     let parceirosLocais = JSON.parse(localStorage.getItem("zapnick_parceiros") || "[]");
     let idxAd = -1;
 
@@ -1286,9 +1615,7 @@
         linkEl.onclick = null;
         btnEl.onclick = null;
       }
-
-      const iconEl = document.getElementById("banner-icon");
-      iconEl.innerHTML = ad.img ? `<img src="${esc(ad.img)}" alt="Ad" />` : "⭐";
+      document.getElementById("banner-icon").innerHTML = ad.img ? `<img src="${esc(ad.img)}" alt="Ad" />` : "⭐";
     }
 
     function renderizarParceiros() {
@@ -1329,7 +1656,6 @@
       document.getElementById("parc-texto").value = "";
       document.getElementById("parc-link").value = "";
       document.getElementById("parc-img").value = "";
-
       renderizarParceiros();
       sortearProximoAnuncio();
       avisar("Parceiro adicionado!");
@@ -1343,9 +1669,7 @@
       avisar("Parceiro removido.");
     }
 
-    // ============================================================
-    // 6. CUPONS VIP E ADM
-    // ============================================================
+    // CUPONS VIP
     let cuponsLocais = JSON.parse(localStorage.getItem("zapnick_cupons") || "[]");
 
     function renderizarCupons() {
@@ -1385,7 +1709,6 @@
       cuponsLocais.push(item);
       localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
       if (db) db.ref("codigos_ativacao/" + codigo).set(item).catch(() => {});
-
       renderizarCupons();
       avisar(`Código ${codigo} criado!`);
     }
@@ -1395,21 +1718,6 @@
       localStorage.setItem("zapnick_cupons", JSON.stringify(cuponsLocais));
       renderizarCupons();
       avisar("Código removido.");
-    }
-
-    function atualizarSenhaMestre() {
-      const s = document.getElementById("adm-senha-mestre").value.trim();
-      if (!s) return;
-      if (db) db.ref("config_admin/codigo_adm").set(s).catch(() => {});
-      avisar("Código mestre salvo!");
-    }
-
-    function promoverNovoAdm() {
-      const u = document.getElementById("adm-novo-user").value.trim().replace(/^@/, "");
-      if (!u) return avisar("Digite o @apelido.");
-      if (db) db.ref("usuarios/" + u).update({ apelido: u, admin: true }).catch(() => {});
-      document.getElementById("adm-novo-user").value = "";
-      avisar(`@${u} agora é ADM!`);
     }
 
     async function iniciarAdMobNativo() {
@@ -1428,15 +1736,13 @@
       } catch (e) {}
     }
 
-    // ============================================================
-    // INICIALIZAÇÃO
-    // ============================================================
     document.addEventListener("DOMContentLoaded", () => {
       iniciarConexao();
       renderizarFeed(postsLocais);
-      iniciarChat();
-      renderizarGrupos(gruposLocais);
-      renderizarLives(livesLocais);
+      renderizarContatos();
+      conectarSalaChat();
+      renderizarGrupos();
+      renderizarLives();
       renderizarParceiros();
       renderizarCupons();
       sortearProximoAnuncio();
