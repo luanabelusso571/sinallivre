@@ -234,7 +234,7 @@ body.sol .bottom-nav{background:#ffffff}
     </div>
   </div>
 
-  <!-- ANÚNCIO ALEATÓRIO (SOME AUTOMATICAMENTE PARA ASSINANTES VIP) -->
+  <!-- ANÚNCIO ALEATÓRIO (SOME PARA VIP ATIVO E VOLTA SE O PLANO VENCER) -->
   <div id="ad" class="pro-ban anuncio-aleatorio" onclick="tab('pro')" data-i18n="banner_ad">✨ Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (a partir de R$ 9,90)</div>
 
   <div id="btn-instalar" class="inst-ban hide" onclick="instalarPWA()" data-i18n="btn_instalar">📲 INSTALAR ZAPNICK NO CELULAR</div>
@@ -276,7 +276,7 @@ body.sol .bottom-nav{background:#ffffff}
       <div id="t-chat">
         <div class="chat-header">
           <div class="chat-dest-box">
-            <div class="chat-avatar" id="chat-avatar-atual">#</div>
+            <div class="chat-avatar" id="chat-avatar-atual">🌐</div>
             <div style="flex:1;min-width:0">
               <input id="destino" class="chat-dest-input" placeholder="TODOS, @pessoa ou #sala" value="TODOS" onchange="lerMsgs()">
               <div style="font-size:11px;color:var(--text-sub)">Toque acima para digitar @apelido ou #sala</div>
@@ -330,9 +330,9 @@ body.sol .bottom-nav{background:#ffffff}
         <div id="t-live" class="box hide">
           <div class="fb-card">
             <h3>🎥 Transmissões ao Vivo</h3>
-            <p class="tag-info">Assista às lives da comunidade ou inicie sua transmissão ao vivo (exclusivo assinantes VIP).</p>
+            <p class="tag-info">Assista às lives da comunidade ou inicie sua transmissão ao vivo (exclusivo assinantes VIP ativos).</p>
             <input id="live-titulo" placeholder="Sobre o que é sua live? (ex: Bate-papo ao vivo)" maxlength="45">
-            <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#f02849;color:#fff">🎥 Iniciar Transmissão ao Vivo 🔒</button>
+            <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#f02849;color:#fff">🎥 Iniciar Transmissão ao Vivo (VIP) 🔒</button>
             <button id="btn-parar-live" class="hide sos" onclick="encerrarMinhaLive()">⏹️ Encerrar Minha Live</button>
             <div id="box-minha-live" class="hide" style="margin-top:8px">
               <span class="badge-live">🔴 AO VIVO</span> <span id="lbl-live-ativa" style="font-size:12.5px;font-weight:600"></span>
@@ -391,7 +391,7 @@ body.sol .bottom-nav{background:#ffffff}
             <h3 data-i18n="pro_titulo">⭐ ZapNick VIP — Sem Anúncios + Lives</h3>
             <div id="status-plano-atual" style="background:rgba(0,168,132,0.14);padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:8px">Plano atual: <b>Grátis</b></div>
             <p class="tag-info" data-i18n="pro_beneficios">
-              ✔ <b>Zero anúncios aleatórios</b> no app<br>
+              ✔ <b>Zero anúncios aleatórios</b> no app enquanto ativo<br>
               ✔ <b>Fazer Lives ao Vivo</b> liberado<br>
               ✔ Chamadas de Voz/Vídeo, Rádio Falante & LoRa<br>
               ✔ Mantém acesso à aba exclusiva de Parceiros
@@ -400,17 +400,17 @@ body.sol .bottom-nav{background:#ffffff}
             <b>1. Toque para escolher seu Plano VIP:</b>
             <div id="card-plano-mensal" class="plan-card" onclick="selecionarCardPlano('mensal')">
               <div class="plan-top"><span>VIP Mensal</span><span class="plan-price">R$ 9,90/mês</span></div>
-              <div style="font-size:11.5px;color:var(--text-sub)">30 dias sem anúncios + fazer Lives</div>
+              <div style="font-size:11.5px;color:var(--text-sub)">30 dias sem anúncios + fazer Lives (volta para Grátis se não renovar)</div>
             </div>
 
             <div id="card-plano-anual" class="plan-card selecionado" onclick="selecionarCardPlano('anual')">
               <div class="plan-top"><span>VIP Anual <span class="plan-tag">MAIS ESCOLHIDO</span></span><span class="plan-price">R$ 49,90/ano</span></div>
-              <div style="font-size:11.5px;color:var(--text-sub)">1 ano completo (economize mais de 55%)</div>
+              <div style="font-size:11.5px;color:var(--text-sub)">365 dias completos (economize mais de 55%)</div>
             </div>
 
             <div id="card-plano-vitalicio" class="plan-card" onclick="selecionarCardPlano('vitalicio')">
               <div class="plan-top"><span>VIP Vitalício</span><span class="plan-price">R$ 149,90 único</span></div>
-              <div style="font-size:11.5px;color:var(--text-sub)">Pague uma única vez e tenha VIP para sempre</div>
+              <div style="font-size:11.5px;color:var(--text-sub)">Pague uma única vez e tenha VIP para sempre (nunca expira)</div>
             </div>
 
             <select id="select-plano-vip" class="hide" onchange="atualizarValorPix()">
@@ -487,7 +487,7 @@ body.sol .bottom-nav{background:#ffffff}
           <div class="fb-card">
             <h3 data-i18n="guia_titulo">📘 Guia Rápido ZapNick</h3>
             <p class="tag-info"><b>1. Apelido Único:</b> Cada usuário possui um @apelido exclusivo que não pode ser repetido.</p>
-            <p class="tag-info"><b>2. Celulares de Botão & Smartphones:</b> Funciona tanto em celulares simples quanto em Android, iPhone e PC.</p>
+            <p class="tag-info"><b>2. Planos VIP e Renovação:</b> Planos Mensais (30 dias) e Anuais (365 dias) voltam automaticamente para o modo Grátis após o vencimento caso não sejam renovados. O plano Vitalício nunca expira.</p>
             <p class="tag-info"><b>3. 💜 SOS MULHER:</b> Envia alerta discreto com sua localização e oferece discagem direta para <b>180</b>.</p>
           </div>
         </div>
@@ -672,12 +672,15 @@ function modoLogin(modo){
   }
 }
 
+/* ESTADO DO USUÁRIO E TRAVAS DE VALIDADE VIP */
 var eu = getStore("sl_user", "");
-var pro = getStore("sl_pro", "0") === "1";
-var planoUsuario = getStore("sl_plano", "gratis");
+var pro = false; // Inicia bloqueado até o Firebase validar o prazo
+var planoUsuario = "gratis";
+var vipExpiraTimestamp = null;
+var serverOffsetMs = 0; // Sincronizado com o relógio real do servidor
 var isAdmin = false;
 var somAtivo = getStore("sl_som", "1") !== "0";
-var htAtivo = getStore("sl_ht", "0") === "1" && pro;
+var htAtivo = false;
 var favs = JSON.parse(getStore("sl_favs", '["TODOS"]'));
 var meusGrupos = JSON.parse(getStore("sl_grupos", "[]"));
 var filaOffline = JSON.parse(getStore("sl_fila", "[]"));
@@ -690,6 +693,10 @@ var pc = null, localStream = null, liveStream = null, minhaLiveId = null, timer 
 var torchTrack = null, torchOn = false;
 var btDevice = null, btCharWrite = null;
 var deferredPrompt = null;
+
+function agoraReal(){
+  return Date.now() + serverOffsetMs;
+}
 
 if("serviceWorker" in navigator){
   try{ navigator.serviceWorker.register("sw.js"); }catch(e){}
@@ -723,9 +730,28 @@ function verificarHardware(){
   }
 }
 
+function verificarValidadeVipAgora(){
+  if(!pro) return false;
+  if(vipExpiraTimestamp !== null && vipExpiraTimestamp <= agoraReal()){
+    pro = false;
+    planoUsuario = "gratis";
+    vipExpiraTimestamp = null;
+    setStore("sl_pro", "0");
+    setStore("sl_plano", "gratis");
+    if(liveStream) encerrarMinhaLive();
+    if(pc) encerrarVoz();
+    if(btCharWrite) desconectarRadioBT();
+    htAtivo = false;
+    setStore("sl_ht", "0");
+    atualizarStatus();
+    return false;
+  }
+  return true;
+}
+
 function exigirPro(nome){
-  if(pro) return true;
-  if(confirm('🔒 "' + nome + '" é exclusivo para assinantes VIP (Mensal R$ 9,90, Anual R$ 49,90 ou Vitalício R$ 149,90).\n\nDeseja abrir a aba VIP agora?')){
+  if(verificarValidadeVipAgora()) return true;
+  if(confirm('🔒 "' + nome + '" é exclusivo para assinantes VIP ativos (Mensal R$ 9,90, Anual R$ 49,90 ou Vitalício R$ 149,90).\n\nDeseja abrir a aba VIP para assinar ou renovar agora?')){
     tab("pro");
   }
   return false;
@@ -744,9 +770,18 @@ function atualizarVisualPro(){
     anuncios[a].style.display = pro ? "none" : "block";
   }
 
+  var infoVencimento = "";
+  if(pro && vipExpiraTimestamp !== null){
+    var diasRestantes = Math.max(1, Math.ceil((vipExpiraTimestamp - agoraReal()) / (24 * 60 * 60 * 1000)));
+    var dataFormatada = new Date(vipExpiraTimestamp).toLocaleDateString("pt-BR");
+    infoVencimento = " · Vence em <b>" + diasRestantes + " dia(s)</b> (" + dataFormatada + ")";
+  } else if(pro && planoUsuario === "vitalicio"){
+    infoVencimento = " · <b>Vitalício (não expira)</b>";
+  }
+
   var nomePlano = planoUsuario === "vitalicio" ? "VIP Vitalício" : planoUsuario === "anual" ? "VIP Anual" : planoUsuario === "mensal" ? "VIP Mensal" : (pro ? "VIP Ativo" : "Grátis");
   if($("status-plano-atual")){
-    $("status-plano-atual").innerHTML = "Plano atual: <b>" + nomePlano + "</b>" + (pro ? " (Sem anúncios + Lives liberadas)" : " (Com anúncios aleatórios)");
+    $("status-plano-atual").innerHTML = "Plano atual: <b>" + nomePlano + "</b>" + infoVencimento + (pro ? "<br><small>Sem anúncios aleatórios + Lives liberadas</small>" : "<br><small>Plano gratuito (com anúncios aleatórios e sem transmissão ao vivo)</small>");
   }
   $("badge-topo-plano").innerText = pro ? nomePlano.toUpperCase() : "FREE";
 
@@ -778,7 +813,7 @@ window.addEventListener("online", function(){ atualizarStatus(); processarFila()
 window.addEventListener("offline", atualizarStatus);
 
 function falar(texto){
-  if(!pro || !htAtivo || !CAP.tts) return;
+  if(!verificarValidadeVipAgora() || !htAtivo || !CAP.tts) return;
   try{
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(texto);
@@ -828,7 +863,7 @@ function sol(){
   document.body.className = document.body.className === "sol" ? "" : "sol";
 }
 
-/* RENDERIZA STORIES / LIVES NO TOPO (ESTILO FACEBOOK + STATUS WHATSAPP) */
+/* BARRA DE STORIES / LIVES NO TOPO */
 function renderStories(){
   var bar = $("stories-bar");
   if(!bar) return;
@@ -928,7 +963,7 @@ function criarOuEntrarGrupo(){
       }
       finalizarEntradaGrupo(tagGrupo);
     } else {
-      fb("grupos/" + nome, "PUT", {nome: tagGrupo, senha: senha || "", criado_por: eu, criado_em: Date.now()}, function(){
+      fb("grupos/" + nome, "PUT", {nome: tagGrupo, senha: senha || "", criado_por: eu, criado_em: agoraReal()}, function(){
         finalizarEntradaGrupo(tagGrupo);
       });
     }
@@ -1006,6 +1041,7 @@ function tab(t){
   if(t === "admin" && isAdmin) carregarPendentesAdmin();
 }
 
+/* COMUNICAÇÃO COM FIREBASE + LEITURA DO HORÁRIO REAL DO SERVIDOR */
 function fb(caminho, metodo, dados, cb){
   try{
     var xhr = new XMLHttpRequest();
@@ -1014,6 +1050,13 @@ function fb(caminho, metodo, dados, cb){
     xhr.timeout = 10000;
     xhr.onreadystatechange = function(){
       if(xhr.readyState === 4){
+        try{
+          var serverDate = xhr.getResponseHeader("Date");
+          if(serverDate){
+            var tsServer = new Date(serverDate).getTime();
+            if(!isNaN(tsServer)) serverOffsetMs = tsServer - Date.now();
+          }
+        }catch(e){}
         if(xhr.status >= 200 && xhr.status < 300){
           var resp = null;
           try{ resp = JSON.parse(xhr.responseText); }catch(e){}
@@ -1048,6 +1091,7 @@ function entrar(){
         return alert("Conta não encontrada! Clique em 'Criar Conta Nova' se for seu primeiro acesso.");
       }
       if(user.pin !== p) return alert("PIN incorreto para este apelido!");
+      eu = apelidoCompleto;
       aplicarDadosUsuario(user);
       concluirLogin(apelidoCompleto);
     } else {
@@ -1061,12 +1105,14 @@ function entrar(){
         plano: "gratis",
         vip_expira_em: null,
         is_admin: false,
-        criado_em: Date.now()
+        criado_em: agoraReal()
       };
       fb("usuarios/" + chaveUser, "PUT", novoPerfil, function(salvo){
         if(!salvo || salvo.erro) return alert("Erro ao cadastrar usuário.");
+        eu = apelidoCompleto;
         pro = false;
         planoUsuario = "gratis";
+        vipExpiraTimestamp = null;
         isAdmin = false;
         concluirLogin(apelidoCompleto);
       });
@@ -1074,18 +1120,37 @@ function entrar(){
   });
 }
 
+/* VALIDAÇÃO DE VENCIMENTO E REBAIXAMENTO AUTOMÁTICO PARA FREE */
 function aplicarDadosUsuario(user){
   if(!user) return;
-  var agora = Date.now();
+  var agora = agoraReal();
   var expira = user.vip_expira_em ? Number(user.vip_expira_em) : null;
+  var venceu = !!user.pro && expira !== null && expira <= agora;
   var vipValido = !!user.pro && (!expira || expira > agora);
 
   pro = vipValido;
   planoUsuario = vipValido ? (user.plano || "vip") : "gratis";
+  vipExpiraTimestamp = vipValido ? expira : null;
   isAdmin = (user.is_admin === true || user.is_admin === "true");
 
   setStore("sl_pro", pro ? "1" : "0");
   setStore("sl_plano", planoUsuario);
+
+  /* SE O PLANO MENSAL OU ANUAL VENCEU: VOLTA PARA FREE E CORTA RECURSOS VIP NA HORA */
+  if(venceu && eu){
+    var chaveUser = eu.replace("@", "");
+    fb("usuarios/" + chaveUser, "PATCH", {
+      pro: false,
+      plano: "gratis",
+      vip_expira_em: null
+    });
+    if(liveStream) encerrarMinhaLive();
+    if(pc) encerrarVoz();
+    if(btCharWrite) desconectarRadioBT();
+    htAtivo = false;
+    setStore("sl_ht", "0");
+    alert("⚠️ Seu plano VIP venceu! Sua conta voltou para o plano Grátis. Renove na aba VIP para liberar Lives e remover anúncios.");
+  }
 }
 
 function sincronizarPerfil(){
@@ -1133,6 +1198,7 @@ function iniciarApp(){
   lerMsgs();
   var intervalo = CAP.isFeaturePhone ? 6000 : 4000;
   timer = setInterval(function(){
+    verificarValidadeVipAgora();
     processarFila();
     lerMsgs();
     sincronizarPerfil();
@@ -1209,7 +1275,7 @@ function enviarComprovantePix(){
       valor: valor,
       comprovante: base64,
       status: "pendente",
-      criado_em: Date.now()
+      criado_em: agoraReal()
     };
     fb("solicitacoes_vip", "POST", pedido, function(res){
       btn.disabled = false;
@@ -1258,8 +1324,9 @@ function carregarPendentesAdmin(){
 
 function aprovarVipAdmin(pedidoId, usuarioChave, plano){
   var diaMs = 24 * 60 * 60 * 1000;
-  var expiraEm = Date.now() + (30 * diaMs);
-  if(plano === "anual") expiraEm = Date.now() + (365 * diaMs);
+  var baseAgora = agoraReal();
+  var expiraEm = baseAgora + (30 * diaMs);
+  if(plano === "anual") expiraEm = baseAgora + (365 * diaMs);
   if(plano === "vitalicio") expiraEm = null;
 
   fb("usuarios/" + usuarioChave, "PATCH", {
@@ -1270,7 +1337,7 @@ function aprovarVipAdmin(pedidoId, usuarioChave, plano){
     if(!ok || ok.erro) return alert("Erro ao atualizar usuário.");
     fb("solicitacoes_vip/" + pedidoId, "PATCH", {
       status: "aprovado",
-      aprovado_em: Date.now()
+      aprovado_em: baseAgora
     }, function(){
       alert("✅ VIP (" + plano.toUpperCase() + ") aprovado! O acesso já está ativo para o usuário.");
       carregarPendentesAdmin();
@@ -1324,7 +1391,7 @@ function adicionarParceiroAdmin(){
   var desc = $("parc-desc").value.trim();
   var link = $("parc-link").value.trim();
   if(!nome) return alert("Digite o nome da empresa parceira.");
-  fb("parceiros", "POST", { nome: nome, desc: desc, link: link, criado_em: Date.now() }, function(){
+  fb("parceiros", "POST", { nome: nome, desc: desc, link: link, criado_em: agoraReal() }, function(){
     $("parc-nome").value = "";
     $("parc-desc").value = "";
     $("parc-link").value = "";
@@ -1338,7 +1405,7 @@ function removerParceiroAdmin(id){
   fb("parceiros/" + id, "DELETE", null, function(){ carregarParceiros(); });
 }
 
-/* LIVES AO VIVO */
+/* LIVES AO VIVO (EXIGE VIP ATIVO) */
 function iniciarMinhaLive(){
   if(!exigirPro("Fazer Live (Transmissão ao Vivo)")) return;
   if(!CAP.webrtc || !CAP.camera){
@@ -1346,6 +1413,10 @@ function iniciarMinhaLive(){
   }
   var titulo = $("live-titulo").value.trim() || ("Live de " + eu);
   navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }).then(function(stream){
+    if(!verificarValidadeVipAgora()){
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      return;
+    }
     liveStream = stream;
     $("vid-minha-live").srcObject = stream;
     $("box-minha-live").className = "";
@@ -1357,7 +1428,7 @@ function iniciarMinhaLive(){
       host: eu,
       titulo: titulo,
       ativa: true,
-      criada_em: Date.now()
+      criada_em: agoraReal()
     }, function(res){
       if(res && res.name) minhaLiveId = res.name;
       enviar("aviso", "🎥 " + eu + " iniciou uma Live: " + titulo + " (abra a aba Lives!)", "TODOS");
@@ -1390,7 +1461,7 @@ function carregarLivesAtivas(){
     var box = $("lista-lives-ativas");
     var html = "";
     livesCache = [];
-    var agora = Date.now();
+    var agora = agoraReal();
     if(dados && typeof dados === "object" && !dados.erro){
       var keys = Object.keys(dados);
       for(var i=0; i<keys.length; i++){
@@ -1544,11 +1615,11 @@ function enviar(tipo, textoFixo, destinoForcado){
   addFav(dest);
   if(!textoFixo) $("txt").value = "";
 
-  if(pro && btCharWrite){
+  if(verificarValidadeVipAgora() && btCharWrite){
     transmitirPacoteLoRa(eu + " -> " + dest + ": " + t);
   }
 
-  var pacote = {de_usuario: eu, para_usuario: dest, tipo: tipo || "texto", conteudo: t, criado_em: Date.now()};
+  var pacote = {de_usuario: eu, para_usuario: dest, tipo: tipo || "texto", conteudo: t, criado_em: agoraReal()};
   fb("mensagens", "POST", pacote, function(ok){
     if(!ok || ok.erro){
       filaOffline.push(pacote);
@@ -1667,7 +1738,7 @@ function desconectarRadioBT(){
 }
 
 function transmitirPacoteLoRa(texto){
-  if(!pro || !btCharWrite) return;
+  if(!verificarValidadeVipAgora() || !btCharWrite) return;
   try{
     btCharWrite.writeValue(new TextEncoder().encode(texto + "\n"));
     registrarMsgRadio(eu, texto);
@@ -1744,7 +1815,7 @@ function iniciarChamada(comVideo){
     setTimeout(function(){
       fb("mensagens", "POST", {
         de_usuario:eu, para_usuario:dest, tipo:"chamada",
-        conteudo:JSON.stringify({sdp:pc.localDescription, video:comVideo}), criado_em: Date.now()
+        conteudo:JSON.stringify({sdp:pc.localDescription, video:comVideo}), criado_em: agoraReal()
       });
     }, 1000);
   }).catch(function(){ alert("Não foi possível acessar microfone/câmera."); });
@@ -1758,7 +1829,7 @@ function tratarSinalVoz(m){
   var querVideo = !!pacote.video;
 
   if(sdp.type === "offer"){
-    if(!pro) return;
+    if(!verificarValidadeVipAgora()) return;
     if(!confirm((querVideo ? "📹 Vídeo" : "📞 Voz") + " de " + m.de_usuario + ". Atender?")) return;
     var usarVid = querVideo && CAP.camera;
     navigator.mediaDevices.getUserMedia({audio:true, video: usarVid ? {facingMode:"user"} : false}).then(function(stream){
@@ -1788,7 +1859,7 @@ function tratarSinalVoz(m){
       setTimeout(function(){
         fb("mensagens", "POST", {
           de_usuario:eu, para_usuario:m.de_usuario, tipo:"chamada",
-          conteudo:JSON.stringify({sdp:pc.localDescription, video:usarVid}), criado_em: Date.now()
+          conteudo:JSON.stringify({sdp:pc.localDescription, video:usarVid}), criado_em: agoraReal()
         });
       }, 1000);
     });
@@ -1846,6 +1917,7 @@ function ativarPro(){
     fb("usuarios/" + eu.replace("@",""), "PATCH", {pro: true, plano: "vitalicio", vip_expira_em: null});
     pro = true;
     planoUsuario = "vitalicio";
+    vipExpiraTimestamp = null;
     setStore("sl_pro", "1");
     setStore("sl_plano", "vitalicio");
     atualizarStatus();
