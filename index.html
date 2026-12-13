@@ -1,2301 +1,311 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="theme-color" content="#111b21">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%231877f2'/><path d='M32 14c-10.5 0-19 7.8-19 17.5 0 4.3 1.7 8.3 4.6 11.4L15 51l8.8-2.9c2.6.9 5.3 1.4 8.2 1.4 10.5 0 19-7.8 19-17.5S42.5 14 32 14z' fill='%2325d366'/><text x='32' y='38' font-size='20' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%23fff'>Z</text></svg>">
-<title>ZapNick — WhatsApp & Facebook Social Chat</title>
+<!-- ESTILO EXTRA PARA O GERADOR DE CÓDIGOS -->
 <style>
-:root{
-  --bg-app:#0b141a;
-  --bg-header:#111b21;
-  --bg-card:#202c33;
-  --bg-card-hover:#2a3942;
-  --bg-input:#2a3942;
-  --msg-out:#005c4b;
-  --msg-in:#202c33;
-  --text-main:#e9edef;
-  --text-sub:#8696a0;
-  --wa-green:#25d366;
-  --wa-teal:#00a884;
-  --wa-header:#111b21;
-  --fb-blue:#1877f2;
-  --fb-blue-soft:rgba(24,119,242,0.16);
-  --wa-green-soft:rgba(0,168,132,0.18);
-  --border-subtle:#222d34;
-}
-body.sol{
-  --bg-app:#efeae2;
-  --bg-header:#008069;
-  --bg-card:#ffffff;
-  --bg-card-hover:#f0f2f5;
-  --bg-input:#f0f2f5;
-  --msg-out:#d9fdd3;
-  --msg-in:#ffffff;
-  --text-main:#111b21;
-  --text-sub:#65676b;
-  --wa-green:#25d366;
-  --wa-teal:#008069;
-  --wa-header:#008069;
-  --fb-blue:#1877f2;
-  --fb-blue-soft:#e7f3ff;
-  --wa-green-soft:#e7fce3;
-  --border-subtle:#d1d7db;
-}
-
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-body{background:var(--bg-app);color:var(--text-main);font-size:14.5px;line-height:1.4;padding-bottom:68px}
-.wrap{max-width:520px;margin:0 auto}
-svg.ico{width:20px;height:20px;fill:currentColor;vertical-align:middle;flex-shrink:0}
-svg.ico-sm{width:16px;height:16px;fill:currentColor;vertical-align:middle;flex-shrink:0}
-
-/* TOPO HÍBRIDO */
-.topbar{background:var(--wa-header);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border-subtle);box-shadow:0 1px 3px rgba(0,0,0,0.22)}
-.brand-area{display:flex;align-items:center;gap:10px}
-.hybrid-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#1877f2 45%,#25d366 100%);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.25);flex-shrink:0}
-.brand{font-weight:800;font-size:19px;color:#ffffff;letter-spacing:-0.4px;display:flex;align-items:center;gap:6px}
-.badge-plano{background:rgba(255,255,255,0.18);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;font-weight:800;letter-spacing:0.4px}
-.sub-hw{font-size:11px;color:rgba(255,255,255,0.78)}
-
-.top-actions{display:flex;align-items:center;gap:7px}
-.circle-top-btn{width:36px;height:36px;padding:0;margin:0;border:none;border-radius:50%;background:rgba(255,255,255,0.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.circle-top-btn:active{transform:scale(0.94)}
-.admin-pill{width:auto;padding:6px 11px;margin:0;border:none;border-radius:99px;background:#1877f2;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px;cursor:pointer}
-select.lang-select{width:auto;height:36px;padding:0 8px;margin:0;border:none;border-radius:99px;background:rgba(255,255,255,0.12);color:#fff;font-size:12px;font-weight:700}
-select.lang-select option{background:#111b21;color:#fff}
-
-/* BANNERS & STATUS */
-.pro-ban{background:linear-gradient(90deg,#1877f2,#00a884);color:#ffffff;padding:8px 12px;text-align:center;font-weight:600;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.inst-ban{background:#25d366;color:#052e16;padding:9px 12px;text-align:center;font-weight:800;font-size:12.5px;cursor:pointer}
-.status-bar{font-size:11.5px;background:var(--bg-header);color:var(--text-sub);padding:5px 14px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
-body.sol .status-bar{background:#f0f2f5}
-.pinned-bar{background:var(--fb-blue-soft);border-bottom:1px solid var(--border-subtle);padding:6px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-
-/* INPUTS E BOTÕES */
-input,select,textarea{width:100%;padding:11px 14px;margin:5px 0;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:14.5px;border-radius:10px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--fb-blue)}
-button{width:100%;padding:11px 14px;margin:5px 0;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;background:var(--bg-card-hover);color:var(--text-main);display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:opacity 0.15s}
-button:active{opacity:0.85}
-.btn-wa{background:var(--wa-teal);color:#ffffff}
-.btn-fb{background:var(--fb-blue);color:#ffffff}
-.btn-wpp{background:#25d366;color:#ffffff}
-
-/* STORIES / LIVES */
-.stories-strip{display:flex;gap:10px;overflow-x:auto;padding:10px 12px;background:var(--bg-header);border-bottom:1px solid var(--border-subtle);scrollbar-width:none}
-body.sol .stories-strip{background:#ffffff}
-.stories-strip::-webkit-scrollbar{display:none}
-.story-card{display:flex;flex-direction:column;align-items:center;min-width:66px;max-width:70px;cursor:pointer;text-align:center}
-.story-ring{width:54px;height:54px;border-radius:50%;padding:2.5px;background:var(--border-subtle);display:flex;align-items:center;justify-content:center;position:relative}
-.story-ring.fb-live{background:linear-gradient(45deg,#f02849,#1877f2)}
-.story-ring.wa-status{background:linear-gradient(45deg,#25d366,#00a884)}
-.story-avatar{width:100%;height:100%;border-radius:50%;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:var(--text-main);border:2px solid var(--bg-header)}
-body.sol .story-avatar{border-color:#ffffff}
-.story-badge-live{position:absolute;bottom:-4px;background:#f02849;color:#fff;font-size:8.5px;font-weight:800;padding:1px 6px;border-radius:4px;border:1.5px solid var(--bg-header)}
-.story-name{font-size:11px;color:var(--text-main);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;font-weight:500}
-
-/* CARDS */
-.box{padding:10px 12px}
-.fb-card{background:var(--bg-card);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,0.2);border:1px solid var(--border-subtle)}
-.fb-card h3{font-size:16px;font-weight:700;color:var(--text-main);margin-bottom:6px;display:flex;align-items:center;gap:7px}
-.tag-info{font-size:12.5px;color:var(--text-sub);margin:4px 0 8px 0}
-
-/* CABEÇALHO DA CONVERSA WHATSAPP */
-.wa-chat-bar{background:var(--bg-header);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border-subtle)}
-body.sol .wa-chat-bar{background:#f0f2f5}
-.wa-contact-info{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
-.wa-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#00a884,#1877f2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
-.wa-dest-input{background:transparent;border:none;padding:2px 0;margin:0;font-weight:700;font-size:15.5px;color:var(--text-main);width:100%}
-.wa-dest-input:focus{border-bottom:1.5px solid var(--wa-green);border-radius:0}
-.wa-call-actions{display:flex;align-items:center;gap:2px;flex-shrink:0}
-.wa-call-actions button{width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:transparent;color:var(--text-main)}
-.wa-call-actions button:hover{background:var(--bg-card-hover)}
-
-/* FILTROS & BUSCA */
-.wa-filters{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:var(--bg-app);scrollbar-width:none;align-items:center}
-.wa-filters::-webkit-scrollbar{display:none}
-.wa-filters button{width:auto;padding:5px 13px;margin:0;font-size:12.5px;font-weight:600;border-radius:99px;background:var(--bg-card);color:var(--text-sub);white-space:nowrap}
-.wa-filters button.ativo-chip{background:var(--wa-green-soft);color:var(--wa-green)}
-.search-msg-bar{padding:0 12px 6px 12px;background:var(--bg-app)}
-.search-msg-bar input{padding:7px 12px;margin:0;font-size:13px;border-radius:99px}
-
-/* BOLHAS DE MENSAGEM */
-#msgs{
-  height:315px;
-  overflow-y:auto;
-  padding:12px 14px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  background-color:var(--bg-app);
-  background-image:radial-gradient(rgba(134,150,160,0.09) 1px, transparent 1px);
-  background-size:16px 16px;
-}
-.m{
-  max-width:84%;
-  align-self:flex-start;
-  background:var(--msg-in);
-  color:var(--text-main);
-  padding:7px 11px 5px 11px;
-  border-radius:0 10px 10px 10px;
-  box-shadow:0 1px 1px rgba(0,0,0,0.16);
-  word-wrap:break-word;
-  position:relative;
-  font-size:14.2px;
-}
-.m::before{
-  content:"";position:absolute;top:0;left:-7px;width:0;height:0;
-  border-top:8px solid var(--msg-in);border-left:8px solid transparent;
-}
-.m.eu{
-  align-self:flex-end;
-  background:var(--msg-out);
-  border-radius:10px 0 10px 10px;
-}
-.m.eu::before{
-  left:auto;right:-7px;
-  border-top:8px solid var(--msg-out);border-left:none;border-right:8px solid transparent;
-}
-.m-sender{font-size:12px;font-weight:700;color:#53bdeb;display:block;margin-bottom:2px}
-.m.eu .m-sender{display:none}
-.m-reply-box{background:rgba(0,0,0,0.18);border-left:3px solid var(--wa-green);padding:4px 7px;border-radius:6px;font-size:11.5px;margin-bottom:4px;opacity:0.9}
-.m-img{max-width:100%;max-height:200px;border-radius:8px;margin-top:4px;display:block}
-.m-tools{display:flex;gap:8px;margin-top:4px;font-size:11px;color:var(--text-sub);align-items:center;flex-wrap:wrap}
-.m-tools span{cursor:pointer;user-select:none}
-.m-tools span:hover{color:var(--text-main)}
-.m-meta{font-size:10.5px;color:var(--text-sub);text-align:right;margin-top:2px;display:flex;justify-content:flex-end;align-items:center;gap:3px}
-.m.eu .m-checks{color:#53bdeb;display:inline-flex;align-items:center}
-.m.priv{border-left:3px solid var(--fb-blue)}
-.m.grp{border-left:3px solid var(--wa-green)}
-.m.maviso{align-self:stretch;max-width:100%;background:var(--fb-blue-soft);color:var(--text-main);border-left:4px solid var(--fb-blue);border-radius:10px}
-.m.maviso::before,.m.msos::before,.m.msos-m::before{display:none}
-.m.msos{align-self:stretch;max-width:100%;background:#dc2626;color:#ffffff;border-radius:10px;font-weight:700}
-.m.msos-m{align-self:stretch;max-width:100%;background:#7e22ce;color:#ffffff;border-radius:10px;font-weight:700}
-.m.mradio{border-left:3px solid #f59e0b}
-
-/* PREVIEW RESPOSTA / IMAGEM */
-.composer-preview{background:var(--bg-card);border-top:1px solid var(--border-subtle);padding:6px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-
-/* BARRA DE DIGITAÇÃO */
-.wa-footer-input{display:flex;align-items:center;gap:7px;padding:6px 10px;background:var(--bg-app)}
-.wa-input-pill{display:flex;align-items:center;flex:1;background:var(--bg-card);border-radius:24px;padding:2px 8px 2px 14px;box-shadow:0 1px 2px rgba(0,0,0,0.15)}
-.wa-input-pill input{border:none;background:transparent;padding:9px 4px;margin:0;font-size:14.5px}
-.wa-input-pill button{width:32px;height:32px;padding:0;margin:0;border-radius:50%;background:transparent;color:var(--text-sub)}
-.wa-circle-send{width:45px;height:45px;border-radius:50%;background:var(--wa-teal);color:#ffffff;padding:0;margin:0;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,0.25)}
-
-.sos-strip{display:flex;gap:6px;padding:4px 10px;background:var(--bg-app)}
-.sos{background:#dc2626;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:99px}
-.sos-mulher{background:#7e22ce;color:#ffffff;padding:8px;font-size:12px;margin:0;border-radius:99px}
-
-/* PLANOS & PARCEIROS */
-.plan-card{border:2px solid var(--border-subtle);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:var(--bg-app);transition:border-color 0.15s}
-.plan-card.selecionado{border-color:var(--fb-blue);background:var(--fb-blue-soft)}
-.plan-top{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
-.plan-price{color:var(--wa-green);font-size:16px;font-weight:800}
-.plan-tag{background:var(--fb-blue);color:#fff;font-size:10px;padding:2px 8px;border-radius:99px;margin-left:6px}
-
-.fb-post{background:var(--bg-card);border-radius:12px;padding:13px;margin-bottom:10px;border:1px solid var(--border-subtle);box-shadow:0 1px 2px rgba(0,0,0,0.18)}
-.fb-post-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-.fb-post-ava{width:40px;height:40px;border-radius:50%;background:var(--fb-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
-.fb-verified{color:#1877f2;display:inline-flex;align-items:center;margin-left:3px}
-.fb-post-actions{display:flex;gap:6px;border-top:1px solid var(--border-subtle);padding-top:8px;margin-top:8px}
-.fb-post-actions button{margin:0;padding:7px;font-size:12.5px;background:transparent;color:var(--text-sub);border-radius:8px}
-.fb-post-actions button:hover{background:var(--bg-card-hover)}
-.badge-live{background:#f02849;color:#fff;padding:2px 8px;border-radius:5px;font-size:10.5px;font-weight:800}
-
-/* NAVEGAÇÃO INFERIOR */
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg-header);border-top:1px solid var(--border-subtle);display:flex;justify-content:space-around;padding:5px 2px;z-index:60;max-width:520px;margin:0 auto}
-body.sol .bottom-nav{background:#ffffff}
-.bottom-nav button{flex:1;background:transparent;border:none;margin:0;padding:3px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text-sub);font-size:10.5px;font-weight:600;border-radius:8px}
-.bottom-nav button .nav-pill{padding:3px 13px;border-radius:99px;display:flex;align-items:center;justify-content:center}
-.bottom-nav button.ativo{color:var(--wa-green)}
-.bottom-nav button.ativo .nav-pill{background:var(--wa-green-soft);color:var(--wa-green)}
-.bottom-nav button.ativo-fb{color:var(--fb-blue)}
-.bottom-nav button.ativo-fb .nav-pill{background:var(--fb-blue-soft);color:var(--fb-blue)}
-
-.row{display:flex;gap:6px;align-items:center}
-.row>*{flex:1}
-.grupo-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-subtle);padding:9px 0}
-.video-box{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.video-box video{width:100%;height:140px;background:#000;border-radius:8px}
-.hide{display:none !important}
-
-@media(min-width:860px){
-  .wrap{max-width:1040px}
-  .bottom-nav{max-width:1040px}
-  .grid{display:grid;grid-template-columns:1.45fr 1fr;gap:12px;padding:8px}
-  #msgs{height:420px}
-}
+  .promo-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border-subtle);padding:8px 0;font-size:12.5px}
+  .promo-code{font-family:monospace;background:var(--bg-app);padding:3px 8px;border-radius:6px;font-weight:800;color:var(--wa-green)}
+  .promo-badge{font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--fb-blue-soft);color:#53bdeb;font-weight:700}
 </style>
-</head>
-<body>
-<div class="wrap">
 
-  <!-- TOPO HÍBRIDO -->
-  <div class="topbar">
-    <div class="brand-area">
-      <div class="hybrid-logo" title="ZapNick">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.38 5.23 3.56 6.88L4.5 22l4.53-1.48c.95.26 1.95.48 2.97.48 5.52 0 10-4.03 10-9S17.52 2 12 2zm1.1 12.2h-2.1v-4.2h-1.4V8.2h1.4V7.1c0-1.38.84-2.2 2.2-2.2.63 0 1.28.11 1.28.11v1.4h-.72c-.71 0-.93.44-.93.89v.9h1.58l-.25 1.8h-1.33v4.2z"/></svg>
-      </div>
-      <div>
-        <div class="brand">ZapNick <span class="badge-plano" id="badge-topo-plano">FREE</span></div>
-        <div class="sub-hw" id="perfil-hw">Online · v2.2</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button id="b-admin" class="admin-pill hide" onclick="tab('admin')">
-        <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
-        Admin
-      </button>
-      <button class="circle-top-btn" onclick="alternarBuscaMsg()" title="Buscar Mensagens">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-      </button>
-      <button class="circle-top-btn" onclick="sol()" title="Tema Claro / Escuro">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1z"/></svg>
-      </button>
-      <select id="sel-idioma" class="lang-select" onchange="mudarIdioma(this.value)" aria-label="Idioma">
-        <option value="pt">PT</option>
-        <option value="en">EN</option>
-        <option value="es">ES</option>
-      </select>
-    </div>
+<!-- BLOCO PARA COLOCAR DENTRO DE #t-admin NO index.html -->
+<div class="fb-card" id="box-admin-codigos">
+  <h3>🔑 Código de ADM & Promoções VIP (Até 20 Assinantes)</h3>
+  <p class="tag-info">Crie códigos promocionais multiuso (padrão 20 vagas) e com 30% de desconto no Vitalício.</p>
+
+  <b>1. Definir Código Mestre de ADM:</b>
+  <div class="row">
+    <input id="adm-codigo-mestre" type="password" placeholder="Novo código de ADM (ex: ADM-ZAP-99)" style="margin:0">
+    <button onclick="salvarCodigoAdmMestre()" class="btn-fb" style="max-width:130px;margin:0">Salvar ADM</button>
   </div>
 
-  <!-- BANNER VIP -->
-  <div id="ad" class="pro-ban anuncio-aleatorio" onclick="tab('pro')">
-    <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-    <span data-i18n="banner_ad">Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (R$ 9,90/mês)</span>
+  <b style="display:block;margin-top:10px">2. Promover @apelido a ADM com Código:</b>
+  <div class="row">
+    <input id="adm-alvo-user" placeholder="@apelido (ex: luana)" style="margin:0">
+    <input id="adm-chave-conferencia" type="password" placeholder="Código de ADM" style="margin:0">
+    <button onclick="promoverUsuarioComCodigoAdm()" class="btn-wa" style="max-width:120px;margin:0">Tornar ADM</button>
   </div>
 
-  <div id="btn-instalar" class="inst-ban hide" onclick="instalarPWA()" data-i18n="btn_instalar">📲 INSTALAR ZAPNICK NO CELULAR</div>
+  <hr style="border-color:var(--border-subtle);margin:12px 0">
 
-  <div class="status-bar">
-    <span id="st-user">Visitante</span>
-    <span id="st-digitando" style="color:var(--wa-green);font-weight:700"></span>
-    <span><span id="st-net">Online</span> · <span id="st-bt">LoRa: Off</span> · <span id="st-fila">Fila: 0</span></span>
+  <b>3. Criar Código Promocional para Assinantes:</b>
+  <div class="row">
+    <input id="promo-codigo-input" placeholder="Código (ex: VITAL30)" maxlength="24" style="margin:0;text-transform:uppercase">
+    <button onclick="gerarCodigoAleatorio()" style="max-width:110px;margin:0">Gerar</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <select id="promo-plano-sel" onchange="sincronizarDescontoPlano()" style="margin:0">
+      <option value="vitalicio" selected>Vitalício (30% OFF = R$ 104,93)</option>
+      <option value="anual">Anual (365 dias)</option>
+      <option value="mensal">Mensal (30 dias)</option>
+    </select>
+    <input id="promo-limite-input" type="number" value="20" min="1" max="10000" placeholder="Qtd. assinantes" style="margin:0">
+  </div>
+  <div class="row" style="margin-top:6px">
+    <input id="promo-desconto-input" type="number" value="30" min="0" max="100" placeholder="Desconto %" style="margin:0">
+    <input id="promo-dias-input" type="number" placeholder="Dias (opcional)" min="1" max="3650" style="margin:0">
+    <button onclick="criarCodigoPromocional()" class="btn-wa" style="max-width:125px;margin:0">Criar Código</button>
   </div>
 
-  <!-- LOGIN / CADASTRO -->
-  <div id="v-login" class="box">
-    <div class="fb-card" style="text-align:center;padding:22px 16px">
-      <div class="hybrid-logo" style="width:62px;height:62px;border-radius:18px;margin:0 auto 12px auto">
-        <svg style="width:34px;height:34px;fill:#fff" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.03 2 11c0 2.76 1.38 5.23 3.56 6.88L4.5 22l4.53-1.48c.95.26 1.95.48 2.97.48 5.52 0 10-4.03 10-9S17.52 2 12 2zm1.1 12.2h-2.1v-4.2h-1.4V8.2h1.4V7.1c0-1.38.84-2.2 2.2-2.2.63 0 1.28.11 1.28.11v1.4h-.72c-.71 0-.93.44-.93.89v.9h1.58l-.25 1.8h-1.33v4.2z"/></svg>
-      </div>
-      <h3 style="justify-content:center;font-size:20px" data-i18n="login_titulo">Entrar no ZapNick</h3>
-      <p class="tag-info" data-i18n="login_desc">Mensagens estilo WhatsApp + Lives e Comunidade estilo Facebook com seu @apelido único.</p>
-
-      <div class="row" style="margin:12px 0">
-        <button id="tab-entrar-existente" class="btn-fb" onclick="modoLogin('entrar')" data-i18n="btn_ja_tenho">Já Tenho Conta</button>
-        <button id="tab-criar-nova" onclick="modoLogin('criar')" data-i18n="btn_criar_conta">Criar Nova Conta</button>
-      </div>
-
-      <div id="aviso-modo-login" class="tag-info" style="font-weight:600;color:#1877f2" data-i18n="hint_entrar">Digite seu @apelido e PIN de 4 dígitos:</div>
-
-      <input id="u-nome" placeholder="Seu @apelido único (ex: luana, joao)" maxlength="20">
-      <input id="u-pin" type="tel" placeholder="Senha PIN (4 números)" maxlength="4" onkeydown="if(event.key==='Enter')entrar()">
-      <button id="btn-submit-login" onclick="entrar()" class="btn-wa" style="margin-top:8px" data-i18n="btn_entrar">ENTRAR</button>
-      <button onclick="tabLoginGuia()" style="margin-top:6px" data-i18n="btn_ler_guia">Como Usar & Emergência SOS</button>
-    </div>
-  </div>
-
-  <!-- APP PRINCIPAL -->
-  <div id="v-app" class="hide">
-
-    <!-- STORIES & LIVES -->
-    <div id="stories-bar" class="stories-strip"></div>
-
-    <div class="grid">
-      <!-- CONVERSA ESTILO WHATSAPP -->
-      <div id="t-chat">
-        <div class="wa-chat-bar">
-          <div class="wa-contact-info">
-            <div class="wa-avatar" id="chat-avatar-atual">🌐</div>
-            <div style="flex:1;min-width:0">
-              <input id="destino" class="wa-dest-input" placeholder="TODOS, @pessoa ou #sala" value="TODOS" onchange="lerMsgs()">
-              <div style="font-size:11px;color:var(--text-sub)">online · toque acima para @pessoa ou #sala</div>
-            </div>
-          </div>
-          <div class="wa-call-actions">
-            <button id="btn-vid-call" onclick="iniciarChamada(true)" title="Chamada de Vídeo">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-            </button>
-            <button id="btn-voz-call" onclick="iniciarChamada(false)" title="Ligação de Voz">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
-            </button>
-            <button id="btn-lora-send" onclick="enviarViaRadioManual()" title="Rádio LoRa">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 5c-3.87 0-7 3.13-7 7h2c0-2.76 2.24-5 5-5s5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4C5.93 1 1 5.93 1 12h2c0-4.97 4.03-9 9-9s9 4.03 9 9h2c0-6.07-4.93-11-11-11zm0 8c-1.66 0-3 1.34-3 3 0 1.31.84 2.41 2 2.83V22h2v-7.17c1.16-.42 2-1.52 2-2.83 0-1.66-1.34-3-3-3z"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- MENSAGEM FIXADA -->
-        <div id="pinned-msg-bar" class="pinned-bar hide">
-          <div style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-            📌 <b id="pinned-texto"></b>
-          </div>
-          <span style="cursor:pointer;font-weight:700" onclick="desafixarMsg()">✕</span>
-        </div>
-
-        <!-- FILTROS -->
-        <div style="display:flex;align-items:center;background:var(--bg-app);padding-right:10px">
-          <div id="lista-favs" class="wa-filters" style="flex:1"></div>
-          <button style="width:auto;padding:4px 9px;margin:0;font-size:11px;border-radius:99px" onclick="limparFavs()" data-i18n="btn_limpar">Limpar</button>
-        </div>
-
-        <!-- BUSCA DE MENSAGENS -->
-        <div id="box-busca-msg" class="search-msg-bar hide">
-          <input id="busca-msg-input" placeholder="Buscar na conversa..." oninput="lerMsgs()">
-        </div>
-
-        <!-- CHAMADA -->
-        <div id="voz-status" class="hide" style="background:#008069;color:#fff;padding:10px 12px">
-          <span id="voz-txt" style="font-weight:bold">Chamando...</span>
-          <div id="area-videos" class="video-box hide">
-            <div><small>Contato:</small><video id="vid-remoto" autoplay playsinline></video></div>
-            <div><small>Você:</small><video id="vid-local" autoplay muted playsinline></video></div>
-          </div>
-          <button onclick="encerrarVoz()" class="sos" style="margin-top:6px" data-i18n="btn_encerrar">Encerrar Chamada</button>
-        </div>
-
-        <!-- MENSAGENS -->
-        <div id="msgs">Carregando mensagens...</div>
-
-        <!-- PRÉVIA DE RESPOSTA OU FOTO -->
-        <div id="composer-preview" class="composer-preview hide">
-          <span id="preview-label"></span>
-          <span style="cursor:pointer;font-weight:700" onclick="limparPrevia()">✕</span>
-        </div>
-
-        <!-- SOS -->
-        <div class="sos-strip">
-          <button class="sos" onclick="dispararSOS()" data-i18n="btn_sos_geral">🚨 SOS / PÂNICO</button>
-          <button class="sos-mulher" onclick="dispararSOSMulher()" data-i18n="btn_sos_mulher">💜 SOS MULHER</button>
-        </div>
-
-        <!-- BARRA DE DIGITAÇÃO -->
-        <div class="wa-footer-input">
-          <input type="file" id="input-foto-chat" accept="image/*" class="hide" onchange="prepararFotoChat(this)">
-          <div class="wa-input-pill">
-            <input id="txt" placeholder="Mensagem" oninput="notificarDigitando()" onkeydown="if(event.key==='Enter')enviar('texto')">
-            <button onclick="$('input-foto-chat').click()" title="Enviar Foto">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-            </button>
-            <button onclick="enviar('aviso')" title="Publicar Aviso Destacado">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>
-            </button>
-          </div>
-          <button class="wa-circle-send" onclick="enviar('texto')" title="Enviar">
-            <svg class="ico" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- TELAS SECUNDÁRIAS -->
-      <div>
-        <!-- LIVES -->
-        <div id="t-live" class="box hide">
-          <div class="fb-card">
-            <h3>
-              <svg class="ico" style="color:#f02849" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
-              Transmissão ao Vivo (Live)
-            </h3>
-            <p class="tag-info">Assista às lives da comunidade ou entre ao vivo para todos (exclusivo VIP ativo).</p>
-            <input id="live-titulo" placeholder="Descreva sua transmissão ao vivo..." maxlength="45">
-            <button id="btn-iniciar-live" onclick="iniciarMinhaLive()" style="background:#f02849;color:#fff">Transmitir ao Vivo (VIP) 🔒</button>
-            <button id="btn-parar-live" class="hide sos" onclick="encerrarMinhaLive()">Encerrar Transmissão</button>
-            <div id="box-minha-live" class="hide" style="margin-top:8px">
-              <span class="badge-live">AO VIVO</span> <span id="lbl-live-ativa" style="font-size:12.5px;font-weight:600"></span>
-              <video id="vid-minha-live" autoplay muted playsinline style="width:100%;max-height:220px;background:#000;border-radius:10px;margin-top:6px"></video>
-            </div>
-          </div>
-
-          <div class="fb-card">
-            <h3>Ao Vivo Agora</h3>
-            <div id="lista-lives-ativas" style="margin-top:6px">Nenhuma live ao vivo no momento.</div>
-          </div>
-        </div>
-
-        <!-- PARCEIROS -->
-        <div id="t-parc" class="box hide">
-          <div class="fb-card" style="padding:11px 14px">
-            <h3>
-              <svg class="ico" style="color:#1877f2" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-              Feed de Parceiros & Ofertas
-            </h3>
-            <input id="filtro-parc" placeholder="Filtrar parceiros ou ofertas..." oninput="carregarParceiros()" style="margin-top:6px">
-          </div>
-          <div id="lista-parceiros"></div>
-        </div>
-
-        <!-- GRUPOS -->
-        <div id="t-grp" class="box hide">
-          <div class="fb-card">
-            <h3 data-i18n="grp_titulo">Grupos & Salas (#)</h3>
-            <p class="tag-info" data-i18n="grp_desc">Crie salas com ou sem senha para amigos, família, vendas ou equipes.</p>
-            <input id="g-nome" placeholder="Nome do grupo (ex: familia, vendas, turma)" maxlength="20">
-            <input id="g-senha" type="tel" placeholder="Senha do grupo (opcional)" maxlength="8">
-            <button onclick="criarOuEntrarGrupo()" class="btn-wa" data-i18n="btn_abrir_sala">Criar / Entrar no Grupo</button>
-          </div>
-
-          <div class="fb-card">
-            <h3 data-i18n="grp_priv_lbl">Nova Conversa Privada</h3>
-            <div class="row">
-              <input id="p-user" placeholder="Digite o @apelido" style="margin:0">
-              <button onclick="abrirPrivado()" class="btn-fb" style="max-width:115px;margin:0" data-i18n="btn_conversar">Conversar</button>
-            </div>
-          </div>
-
-          <div class="fb-card">
-            <h3 data-i18n="grp_modelos">Grupos Rápidos</h3>
-            <div class="row">
-              <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('familia')">#familia</button>
-              <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('diretoria')">#diretoria</button>
-              <button style="font-size:12px;padding:7px" onclick="atalhoGrupo('portaria')">#portaria</button>
-            </div>
-            <div style="margin-top:10px"><b data-i18n="grp_salvos">Meus Grupos Salvos:</b></div>
-            <div id="lista-grupos"></div>
-          </div>
-        </div>
-
-        <!-- VIP & PIX -->
-        <div id="t-pro" class="box hide">
-          <div class="fb-card">
-            <h3 data-i18n="pro_titulo">ZapNick VIP — Sem Anúncios + Lives</h3>
-            <div id="status-plano-atual" style="background:var(--fb-blue-soft);padding:9px 11px;border-radius:10px;font-size:13px;margin-bottom:8px">Plano atual: <b>Grátis</b></div>
-            <p class="tag-info" data-i18n="pro_beneficios">
-              ✔ <b>Zero anúncios aleatórios</b> no app enquanto ativo<br>
-              ✔ <b>Fazer Lives ao Vivo</b> liberado<br>
-              ✔ Chamadas de Voz/Vídeo, Rádio Falante & LoRa<br>
-              ✔ Mantém acesso à aba exclusiva de Parceiros
-            </p>
-
-            <b>1. Escolha seu Plano VIP:</b>
-            <div id="card-plano-mensal" class="plan-card" onclick="selecionarCardPlano('mensal')">
-              <div class="plan-top"><span>VIP Mensal</span><span class="plan-price">R$ 9,90/mês</span></div>
-              <div style="font-size:11.5px;color:var(--text-sub)">30 dias sem anúncios + fazer Lives (volta para Grátis se não renovar)</div>
-            </div>
-
-            <div id="card-plano-anual" class="plan-card selecionado" onclick="selecionarCardPlano('anual')">
-              <div class="plan-top"><span>VIP Anual <span class="plan-tag">MAIS ESCOLHIDO</span></span><span class="plan-price">R$ 49,90/ano</span></div>
-              <div style="font-size:11.5px;color:var(--text-sub)">365 dias completos (economize mais de 55%)</div>
-            </div>
-
-            <div id="card-plano-vitalicio" class="plan-card" onclick="selecionarCardPlano('vitalicio')">
-              <div class="plan-top"><span>VIP Vitalício</span><span class="plan-price">R$ 149,90 único</span></div>
-              <div style="font-size:11.5px;color:var(--text-sub)">Pague uma única vez e tenha VIP para sempre (nunca expira)</div>
-            </div>
-
-            <select id="select-plano-vip" class="hide" onchange="atualizarValorPix()">
-              <option value="mensal" data-valor="9.90">Mensal</option>
-              <option value="anual" data-valor="49.90" selected>Anual</option>
-              <option value="vitalicio" data-valor="149.90">Vitalício</option>
-            </select>
-
-            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)">
-              <b>2. Faça o Pix de <span id="valor-pix-exibido" style="color:var(--wa-green)">R$ 49,90</span>:</b>
-              <div style="font-size:11.5px;color:var(--text-sub);margin-top:3px">Chave Pix Aleatória:</div>
-              <div style="background:var(--bg-app);padding:9px;border-radius:8px;font-family:monospace;font-size:12px;word-break:break-all;margin:4px 0">ca123b16-72d7-4505-a8e4-4ee1218af073</div>
-              <button onclick="copiarPix()" class="btn-wa" data-i18n="btn_pix">Copiar Chave Pix</button>
-            </div>
-
-            <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle)">
-              <b>3. Envie o print do comprovante:</b>
-              <input type="file" id="input-comprovante-pix" accept="image/*">
-              <button id="btn-enviar-comprovante" onclick="enviarComprovantePix()" class="btn-fb">Enviar Comprovante para Liberação</button>
-            </div>
-          </div>
-
-          <div class="fb-card">
-            <h3 data-i18n="intl_titulo">Suporte & Pagamento Internacional</h3>
-            <p class="tag-info" data-i18n="intl_desc">Precisa de ajuda ou está fora do Brasil? Fale direto com o suporte:</p>
-            <div class="row">
-              <button onclick="abrirSuporteWhatsApp()" class="btn-wpp" data-i18n="btn_sup_wpp">WhatsApp</button>
-              <button onclick="abrirSuporteEmail()" class="btn-fb" data-i18n="btn_sup_email">E-mail</button>
-            </div>
-          </div>
-
-          <div class="fb-card">
-            <b>Tem um código promocional?</b>
-            <div class="row">
-              <input id="cod-pro" placeholder="Ex: AGRO-1001" style="margin:0">
-              <button onclick="ativarPro()" style="max-width:120px;margin:0;background:#b45309;color:#fff" data-i18n="btn_ativar">Ativar</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- MENU -->
-        <div id="t-mais" class="box hide">
-          <div class="fb-card">
-            <h3>Menu & Ferramentas</h3>
-            <button onclick="tab('hw')" style="justify-content:flex-start">📡 Rádio LoRa, GPS, Lanterna & Bússola</button>
-            <button onclick="tab('cad')" style="justify-content:flex-start">📒 Bloco de Notas Offline</button>
-            <button onclick="tab('calc')" style="justify-content:flex-start">🧮 Calculadora Rápida</button>
-            <button onclick="tab('guia')" style="justify-content:flex-start">📘 Guia & Regras de Uso</button>
-            <button id="btn-menu-admin" class="hide btn-fb" onclick="tab('admin')" style="justify-content:flex-start">🛡️ Painel Admin (Aprovar Pix & Parceiros)</button>
-            <button onclick="sair()" style="background:#991b1b;color:#fff;margin-top:8px" data-i18n="btn_sair">Sair / Trocar Conta</button>
-          </div>
-        </div>
-
-        <!-- SENSORES & RÁDIO -->
-        <div id="t-hw" class="box hide">
-          <div class="fb-card">
-            <h3 data-i18n="hw_titulo">Recursos do Aparelho & Rádio</h3>
-            <div id="hw-cap-aviso" class="tag-info">Verificando hardware...</div>
-            <button id="btn-gps" onclick="enviarGPS()" class="btn-wa" data-i18n="btn_gps">Enviar Localização GPS no Chat</button>
-            <button id="btn-lanterna" onclick="toggleLanterna()" data-i18n="btn_lanterna">Lanterna Sinalizadora</button>
-            <button id="btn-bussola" onclick="testarBussola()" data-i18n="btn_bussola">Checar Bússola / Sensores</button>
-            <button id="btn-som" onclick="toggleSom()">Alerta Sonoro & Vibração: ON</button>
-            <hr style="border-color:var(--border-subtle);margin:8px 0">
-            <b data-i18n="hw_pro_lbl">Recursos VIP:</b>
-            <button id="btn-voz-ht" onclick="toggleHT()">Rádio Falante / Intercom: OFF</button>
-            <button id="btn-bt-on" onclick="conectarRadioBT()" class="btn-fb">Parear Placa LoRa / Bluetooth</button>
-            <button onclick="desconectarRadioBT()" id="btn-bt-off" class="hide" style="background:#475569;color:#fff">Desconectar Rádio</button>
-            <div id="hw-info" class="tag-info">Pronto.</div>
-          </div>
-        </div>
-
-        <!-- GUIA -->
-        <div id="t-guia" class="box hide">
-          <div class="fb-card">
-            <h3 data-i18n="guia_titulo">Guia Rápido ZapNick</h3>
-            <p class="tag-info"><b>1. Apelido Único:</b> Cada usuário possui um @apelido exclusivo.</p>
-            <p class="tag-info"><b>2. Planos VIP e Renovação:</b> Mensal (30 dias) e Anual (365 dias) voltam automaticamente para o modo Grátis após o vencimento caso não sejam renovados. Vitalício nunca expira.</p>
-            <p class="tag-info"><b>3. 💜 SOS MULHER:</b> Envia alerta discreto com localização e oferece discagem direta para <b>180</b>.</p>
-          </div>
-        </div>
-
-        <!-- CADERNO COM MÚLTIPLAS NOTAS -->
-        <div id="t-cad" class="box hide">
-          <div class="fb-card">
-            <h3 data-i18n="cad_titulo">Bloco de Notas Offline</h3>
-            <input id="nota-titulo" placeholder="Título da nota (ex: Senhas, Compras, Recados)">
-            <textarea id="nota" rows="5" placeholder="Escreva sua anotação..."></textarea>
-            <div class="row">
-              <button onclick="salvarNota()" class="btn-wa" data-i18n="btn_salvar_nota">Salvar Nota</button>
-              <button onclick="enviarNota()" class="btn-fb" data-i18n="btn_enviar_nota">Enviar no Chat</button>
-            </div>
-            <div id="lista-notas" style="margin-top:10px"></div>
-          </div>
-        </div>
-
-        <!-- CALCULADORA -->
-        <div id="t-calc" class="box hide">
-          <div class="fb-card">
-            <h3 data-i18n="calc_titulo">Calculadora Rápida</h3>
-            <input id="c-val" type="number" placeholder="Digite um número" oninput="calc()">
-            <select id="c-un" onchange="calc()">
-              <option value="pct">Porcentagens (10%, 15%, 20%)</option>
-              <option value="div">Dividir por 2, 3 e 4</option>
-              <option value="km">Km para Metros e Milhas</option>
-              <option value="ha">Hectares para m² e Alqueire</option>
-            </select>
-            <div id="c-res" class="tag-info" style="font-size:14px;margin-top:6px">Digite um valor acima.</div>
-            <button onclick="copiarResultadoCalc()" style="margin-top:6px">Copiar Resultado</button>
-          </div>
-        </div>
-
-        <!-- PAINEL ADMIN -->
-        <div id="t-admin" class="box hide">
-          <div class="fb-card">
-            <h3>Painel Admin — Aprovar Pix</h3>
-            <p class="tag-info">Confira o valor no seu banco e toque em <b>Aprovar VIP</b> para liberar na hora.</p>
-            <div id="lista-pendentes-admin">Carregando...</div>
-          </div>
-
-          <div class="fb-card">
-            <h3>Publicar na Aba Parceiros</h3>
-            <input id="parc-nome" placeholder="Nome da empresa parceira">
-            <input id="parc-desc" placeholder="Descrição da oferta ou cupom">
-            <input id="parc-link" placeholder="Link (ex: https://wa.me/... ou loja)">
-            <button onclick="adicionarParceiroAdmin()" class="btn-fb">Publicar Parceiro</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- NAVEGAÇÃO INFERIOR -->
-    <div class="bottom-nav">
-      <button id="b-chat" class="ativo" onclick="tab('chat')">
-        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></span>
-        <span data-i18n="nav_chat">Conversas</span>
-      </button>
-      <button id="b-live" onclick="tab('live')">
-        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg></span>
-        <span>Lives</span>
-      </button>
-      <button id="b-parc" onclick="tab('parc')">
-        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
-        <span>Parceiros</span>
-      </button>
-      <button id="b-grp" onclick="tab('grp')">
-        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 12.75c1.63 0 3.07.39 4.24.9 1.08.48 1.76 1.56 1.76 2.73V18H6v-1.61c0-1.18.68-2.26 1.76-2.73 1.17-.52 2.61-.91 4.24-.91zM4 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm1.13 1.1c-.37-.06-.74-.1-1.13-.1-.99 0-1.93.21-2.78.58A2.01 2.01 0 0 0 0 16.43V18h4.5v-1.61c0-.83.23-1.61.63-2.29zM20 13c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 3.43c0-.81-.48-1.53-1.22-1.85A6.95 6.95 0 0 0 20 14c-.39 0-.76.04-1.13.1.4.68.63 1.46.63 2.29V18H24v-1.57zM12 6c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z"/></svg></span>
-        <span data-i18n="nav_salas">Grupos</span>
-      </button>
-      <button id="b-pro" onclick="tab('pro')">
-        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
-        <span>VIP</span>
-      </button>
-      <button id="b-mais" onclick="tab('mais')">
-        <span class="nav-pill"><svg class="ico" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></span>
-        <span>Menu</span>
-      </button>
-    </div>
-
+  <div style="margin-top:12px">
+    <b>Códigos Promocionais Cadastrados:</b>
+    <div id="lista-codigos-promo" class="tag-info">Carregando códigos...</div>
   </div>
 </div>
 
-<audio id="remoto-audio" autoplay></audio>
-
 <script>
-(function limparCacheAntigo(){
-  try{
-    if("serviceWorker" in navigator){
-      navigator.serviceWorker.getRegistrations().then(function(regs){
-        for(var i=0; i<regs.length; i++){ regs[i].unregister(); }
-      }).catch(function(){});
-    }
-    if(window.caches && caches.keys){
-      caches.keys().then(function(nomes){
-        for(var j=0; j<nomes.length; j++){ caches.delete(nomes[j]); }
-      }).catch(function(){});
-    }
-  }catch(e){}
-})();
+var VALOR_VITALICIO_BASE = 149.90;
+var descontoVitalicioAtivo = 0;
 
-var URL_FB = "https://agrochat-63984-default-rtdb.firebaseio.com";
-var CHAVE_PIX_ALEATORIA = "ca123b16-72d7-4505-a8e4-4ee1218af073";
-var SUPORTE_WPP = "555496139284";
-var SUPORTE_EMAIL = "luanabelusso9@gmail.com";
-
-var CAP = {
-  isFeaturePhone: false,
-  webrtc: !!(window.RTCPeerConnection && navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
-  camera: false,
-  gps: !!navigator.geolocation,
-  bluetooth: !!navigator.bluetooth,
-  tts: !!("speechSynthesis" in window),
-  audioCtx: !!(window.AudioContext || window.webkitAudioContext)
-};
-
-(function detectarAparelho(){
-  var ua = (navigator.userAgent || "").toLowerCase();
-  var telaPequena = (window.screen && window.screen.width <= 320);
-  var semTouch = !("ontouchstart" in window) && (navigator.maxTouchPoints || 0) === 0;
-  if(ua.indexOf("kaios") > -1 || ua.indexOf("opera mini") > -1 || ua.indexOf("spreadtrum") > -1 || ua.indexOf("unisoc") > -1 || ua.indexOf("mre") > -1 || ua.indexOf("maui") > -1 || (telaPequena && semTouch)){
-    CAP.isFeaturePhone = true;
-  }
-})();
-
-var I18N = {
-  pt: {
-    banner_ad: "Seja VIP: Tire anúncios aleatórios e libere Lives ao Vivo (R$ 9,90/mês)",
-    btn_instalar: "📲 INSTALAR ZAPNICK NO CELULAR",
-    nav_chat: "Conversas", nav_salas: "Grupos",
-    login_titulo: "Entrar no ZapNick",
-    login_desc: "Mensagens estilo WhatsApp + Lives e Comunidade estilo Facebook com seu @apelido único.",
-    btn_ja_tenho: "Já Tenho Conta", btn_criar_conta: "Criar Nova Conta",
-    hint_entrar: "Digite seu @apelido e PIN de 4 dígitos:",
-    hint_criar: "Escolha um @apelido único (não pode repetir) e crie um PIN de 4 dígitos:",
-    btn_entrar: "ENTRAR", btn_cadastrar: "CRIAR CONTA ÚNICA",
-    btn_ler_guia: "Como Usar & Emergência SOS",
-    btn_limpar: "Limpar",
-    btn_sos_geral: "🚨 SOS / PÂNICO", btn_sos_mulher: "💜 SOS MULHER",
-    btn_encerrar: "Encerrar Chamada",
-    grp_titulo: "Grupos & Salas (#)",
-    grp_desc: "Crie salas com ou sem senha para amigos, família, vendas ou equipes.",
-    btn_abrir_sala: "Criar / Entrar no Grupo",
-    grp_modelos: "Grupos Rápidos", grp_priv_lbl: "Nova Conversa Privada",
-    btn_conversar: "Conversar", grp_salvos: "Meus Grupos Salvos:",
-    hw_titulo: "Recursos do Aparelho & Rádio",
-    btn_gps: "Enviar Localização GPS no Chat",
-    btn_lanterna: "Lanterna Sinalizadora",
-    btn_bussola: "Checar Bússola / Sensores",
-    hw_pro_lbl: "Recursos VIP:",
-    guia_titulo: "Guia Rápido ZapNick",
-    cad_titulo: "Bloco de Notas Offline",
-    btn_salvar_nota: "Salvar Nota", btn_enviar_nota: "Enviar no Chat",
-    calc_titulo: "Calculadora Rápida",
-    pro_titulo: "ZapNick VIP — Sem Anúncios + Lives",
-    btn_pix: "Copiar Chave Pix",
-    intl_titulo: "Suporte & Pagamento Internacional",
-    intl_desc: "Precisa de ajuda ou está fora do Brasil? Fale direto com o suporte:",
-    btn_sup_wpp: "WhatsApp",
-    btn_sup_email: "E-mail",
-    btn_ativar: "Ativar", btn_sair: "Sair / Trocar Conta"
-  },
-  en: {
-    banner_ad: "Go VIP: Remove random ads and unlock Live Streaming",
-    btn_instalar: "📲 INSTALL ZAPNICK ON YOUR PHONE",
-    nav_chat: "Chats", nav_salas: "Groups",
-    login_titulo: "Sign in to ZapNick",
-    login_desc: "WhatsApp-style chat + Facebook-style Live & Community with your unique @nickname.",
-    btn_ja_tenho: "Sign In", btn_criar_conta: "New Account",
-    hint_entrar: "Enter your existing @nickname and 4-digit PIN:",
-    hint_criar: "Choose a unique @nickname and create a 4-digit PIN:",
-    btn_entrar: "SIGN IN", btn_cadastrar: "CREATE ACCOUNT",
-    btn_ler_guia: "How to Use & SOS",
-    btn_sos_geral: "🚨 SOS / PANIC", btn_sos_mulher: "💜 WOMEN SOS",
-    pro_titulo: "ZapNick VIP — Ad-Free + Lives",
-    btn_pix: "Copy Pix Key",
-    btn_sair: "Sign Out"
-  },
-  es: {
-    banner_ad: "Hazte VIP: Quita anuncios aleatorios y desbloquea Lives",
-    btn_instalar: "📲 INSTALAR ZAPNICK EN TU CELULAR",
-    nav_chat: "Chats", nav_salas: "Grupos",
-    login_titulo: "Entrar en ZapNick",
-    btn_ja_tenho: "Ya Tengo Cuenta", btn_criar_conta: "Crear Cuenta",
-    btn_entrar: "ENTRAR", btn_cadastrar: "CREAR CUENTA",
-    btn_sos_geral: "🚨 SOS / PÁNICO", btn_sos_mulher: "💜 SOS MUJER",
-    btn_pix: "Copiar Clave Pix",
-    btn_sair: "Salir"
-  }
-};
-
-function $(id){ return document.getElementById(id); }
-function getStore(k, def){ try{ var v = localStorage.getItem(k); return v !== null ? v : def; }catch(e){ return def; } }
-function setStore(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
-function getJsonStore(k, def){
-  try{
-    var raw = localStorage.getItem(k);
-    if(!raw) return def;
-    var parsed = JSON.parse(raw);
-    return parsed || def;
-  }catch(e){ return def; }
+function calcularValorComDesconto(valorBase, pctDesconto){
+  var base = Number(valorBase || 0);
+  var desc = Math.max(0, Math.min(100, Number(pctDesconto || 0)));
+  var finalVal = base * (1 - desc / 100);
+  return Number(finalVal.toFixed(2));
 }
 
-var idiomaAtual = getStore("sl_lang", "pt");
-var modoLoginAtual = "entrar";
-
-function mudarIdioma(lang){
-  if(!I18N[lang]) lang = "pt";
-  idiomaAtual = lang;
-  setStore("sl_lang", lang);
-  if($("sel-idioma")) $("sel-idioma").value = lang;
-  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
-  var base = I18N.pt, dic = I18N[lang];
-  var els = document.querySelectorAll("[data-i18n]");
-  for(var i=0; i<els.length; i++){
-    var k = els[i].getAttribute("data-i18n");
-    els[i].innerText = dic[k] || base[k] || els[i].innerText;
-  }
-  modoLogin(modoLoginAtual);
-}
-
-function modoLogin(modo){
-  modoLoginAtual = modo;
-  var dic = I18N[idiomaAtual] || I18N.pt;
-  if(modo === "entrar"){
-    $("tab-entrar-existente").className = "btn-fb";
-    $("tab-criar-nova").className = "";
-    $("aviso-modo-login").innerText = dic.hint_entrar || I18N.pt.hint_entrar;
-    $("btn-submit-login").innerText = dic.btn_entrar || I18N.pt.btn_entrar;
-  } else {
-    $("tab-criar-nova").className = "btn-fb";
-    $("tab-entrar-existente").className = "";
-    $("aviso-modo-login").innerText = dic.hint_criar || I18N.pt.hint_criar;
-    $("btn-submit-login").innerText = dic.btn_cadastrar || I18N.pt.btn_cadastrar;
+function sincronizarDescontoPlano(){
+  var sel = $("promo-plano-sel");
+  var descInp = $("promo-desconto-input");
+  if(!sel || !descInp) return;
+  if(sel.value === "vitalicio" && (!descInp.value || Number(descInp.value) === 0)){
+    descInp.value = "30";
   }
 }
 
-var eu = getStore("sl_user", "");
-var pro = false;
-var planoUsuario = "gratis";
-var vipExpiraTimestamp = null;
-var serverOffsetMs = 0;
-var isAdmin = false;
-var somAtivo = getStore("sl_som", "1") !== "0";
-var htAtivo = false;
-var favs = getJsonStore("sl_favs", ["TODOS"]);
-var meusGrupos = getJsonStore("sl_grupos", []);
-var filaOffline = getJsonStore("sl_fila", []);
-var msgsLocaisRadio = getJsonStore("sl_radio_msgs", []);
-var notasSalvas = getJsonStore("sl_notas_lista", []);
-var curtidasParc = getJsonStore("sl_curtidas_parc", []);
-var livesCache = [];
-
-var respostaAtual = null;
-var fotoPendenteBase64 = "";
-var msgFixadaTexto = getStore("sl_msg_fixada", "");
-
-var chavesVistas = {};
-var sinaisVistos = {};
-var pc = null, localStream = null, liveStream = null, minhaLiveId = null, timer = null, audioCtx = null;
-var torchTrack = null, torchOn = false;
-var btDevice = null, btCharWrite = null;
-var deferredPrompt = null;
-
-function agoraReal(){
-  return Date.now() + serverOffsetMs;
-}
-
-window.addEventListener("beforeinstallprompt", function(e){
-  e.preventDefault();
-  deferredPrompt = e;
-  $("btn-instalar").className = "inst-ban";
-});
-
-window.addEventListener("pagehide", function(){
-  if(minhaLiveId){
-    try{ navigator.sendBeacon(URL_FB + "/lives/" + minhaLiveId + ".json", ""); }catch(e){}
+function gerarCodigoAleatorio(){
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var parte = "";
+  for(var i = 0; i < 6; i++){
+    parte += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-});
-
-function instalarPWA(){
-  if(!deferredPrompt) return;
-  deferredPrompt.prompt();
-  deferredPrompt.userChoice.then(function(res){
-    if(res && res.outcome === "accepted") $("btn-instalar").className = "inst-ban hide";
-    deferredPrompt = null;
-  });
+  if($("promo-codigo-input")){
+    $("promo-codigo-input").value = "VIP30-" + parte;
+  }
 }
 
-function sincronizarRelogioServidor(){
-  fb(".info/serverTimeOffset", "GET", null, function(offset){
-    if(typeof offset === "number" && !isNaN(offset)){
-      serverOffsetMs = offset;
-    }
-  });
-}
-
-function verificarHardware(){
-  if(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices){
-    navigator.mediaDevices.enumerateDevices().then(function(devs){
-      for(var i=0; i<devs.length; i++){
-        if(devs[i].kind === "videoinput") CAP.camera = true;
+function atualizarPrecoCardVitalicio(pctDesconto){
+  var desc = Number(pctDesconto || 0);
+  var valorCalc = calcularValorComDesconto(VALOR_VITALICIO_BASE, desc);
+  var cardVit = $("card-plano-vitalicio");
+  if(cardVit){
+    var priceEl = cardVit.querySelector(".plan-price");
+    if(priceEl){
+      if(desc > 0){
+        priceEl.innerHTML = '<s style="opacity:0.65;font-size:12px;margin-right:5px">R$ 149,90</s>R$ ' + valorCalc.toFixed(2).replace(".", ",");
+      } else {
+        priceEl.innerText = "R$ 149,90 único";
       }
-      atualizarVisualPro();
-    }).catch(function(){ atualizarVisualPro(); });
-  } else {
-    atualizarVisualPro();
-  }
-}
-
-function verificarValidadeVipAgora(){
-  if(!pro) return false;
-  if(vipExpiraTimestamp !== null && vipExpiraTimestamp <= agoraReal()){
-    pro = false;
-    planoUsuario = "gratis";
-    vipExpiraTimestamp = null;
-    setStore("sl_pro", "0");
-    setStore("sl_plano", "gratis");
-    if(liveStream) encerrarMinhaLive();
-    if(pc) encerrarVoz();
-    if(btCharWrite) desconectarRadioBT();
-    htAtivo = false;
-    setStore("sl_ht", "0");
-    atualizarStatus();
-    return false;
-  }
-  return true;
-}
-
-function exigirPro(nome){
-  if(verificarValidadeVipAgora()) return true;
-  if(confirm('🔒 "' + nome + '" é exclusivo para assinantes VIP ativos (Mensal R$ 9,90, Anual R$ 49,90 ou Vitalício R$ 149,90).\n\nDeseja abrir a aba VIP para assinar ou renovar agora?')){
-    tab("pro");
-  }
-  return false;
-}
-
-function atualizarVisualPro(){
-  $("perfil-hw").innerText = CAP.isFeaturePhone ? "Modo Leve · Online" : "Online · WhatsApp & Facebook UI";
-  var resumoHw = "GPS/Rede: " + (CAP.gps ? "OK" : "Manual") +
-    " | Voz/Vídeo: " + (CAP.webrtc ? (CAP.camera ? "Voz + Vídeo" : "Só Voz") : "Não suportado") +
-    " | LoRa BT: " + (CAP.bluetooth ? "Disponível" : "Não suportado");
-  $("hw-cap-aviso").innerText = resumoHw;
-
-  var anuncios = document.querySelectorAll(".anuncio-aleatorio");
-  for(var a=0; a<anuncios.length; a++){
-    anuncios[a].style.display = pro ? "none" : "flex";
-  }
-
-  var infoVencimento = "";
-  if(pro && vipExpiraTimestamp !== null){
-    var diasRestantes = Math.max(1, Math.ceil((vipExpiraTimestamp - agoraReal()) / (24 * 60 * 60 * 1000)));
-    var dataFormatada = new Date(vipExpiraTimestamp).toLocaleDateString("pt-BR");
-    infoVencimento = " · Vence em <b>" + diasRestantes + " dia(s)</b> (" + dataFormatada + ")";
-  } else if(pro && planoUsuario === "vitalicio"){
-    infoVencimento = " · <b>Vitalício (não expira)</b>";
-  }
-
-  var nomePlano = planoUsuario === "vitalicio" ? "VIP Vitalício" : planoUsuario === "anual" ? "VIP Anual" : planoUsuario === "mensal" ? "VIP Mensal" : (pro ? "VIP Ativo" : "Grátis");
-  if($("status-plano-atual")){
-    $("status-plano-atual").innerHTML = "Plano atual: <b>" + nomePlano + "</b>" + infoVencimento + (pro ? "<br><small>Sem anúncios aleatórios + Lives liberadas</small>" : "<br><small>Plano gratuito (com anúncios aleatórios e sem transmissão ao vivo)</small>");
-  }
-  $("badge-topo-plano").innerText = pro ? nomePlano.toUpperCase() : "FREE";
-
-  if(pro){
-    $("btn-voz-ht").innerText = CAP.tts ? ("Rádio Falante: " + (htAtivo ? "ON" : "OFF")) : "Voz não suportada";
-    $("btn-bt-on").innerText = CAP.bluetooth ? "Parear Placa LoRa / BT" : "Bluetooth não suportado";
-    $("btn-iniciar-live").innerText = "Iniciar Transmissão ao Vivo";
-  } else {
-    $("btn-voz-ht").innerText = "Rádio Falante (VIP) 🔒";
-    $("btn-bt-on").innerText = "Parear LoRa (VIP) 🔒";
-    $("btn-iniciar-live").innerText = "Transmitir ao Vivo (VIP) 🔒";
-  }
-
-  if(isAdmin){
-    $("b-admin").className = "admin-pill";
-    $("btn-menu-admin").className = "btn-fb";
-  }
-}
-
-function atualizarStatus(){
-  var tagPlano = pro ? ("[" + (planoUsuario === "vitalicio" ? "VITALÍCIO" : "VIP") + "]") : "[GRÁTIS]";
-  $("st-user").innerHTML = eu ? ("<b>" + esc(eu) + "</b> " + tagPlano) : "Visitante";
-  $("st-net").innerText = (navigator.onLine !== false) ? "Online" : "Offline";
-  $("st-fila").innerText = "Fila: " + filaOffline.length;
-  $("st-bt").innerText = (btDevice && btDevice.gatt && btDevice.gatt.connected) ? "LoRa: On" : "LoRa: Off";
-  atualizarVisualPro();
-}
-window.addEventListener("online", function(){ atualizarStatus(); processarFila(); });
-window.addEventListener("offline", atualizarStatus);
-
-function falar(texto){
-  if(!verificarValidadeVipAgora() || !htAtivo || !CAP.tts) return;
-  try{
-    window.speechSynthesis.cancel();
-    var u = new SpeechSynthesisUtterance(texto);
-    u.lang = idiomaAtual === "pt" ? "pt-BR" : idiomaAtual;
-    window.speechSynthesis.speak(u);
-  }catch(e){}
-}
-
-function tocar(tipo){
-  if(!somAtivo) return;
-  try{
-    if(navigator.vibrate) navigator.vibrate(tipo === "sos" ? [350,100,350,100,600] : [120]);
-    if(!CAP.audioCtx) return;
-    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    var now = audioCtx.currentTime;
-    var seq = tipo === "sos" ? [880, 1150, 880, 1150] : tipo === "chamada" ? [650, 820] : [540];
-    for(var i=0; i<seq.length; i++){
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.frequency.setValueAtTime(seq[i], now + i * 0.15);
-      gain.gain.setValueAtTime(0.15, now + i * 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.15 + 0.13);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now + i * 0.15);
-      osc.stop(now + i * 0.15 + 0.14);
     }
-  }catch(e){}
+  }
+  var optVit = document.querySelector('#select-plano-vip option[value="vitalicio"]');
+  if(optVit){
+    optVit.setAttribute("data-valor", valorCalc.toFixed(2));
+  }
+  if($("select-plano-vip") && $("select-plano-vip").value === "vitalicio"){
+    atualizarValorPix();
+  }
 }
 
-function toggleSom(){
-  somAtivo = !somAtivo;
-  setStore("sl_som", somAtivo ? "1" : "0");
-  $("btn-som").innerText = "Alerta Sonoro & Vibração: " + (somAtivo ? "ON" : "OFF");
-  if(somAtivo) tocar("msg");
-}
-
-function toggleHT(){
-  if(!CAP.tts) return alert("Este navegador/aparelho não possui leitura de voz integrada.");
-  if(!exigirPro("Rádio Falante / Intercom")) return;
-  htAtivo = !htAtivo;
-  setStore("sl_ht", htAtivo ? "1" : "0");
-  atualizarVisualPro();
-  if(htAtivo) falar("Rádio falante ligado");
-}
-
-function sol(){
-  document.body.className = document.body.className === "sol" ? "" : "sol";
-}
-
-function alternarBuscaMsg(){
-  var box = $("box-busca-msg");
-  var escondido = box.className.indexOf("hide") > -1;
-  box.className = escondido ? "search-msg-bar" : "search-msg-bar hide";
-  if(escondido) $("busca-msg-input").focus();
-  else { $("busca-msg-input").value = ""; lerMsgs(); }
-}
-
-function notificarDigitando(){
-  if(!eu || navigator.onLine === false) return;
-  var chave = eu.replace("@", "");
-  fb("digitando/" + chave, "PUT", {
-    de: eu,
-    destino: normalizarDestino($("destino").value),
-    em: agoraReal()
+function salvarCodigoAdmMestre(){
+  if(!isAdmin) return alert("Acesso restrito ao administrador.");
+  var novoCod = ($("adm-codigo-mestre").value || "").trim();
+  if(novoCod.length < 4){
+    return alert("Escolha um código de ADM com pelo menos 4 caracteres.");
+  }
+  fb("config_admin/codigo_adm", "PUT", novoCod, function(res){
+    if(!res || res.erro) return alert("Erro ao salvar código de ADM no servidor.");
+    $("adm-codigo-mestre").value = "";
+    alert("✅ Código mestre de ADM atualizado com sucesso!");
   });
 }
 
-function renderBarraFixada(){
-  var bar = $("pinned-msg-bar");
-  if(msgFixadaTexto){
-    bar.className = "pinned-bar";
-    $("pinned-texto").innerText = msgFixadaTexto;
-  } else {
-    bar.className = "pinned-bar hide";
+function promoverUsuarioComCodigoAdm(){
+  var rawUser = ($("adm-alvo-user").value || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
+  var codDigitado = ($("adm-chave-conferencia").value || "").trim();
+  if(!rawUser || !codDigitado){
+    return alert("Preencha o @apelido e o código de ADM.");
   }
-}
-
-function fixarMsg(txt){
-  msgFixadaTexto = txt;
-  setStore("sl_msg_fixada", txt);
-  renderBarraFixada();
-}
-
-function desafixarMsg(){
-  msgFixadaTexto = "";
-  setStore("sl_msg_fixada", "");
-  renderBarraFixada();
-}
-
-function prepararResposta(de, texto){
-  respostaAtual = { de: de, texto: texto };
-  fotoPendenteBase64 = "";
-  $("composer-preview").className = "composer-preview";
-  $("preview-label").innerHTML = "↩ Respondendo a <b>" + esc(de) + "</b>: " + esc(texto.slice(0, 60));
-  $("txt").focus();
-}
-
-function prepararFotoChat(input){
-  if(!input.files || !input.files[0]) return;
-  comprimirImagem(input.files[0], 520, 0.6, function(base64){
-    fotoPendenteBase64 = base64;
-    respostaAtual = null;
-    $("composer-preview").className = "composer-preview";
-    $("preview-label").innerHTML = "📷 Foto pronta para envio! Adicione uma legenda ou toque em Enviar.";
-    $("txt").focus();
-  });
-  input.value = "";
-}
-
-function limparPrevia(){
-  respostaAtual = null;
-  fotoPendenteBase64 = "";
-  $("composer-preview").className = "composer-preview hide";
-}
-
-function reagirMsg(msgId, emoji){
-  if(!msgId || !emoji) return;
-  fb("mensagens/" + msgId + "/reacoes/" + eu.replace("@",""), "PUT", emoji, function(){
-    lerMsgs();
-  });
-}
-
-function copiarTexto(txt){
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(function(){ tocar("msg"); });
-  }
-}
-
-function renderStories(){
-  var bar = $("stories-bar");
-  if(!bar) return;
-  var html = '<div class="story-card" onclick="tab(\'live\')">' +
-    '<div class="story-ring fb-live"><div class="story-avatar" style="background:#1877f2;color:#fff">+</div><span class="story-badge-live">LIVE</span></div>' +
-    '<span class="story-name">Criar Live</span></div>';
-
-  for(var l=0; l<livesCache.length; l++){
-    var lv = livesCache[l];
-    var iniL = lv.host.replace("@","").charAt(0).toUpperCase() || "L";
-    html += '<div class="story-card" onclick="entrarChatLive(\'' + escAttr(lv.host) + '\')">' +
-      '<div class="story-ring fb-live"><div class="story-avatar">' + esc(iniL) + '</div><span class="story-badge-live">AO VIVO</span></div>' +
-      '<span class="story-name">' + esc(lv.host) + '</span></div>';
-  }
-
-  var atual = normalizarDestino($("destino").value);
-  for(var i=0; i<favs.length; i++){
-    var f = favs[i];
-    var ini = f === "TODOS" ? "🌐" : f.replace(/^[@#]/,"").charAt(0).toUpperCase();
-    var clsRing = (f === atual) ? "story-ring wa-status" : "story-ring";
-    html += '<div class="story-card" onclick="setDest(\'' + escAttr(f) + '\')">' +
-      '<div class="' + clsRing + '"><div class="story-avatar">' + esc(ini) + '</div></div>' +
-      '<span class="story-name">' + esc(f) + '</span></div>';
-  }
-  bar.innerHTML = html;
-}
-
-function renderFavs(){
-  var atual = normalizarDestino($("destino").value);
-  var html = "";
-  for(var i=0; i<favs.length; i++){
-    var cls = favs[i] === atual ? ' class="ativo-chip"' : '';
-    var label = favs[i] === "TODOS" ? "Todas" : favs[i];
-    html += '<button' + cls + ' onclick="setDest(\'' + escAttr(favs[i]) + '\')">' + esc(label) + '</button>';
-  }
-  $("lista-favs").innerHTML = html;
-  renderStories();
-}
-
-function setDest(d){
-  $("destino").value = d;
-  var ava = $("chat-avatar-atual");
-  if(ava) ava.innerText = d === "TODOS" ? "🌐" : d.replace(/^[@#]/,"").charAt(0).toUpperCase();
-  renderFavs();
-  lerMsgs();
-  if(window.innerWidth < 860) tab("chat");
-  $("txt").focus();
-}
-
-function addFav(d){
-  if(!d || d === eu) return;
-  if(favs.indexOf(d) === -1){
-    favs.push(d);
-    if(favs.length > 15) favs.splice(1, 1);
-    setStore("sl_favs", JSON.stringify(favs));
-    renderFavs();
-  }
-}
-
-function limparFavs(){
-  favs = ["TODOS"].concat(meusGrupos);
-  setStore("sl_favs", JSON.stringify(favs));
-  renderFavs();
-}
-
-function renderGrupos(){
-  var el = $("lista-grupos");
-  if(!meusGrupos.length){
-    el.innerHTML = "<p class='tag-info'>Nenhum grupo salvo ainda.</p>";
-    return;
-  }
-  var html = "";
-  for(var i=0; i<meusGrupos.length; i++){
-    var g = meusGrupos[i];
-    html += '<div class="grupo-item"><span><b>' + esc(g) + '</b></span><div style="display:flex;gap:6px">' +
-      '<button style="width:auto;padding:5px 12px;margin:0;font-size:12px" class="btn-wa" onclick="setDest(\'' + escAttr(g) + '\')">Abrir</button>' +
-      '<button style="width:auto;padding:5px 10px;margin:0;font-size:12px;background:#475569;color:#fff" onclick="sairGrupo(\'' + escAttr(g) + '\')">Sair</button>' +
-      '</div></div>';
-  }
-  el.innerHTML = html;
-}
-
-function atalhoGrupo(nome){
-  $("g-nome").value = nome;
-  $("g-senha").focus();
-}
-
-function criarOuEntrarGrupo(){
-  var nome = $("g-nome").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
-  var senha = $("g-senha").value.trim();
-  if(!nome) return alert("Digite um nome para o grupo.");
-  var tagGrupo = "#" + nome;
-
-  fb("grupos/" + nome, "GET", null, function(existente){
-    if(existente && !existente.erro){
-      if(existente.senha && String(existente.senha) !== String(senha)){
-        return alert("Este grupo exige senha! Digite a senha correta.");
+  fb("config_admin/codigo_adm", "GET", null, function(codSalvo){
+    if(!codSalvo || codSalvo.erro || String(codSalvo) !== codDigitado){
+      return alert("Código de ADM inválido!");
+    }
+    fb("usuarios/" + rawUser, "GET", null, function(u){
+      if(!u || u.erro || (!u.pin && !u.apelido)){
+        return alert("Usuário @" + rawUser + " não encontrado.");
       }
-      finalizarEntradaGrupo(tagGrupo);
-    } else {
-      fb("grupos/" + nome, "PUT", {nome: tagGrupo, senha: senha || "", criado_por: eu, criado_em: agoraReal()}, function(){
-        finalizarEntradaGrupo(tagGrupo);
-      });
-    }
-  });
-}
-
-function finalizarEntradaGrupo(tagGrupo){
-  if(meusGrupos.indexOf(tagGrupo) === -1){
-    meusGrupos.push(tagGrupo);
-    setStore("sl_grupos", JSON.stringify(meusGrupos));
-  }
-  addFav(tagGrupo);
-  renderGrupos();
-  $("g-nome").value = "";
-  $("g-senha").value = "";
-  setDest(tagGrupo);
-  enviar("texto", "👋 " + eu + " entrou em " + tagGrupo);
-}
-
-function sairGrupo(tagGrupo){
-  meusGrupos = meusGrupos.filter(function(g){ return g !== tagGrupo; });
-  favs = favs.filter(function(f){ return f !== tagGrupo; });
-  setStore("sl_grupos", JSON.stringify(meusGrupos));
-  setStore("sl_favs", JSON.stringify(favs));
-  renderGrupos();
-  renderFavs();
-  if($("destino").value === tagGrupo) setDest("TODOS");
-}
-
-function abrirPrivado(){
-  var p = $("p-user").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");
-  if(!p) return alert("Digite o @apelido.");
-  p = "@" + p;
-  addFav(p);
-  $("p-user").value = "";
-  setDest(p);
-}
-
-function tabLoginGuia(){
-  $("v-login").className = "hide";
-  $("v-app").className = "";
-  $("t-chat").className = "hide";
-  $("t-guia").className = "box";
-}
-
-function tab(t){
-  if(!eu && t !== "guia"){
-    $("v-app").className = "hide";
-    $("v-login").className = "box";
-    return;
-  }
-  var navBtns = document.querySelectorAll(".bottom-nav button");
-  for(var i=0; i<navBtns.length; i++){
-    navBtns[i].className = "";
-  }
-  var fbTabs = ["live", "parc", "pro", "mais"];
-  var btnAtivo = $("b-"+t) || $("b-mais");
-  if(btnAtivo){
-    btnAtivo.className = (fbTabs.indexOf(t) > -1) ? "ativo-fb" : "ativo";
-  }
-
-  var abas = ["chat","live","parc","grp","pro","mais","hw","guia","cad","calc","admin"];
-  if(window.innerWidth < 860){
-    for(var j=0; j<abas.length; j++){
-      if($("t-"+abas[j])) $("t-"+abas[j]).className = (abas[j] === "chat") ? "hide" : "box hide";
-    }
-    if($("t-"+t)) $("t-"+t).className = (t === "chat") ? "" : "box";
-  } else {
-    $("t-chat").className = "";
-    for(var k=1; k<abas.length; k++){
-      if($("t-"+abas[k])) $("t-"+abas[k]).className = "box hide";
-    }
-    if(t !== "chat" && $("t-"+t)) $("t-"+t).className = "box";
-  }
-
-  if(t === "parc") carregarParceiros();
-  if(t === "live") carregarLivesAtivas();
-  if(t === "cad") renderNotas();
-  if(t === "admin" && isAdmin) carregarPendentesAdmin();
-}
-
-function fb(caminho, metodo, dados, cb){
-  try{
-    var xhr = new XMLHttpRequest();
-    xhr.open(metodo || "GET", URL_FB + "/" + caminho + ".json", true);
-    xhr.setRequestHeader("Content-Type", "application/json");
-    xhr.timeout = 10000;
-    xhr.onreadystatechange = function(){
-      if(xhr.readyState === 4){
-        if(xhr.status >= 200 && xhr.status < 300){
-          var resp = null;
-          try{ resp = JSON.parse(xhr.responseText); }catch(e){}
-          if(cb) cb(resp);
-        } else {
-          if(cb) cb({erro: true, status: xhr.status});
+      fb("usuarios/" + rawUser, "PATCH", { is_admin: true }, function(ok){
+        if(!ok || ok.erro) return alert("Erro ao promover usuário.");
+        $("adm-alvo-user").value = "";
+        $("adm-chave-conferencia").value = "";
+        if(eu === "@" + rawUser){
+          isAdmin = true;
+          atualizarStatus();
         }
-      }
-    };
-    xhr.onerror = function(){ if(cb) cb({erro: true}); };
-    xhr.ontimeout = function(){ if(cb) cb({erro: true}); };
-    xhr.send(dados ? JSON.stringify(dados) : null);
-  }catch(e){
-    if(cb) cb({erro: true});
-  }
-}
-
-function entrar(){
-  var n = $("u-nome").value.trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g,"");
-  var p = $("u-pin").value.trim();
-  if(n.length < 3 || p.length !== 4) return alert("Informe um @apelido com pelo menos 3 letras/números e um PIN de 4 dígitos.");
-  var chaveUser = n;
-  var apelidoCompleto = "@" + n;
-
-  fb("usuarios/" + chaveUser, "GET", null, function(user){
-    if(user && user.erro){
-      return alert("Sem conexão com o servidor neste momento. Verifique sua internet.");
-    }
-    if(modoLoginAtual === "entrar"){
-      if(!user || user.pin === undefined || user.pin === null){
-        return alert("Conta não encontrada! Clique em 'Criar Nova Conta' se for seu primeiro acesso.");
-      }
-      if(String(user.pin) !== String(p)) return alert("PIN incorreto para este apelido!");
-      eu = apelidoCompleto;
-      aplicarDadosUsuario(user);
-      concluirLogin(apelidoCompleto);
-    } else {
-      if(user && (user.pin || user.apelido)){
-        return alert("O apelido " + apelidoCompleto + " já está sendo usado por outra pessoa! Escolha um apelido diferente.");
-      }
-      var novoPerfil = {
-        apelido: apelidoCompleto,
-        pin: String(p),
-        pro: false,
-        plano: "gratis",
-        vip_expira_em: null,
-        is_admin: false,
-        criado_em: agoraReal()
-      };
-      fb("usuarios/" + chaveUser, "PUT", novoPerfil, function(salvo){
-        if(!salvo || salvo.erro) return alert("Erro ao cadastrar usuário.");
-        eu = apelidoCompleto;
-        pro = false;
-        planoUsuario = "gratis";
-        vipExpiraTimestamp = null;
-        isAdmin = false;
-        concluirLogin(apelidoCompleto);
+        alert("✅ @" + rawUser + " agora tem permissão de Administrador!");
       });
-    }
-  });
-}
-
-function aplicarDadosUsuario(user){
-  if(!user) return;
-  var agora = agoraReal();
-  var expira = user.vip_expira_em ? Number(user.vip_expira_em) : null;
-  var venceu = !!user.pro && expira !== null && expira <= agora;
-  var vipValido = !!user.pro && (!expira || expira > agora);
-
-  pro = vipValido;
-  planoUsuario = vipValido ? (user.plano || "vip") : "gratis";
-  vipExpiraTimestamp = vipValido ? expira : null;
-  isAdmin = (user.is_admin === true || user.is_admin === "true");
-
-  setStore("sl_pro", pro ? "1" : "0");
-  setStore("sl_plano", planoUsuario);
-
-  if(venceu && eu){
-    var chaveUser = eu.replace("@", "");
-    fb("usuarios/" + chaveUser, "PATCH", {
-      pro: false,
-      plano: "gratis",
-      vip_expira_em: null
     });
-    if(liveStream) encerrarMinhaLive();
-    if(pc) encerrarVoz();
-    if(btCharWrite) desconectarRadioBT();
-    htAtivo = false;
-    setStore("sl_ht", "0");
-    alert("⚠️ Seu plano VIP venceu! Sua conta voltou para o plano Grátis. Renove na aba VIP para liberar Lives e remover anúncios.");
+  });
+}
+
+function criarCodigoPromocional(){
+  if(!isAdmin) return alert("Acesso restrito ao administrador.");
+  var cod = ($("promo-codigo-input").value || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  var plano = ($("promo-plano-sel").value || "vitalicio");
+  var limiteInformado = parseInt($("promo-limite-input").value, 10);
+  var descontoInformado = parseFloat($("promo-desconto-input").value);
+  var diasInformados = parseInt($("promo-dias-input").value, 10);
+
+  if(cod.length < 3){
+    return alert("Informe ou gere um código promocional válido (mínimo 3 caracteres).");
   }
-}
 
-function sincronizarPerfil(){
-  if(!eu) return;
-  var chaveUser = eu.replace("@", "");
-  fb("usuarios/" + chaveUser, "GET", null, function(user){
-    if(user && !user.erro){
-      aplicarDadosUsuario(user);
-      atualizarStatus();
-    }
-  });
-}
+  var maxUsos = (!isNaN(limiteInformado) && limiteInformado > 0) ? limiteInformado : 20;
+  var descontoPct = (!isNaN(descontoInformado) && descontoInformado >= 0 && descontoInformado <= 100)
+    ? descontoInformado
+    : (plano === "vitalicio" ? 30 : 0);
 
-function concluirLogin(apelidoCompleto){
-  eu = apelidoCompleto;
-  setStore("sl_user", eu);
-  setStore("sl_pro", pro ? "1" : "0");
-  setStore("sl_plano", planoUsuario);
-  iniciarApp();
-}
+  var diasValidade = (!isNaN(diasInformados) && diasInformados > 0)
+    ? diasInformados
+    : (plano === "anual" ? 365 : (plano === "vitalicio" ? 99999 : 30));
 
-function sair(){
-  try{
-    localStorage.removeItem("sl_user");
-    localStorage.removeItem("sl_pro");
-    localStorage.removeItem("sl_plano");
-  }catch(e){}
-  location.reload();
-}
+  var valorFinal = calcularValorComDesconto(
+    plano === "vitalicio" ? 149.90 : (plano === "anual" ? 49.90 : 9.90),
+    descontoPct
+  );
 
-function iniciarApp(){
-  $("v-login").className = "hide";
-  $("v-app").className = "";
-  $("btn-som").innerText = "Alerta Sonoro & Vibração: " + (somAtivo ? "ON" : "OFF");
-  renderBarraFixada();
-  renderNotas();
-  sincronizarRelogioServidor();
-  renderFavs();
-  renderGrupos();
-  verificarHardware();
-  sincronizarPerfil();
-  carregarParceiros();
-  carregarLivesAtivas();
-  atualizarStatus();
-  if(window.innerWidth >= 860) $("t-live").className = "box";
-  processarFila();
-  lerMsgs();
-  lerDigitando();
-  var intervalo = CAP.isFeaturePhone ? 6000 : 4000;
-  if(timer) clearInterval(timer);
-  timer = setInterval(function(){
-    verificarValidadeVipAgora();
-    processarFila();
-    lerMsgs();
-    lerDigitando();
-    sincronizarPerfil();
-  }, intervalo);
-}
-
-function lerDigitando(){
-  if(!eu) return;
-  fb("digitando", "GET", null, function(dados){
-    var destinoAtual = normalizarDestino($("destino").value);
-    var texto = "";
-    if(dados && typeof dados === "object" && !dados.erro){
-      var agora = agoraReal();
-      var keys = Object.keys(dados);
-      for(var i=0; i<keys.length; i++){
-        var d = dados[keys[i]];
-        if(d && d.de && d.de !== eu && (agora - (d.em || 0)) < 5000 && d.destino === destinoAtual){
-          texto = d.de + " digitando...";
-          break;
-        }
-      }
-    }
-    if($("st-digitando")) $("st-digitando").innerText = texto;
-  });
-}
-
-function selecionarCardPlano(plano){
-  var sel = $("select-plano-vip");
-  sel.value = plano;
-  ["mensal", "anual", "vitalicio"].forEach(function(p){
-    var el = $("card-plano-" + p);
-    if(el) el.className = (p === plano) ? "plan-card selecionado" : "plan-card";
-  });
-  atualizarValorPix();
-}
-
-function atualizarValorPix(){
-  var sel = $("select-plano-vip");
-  var val = sel.options[sel.selectedIndex].getAttribute("data-valor");
-  $("valor-pix-exibido").innerText = "R$ " + val.replace(".", ",");
-}
-
-function copiarPix(){
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(CHAVE_PIX_ALEATORIA);
-  } else {
-    var temp = document.createElement("input");
-    temp.value = CHAVE_PIX_ALEATORIA;
-    document.body.appendChild(temp);
-    temp.select();
-    try{ document.execCommand("copy"); }catch(e){}
-    document.body.removeChild(temp);
-  }
-  alert("Chave Pix Aleatória copiada:\n" + CHAVE_PIX_ALEATORIA);
-}
-
-function comprimirImagem(arquivo, maxW, qualidade, cb){
-  var leitor = new FileReader();
-  leitor.onload = function(e){
-    var img = new Image();
-    img.onload = function(){
-      var canvas = document.createElement("canvas");
-      var escala = img.width > maxW ? (maxW / img.width) : 1;
-      canvas.width = Math.round(img.width * escala);
-      canvas.height = Math.round(img.height * escala);
-      var ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      cb(canvas.toDataURL("image/jpeg", qualidade));
-    };
-    img.src = e.target.result;
+  var payload = {
+    codigo: cod,
+    plano: plano,
+    dias: diasValidade,
+    desconto_pct: descontoPct,
+    valor_com_desconto: valorFinal,
+    max_usos: maxUsos,
+    usos_atuais: 0,
+    usados_por: [],
+    usado: false,
+    criado_por: eu || "admin",
+    criado_em: agoraReal()
   };
-  leitor.readAsDataURL(arquivo);
-}
 
-function enviarComprovantePix(){
-  var input = $("input-comprovante-pix");
-  if(!input.files || !input.files[0]){
-    return alert("Selecione a foto/print do comprovante Pix primeiro.");
-  }
-  var sel = $("select-plano-vip");
-  var plano = sel.value;
-  var valor = sel.options[sel.selectedIndex].getAttribute("data-valor");
-  var btn = $("btn-enviar-comprovante");
-  btn.disabled = true;
-  btn.innerText = "Enviando comprovante...";
-
-  comprimirImagem(input.files[0], 480, 0.55, function(base64){
-    var pedido = {
-      usuario_chave: eu.replace("@", ""),
-      apelido: eu,
-      plano: plano,
-      valor: valor,
-      comprovante: base64,
-      status: "pendente",
-      criado_em: agoraReal()
-    };
-    fb("solicitacoes_vip", "POST", pedido, function(res){
-      btn.disabled = false;
-      btn.innerText = "Enviar Comprovante para Liberação";
-      if(!res || res.erro){
-        return alert("Erro ao enviar comprovante. Verifique sua internet e tente novamente.");
-      }
-      input.value = "";
-      alert("✅ Comprovante enviado! Assim que o Pix for conferido no banco, seu acesso VIP e as Lives serão liberados.");
-    });
+  fb("codigos_ativacao/" + cod, "PUT", payload, function(res){
+    if(!res || res.erro) return alert("Erro ao salvar código promocional.");
+    $("promo-codigo-input").value = "";
+    $("promo-dias-input").value = "";
+    $("promo-limite-input").value = "20";
+    alert("✅ Código " + cod + " criado para até " + maxUsos + " assinantes (" + descontoPct + "% OFF no plano " + plano + ")!");
+    carregarCodigosPromocionais();
   });
 }
 
-function carregarPendentesAdmin(){
+function carregarCodigosPromocionais(){
   if(!isAdmin) return;
-  fb("solicitacoes_vip", "GET", null, function(dados){
-    var box = $("lista-pendentes-admin");
-    if(!dados || dados.erro){
-      box.innerHTML = "<p class='tag-info'>Nenhum comprovante pendente.</p>";
+  fb("codigos_ativacao", "GET", null, function(dados){
+    var box = $("lista-codigos-promo");
+    if(!box) return;
+    if(!dados || dados.erro || typeof dados !== "object"){
+      box.innerHTML = "Nenhum código promocional cadastrado.";
       return;
     }
     var keys = Object.keys(dados);
     var html = "";
-    var qtd = 0;
-    for(var i=0; i<keys.length; i++){
-      var id = keys[i];
-      var item = dados[id];
-      if(item && item.status === "pendente"){
-        qtd++;
-        var dt = item.criado_em ? new Date(item.criado_em).toLocaleString("pt-BR") : "";
-        html += '<div class="fb-post">' +
-          '<b>Usuário:</b> ' + esc(item.apelido) + '<br>' +
-          '<b>Plano:</b> ' + esc(item.plano).toUpperCase() + ' — <b>R$ ' + esc(item.valor) + '</b><br>' +
-          '<small style="color:var(--text-sub)">' + esc(dt) + '</small><br>' +
-          '<img src="' + escAttr(item.comprovante) + '" style="max-width:100%;max-height:220px;margin:8px 0;border-radius:8px"><br>' +
-          '<div class="row">' +
-            '<button onclick="aprovarVipAdmin(\'' + escAttr(id) + '\',\'' + escAttr(item.usuario_chave) + '\',\'' + escAttr(item.plano) + '\')" class="btn-wa">Aprovar VIP</button>' +
-            '<button onclick="recusarVipAdmin(\'' + escAttr(id) + '\')" style="background:#dc2626;color:#fff">Recusar</button>' +
-          '</div>' +
-        '</div>';
-      }
-    }
-    box.innerHTML = qtd > 0 ? html : "<p class='tag-info'>Nenhum comprovante aguardando aprovação.</p>";
-  });
-}
+    for(var i = keys.length - 1; i >= 0; i--){
+      var k = keys[i];
+      var item = dados[k];
+      if(!item) continue;
+      var maxUsos = Number(item.max_usos || 20);
+      var usosAtuais = Number(item.usos_atuais || (item.usado ? 1 : 0));
+      var descPct = Number(item.desconto_pct || 0);
+      var vagasRestantes = Math.max(0, maxUsos - usosAtuais);
+      var statusTxt = vagasRestantes > 0
+        ? (usosAtuais + "/" + maxUsos + " usados (" + vagasRestantes + " vagas)")
+        : ("Esgotado (" + usosAtuais + "/" + maxUsos + ")");
 
-function aprovarVipAdmin(pedidoId, usuarioChave, plano){
-  var diaMs = 24 * 60 * 60 * 1000;
-  var baseAgora = agoraReal();
-  var expiraEm = baseAgora + (30 * diaMs);
-  if(plano === "anual") expiraEm = baseAgora + (365 * diaMs);
-  if(plano === "vitalicio") expiraEm = null;
-
-  fb("usuarios/" + usuarioChave, "PATCH", {
-    pro: true,
-    plano: plano,
-    vip_expira_em: expiraEm
-  }, function(ok){
-    if(!ok || ok.erro) return alert("Erro ao atualizar usuário.");
-    fb("solicitacoes_vip/" + pedidoId, "PATCH", {
-      status: "aprovado",
-      aprovado_em: baseAgora
-    }, function(){
-      alert("✅ VIP (" + plano.toUpperCase() + ") aprovado! O acesso já está ativo para o usuário.");
-      carregarPendentesAdmin();
-    });
-  });
-}
-
-function recusarVipAdmin(pedidoId){
-  if(!confirm("Recusar este comprovante?")) return;
-  fb("solicitacoes_vip/" + pedidoId, "PATCH", { status: "recusado" }, function(){
-    carregarPendentesAdmin();
-  });
-}
-
-function carregarParceiros(){
-  fb("parceiros", "GET", null, function(dados){
-    var box = $("lista-parceiros");
-    var termo = ($("filtro-parc") ? $("filtro-parc").value : "").trim().toLowerCase();
-    var html = "";
-    if(dados && typeof dados === "object" && !dados.erro){
-      var keys = Object.keys(dados);
-      for(var i=0; i<keys.length; i++){
-        var id = keys[i];
-        var p = dados[id];
-        if(!p || !p.nome) continue;
-        var textoBusca = (p.nome + " " + (p.desc || "")).toLowerCase();
-        if(termo && textoBusca.indexOf(termo) === -1) continue;
-
-        var ini = p.nome.charAt(0).toUpperCase();
-        var linkSeguro = limparUrl(p.link);
-        var curtiu = curtidasParc.indexOf(id) > -1;
-        html += '<div class="fb-post">' +
-          '<div class="fb-post-head">' +
-            '<div class="fb-post-ava">' + esc(ini) + '</div>' +
-            '<div><b>' + esc(p.nome) + '<span class="fb-verified"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg></span></b>' +
-            '<div style="font-size:11px;color:var(--text-sub)">Patrocinado · Parceiro Oficial</div></div>' +
-          '</div>' +
-          '<p style="margin-bottom:8px">' + esc(p.desc || "") + '</p>' +
-          '<div class="fb-post-actions">' +
-            '<button onclick="curtirParceiro(\'' + escAttr(id) + '\')">' + (curtiu ? "❤️ Curtido" : "👍 Curtir") + '</button>' +
-            (linkSeguro ? '<button class="btn-fb" style="color:#fff" onclick="window.open(\'' + escAttr(linkSeguro) + '\', \'_blank\')">Acessar</button>' : '') +
-            '<button onclick="compartilharTexto(\'' + escAttr(p.nome + " - " + (p.desc || "")) + '\')">Enviar</button>' +
-          '</div>' +
-          (isAdmin ? '<button onclick="removerParceiroAdmin(\'' + escAttr(id) + '\')" style="background:#991b1b;color:#fff;margin-top:6px;font-size:12px">Excluir Parceiro</button>' : '') +
-        '</div>';
-      }
-    }
-    if(!html){
-      html = '<div class="fb-post">' +
-        '<div class="fb-post-head"><div class="fb-post-ava">Z</div><div><b>Espaço Parceiros ZapNick</b><div style="font-size:11px;color:var(--text-sub)">Vitrine Oficial</div></div></div>' +
-        '<p class="tag-info">Aqui aparecem ofertas e lojas parceiras oficiais no estilo feed, sem interromper suas conversas.</p>' +
+      html += '<div class="promo-item">' +
+        '<div>' +
+          '<span class="promo-code">' + esc(k) + '</span> ' +
+          '<span class="promo-badge">' + esc(descPct) + '% OFF</span> ' +
+          '<b>' + esc(item.plano || "vip") + '</b><br>' +
+          '<small style="color:var(--text-sub)">' + statusTxt + '</small>' +
+        '</div>' +
+        '<button style="width:auto;padding:5px 10px;margin:0;font-size:11.5px;background:#991b1b;color:#fff" onclick="excluirCodigoPromo(\'' + escAttr(k) + '\')">Excluir</button>' +
       '</div>';
     }
-    box.innerHTML = html;
+    box.innerHTML = html || "Nenhum código promocional cadastrado.";
   });
 }
 
-function curtirParceiro(id){
-  var idx = curtidasParc.indexOf(id);
-  if(idx > -1) curtidasParc.splice(idx, 1);
-  else curtidasParc.push(id);
-  setStore("sl_curtidas_parc", JSON.stringify(curtidasParc));
-  carregarParceiros();
-}
-
-function compartilharTexto(txt){
-  if(navigator.share){
-    navigator.share({ title: "ZapNick Parceiros", text: txt }).catch(function(){});
-  } else if(navigator.clipboard){
-    navigator.clipboard.writeText(txt);
-    alert("Texto copiado para compartilhar!");
-  }
-}
-
-function adicionarParceiroAdmin(){
+function excluirCodigoPromo(cod){
   if(!isAdmin) return;
-  var nome = $("parc-nome").value.trim();
-  var desc = $("parc-desc").value.trim();
-  var link = $("parc-link").value.trim();
-  if(!nome) return alert("Digite o nome da empresa parceira.");
-  fb("parceiros", "POST", { nome: nome, desc: desc, link: link, criado_em: agoraReal() }, function(){
-    $("parc-nome").value = "";
-    $("parc-desc").value = "";
-    $("parc-link").value = "";
-    alert("Parceiro publicado na aba Parceiros!");
-    carregarParceiros();
+  fb("codigos_ativacao/" + cod, "DELETE", null, function(){
+    carregarCodigosPromocionais();
   });
-}
-
-function removerParceiroAdmin(id){
-  if(!isAdmin) return;
-  fb("parceiros/" + id, "DELETE", null, function(){ carregarParceiros(); });
-}
-
-function iniciarMinhaLive(){
-  if(!exigirPro("Fazer Live (Transmissão ao Vivo)")) return;
-  if(!CAP.webrtc || !CAP.camera){
-    return alert("Este navegador/aparelho não possui câmera compatível para iniciar transmissão ao vivo.");
-  }
-  var titulo = $("live-titulo").value.trim() || ("Live de " + eu);
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true }).then(function(stream){
-    if(!verificarValidadeVipAgora()){
-      stream.getTracks().forEach(function(t){ t.stop(); });
-      return;
-    }
-    liveStream = stream;
-    $("vid-minha-live").srcObject = stream;
-    $("box-minha-live").className = "";
-    $("btn-iniciar-live").className = "hide";
-    $("btn-parar-live").className = "sos";
-    $("lbl-live-ativa").innerText = titulo;
-
-    fb("lives", "POST", {
-      host: eu,
-      titulo: titulo,
-      ativa: true,
-      criada_em: agoraReal()
-    }, function(res){
-      if(res && res.name) minhaLiveId = res.name;
-      enviar("aviso", "🎥 " + eu + " iniciou uma Live: " + titulo + " (abra a aba Lives!)", "TODOS");
-      carregarLivesAtivas();
-    });
-  }).catch(function(){
-    alert("Permita o acesso à câmera e ao microfone para iniciar a Live.");
-  });
-}
-
-function encerrarMinhaLive(){
-  if(liveStream){
-    liveStream.getTracks().forEach(function(t){ t.stop(); });
-    liveStream = null;
-  }
-  $("vid-minha-live").srcObject = null;
-  $("box-minha-live").className = "hide";
-  $("btn-iniciar-live").className = "";
-  $("btn-parar-live").className = "hide sos";
-  if(minhaLiveId){
-    fb("lives/" + minhaLiveId, "DELETE", null, function(){
-      minhaLiveId = null;
-      carregarLivesAtivas();
-    });
-  }
-}
-
-function carregarLivesAtivas(){
-  fb("lives", "GET", null, function(dados){
-    var box = $("lista-lives-ativas");
-    var html = "";
-    livesCache = [];
-    var agora = agoraReal();
-    if(dados && typeof dados === "object" && !dados.erro){
-      var keys = Object.keys(dados);
-      for(var i=0; i<keys.length; i++){
-        var l = dados[keys[i]];
-        if(l && l.ativa && (agora - (l.criada_em || agora)) < 4 * 3600 * 1000){
-          livesCache.push(l);
-          html += '<div class="fb-post">' +
-            '<span class="badge-live">AO VIVO</span> <b>' + esc(l.host) + '</b><br>' +
-            '<p class="tag-info">' + esc(l.titulo) + '</p>' +
-            '<button class="btn-fb" onclick="entrarChatLive(\'' + escAttr(l.host) + '\')">Entrar no Chat da Live</button>' +
-          '</div>';
-        }
-      }
-    }
-    if(box) box.innerHTML = html || "<p class='tag-info'>Nenhuma live acontecendo agora.</p>";
-    renderStories();
-  });
-}
-
-function entrarChatLive(host){
-  var salaLive = "#live_" + host.replace("@", "");
-  if(meusGrupos.indexOf(salaLive) === -1){
-    meusGrupos.push(salaLive);
-    setStore("sl_grupos", JSON.stringify(meusGrupos));
-  }
-  addFav(salaLive);
-  setDest(salaLive);
-}
-
-function processarFila(){
-  if(!filaOffline.length || navigator.onLine === false) return;
-  var item = filaOffline[0];
-  fb("mensagens", "POST", item, function(ok){
-    if(ok && !ok.erro){
-      filaOffline.shift();
-      setStore("sl_fila", JSON.stringify(filaOffline));
-      atualizarStatus();
-      if(filaOffline.length) processarFila();
-      else lerMsgs();
-    }
-  });
-}
-
-function normalizarDestino(raw){
-  var d = (raw || "TODOS").trim().toLowerCase();
-  if(d === "todos" || d === "") return "TODOS";
-  if(d.charAt(0) === "#" || d.charAt(0) === "@") return d;
-  return "@" + d;
-}
-
-function lerMsgs(){
-  if(!eu) return;
-  fb("mensagens", "GET", null, function(dados){
-    var filtroAtual = normalizarDestino($("destino").value);
-    var busca = ($("busca-msg-input") ? $("busca-msg-input").value : "").trim().toLowerCase();
-    var html = "", alertaNovo = "", ultimaFala = "";
-
-    if(dados && typeof dados === "object" && !dados.erro){
-      var keys = Object.keys(dados);
-      var inicio = Math.max(0, keys.length - 50);
-      var primeiraCarga = Object.keys(chavesVistas).length === 0;
-
-      for(var i=inicio; i<keys.length; i++){
-        var key = keys[i];
-        var m = dados[key];
-        if(!m || !m.de_usuario || !m.para_usuario) continue;
-
-        var ehGrupoMeu = m.para_usuario.charAt(0) === "#" && meusGrupos.indexOf(m.para_usuario) > -1;
-        var ehPrivadoMeu = m.para_usuario === eu || (m.de_usuario === eu && m.para_usuario.charAt(0) === "@");
-        var ehGeral = m.para_usuario === "TODOS";
-        if(!ehGrupoMeu && !ehPrivadoMeu && !ehGeral) continue;
-
-        if(!chavesVistas[key]){
-          chavesVistas[key] = true;
-          if(!primeiraCarga && m.de_usuario !== eu){
-            if(m.tipo === "sos_mulher" || m.tipo === "sos") alertaNovo = "sos";
-            else if(m.tipo === "chamada") alertaNovo = "chamada";
-            else if(m.tipo === "aviso"){
-              alertaNovo = "aviso";
-              ultimaFala = m.de_usuario + ": " + (m.conteudo || "");
-            } else {
-              alertaNovo = "msg";
-              ultimaFala = m.de_usuario + ": " + (m.conteudo || "");
-            }
-          }
-        }
-
-        if(m.de_usuario !== eu && m.para_usuario.charAt(0) !== "#") addFav(m.de_usuario);
-        if(m.tipo === "chamada" && m.para_usuario === eu){
-          m.id = key;
-          tratarSinalVoz(m);
-          continue;
-        }
-        if(m.tipo === "chamada") continue;
-
-        var isEmergencia = m.tipo === "sos" || m.tipo === "sos_mulher";
-        if(!isEmergencia){
-          if(filtroAtual.charAt(0) === "#" && m.para_usuario !== filtroAtual) continue;
-          if(filtroAtual.charAt(0) === "@"){
-            var par = (m.de_usuario === eu && m.para_usuario === filtroAtual) || (m.de_usuario === filtroAtual && m.para_usuario === eu);
-            if(!par) continue;
-          }
-          if(filtroAtual === "TODOS" && m.para_usuario.charAt(0) === "#") continue;
-        }
-
-        if(busca && ((m.conteudo || "") + " " + m.de_usuario).toLowerCase().indexOf(busca) === -1) continue;
-
-        var souEu = m.de_usuario === eu;
-        var cls = "m" + (souEu ? " eu" : "");
-        if(m.tipo === "sos") cls += " msos";
-        else if(m.tipo === "sos_mulher") cls += " msos-m";
-        else if(m.tipo === "aviso") cls += " maviso";
-        else if(m.para_usuario.charAt(0) === "#") cls += " grp";
-        else if(m.para_usuario !== "TODOS") cls += " priv";
-
-        var tag = "";
-        if(m.tipo === "aviso") tag += " · Aviso";
-        if(m.para_usuario.charAt(0) === "#") tag += " · " + m.para_usuario;
-        else if(m.para_usuario !== "TODOS") tag += " · Privado";
-
-        var hora = "";
-        if(m.criado_em){
-          var dt = new Date(m.criado_em);
-          hora = ("0"+dt.getHours()).slice(-2) + ":" + ("0"+dt.getMinutes()).slice(-2);
-        }
-
-        var replyHtml = m.resposta_para ? '<div class="m-reply-box">↩ ' + esc(m.resposta_para) + '</div>' : '';
-        var imgHtml = m.foto ? '<img class="m-img" src="' + escAttr(m.foto) + '" alt="Foto">' : '';
-
-        var reacoesResumo = "";
-        if(m.reacoes && typeof m.reacoes === "object"){
-          var rKeys = Object.keys(m.reacoes);
-          var emojis = [];
-          for(var r=0; r<rKeys.length; r++){ emojis.push(m.reacoes[rKeys[r]]); }
-          if(emojis.length) reacoesResumo = ' <span style="background:rgba(255,255,255,0.12);padding:1px 6px;border-radius:99px">' + esc(emojis.join(" ")) + '</span>';
-        }
-
-        var checks = souEu ? '<span class="m-checks"><svg style="width:15px;height:15px;fill:#53bdeb" viewBox="0 0 24 24"><path d="M18 7l-1.41-1.41-6.34 6.34 1.41 1.41L18 7zm4.24-1.41L11.66 16.17 7.48 12l-1.41 1.41L11.66 19l12-12-1.42-1.41zM.41 13.41L6 19l1.41-1.41L1.83 12 .41 13.41z"/></svg></span>' : '';
-        var txtSafe = escAttr(m.conteudo || "");
-        var deSafe = escAttr(m.de_usuario);
-
-        html += '<div class="' + cls + '">' +
-          '<span class="m-sender">' + esc(m.de_usuario + tag) + '</span>' +
-          replyHtml +
-          '<div>' + esc(m.conteudo || "") + '</div>' +
-          imgHtml +
-          '<div class="m-tools">' +
-            '<span onclick="prepararResposta(\'' + deSafe + '\',\'' + txtSafe + '\')">↩ Responder</span>' +
-            '<span onclick="reagirMsg(\'' + escAttr(key) + '\',\'❤️\')">❤️</span>' +
-            '<span onclick="reagirMsg(\'' + escAttr(key) + '\',\'👍\')">👍</span>' +
-            '<span onclick="fixarMsg(\'' + txtSafe + '\')">📌 Fixar</span>' +
-            '<span onclick="copiarTexto(\'' + txtSafe + '\')">Copiar</span>' +
-            reacoesResumo +
-          '</div>' +
-          '<div class="m-meta"><span>' + hora + '</span>' + checks + '</div>' +
-        '</div>';
-      }
-    }
-
-    for(var r=0; r<msgsLocaisRadio.length; r++){
-      html += '<div class="m mradio"><span class="m-sender">[LoRa] ' + esc(msgsLocaisRadio[r].de) + '</span><div>' + esc(msgsLocaisRadio[r].txt) + '</div><div class="m-meta">' + esc(msgsLocaisRadio[r].hora) + '</div></div>';
-    }
-
-    if(alertaNovo) tocar(alertaNovo);
-    if(ultimaFala) falar(ultimaFala);
-
-    var box = $("msgs");
-    var fim = box.scrollTop + box.clientHeight >= box.scrollHeight - 40;
-    box.innerHTML = html || "<div class='m' style='align-self:center;text-align:center'>Nenhuma mensagem em <b>" + esc(filtroAtual) + "</b> ainda. Envie um oi!</div>";
-    if(fim) box.scrollTop = box.scrollHeight;
-  });
-}
-
-function enviar(tipo, textoFixo, destinoForcado){
-  var t = textoFixo || $("txt").value.trim();
-  if(!t && !fotoPendenteBase64) return;
-  var dest = destinoForcado || normalizarDestino($("destino").value);
-  addFav(dest);
-  if(!textoFixo) $("txt").value = "";
-
-  if(t && verificarValidadeVipAgora() && btCharWrite){
-    transmitirPacoteLoRa(eu + " -> " + dest + ": " + t);
-  }
-
-  var pacote = {
-    de_usuario: eu,
-    para_usuario: dest,
-    tipo: tipo || "texto",
-    conteudo: t || (fotoPendenteBase64 ? "📷 Foto" : ""),
-    resposta_para: respostaAtual ? (respostaAtual.de + ": " + respostaAtual.texto.slice(0, 45)) : "",
-    foto: fotoPendenteBase64 || "",
-    criado_em: agoraReal()
-  };
-
-  limparPrevia();
-
-  fb("mensagens", "POST", pacote, function(ok){
-    if(!ok || ok.erro){
-      filaOffline.push(pacote);
-      setStore("sl_fila", JSON.stringify(filaOffline));
-      atualizarStatus();
-      if(!btCharWrite && tipo !== "sos_mulher"){
-        alert("Sem internet: mensagem salva na Fila e será enviada quando voltar o sinal.");
-      }
-    } else {
-      lerMsgs();
-    }
-  });
-}
-
-function obterGPS(cb){
-  if(!CAP.gps) return cb(" (Aparelho sem GPS ativo — enviado via rede/IP)");
-  navigator.geolocation.getCurrentPosition(
-    function(pos){ cb(" https://maps.google.com/?q=" + pos.coords.latitude.toFixed(5) + "," + pos.coords.longitude.toFixed(5)); },
-    function(){ cb(" (Localização não autorizada — enviado via rede)"); },
-    {enableHighAccuracy:true, timeout:6000}
-  );
-}
-
-function enviarGPS(){
-  $("hw-info").innerText = "Buscando localização...";
-  obterGPS(function(link){
-    $("hw-info").innerText = "Localização capturada!";
-    enviar("texto", "📍 Localização:" + link);
-    tab("chat");
-  });
-}
-
-function dispararSOS(){
-  tocar("sos");
-  toggleLanterna(true);
-  obterGPS(function(link){
-    var msg = "🚨 SOS / PÂNICO! Pedido de socorro imediato!" + link;
-    enviar("sos", msg, "TODOS");
-    for(var i=0; i<meusGrupos.length; i++) enviar("sos", msg, meusGrupos[i]);
-  });
-}
-
-function dispararSOSMulher(){
-  obterGPS(function(link){
-    var msgSocorro = "💜 SOS MULHER — PEDIDO DE SOCORRO (VIOLÊNCIA / AGRESSÃO)!" + link;
-    enviar("sos_mulher", msgSocorro, "TODOS");
-    for(var i=0; i<meusGrupos.length; i++) enviar("sos_mulher", msgSocorro, meusGrupos[i]);
-    if(confirm("💜 Alerta silencioso enviado!\n\nDiscar agora para Central da Mulher (180)?")){
-      window.location.href = "tel:180";
-    }
-  });
-}
-
-function toggleLanterna(forcarLigar){
-  if(!CAP.webrtc){
-    $("hw-info").innerText = "Use a tecla física da lanterna neste aparelho.";
-    return;
-  }
-  try{
-    if(!torchTrack){
-      navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(function(stream){
-        torchTrack = stream.getVideoTracks()[0];
-        torchOn = true;
-        torchTrack.applyConstraints({advanced:[{torch:true}]});
-        $("hw-info").innerText = "Lanterna LIGADA.";
-      }).catch(function(){ $("hw-info").innerText = "Lanterna indisponível pelo navegador."; });
-    } else {
-      torchOn = forcarLigar ? true : !torchOn;
-      torchTrack.applyConstraints({advanced:[{torch:torchOn}]});
-      $("hw-info").innerText = torchOn ? "Lanterna LIGADA." : "Lanterna desligada.";
-    }
-  }catch(e){}
-}
-
-function testarBussola(){
-  if("DeviceOrientationEvent" in window){
-    window.addEventListener("deviceorientation", function handler(e){
-      $("hw-info").innerText = "Bússola: " + (e.alpha ? Math.round(e.alpha) + "°" : "Ativa");
-      window.removeEventListener("deviceorientation", handler);
-    });
-  } else {
-    $("hw-info").innerText = "Sensor de bússola não disponível neste aparelho.";
-  }
-}
-
-function conectarRadioBT(){
-  if(!CAP.bluetooth) return alert("Este navegador não suporta Bluetooth BLE.");
-  if(!exigirPro("Rádio LoRa Bluetooth")) return;
-  var NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-  var NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
-  var NUS_TX = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
-  navigator.bluetooth.requestDevice({acceptAllDevices: true, optionalServices: [NUS_SERVICE]}).then(function(dev){
-    btDevice = dev;
-    return dev.gatt.connect();
-  }).then(function(server){
-    $("btn-bt-off").className = "";
-    $("hw-info").innerText = "✅ Rádio conectado!";
-    atualizarStatus();
-    return server.getPrimaryService(NUS_SERVICE);
-  }).then(function(service){
-    service.getCharacteristic(NUS_RX).then(function(c){ btCharWrite = c; });
-    service.getCharacteristic(NUS_TX).then(function(c){
-      c.startNotifications();
-      c.addEventListener("characteristicvaluechanged", function(e){
-        registrarMsgRadio("LoRa", new TextDecoder().decode(e.target.value));
-      });
-    });
-  }).catch(function(){});
-}
-
-function desconectarRadioBT(){
-  if(btDevice && btDevice.gatt && btDevice.gatt.connected) btDevice.gatt.disconnect();
-  btDevice = null; btCharWrite = null;
-  $("btn-bt-off").className = "hide";
-  atualizarStatus();
-}
-
-function transmitirPacoteLoRa(texto){
-  if(!verificarValidadeVipAgora() || !btCharWrite) return;
-  try{
-    btCharWrite.writeValue(new TextEncoder().encode(texto + "\n"));
-    registrarMsgRadio(eu, texto);
-  }catch(e){}
-}
-
-function enviarViaRadioManual(){
-  if(!CAP.bluetooth) return alert("Rádio LoRa Bluetooth disponível apenas em smartphones com Chrome/Android.");
-  if(!exigirPro("Transmissão LoRa")) return;
-  var t = $("txt").value.trim();
-  if(!t) return alert("Digite uma mensagem primeiro.");
-  if(!btCharWrite){
-    alert("Conecte seu rádio LoRa no Menu > Rádio LoRa primeiro.");
-    tab("hw");
-    return;
-  }
-  $("txt").value = "";
-  transmitirPacoteLoRa(eu + ": " + t);
-  lerMsgs();
-}
-
-function registrarMsgRadio(remetente, texto){
-  var dt = new Date();
-  var hora = ("0"+dt.getHours()).slice(-2) + ":" + ("0"+dt.getMinutes()).slice(-2);
-  msgsLocaisRadio.push({de: remetente, txt: texto, hora: hora});
-  if(msgsLocaisRadio.length > 20) msgsLocaisRadio.shift();
-  setStore("sl_radio_msgs", JSON.stringify(msgsLocaisRadio));
-  tocar("msg");
-  falar(texto);
-  lerMsgs();
-}
-
-function iniciarChamada(comVideo){
-  if(!CAP.webrtc){
-    var destBotao = normalizarDestino($("destino").value);
-    if(confirm("Este aparelho não suporta chamada pela internet.\n\nDeseja enviar pedido de retorno para " + destBotao + " ou abrir o discador?")){
-      if(destBotao !== "TODOS") enviar("texto", "📞 Por favor, me ligue no telefone normal!");
-      window.location.href = "tel:";
-    }
-    return;
-  }
-  if(!exigirPro(comVideo ? "Vídeo ao Vivo" : "Ligação de Voz")) return;
-  var dest = normalizarDestino($("destino").value);
-  if(!dest || dest === "TODOS" || dest.charAt(0) === "#") return alert("Digite o @apelido da pessoa no topo do chat para ligar.");
-  if(comVideo && !CAP.camera) comVideo = false;
-
-  addFav(dest);
-  tocar("chamada");
-  navigator.mediaDevices.getUserMedia({audio:true, video: comVideo ? {facingMode:"user"} : false}).then(function(stream){
-    localStream = stream;
-    $("voz-status").className = "";
-    $("voz-status").style.background = comVideo ? "#1877f2" : "#008069";
-    $("voz-txt").innerText = (comVideo ? "Vídeo: " : "Voz: ") + dest + "...";
-    if(comVideo){
-      $("area-videos").className = "video-box";
-      $("vid-local").srcObject = localStream;
-    } else {
-      $("area-videos").className = "video-box hide";
-    }
-    pc = new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
-    localStream.getTracks().forEach(function(tr){ pc.addTrack(tr, localStream); });
-    pc.ontrack = function(e){
-      if(e.streams[0].getVideoTracks().length > 0){
-        $("area-videos").className = "video-box";
-        $("vid-remoto").srcObject = e.streams[0];
-      } else {
-        $("remoto-audio").srcObject = e.streams[0];
-      }
-    };
-    return pc.createOffer();
-  }).then(function(offer){
-    return pc.setLocalDescription(offer);
-  }).then(function(){
-    setTimeout(function(){
-      fb("mensagens", "POST", {
-        de_usuario:eu, para_usuario:dest, tipo:"chamada",
-        conteudo:JSON.stringify({sdp:pc.localDescription, video:comVideo}), criado_em: agoraReal()
-      });
-    }, 1000);
-  }).catch(function(){ alert("Não foi possível acessar microfone/câmera."); });
-}
-
-function tratarSinalVoz(m){
-  if(sinaisVistos[m.id] || !CAP.webrtc) return;
-  sinaisVistos[m.id] = true;
-  var pacote = null;
-  try{ pacote = JSON.parse(m.conteudo); }catch(e){ return; }
-  var sdp = pacote.sdp || pacote;
-  var querVideo = !!pacote.video;
-
-  if(sdp.type === "offer"){
-    if(!verificarValidadeVipAgora()) return;
-    if(!confirm((querVideo ? "Vídeo" : "Voz") + " de " + m.de_usuario + ". Atender?")) return;
-    var usarVid = querVideo && CAP.camera;
-    navigator.mediaDevices.getUserMedia({audio:true, video: usarVid ? {facingMode:"user"} : false}).then(function(stream){
-      localStream = stream;
-      $("voz-status").className = "";
-      $("voz-txt").innerText = "Em chamada: " + m.de_usuario;
-      if(usarVid){
-        $("area-videos").className = "video-box";
-        $("vid-local").srcObject = localStream;
-      }
-      pc = new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
-      localStream.getTracks().forEach(function(tr){ pc.addTrack(tr, localStream); });
-      pc.ontrack = function(e){
-        if(e.streams[0].getVideoTracks().length > 0){
-          $("area-videos").className = "video-box";
-          $("vid-remoto").srcObject = e.streams[0];
-        } else {
-          $("remoto-audio").srcObject = e.streams[0];
-        }
-      };
-      return pc.setRemoteDescription(sdp);
-    }).then(function(){
-      return pc.createAnswer();
-    }).then(function(ans){
-      return pc.setLocalDescription(ans);
-    }).then(function(){
-      setTimeout(function(){
-        fb("mensagens", "POST", {
-          de_usuario:eu, para_usuario:m.de_usuario, tipo:"chamada",
-          conteudo:JSON.stringify({sdp:pc.localDescription, video:usarVid}), criado_em: agoraReal()
-        });
-      }, 1000);
-    });
-  } else if(sdp.type === "answer" && pc){
-    $("voz-txt").innerText = "Conectado: " + m.de_usuario;
-    pc.setRemoteDescription(sdp);
-  }
-}
-
-function encerrarVoz(){
-  if(pc){ pc.close(); pc = null; }
-  if(localStream){ localStream.getTracks().forEach(function(t){ t.stop(); }); localStream = null; }
-  $("vid-local").srcObject = null;
-  $("vid-remoto").srcObject = null;
-  $("area-videos").className = "video-box hide";
-  $("voz-status").className = "hide";
-}
-
-/* BLOCO DE NOTAS MÚLTIPLAS */
-function salvarNota(){
-  var texto = $("nota").value.trim();
-  if(!texto) return alert("Digite algo na nota antes de salvar.");
-  var titulo = $("nota-titulo").value.trim() || ("Nota " + (notasSalvas.length + 1));
-  notasSalvas.unshift({ id: Date.now(), titulo: titulo, texto: texto });
-  if(notasSalvas.length > 30) notasSalvas.pop();
-  setStore("sl_notas_lista", JSON.stringify(notasSalvas));
-  $("nota-titulo").value = "";
-  $("nota").value = "";
-  renderNotas();
-}
-
-function renderNotas(){
-  var box = $("lista-notas");
-  if(!box) return;
-  if(!notasSalvas.length){
-    box.innerHTML = "<p class='tag-info'>Nenhuma nota salva ainda.</p>";
-    return;
-  }
-  var html = "";
-  for(var i=0; i<notasSalvas.length; i++){
-    var n = notasSalvas[i];
-    html += '<div class="grupo-item" style="flex-direction:column;align-items:stretch;gap:4px">' +
-      '<b>' + esc(n.titulo) + '</b>' +
-      '<div style="font-size:13px;white-space:pre-wrap">' + esc(n.texto) + '</div>' +
-      '<div style="display:flex;gap:6px;margin-top:4px">' +
-        '<button style="padding:5px 10px;margin:0;font-size:12px" class="btn-fb" onclick="enviar(\'texto\',\'' + escAttr("[Nota: " + n.titulo + "] " + n.texto) + '\');tab(\'chat\')">Enviar</button>' +
-        '<button style="padding:5px 10px;margin:0;font-size:12px;background:#991b1b;color:#fff" onclick="excluirNota(' + i + ')">Excluir</button>' +
-      '</div>' +
-    '</div>';
-  }
-  box.innerHTML = html;
-}
-
-function excluirNota(idx){
-  notasSalvas.splice(idx, 1);
-  setStore("sl_notas_lista", JSON.stringify(notasSalvas));
-  renderNotas();
-}
-
-function enviarNota(){
-  var n = $("nota").value.trim();
-  if(n){ enviar("texto", "[Nota] " + n); tab("chat"); }
-}
-
-function calc(){
-  var v = parseFloat($("c-val").value) || 0;
-  var u = $("c-un").value;
-  if(u === "pct"){
-    $("c-res").innerHTML = "• 10%: <b>" + (v*0.10).toFixed(2) + "</b><br>• 15%: <b>" + (v*0.15).toFixed(2) + "</b><br>• 20%: <b>" + (v*0.20).toFixed(2) + "</b>";
-  } else if(u === "div"){
-    $("c-res").innerHTML = "• ÷ 2: <b>" + (v/2).toFixed(2) + "</b><br>• ÷ 3: <b>" + (v/3).toFixed(2) + "</b><br>• ÷ 4: <b>" + (v/4).toFixed(2) + "</b>";
-  } else if(u === "km"){
-    $("c-res").innerHTML = "• Metros: <b>" + (v*1000) + " m</b><br>• Milhas: <b>" + (v*0.62137).toFixed(2) + " mi</b>";
-  } else {
-    $("c-res").innerHTML = "• Hectares: <b>" + v.toFixed(2) + " ha</b><br>• Metros²: <b>" + (v*10000) + " m²</b><br>• Alqueire: <b>" + (v/2.42).toFixed(2) + " alq</b>";
-  }
-}
-
-function copiarResultadoCalc(){
-  var txt = $("c-res").innerText || "";
-  if(txt) copiarTexto(txt);
-}
-
-function abrirSuporteWhatsApp(){
-  var userTag = eu || "Visitante";
-  var msg = encodeURIComponent("Olá! Quero suporte / ativar ZapNick VIP (Usuário: " + userTag + ").");
-  window.open("https://wa.me/" + SUPORTE_WPP + "?text=" + msg, "_blank");
-}
-
-function abrirSuporteEmail(){
-  var userTag = eu || "Visitante";
-  var assunto = encodeURIComponent("ZapNick VIP - Suporte (" + userTag + ")");
-  var corpo = encodeURIComponent("Olá!\n\nPreciso de suporte com o ZapNick VIP.\nUsuário: " + userTag);
-  window.location.href = "mailto:" + SUPORTE_EMAIL + "?subject=" + assunto + "&body=" + corpo;
 }
 
 function ativarPro(){
-  var c = $("cod-pro").value.trim().toUpperCase();
-  if(!c) return alert("Digite o código.");
+  if(!eu) return alert("Faça login primeiro para ativar um código.");
+  var c = ($("cod-pro").value || "").trim().toUpperCase();
+  if(!c) return alert("Digite o código promocional.");
   fb("codigos_ativacao/" + c, "GET", null, function(cod){
-    if(!cod || cod.erro || cod.usado !== false) return alert("Código inválido ou já usado.");
-    fb("codigos_ativacao/" + c, "PATCH", {usado: true, usado_por: eu});
-    fb("usuarios/" + eu.replace("@",""), "PATCH", {pro: true, plano: "vitalicio", vip_expira_em: null});
-    pro = true;
-    planoUsuario = "vitalicio";
-    vipExpiraTimestamp = null;
-    setStore("sl_pro", "1");
-    setStore("sl_plano", "vitalicio");
-    atualizarStatus();
-    alert("Licença VIP Vitalícia ativada!");
+    if(!cod || cod.erro){
+      return alert("Código promocional inválido.");
+    }
+    var maxUsos = Number(cod.max_usos || 20);
+    var usosAtuais = Number(cod.usos_atuais || (cod.usado ? 1 : 0));
+    var listaUsados = Array.isArray(cod.usados_por) ? cod.usados_por : [];
+
+    if(usosAtuais >= maxUsos || cod.usado === true){
+      return alert("Este código já atingiu o limite de " + maxUsos + " assinantes.");
+    }
+    if(listaUsados.indexOf(eu) > -1){
+      return alert("Você já utilizou este código promocional.");
+    }
+
+    var planoCod = cod.plano || "vitalicio";
+    var diasCod = Number(cod.dias || (planoCod === "anual" ? 365 : (planoCod === "vitalicio" ? 99999 : 30)));
+    var descPct = Number(cod.desconto_pct || (planoCod === "vitalicio" ? 30 : 0));
+    var expiraEm = (planoCod === "vitalicio")
+      ? null
+      : (agoraReal() + diasCod * 24 * 60 * 60 * 1000);
+
+    var novosUsos = usosAtuais + 1;
+    listaUsados.push(eu);
+
+    fb("codigos_ativacao/" + c, "PATCH", {
+      usos_atuais: novosUsos,
+      max_usos: maxUsos,
+      usados_por: listaUsados,
+      usado: novosUsos >= maxUsos,
+      ultimo_uso_por: eu,
+      ultimo_uso_em: agoraReal()
+    });
+
+    fb("usuarios/" + eu.replace("@", ""), "PATCH", {
+      pro: true,
+      plano: planoCod,
+      vip_expira_em: expiraEm,
+      desconto_aplicado: descPct
+    }, function(){
+      pro = true;
+      planoUsuario = planoCod;
+      vipExpiraTimestamp = expiraEm;
+      descontoVitalicioAtivo = planoCod === "vitalicio" ? descPct : 0;
+      setStore("sl_pro", "1");
+      setStore("sl_plano", planoUsuario);
+      if(planoCod === "vitalicio" && descPct > 0){
+        atualizarPrecoCardVitalicio(descPct);
+        selecionarCardPlano("vitalicio");
+      }
+      $("cod-pro").value = "";
+      atualizarStatus();
+      var valorExibido = calcularValorComDesconto(149.90, descPct).toFixed(2).replace(".", ",");
+      alert("✅ Código " + c + " ativado (" + novosUsos + "/" + maxUsos + " vagas)! Plano " + planoCod.toUpperCase() + " com " + descPct + "% de desconto (R$ " + valorExibido + ").");
+    });
   });
 }
 
-function esc(s){
-  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-}
-function escAttr(s){
-  return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-}
-function limparUrl(u){
-  var s = String(u || "").trim();
-  if(!s) return "";
-  if(/^https?:\/\//i.test(s)) return s;
-  return "https://" + s.replace(/^\/+/, "");
-}
-
-mudarIdioma(idiomaAtual);
-if(eu) iniciarApp();
-verificarHardware();
-atualizarStatus();
+(function hookPainelAdminCodigos(){
+  var origCarregar = window.carregarPendentesAdmin;
+  window.carregarPendentesAdmin = function(){
+    if(typeof origCarregar === "function") origCarregar();
+    carregarCodigosPromocionais();
+  };
+})();
 </script>
-</body>
-</html>
