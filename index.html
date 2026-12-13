@@ -1,311 +1,214 @@
-<!-- ESTILO EXTRA PARA O GERADOR DE CÓDIGOS -->
-<style>
-  .promo-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border-subtle);padding:8px 0;font-size:12.5px}
-  .promo-code{font-family:monospace;background:var(--bg-app);padding:3px 8px;border-radius:6px;font-weight:800;color:var(--wa-green)}
-  .promo-badge{font-size:10.5px;padding:2px 7px;border-radius:99px;background:var(--fb-blue-soft);color:#53bdeb;font-weight:700}
-</style>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZapNick - Comunicação & Comunidade</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cabeçalho Principal -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-icon">⚡</span>
+        <span class="brand-name">ZapNick</span>
+      </div>
+      <div class="user-badge" id="user-badge">
+        👑 Luana Belusso (@lulu) • ADM
+      </div>
+    </div>
 
-<!-- BLOCO PARA COLOCAR DENTRO DE #t-admin NO index.html -->
-<div class="fb-card" id="box-admin-codigos">
-  <h3>🔑 Código de ADM & Promoções VIP (Até 20 Assinantes)</h3>
-  <p class="tag-info">Crie códigos promocionais multiuso (padrão 20 vagas) e com 30% de desconto no Vitalício.</p>
+    <!-- Navegação -->
+    <nav class="nav-tabs">
+      <button type="button" class="nav-btn active" data-tab="chat" onclick="trocarAba('chat')">💬 Chat</button>
+      <button type="button" class="nav-btn" data-tab="grupos" onclick="trocarAba('grupos')">👥 Grupos</button>
+      <button type="button" class="nav-btn" data-tab="lives" onclick="trocarAba('lives')">📡 Lives</button>
+      <button type="button" class="nav-btn nav-btn-adm" id="btn-aba-adm" data-tab="admin" onclick="trocarAba('admin')">👑 Painel ADM</button>
+    </nav>
+  </header>
 
-  <b>1. Definir Código Mestre de ADM:</b>
-  <div class="row">
-    <input id="adm-codigo-mestre" type="password" placeholder="Novo código de ADM (ex: ADM-ZAP-99)" style="margin:0">
-    <button onclick="salvarCodigoAdmMestre()" class="btn-fb" style="max-width:130px;margin:0">Salvar ADM</button>
-  </div>
+  <!-- Espaço Automático de Anúncios (Parceiros + Aleatórios) -->
+  <section id="ad-banner-container" class="ad-banner-box" aria-label="Anúncio Patrocinado">
+    <div class="ad-tag-row">
+      <span class="ad-badge" id="ad-badge-tipo">Patrocinado</span>
+      <button type="button" class="ad-next-btn" onclick="proximoAnuncioAleatorio()" title="Próximo anúncio">↻ Próximo</button>
+    </div>
+    <a id="ad-link" href="#admin" target="_blank" rel="noopener noreferrer" class="ad-content-link">
+      <img id="ad-imagem" src="banner.png" alt="Banner" class="ad-thumb" onerror="this.style.display='none'" />
+      <div class="ad-texts">
+        <strong id="ad-titulo">ZapNick VIP Vitalício</strong>
+        <p id="ad-descricao">Use o cupom VITAL30 e libere recursos exclusivos!</p>
+      </div>
+      <span class="ad-cta">Abrir ›</span>
+    </a>
+  </section>
 
-  <b style="display:block;margin-top:10px">2. Promover @apelido a ADM com Código:</b>
-  <div class="row">
-    <input id="adm-alvo-user" placeholder="@apelido (ex: luana)" style="margin:0">
-    <input id="adm-chave-conferencia" type="password" placeholder="Código de ADM" style="margin:0">
-    <button onclick="promoverUsuarioComCodigoAdm()" class="btn-wa" style="max-width:120px;margin:0">Tornar ADM</button>
-  </div>
+  <!-- Conteúdo Principal -->
+  <main class="app-main">
+    <!-- ABA 1: CHAT GERAL -->
+    <section id="tab-chat" class="tab-content active">
+      <div class="card chat-card">
+        <div class="card-header">
+          <h2>💬 Chat Geral</h2>
+          <span id="status-conexao" class="status-pill online">Conectado</span>
+        </div>
 
-  <hr style="border-color:var(--border-subtle);margin:12px 0">
+        <div id="lista-mensagens" class="messages-box">
+          <p class="empty-msg">Carregando mensagens...</p>
+        </div>
 
-  <b>3. Criar Código Promocional para Assinantes:</b>
-  <div class="row">
-    <input id="promo-codigo-input" placeholder="Código (ex: VITAL30)" maxlength="24" style="margin:0;text-transform:uppercase">
-    <button onclick="gerarCodigoAleatorio()" style="max-width:110px;margin:0">Gerar</button>
-  </div>
-  <div class="row" style="margin-top:6px">
-    <select id="promo-plano-sel" onchange="sincronizarDescontoPlano()" style="margin:0">
-      <option value="vitalicio" selected>Vitalício (30% OFF = R$ 104,93)</option>
-      <option value="anual">Anual (365 dias)</option>
-      <option value="mensal">Mensal (30 dias)</option>
-    </select>
-    <input id="promo-limite-input" type="number" value="20" min="1" max="10000" placeholder="Qtd. assinantes" style="margin:0">
-  </div>
-  <div class="row" style="margin-top:6px">
-    <input id="promo-desconto-input" type="number" value="30" min="0" max="100" placeholder="Desconto %" style="margin:0">
-    <input id="promo-dias-input" type="number" placeholder="Dias (opcional)" min="1" max="3650" style="margin:0">
-    <button onclick="criarCodigoPromocional()" class="btn-wa" style="max-width:125px;margin:0">Criar Código</button>
-  </div>
+        <div id="indicador-digitando" class="typing-indicator"></div>
 
-  <div style="margin-top:12px">
-    <b>Códigos Promocionais Cadastrados:</b>
-    <div id="lista-codigos-promo" class="tag-info">Carregando códigos...</div>
-  </div>
-</div>
+        <form class="chat-form" onsubmit="enviarMensagem(event)">
+          <input
+            type="text"
+            id="input-mensagem"
+            placeholder="Digite sua mensagem como Luana Belusso..."
+            autocomplete="off"
+            oninput="avisarDigitando()"
+            required
+          />
+          <button type="submit" class="btn-primary">Enviar</button>
+        </form>
+      </div>
+    </section>
 
-<script>
-var VALOR_VITALICIO_BASE = 149.90;
-var descontoVitalicioAtivo = 0;
+    <!-- ABA 2: GRUPOS -->
+    <section id="tab-grupos" class="tab-content">
+      <div class="card">
+        <h2>👥 Criar Novo Grupo</h2>
+        <form class="stack-form" onsubmit="criarGrupo(event)">
+          <input type="text" id="input-nome-grupo" placeholder="Nome do grupo (ex: Ofertas & VIP)" required />
+          <input type="text" id="input-desc-grupo" placeholder="Descrição curta do grupo" />
+          <button type="submit" class="btn-primary">Criar Grupo</button>
+        </form>
+      </div>
 
-function calcularValorComDesconto(valorBase, pctDesconto){
-  var base = Number(valorBase || 0);
-  var desc = Math.max(0, Math.min(100, Number(pctDesconto || 0)));
-  var finalVal = base * (1 - desc / 100);
-  return Number(finalVal.toFixed(2));
-}
+      <div class="card">
+        <h2>Grupos Ativos</h2>
+        <div id="lista-grupos" class="list-box">
+          <p class="empty-msg">Nenhum grupo criado ainda.</p>
+        </div>
+      </div>
+    </section>
 
-function sincronizarDescontoPlano(){
-  var sel = $("promo-plano-sel");
-  var descInp = $("promo-desconto-input");
-  if(!sel || !descInp) return;
-  if(sel.value === "vitalicio" && (!descInp.value || Number(descInp.value) === 0)){
-    descInp.value = "30";
-  }
-}
+    <!-- ABA 3: LIVES -->
+    <section id="tab-lives" class="tab-content">
+      <div class="card">
+        <h2>📡 Iniciar / Divulgar Live</h2>
+        <form class="stack-form" onsubmit="iniciarLive(event)">
+          <input type="text" id="input-titulo-live" placeholder="Título da transmissão ao vivo" required />
+          <input type="url" id="input-url-live" placeholder="Link da live (YouTube, Instagram, etc.)" required />
+          <button type="submit" class="btn-primary">Publicar Live</button>
+        </form>
+      </div>
 
-function gerarCodigoAleatorio(){
-  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  var parte = "";
-  for(var i = 0; i < 6; i++){
-    parte += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  if($("promo-codigo-input")){
-    $("promo-codigo-input").value = "VIP30-" + parte;
-  }
-}
+      <div class="card">
+        <h2>Lives no Ar</h2>
+        <div id="lista-lives" class="list-box">
+          <p class="empty-msg">Nenhuma live ativa no momento.</p>
+        </div>
+      </div>
+    </section>
 
-function atualizarPrecoCardVitalicio(pctDesconto){
-  var desc = Number(pctDesconto || 0);
-  var valorCalc = calcularValorComDesconto(VALOR_VITALICIO_BASE, desc);
-  var cardVit = $("card-plano-vitalicio");
-  if(cardVit){
-    var priceEl = cardVit.querySelector(".plan-price");
-    if(priceEl){
-      if(desc > 0){
-        priceEl.innerHTML = '<s style="opacity:0.65;font-size:12px;margin-right:5px">R$ 149,90</s>R$ ' + valorCalc.toFixed(2).replace(".", ",");
-      } else {
-        priceEl.innerText = "R$ 149,90 único";
-      }
-    }
-  }
-  var optVit = document.querySelector('#select-plano-vip option[value="vitalicio"]');
-  if(optVit){
-    optVit.setAttribute("data-valor", valorCalc.toFixed(2));
-  }
-  if($("select-plano-vip") && $("select-plano-vip").value === "vitalicio"){
-    atualizarValorPix();
-  }
-}
+    <!-- ABA 4: PAINEL ADMINISTRATIVO (LUANA BELUSSO) -->
+    <section id="tab-admin" class="tab-content">
+      <!-- Info da Sessão ADM -->
+      <div class="card adm-welcome">
+        <h2>👑 Sessão Administrativa Ativa</h2>
+        <p><strong>Nome:</strong> Luana Belusso</p>
+        <p><strong>Apelido:</strong> @lulu | <strong>Nível:</strong> Administradora Mestre</p>
+      </div>
 
-function salvarCodigoAdmMestre(){
-  if(!isAdmin) return alert("Acesso restrito ao administrador.");
-  var novoCod = ($("adm-codigo-mestre").value || "").trim();
-  if(novoCod.length < 4){
-    return alert("Escolha um código de ADM com pelo menos 4 caracteres.");
-  }
-  fb("config_admin/codigo_adm", "PUT", novoCod, function(res){
-    if(!res || res.erro) return alert("Erro ao salvar código de ADM no servidor.");
-    $("adm-codigo-mestre").value = "";
-    alert("✅ Código mestre de ADM atualizado com sucesso!");
-  });
-}
+      <!-- 1. Gerenciar Anúncios de Parceiros -->
+      <div class="card">
+        <h2>📢 Anúncios de Parceiros (Manual)</h2>
+        <p class="helper-text">
+          Adicione parceiros abaixo. Eles aparecem automaticamente em rotação aleatória junto com os anúncios automáticos no topo do app.
+        </p>
 
-function promoverUsuarioComCodigoAdm(){
-  var rawUser = ($("adm-alvo-user").value || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
-  var codDigitado = ($("adm-chave-conferencia").value || "").trim();
-  if(!rawUser || !codDigitado){
-    return alert("Preencha o @apelido e o código de ADM.");
-  }
-  fb("config_admin/codigo_adm", "GET", null, function(codSalvo){
-    if(!codSalvo || codSalvo.erro || String(codSalvo) !== codDigitado){
-      return alert("Código de ADM inválido!");
-    }
-    fb("usuarios/" + rawUser, "GET", null, function(u){
-      if(!u || u.erro || (!u.pin && !u.apelido)){
-        return alert("Usuário @" + rawUser + " não encontrado.");
-      }
-      fb("usuarios/" + rawUser, "PATCH", { is_admin: true }, function(ok){
-        if(!ok || ok.erro) return alert("Erro ao promover usuário.");
-        $("adm-alvo-user").value = "";
-        $("adm-chave-conferencia").value = "";
-        if(eu === "@" + rawUser){
-          isAdmin = true;
-          atualizarStatus();
-        }
-        alert("✅ @" + rawUser + " agora tem permissão de Administrador!");
-      });
-    });
-  });
-}
+        <form class="stack-form" onsubmit="adicionarAnuncioParceiro(event)">
+          <input type="text" id="ad-parceiro-nome" placeholder="Nome do Parceiro / Loja (ex: Belusso Store)" required />
+          <input type="text" id="ad-parceiro-texto" placeholder="Texto do anúncio (ex: Maquiagens com envio rápido!)" required />
+          <input type="url" id="ad-parceiro-link" placeholder="Link de destino (https://instagram.com/... ou WhatsApp)" required />
+          <input type="text" id="ad-parceiro-img" placeholder="URL da imagem ou deixe vazio para usar banner.png" />
+          <button type="submit" class="btn-primary">➕ Adicionar Anúncio de Parceiro</button>
+        </form>
 
-function criarCodigoPromocional(){
-  if(!isAdmin) return alert("Acesso restrito ao administrador.");
-  var cod = ($("promo-codigo-input").value || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-  var plano = ($("promo-plano-sel").value || "vitalicio");
-  var limiteInformado = parseInt($("promo-limite-input").value, 10);
-  var descontoInformado = parseFloat($("promo-desconto-input").value);
-  var diasInformados = parseInt($("promo-dias-input").value, 10);
+        <h3 class="sub-title">Parceiros Cadastrados:</h3>
+        <div id="lista-parceiros-adm" class="list-box">
+          <p class="empty-msg">Nenhum parceiro cadastrado ainda.</p>
+        </div>
+      </div>
 
-  if(cod.length < 3){
-    return alert("Informe ou gere um código promocional válido (mínimo 3 caracteres).");
-  }
+      <!-- 2. Código Mestre e Promoção de ADM -->
+      <div class="card">
+        <h2>🔑 Código Mestre & Promover ADM</h2>
+        <div class="inline-form">
+          <input type="password" id="input-codigo-mestre" value="21211920a" placeholder="Código Mestre ADM" />
+          <button type="button" class="btn-secondary" onclick="salvarCodigoMestre()">Salvar ADM</button>
+        </div>
 
-  var maxUsos = (!isNaN(limiteInformado) && limiteInformado > 0) ? limiteInformado : 20;
-  var descontoPct = (!isNaN(descontoInformado) && descontoInformado >= 0 && descontoInformado <= 100)
-    ? descontoInformado
-    : (plano === "vitalicio" ? 30 : 0);
+        <h3 class="sub-title">Promover @apelido a ADM:</h3>
+        <div class="stack-form">
+          <input type="text" id="input-promover-apelido" placeholder="Apelido do usuário (ex: joao)" />
+          <div class="inline-form">
+            <input type="password" id="input-promover-senha" value="21211920a" placeholder="Código Mestre" />
+            <button type="button" class="btn-secondary" onclick="promoverUsuarioAdm()">Tornar ADM</button>
+          </div>
+        </div>
+      </div>
 
-  var diasValidade = (!isNaN(diasInformados) && diasInformados > 0)
-    ? diasInformados
-    : (plano === "anual" ? 365 : (plano === "vitalicio" ? 99999 : 30));
+      <!-- 3. Criar Código Promocional VIP -->
+      <div class="card">
+        <h2>🎟️ Criar Código Promocional VIP</h2>
+        <form class="stack-form" onsubmit="criarCodigoPromocional(event)">
+          <div class="inline-form">
+            <input type="text" id="input-cupom-codigo" value="VITAL30" placeholder="Código (ex: VITAL30)" required />
+            <button type="button" class="btn-secondary" onclick="gerarCodigoAleatorio()">Gerar</button>
+          </div>
 
-  var valorFinal = calcularValorComDesconto(
-    plano === "vitalicio" ? 149.90 : (plano === "anual" ? 49.90 : 9.90),
-    descontoPct
-  );
+          <select id="select-cupom-plano">
+            <option value="Vitalício (30% OFF = R$ 104,93)">Vitalício (30% OFF = R$ 104,93)</option>
+            <option value="Mensal VIP">Mensal VIP</option>
+            <option value="Anual VIP">Anual VIP</option>
+          </select>
 
-  var payload = {
-    codigo: cod,
-    plano: plano,
-    dias: diasValidade,
-    desconto_pct: descontoPct,
-    valor_com_desconto: valorFinal,
-    max_usos: maxUsos,
-    usos_atuais: 0,
-    usados_por: [],
-    usado: false,
-    criado_por: eu || "admin",
-    criado_em: agoraReal()
-  };
+          <div class="inline-form">
+            <input type="number" id="input-cupom-vagas" value="20" min="1" placeholder="Vagas" required />
+            <input type="number" id="input-cupom-dias" value="30" min="1" placeholder="Dias (opcional)" />
+          </div>
 
-  fb("codigos_ativacao/" + cod, "PUT", payload, function(res){
-    if(!res || res.erro) return alert("Erro ao salvar código promocional.");
-    $("promo-codigo-input").value = "";
-    $("promo-dias-input").value = "";
-    $("promo-limite-input").value = "20";
-    alert("✅ Código " + cod + " criado para até " + maxUsos + " assinantes (" + descontoPct + "% OFF no plano " + plano + ")!");
-    carregarCodigosPromocionais();
-  });
-}
+          <button type="submit" class="btn-primary">Criar Código Promocional</button>
+        </form>
 
-function carregarCodigosPromocionais(){
-  if(!isAdmin) return;
-  fb("codigos_ativacao", "GET", null, function(dados){
-    var box = $("lista-codigos-promo");
-    if(!box) return;
-    if(!dados || dados.erro || typeof dados !== "object"){
-      box.innerHTML = "Nenhum código promocional cadastrado.";
-      return;
-    }
-    var keys = Object.keys(dados);
-    var html = "";
-    for(var i = keys.length - 1; i >= 0; i--){
-      var k = keys[i];
-      var item = dados[k];
-      if(!item) continue;
-      var maxUsos = Number(item.max_usos || 20);
-      var usosAtuais = Number(item.usos_atuais || (item.usado ? 1 : 0));
-      var descPct = Number(item.desconto_pct || 0);
-      var vagasRestantes = Math.max(0, maxUsos - usosAtuais);
-      var statusTxt = vagasRestantes > 0
-        ? (usosAtuais + "/" + maxUsos + " usados (" + vagasRestantes + " vagas)")
-        : ("Esgotado (" + usosAtuais + "/" + maxUsos + ")");
+        <h3 class="sub-title">Códigos Promocionais Cadastrados:</h3>
+        <div id="lista-codigos-adm" class="list-box">
+          <p class="empty-msg">Nenhum código cadastrado ainda.</p>
+        </div>
+      </div>
 
-      html += '<div class="promo-item">' +
-        '<div>' +
-          '<span class="promo-code">' + esc(k) + '</span> ' +
-          '<span class="promo-badge">' + esc(descPct) + '% OFF</span> ' +
-          '<b>' + esc(item.plano || "vip") + '</b><br>' +
-          '<small style="color:var(--text-sub)">' + statusTxt + '</small>' +
-        '</div>' +
-        '<button style="width:auto;padding:5px 10px;margin:0;font-size:11.5px;background:#991b1b;color:#fff" onclick="excluirCodigoPromo(\'' + escAttr(k) + '\')">Excluir</button>' +
-      '</div>';
-    }
-    box.innerHTML = html || "Nenhum código promocional cadastrado.";
-  });
-}
+      <!-- 4. Solicitações VIP -->
+      <div class="card">
+        <h2>⭐ Solicitações VIP Pendentes</h2>
+        <div id="lista-solicitacoes-vip" class="list-box">
+          <p class="empty-msg">Nenhuma solicitação VIP pendente.</p>
+        </div>
+      </div>
+    </section>
+  </main>
 
-function excluirCodigoPromo(cod){
-  if(!isAdmin) return;
-  fb("codigos_ativacao/" + cod, "DELETE", null, function(){
-    carregarCodigosPromocionais();
-  });
-}
+  <!-- Toast de Notificação -->
+  <div id="toast-aviso" class="toast"></div>
 
-function ativarPro(){
-  if(!eu) return alert("Faça login primeiro para ativar um código.");
-  var c = ($("cod-pro").value || "").trim().toUpperCase();
-  if(!c) return alert("Digite o código promocional.");
-  fb("codigos_ativacao/" + c, "GET", null, function(cod){
-    if(!cod || cod.erro){
-      return alert("Código promocional inválido.");
-    }
-    var maxUsos = Number(cod.max_usos || 20);
-    var usosAtuais = Number(cod.usos_atuais || (cod.usado ? 1 : 0));
-    var listaUsados = Array.isArray(cod.usados_por) ? cod.usados_por : [];
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-    if(usosAtuais >= maxUsos || cod.usado === true){
-      return alert("Este código já atingiu o limite de " + maxUsos + " assinantes.");
-    }
-    if(listaUsados.indexOf(eu) > -1){
-      return alert("Você já utilizou este código promocional.");
-    }
-
-    var planoCod = cod.plano || "vitalicio";
-    var diasCod = Number(cod.dias || (planoCod === "anual" ? 365 : (planoCod === "vitalicio" ? 99999 : 30)));
-    var descPct = Number(cod.desconto_pct || (planoCod === "vitalicio" ? 30 : 0));
-    var expiraEm = (planoCod === "vitalicio")
-      ? null
-      : (agoraReal() + diasCod * 24 * 60 * 60 * 1000);
-
-    var novosUsos = usosAtuais + 1;
-    listaUsados.push(eu);
-
-    fb("codigos_ativacao/" + c, "PATCH", {
-      usos_atuais: novosUsos,
-      max_usos: maxUsos,
-      usados_por: listaUsados,
-      usado: novosUsos >= maxUsos,
-      ultimo_uso_por: eu,
-      ultimo_uso_em: agoraReal()
-    });
-
-    fb("usuarios/" + eu.replace("@", ""), "PATCH", {
-      pro: true,
-      plano: planoCod,
-      vip_expira_em: expiraEm,
-      desconto_aplicado: descPct
-    }, function(){
-      pro = true;
-      planoUsuario = planoCod;
-      vipExpiraTimestamp = expiraEm;
-      descontoVitalicioAtivo = planoCod === "vitalicio" ? descPct : 0;
-      setStore("sl_pro", "1");
-      setStore("sl_plano", planoUsuario);
-      if(planoCod === "vitalicio" && descPct > 0){
-        atualizarPrecoCardVitalicio(descPct);
-        selecionarCardPlano("vitalicio");
-      }
-      $("cod-pro").value = "";
-      atualizarStatus();
-      var valorExibido = calcularValorComDesconto(149.90, descPct).toFixed(2).replace(".", ",");
-      alert("✅ Código " + c + " ativado (" + novosUsos + "/" + maxUsos + " vagas)! Plano " + planoCod.toUpperCase() + " com " + descPct + "% de desconto (R$ " + valorExibido + ").");
-    });
-  });
-}
-
-(function hookPainelAdminCodigos(){
-  var origCarregar = window.carregarPendentesAdmin;
-  window.carregarPendentesAdmin = function(){
-    if(typeof origCarregar === "function") origCarregar();
-    carregarCodigosPromocionais();
-  };
-})();
-</script>
+  <!-- Scripts do App (caminhos relativos para funcionar no Android Capacitor e Web) -->
+  <script src="app.js"></script>
+  <script src="ads-manager.js"></script>
+</body>
+</html>
