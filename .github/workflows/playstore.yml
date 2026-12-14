@@ -1,468 +1,73 @@
-name: ZapNick CI/CD (APK + Play Store + Web)
+name: Build ZapNick APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: zapnick-main-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   CI: true
-  APP_ID: com.zapnick.app
-  APP_NAME: ZapNick
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8"
-  JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
 
 jobs:
-  release:
-    name: Build Completo ZapNick (APK, AAB e Web)
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-
     steps:
-      - name: 1. Baixar código do repositório
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: 2. Calcular nova versão e auditar workflows
-        run: |
-          VER_CODE=$((100 + GITHUB_RUN_NUMBER))
-          VER_NAME="5.3.${GITHUB_RUN_NUMBER}"
-          echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
-          echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
-          echo "MAIN_ACTIVITY_STATUS=padrao" >> "$GITHUB_ENV"
-          echo "ICON_STATUS=padrao" >> "$GITHUB_ENV"
-          echo "WEB_DEPLOY_STATUS=pendente" >> "$GITHUB_ENV"
-          echo "RELEASE_STATUS=pendente" >> "$GITHUB_ENV"
-
-          EXTRAS=$(find .github/workflows -maxdepth 1 -type f \( -name "*.yml" -o -name "*.yaml" \) ! -name "playstore.yml" 2>/dev/null || true)
-          if [ -n "$EXTRAS" ]; then
-            echo "EXTRA_WORKFLOWS=sim" >> "$GITHUB_ENV"
-            echo "⚠️ Workflows extras detectados:"
-            echo "$EXTRAS"
-          else
-            echo "EXTRA_WORKFLOWS=nao" >> "$GITHUB_ENV"
-          fi
-
-      - name: 3. Configurar Node.js 22
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: 4. Configurar Java 17 (Temurin)
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: 5. Aceitar licenças do Android SDK
-        continue-on-error: true
+      - name: Montar app e Capacitor
         run: |
-          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          fi
-
-      - name: 6. Montar pacote Web (com correção automática de nomes)
-        run: |
-          rm -rf _cap_build _web_publish ZapNick.apk ZapNick-PlayStore.aab ZapNick-Web.zip
-          mkdir -p _cap_build/www
-
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
-            const outDir = "_cap_build/www";
-            const verCode = Number(process.env.VER_CODE);
-            const verName = process.env.VER_NAME;
-
-            function findFileCI(dir, targetLower) {
-              if (!fs.existsSync(dir)) return null;
-              for (const entry of fs.readdirSync(dir)) {
-                const full = path.join(dir, entry);
-                if (fs.statSync(full).isFile() && entry.toLowerCase() === targetLower) {
-                  return full;
-                }
-              }
-              return null;
-            }
-
-            const searchDirs = [".", "www", "public", "dist"];
-            let srcDir = ".";
-            let indexFile = null;
-            for (const d of searchDirs) {
-              const found = findFileCI(d, "index.html");
-              if (found) {
-                srcDir = d;
-                indexFile = found;
-                break;
-              }
-            }
-
-            if (indexFile) {
-              fs.copyFileSync(indexFile, path.join(outDir, "index.html"));
-              console.log("index.html encontrado em:", indexFile);
-            } else {
-              fs.writeFileSync(
-                path.join(outDir, "index.html"),
-                "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>ZapNick</title></head><body><h1>ZapNick</h1></body></html>\n"
-              );
-              console.log("Aviso: index.html criado automaticamente como fallback.");
-            }
-
-            const webFiles = [
-              "app.js",
-              "style.css",
-              "manifest.json",
-              "sw.js",
-              "privacidade.html",
-              "netlify.toml",
-              "favicon.ico",
-              "icon.svg",
-              "icon.png",
-              "icon-192.png",
-              "icon-512.png"
-            ];
-
-            for (const f of webFiles) {
-              const hit = findFileCI(srcDir, f) || findFileCI(".", f);
-              if (hit) {
-                fs.copyFileSync(hit, path.join(outDir, f));
-              }
-            }
-
-            for (const folder of ["assets", "img", "images", "icons", "css", "js"]) {
-              const hitDir = fs.existsSync(path.join(srcDir, folder))
-                ? path.join(srcDir, folder)
-                : (fs.existsSync(folder) ? folder : null);
-              if (hitDir && fs.statSync(hitDir).isDirectory()) {
-                fs.cpSync(hitDir, path.join(outDir, folder), { recursive: true });
-              }
-            }
-
-            fs.writeFileSync(
-              path.join(outDir, "version.json"),
-              JSON.stringify(
-                {
-                  app: "ZapNick",
-                  versionName: verName,
-                  versionCode: verCode,
-                  updatedAt: new Date().toISOString()
-                },
-                null,
-                2
-              ) + "\n"
-            );
-
-            if (!fs.existsSync(path.join(outDir, "icon.svg")) && !fs.existsSync(path.join(outDir, "icon.png"))) {
-              fs.writeFileSync(
-                path.join(outDir, "icon.svg"),
-                "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><rect width=\"512\" height=\"512\" rx=\"112\" fill=\"#075E54\"/><circle cx=\"256\" cy=\"256\" r=\"168\" fill=\"#25D366\"/><path d=\"M180 184h152v34L232 300h100v36H180v-34l100-82H180z\" fill=\"#052E16\"/></svg>\n"
-              );
-            }
-
-            const manifestPath = path.join(outDir, "manifest.json");
-            if (!fs.existsSync(manifestPath)) {
-              const iconSrc = fs.existsSync(path.join(outDir, "icon.png")) ? "icon.png" : "icon.svg";
-              const iconType = iconSrc.endsWith(".png") ? "image/png" : "image/svg+xml";
-              fs.writeFileSync(
-                manifestPath,
-                JSON.stringify(
-                  {
-                    name: "ZapNick",
-                    short_name: "ZapNick",
-                    start_url: "./index.html",
-                    display: "standalone",
-                    orientation: "portrait",
-                    background_color: "#075e54",
-                    theme_color: "#075e54",
-                    icons: [{ src: iconSrc, sizes: "any", type: iconType, purpose: "any maskable" }]
-                  },
-                  null,
-                  2
-                ) + "\n"
-              );
-            }
-
-            const swPath = path.join(outDir, "sw.js");
-            if (fs.existsSync(swPath)) {
-              let sw = fs.readFileSync(swPath, "utf8");
-              sw = sw.replace(/const CACHE\s*=\s*[^;\n]+/, `const CACHE = "zapnick-v${verCode}"`);
-              fs.writeFileSync(swPath, sw);
-            } else {
-              fs.writeFileSync(
-                swPath,
-                `const CACHE = "zapnick-v${verCode}";\nconst FILES = ["./", "./index.html", "./manifest.json"];\nself.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });\nself.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });\nself.addEventListener("fetch", (e) => { if (e.request.method !== "GET") return; e.respondWith(fetch(e.request).catch(() => caches.match(e.request).then((r) => r || caches.match("./index.html")))); });\n`
-              );
-            }
-          '
-
-          (cd _cap_build/www && zip -rq ../../ZapNick-Web.zip .) || true
-
-      - name: 7. Inicializar projeto Android limpo (Capacitor 6)
-        run: |
-          cd _cap_build
-          npm init -y >/dev/null
+          rm -rf _build
+          mkdir -p _build/www
+          if [ -f "index.html" ]; then cp index.html _build/www/index.html; else echo "<h1>ZapNick</h1>" > _build/www/index.html; fi
+          for f in app.js sw.js manifest.json icon.svg icon.png privacidade.html style.css; do
+            if [ -f "$f" ]; then cp "$f" _build/www/; fi
+          done
+          cd _build
+          npm init -y
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          node -e '
-            const fs = require("fs");
-            fs.writeFileSync(
-              "capacitor.config.json",
-              JSON.stringify(
-                {
-                  appId: process.env.APP_ID,
-                  appName: process.env.APP_NAME,
-                  webDir: "www",
-                  android: { allowMixedContent: true }
-                },
-                null,
-                2
-              ) + "\n"
-            );
-          '
-          npx cap telemetry off >/dev/null 2>&1 || true
+          printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
           npx cap add android
           npx cap sync android
 
-      - name: 8. Configurar Android (Versão, USB-C OTG, Teclado, MainActivity e Ícones)
-        continue-on-error: true
+      - name: Compilar APK
         run: |
-          PKG_DIR="_cap_build/android/app/src/main/java/com/zapnick/app"
-          RES_DIR="_cap_build/android/app/src/main/res"
-          mkdir -p "$PKG_DIR" "$RES_DIR/xml" "$RES_DIR/values"
-
-          if [ -f "android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
-            cp "android/app/src/main/java/com/zapnick/app/MainActivity.java" "$PKG_DIR/MainActivity.java"
-            echo "MAIN_ACTIVITY_STATUS=personalizada" >> "$GITHUB_ENV"
-          elif [ -f "MainActivity.java" ]; then
-            cp "MainActivity.java" "$PKG_DIR/MainActivity.java"
-            echo "MAIN_ACTIVITY_STATUS=personalizada" >> "$GITHUB_ENV"
-          fi
-
-          node -e '
-            const fs = require("fs");
-            const verCode = process.env.VER_CODE;
-            const verName = process.env.VER_NAME;
-
-            const gradlePath = "_cap_build/android/app/build.gradle";
-            let gradle = fs.readFileSync(gradlePath, "utf8");
-            gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${verCode}`);
-            gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${verName}"`);
-            fs.writeFileSync(gradlePath, gradle);
-
-            fs.writeFileSync(
-              "_cap_build/android/app/src/main/res/xml/usb_device_filter.xml",
-              "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <usb-device vendor-id=\"4292\" />\n    <usb-device vendor-id=\"6790\" />\n    <usb-device vendor-id=\"1027\" />\n    <usb-device vendor-id=\"12346\" />\n    <usb-device vendor-id=\"1659\" />\n</resources>\n"
-            );
-
-            fs.writeFileSync(
-              "_cap_build/android/app/src/main/res/values/ic_launcher_background.xml",
-              "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <color name=\"ic_launcher_background\">#075E54</color>\n</resources>\n"
-            );
-
-            const manifestPath = "_cap_build/android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(manifestPath, "utf8");
-
-            const perms = [
-              "INTERNET",
-              "ACCESS_NETWORK_STATE",
-              "CAMERA",
-              "RECORD_AUDIO",
-              "ACCESS_FINE_LOCATION",
-              "ACCESS_COARSE_LOCATION",
-              "VIBRATE",
-              "MODIFY_AUDIO_SETTINGS"
-            ];
-            const feats = ["camera", "microphone", "location.gps", "usb.host"];
-
-            let insert = "";
-            for (const p of perms) {
-              if (!xml.includes(`android.permission.${p}`)) {
-                insert += `    <uses-permission android:name="android.permission.${p}" />\n`;
-              }
-            }
-            for (const f of feats) {
-              if (!xml.includes(`android.hardware.${f}`)) {
-                insert += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
-              }
-            }
-            xml = xml.replace("<application", `${insert}    <application`);
-
-            if (xml.includes("android:windowSoftInputMode")) {
-              xml = xml.replace(/android:windowSoftInputMode="[^"]*"/, "android:windowSoftInputMode=\"adjustResize\"");
-            } else {
-              xml = xml.replace(/<activity\b/, "<activity android:windowSoftInputMode=\"adjustResize\"");
-            }
-
-            if (!xml.includes("USB_DEVICE_ATTACHED")) {
-              xml = xml.replace(
-                "</activity>",
-                "        <intent-filter>\n                <action android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" />\n            </intent-filter>\n            <meta-data android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" android:resource=\"@xml/usb_device_filter\" />\n        </activity>"
-              );
-            }
-            fs.writeFileSync(manifestPath, xml);
-          '
-
-          if [ -f "_cap_build/www/icon.png" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
-            if command -v convert >/dev/null 2>&1; then
-              for pair in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
-                IFS=":" read -r DENS SIZE FG <<< "$pair"
-                mkdir -p "$RES_DIR/mipmap-$DENS"
-                convert "_cap_build/www/icon.png" -resize "${SIZE}x${SIZE}!" "$RES_DIR/mipmap-$DENS/ic_launcher.png" || true
-                cp "$RES_DIR/mipmap-$DENS/ic_launcher.png" "$RES_DIR/mipmap-$DENS/ic_launcher_round.png" 2>/dev/null || true
-                convert "_cap_build/www/icon.png" -resize "${FG}x${FG}!" "$RES_DIR/mipmap-$DENS/ic_launcher_foreground.png" || true
-              done
-              echo "ICON_STATUS=icon.png" >> "$GITHUB_ENV"
-            fi
-          elif [ -f "_cap_build/www/icon.svg" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null 2>&1 || true
-            if command -v rsvg-convert >/dev/null 2>&1; then
-              for pair in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
-                IFS=":" read -r DENS SIZE FG <<< "$pair"
-                mkdir -p "$RES_DIR/mipmap-$DENS"
-                rsvg-convert -w "$SIZE" -h "$SIZE" "_cap_build/www/icon.svg" -o "$RES_DIR/mipmap-$DENS/ic_launcher.png" || true
-                cp "$RES_DIR/mipmap-$DENS/ic_launcher.png" "$RES_DIR/mipmap-$DENS/ic_launcher_round.png" 2>/dev/null || true
-                rsvg-convert -w "$FG" -h "$FG" "_cap_build/www/icon.svg" -o "$RES_DIR/mipmap-$DENS/ic_launcher_foreground.png" || true
-              done
-              echo "ICON_STATUS=icon.svg" >> "$GITHUB_ENV"
-            fi
-          fi
-
-      - name: 9. Compilar APK Android (com auto-recuperação)
-        run: |
-          cd _cap_build/android
+          cd _build/android
           chmod +x gradlew
+          if [ -f "../../android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
+            cp "../../android/app/src/main/java/com/zapnick/app/MainActivity.java" app/src/main/java/com/zapnick/app/MainActivity.java
+          fi
           if ! ./gradlew assembleDebug --no-daemon --max-workers=2; then
-            echo "⚠️ Primeira compilação falhou. Tentando recuperação segura..."
-            printf "package com.zapnick.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {}\n" > app/src/main/java/com/zapnick/app/MainActivity.java
-            echo "MAIN_ACTIVITY_STATUS=recuperacao" >> "$GITHUB_ENV"
-            sleep 10
+            printf 'package com.zapnick.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {}\n' > app/src/main/java/com/zapnick/app/MainActivity.java
             ./gradlew assembleDebug --no-daemon --max-workers=2
           fi
           cp app/build/outputs/apk/debug/app-debug.apk ../../ZapNick.apk
 
-      - name: 10. Compilar AAB Release (Google Play Store)
-        continue-on-error: true
-        run: |
-          cd _cap_build/android
-          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2
-          if [ -f "app/build/outputs/bundle/release/app-release.aab" ]; then
-            cp app/build/outputs/bundle/release/app-release.aab ../../ZapNick-PlayStore.aab
-          fi
-
-      - name: 11. Assinar AAB da Play Store (quando houver secrets)
-        continue-on-error: true
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -f "ZapNick-PlayStore.aab" ] && [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
-            echo "$KEYSTORE_BASE64" | tr -d "\r\n " | base64 -d > release.jks
-            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
-              -keystore release.jks \
-              -storepass "$KEYSTORE_PASSWORD" \
-              -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
-              ZapNick-PlayStore.aab "$KEY_ALIAS"
-            rm -f release.jks
-            echo "AAB_SIGNED=sim" >> "$GITHUB_ENV"
-          else
-            echo "AAB_SIGNED=nao" >> "$GITHUB_ENV"
-          fi
-
-      - name: 12. Publicar Versão Web Gratuita (branch gh-pages)
+      - name: Link direto do APK
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          rm -rf _web_publish
-          mkdir -p _web_publish
-          cp -r _cap_build/www/. _web_publish/
-          touch _web_publish/.nojekyll
-          cd _web_publish
-          git init -b gh-pages
-          git add -A
-          git commit -m "Deploy Web ZapNick v${VER_NAME}"
-          if git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages; then
-            echo "WEB_DEPLOY_STATUS=publicado" >> "$GITHUB_ENV"
-          else
-            echo "WEB_DEPLOY_STATUS=sem_permissao" >> "$GITHUB_ENV"
-          fi
-
-      - name: 13. Publicar Release Permanente (Links Diretos)
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          FILES="ZapNick.apk"
-          [ -f "ZapNick-PlayStore.aab" ] && FILES="$FILES ZapNick-PlayStore.aab"
-          [ -f "ZapNick-Web.zip" ] && FILES="$FILES ZapNick-Web.zip"
-
           if gh release view apk-latest >/dev/null 2>&1; then
-            gh release upload apk-latest $FILES --clobber
-            gh release edit apk-latest --title "ZapNick v${VER_NAME} (Última Versão)" || true
-            echo "RELEASE_STATUS=publicado" >> "$GITHUB_ENV"
+            gh release upload apk-latest ZapNick.apk --clobber
           else
-            gh release create apk-latest $FILES \
-              --target main \
-              --title "ZapNick v${VER_NAME} (Última Versão)" \
-              --notes "Compilação automática do ZapNick v${VER_NAME} (APK Android, Play Store AAB e Web)."
-            echo "RELEASE_STATUS=publicado" >> "$GITHUB_ENV"
+            gh release create apk-latest ZapNick.apk --title "ZapNick APK" --notes "Ultima versao"
           fi
 
-      - name: 14. Salvar APK nos Artifacts
+      - name: Salvar APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-APK-v${{ env.VER_NAME }}
+          name: ZapNick-APK
           path: ZapNick.apk
-          if-no-files-found: error
-
-      - name: 15. Salvar AAB Play Store nos Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZapNick-PlayStore-v${{ env.VER_NAME }}
-          path: ZapNick-PlayStore.aab
-          if-no-files-found: ignore
-
-      - name: 16. Salvar Pacote Web nos Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZapNick-Web-v${{ env.VER_NAME }}
-          path: ZapNick-Web.zip
-          if-no-files-found: ignore
-
-      - name: 17. Gerar Relatório Final (Summary)
-        if: always()
-        run: |
-          BASE="${{ github.server_url }}/${{ github.repository }}/releases/download/apk-latest"
-          OWNER=$(echo "$GITHUB_REPOSITORY" | cut -d"/" -f1 | tr "[:upper:]" "[:lower:]")
-          REPO=$(echo "$GITHUB_REPOSITORY" | cut -d"/" -f2)
-
-          echo "## ✅ ZapNick v${VER_NAME} (Build ${VER_CODE})" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Item | Status / Link |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| :--- | :--- |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| 📱 **APK Android** | [Baixar ZapNick.apk](${BASE}/ZapNick.apk) |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| 🏪 **Play Store (.aab)** | [Baixar ZapNick-PlayStore.aab](${BASE}/ZapNick-PlayStore.aab) (Assinado: \`${AAB_SIGNED:-nao}\`) |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| 🌐 **Versão Web** | https://${OWNER}.github.io/${REPO}/ (\`${WEB_DEPLOY_STATUS}\`) |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| 📦 **Web ZIP (Netlify)** | [Baixar ZapNick-Web.zip](${BASE}/ZapNick-Web.zip) |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| ☕ **MainActivity.java** | \`${MAIN_ACTIVITY_STATUS}\` |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| 🎨 **Ícone Android** | \`${ICON_STATUS}\` |" >> "$GITHUB_STEP_SUMMARY"
-
-          if [ "${EXTRA_WORKFLOWS}" = "sim" ]; then
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "> ⚠️ **Atenção:** existem outros arquivos \`.yml\` dentro de \`.github/workflows/\`. Apague-os para evitar que um workflow antigo deixe o branch \`main\` com X vermelho." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
-          if [ "${RELEASE_STATUS}" != "publicado" ] || [ "${WEB_DEPLOY_STATUS}" != "publicado" ]; then
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "> 💡 Para liberar os links diretos de Release e o deploy automático no GitHub Pages, ative **Settings → Actions → General → Workflow permissions → Read and write permissions**." >> "$GITHUB_STEP_SUMMARY"
-          fi
