@@ -1,3 +1,7 @@
+mkdir -p .github/workflows www && \
+rm -f .github/workflows/*.yml && \
+cp index.html www/index.html && \
+cat << 'EOF' > .github/workflows/playstore.yml
 name: Build & Release Play Store (ZapNick)
 
 on:
@@ -22,11 +26,12 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Configurar Java 21
+      - name: Configurar Java 21 e Cache do Gradle
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
+          cache: 'gradle'
 
       - name: Preparar arquivos web e Capacitor
         run: |
@@ -34,7 +39,7 @@ jobs:
           if [ -f "index.html" ]; then
             cp index.html www/index.html
           else
-            echo "Erro: index.html não encontrado na raiz do repositório."
+            echo "Erro: index.html não encontrado na raiz."
             exit 1
           fi
 
@@ -60,10 +65,20 @@ jobs:
 
           npx cap sync android
 
-      - name: Configurar permissões de GPS, Câmera e Áudio no Android
+      - name: Configurar espelho Maven e permissões no Android
         run: |
           python3 - << 'PY'
-          import os
+          import os, re
+
+          mirror = '        maven { url "https://maven-central.storage-download.googleapis.com/maven2" }'
+          for path in ["android/build.gradle", "android/settings.gradle"]:
+              if os.path.exists(path):
+                  with open(path, "r", encoding="utf-8") as f:
+                      txt = f.read()
+                  if "maven-central.storage-download.googleapis.com" not in txt:
+                      txt = re.sub(r'(\bgoogle\(\))', r'\1\n' + mirror, txt)
+                      with open(path, "w", encoding="utf-8") as f:
+                          f.write(txt)
 
           manifest = "android/app/src/main/AndroidManifest.xml"
           if os.path.exists(manifest):
@@ -99,8 +114,8 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-          ./gradlew bundleRelease
+          (./gradlew assembleDebug bundleRelease --max-workers=2 --no-daemon) || \
+          (sleep 15 && ./gradlew assembleDebug bundleRelease --max-workers=2 --no-daemon)
 
       - name: Assinar AAB Release (quando houver chave nos Secrets)
         env:
@@ -120,19 +135,22 @@ jobs:
             rm -f release-key.jks
             echo "AAB assinado com sucesso."
           else
-            echo "Chave de assinatura não configurada nos Secrets; gerando AAB e APK sem assinatura de loja."
+            echo "Chave não configurada nos Secrets; gerando AAB e APK sem assinatura."
           fi
 
-      - name: Upload do APK (instalação direta no celular)
+      - name: Upload do APK
         uses: actions/upload-artifact@v7
         with:
           name: ZapNick-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Upload do AAB (Google Play Store)
+      - name: Upload do AAB
         uses: actions/upload-artifact@v7
         with:
           name: ZapNick-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+EOF
+git add . && git commit -m "Adiciona espelho Maven do Google e cache Gradle para evitar erro 429" && git push origin main
+
