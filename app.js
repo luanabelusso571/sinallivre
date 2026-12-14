@@ -1,438 +1,204 @@
-// ============================================================
-// CONFIGURAÇÃO DO FIREBASE (COLE AS CHAVES DO SEU PROJETO AQUI)
-// ============================================================
-const firebaseConfig = {
-  apiKey: "COLE_SUA_API_KEY_AQUI",
-  authDomain: "zapnick.firebaseapp.com",
-  databaseURL: "https://zapnick-default-rtdb.firebaseio.com",
-  projectId: "zapnick",
-  storageBucket: "zapnick.appspot.com",
-  messagingSenderId: "COLE_SEU_SENDER_ID",
-  appId: "COLE_SEU_APP_ID"
-};
+/* ZapNick — Módulo VIP para Placas LoRa (BLE + USB Serial) */
+(function initZapNickLoraVip() {
+  const NUS_SVC = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  const NUS_TX  = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+  const NUS_RX  = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
 
-// ============================================================
-// DADOS DA ADMINISTRADORA MESTRE (LOGIN AUTOMÁTICO)
-// ============================================================
-const USUARIO_ADM = {
-  nomeCompleto: "Luana Belusso",
-  apelido: "lulu",
-  senha: "21211920a",
-  admin: true,
-  isAdmin: true,
-  vip: true,
-  cargo: "adm"
-};
+  let bleDev = null, bleTx = null, serialPort = null, serialWriter = null, serialReader = null;
+  let rxBuf = "";
 
-window.zapDb = null;
+  const vipPad = document.querySelector("#view-vip .pad");
+  if (!vipPad) return;
 
-// Inicialização segura do Firebase (nunca trava o app se falhar)
-function inicializarFirebase() {
-  try {
-    if (typeof firebase !== "undefined" && firebaseConfig.apiKey !== "COLE_SUA_API_KEY_AQUI") {
-      if (!firebase.apps.length) {
-        firebase.initializeApp(firebaseConfig);
-      }
-      window.zapDb = firebase.database();
-      document.getElementById("status-conexao").textContent = "Online (Firebase)";
-    } else {
-      document.getElementById("status-conexao").textContent = "Modo Local";
-    }
-  } catch (erro) {
-    console.error("Erro ao conectar Firebase:", erro);
-    document.getElementById("status-conexao").textContent = "Modo Offline";
-  }
-}
+  const card = document.createElement("div");
+  card.className = "card col";
+  card.innerHTML = `
+    <div class="row between">
+      <strong style="font-size:.9rem">📻 Placa LoRa Longa Distância (VIP)</strong>
+      <span id="lora-st" class="code">Desconectada</span>
+    </div>
+    <p style="font-size:.76rem;color:var(--sub)">
+      Exclusivo para assinantes VIP. Conecte uma placa <b>ESP32 LoRa 915 MHz</b> via Bluetooth (Chrome/PWA) ou cabo USB (PC) para conversar a quilômetros sem internet.
+    </p>
+    <div class="row">
+      <input type="text" id="vip-key-in" class="in" style="text-transform:uppercase" maxlength="24" placeholder="Chave VIP comprada (ex.: VIP-9X4K2)" />
+      <button type="button" class="btn b-y" id="btn-vip-key">Ativar VIP</button>
+    </div>
+    <div id="lora-controls" class="col" style="display:none">
+      <div class="row wrap">
+        <button type="button" class="btn b-b" id="btn-lora-ble">📶 Conectar Placa (BLE)</button>
+        <button type="button" class="btn b-g" id="btn-lora-usb">🔌 Conectar via USB</button>
+        <button type="button" class="btn b-r" id="btn-lora-off" style="display:none">Desconectar</button>
+      </div>
+      <div class="row">
+        <input type="text" id="lora-in" class="in" maxlength="140" placeholder="Mensagem de longa distância via LoRa..." />
+        <button type="button" class="btn b-g" id="btn-lora-send">Enviar LoRa</button>
+      </div>
+      <div id="lora-log" class="log-box">Placa pronta. Conecte via Bluetooth ou USB para transmitir.</div>
+    </div>
+    <div id="lora-locked" class="locked-msg">
+      🔒 Recurso exclusivo VIP. Ative sua chave VIP acima para conectar placas LoRa.
+    </div>
+  `;
+  vipPad.appendChild(card);
 
-// Entra automaticamente como Luana Belusso (ADM)
-function entrarComoAdmAutomatico() {
-  localStorage.setItem("zapnick_nome", USUARIO_ADM.nomeCompleto);
-  localStorage.setItem("zapnick_apelido", USUARIO_ADM.apelido);
-  localStorage.setItem("zapnick_senha", USUARIO_ADM.senha);
-  localStorage.setItem("zapnick_admin", "true");
+  const el = (id) => document.getElementById(id);
 
-  const badge = document.getElementById("user-badge");
-  if (badge) {
-    badge.textContent = `👑 ${USUARIO_ADM.nomeCompleto} (@${USUARIO_ADM.apelido}) • ADM`;
+  function syncLoraGate() {
+    const ok = typeof isVip === "function" && isVip() && !(state.kids?.on && state.kids?.gps);
+    el("lora-controls").style.display = ok ? "flex" : "none";
+    el("lora-locked").style.display = ok ? "none" : "block";
+    if (!ok && (bleDev || serialPort)) disconnectLora();
   }
 
-  // Garante permissão no Realtime Database
-  if (window.zapDb) {
-    window.zapDb.ref("config_admin/codigo_adm").set(USUARIO_ADM.senha).catch(() => {});
-    window.zapDb.ref("usuarios/" + USUARIO_ADM.apelido).update({
-      nome: USUARIO_ADM.nomeCompleto,
-      apelido: USUARIO_ADM.apelido,
-      senha: USUARIO_ADM.senha,
-      admin: true,
-      isAdmin: true,
-      vip: true,
-      cargo: "adm",
-      ultimoAcesso: Date.now()
-    }).catch(() => {});
-  }
-}
-
-// Troca de abas limpa e sem travamentos
-function trocarAba(nomeAba) {
-  document.querySelectorAll(".tab-content").forEach((secao) => {
-    secao.classList.remove("active");
-  });
-  document.querySelectorAll(".nav-btn").forEach((btn) => {
-    btn.classList.remove("active");
-  });
-
-  const alvo = document.getElementById("tab-" + nomeAba);
-  const botao = document.querySelector(`.nav-btn[data-tab="${nomeAba}"]`);
-  if (alvo) alvo.classList.add("active");
-  if (botao) botao.classList.add("active");
-}
-
-function mostrarToast(texto) {
-  const toast = document.getElementById("toast-aviso");
-  if (!toast) return;
-  toast.textContent = texto;
-  toast.classList.add("show");
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => toast.classList.remove("show"), 3000);
-}
-
-function escaparHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-// ============================================================
-// CHAT GERAL (mensagens / digitando)
-// ============================================================
-function carregarMensagens() {
-  const box = document.getElementById("lista-mensagens");
-  if (!window.zapDb) {
-    box.innerHTML = `<div class="msg-item msg-adm">
-      <div class="msg-meta"><span>👑 Luana Belusso (@lulu) • ADM</span><span>Agora</span></div>
-      <div class="msg-text">Bem-vinda ao ZapNick! Cole suas chaves do Firebase em app.js para sincronizar em tempo real.</div>
-    </div>`;
-    return;
+  function setStatus(txt, connected) {
+    el("lora-st").textContent = txt;
+    el("btn-lora-off").style.display = connected ? "inline-flex" : "none";
   }
 
-  window.zapDb.ref("mensagens").limitToLast(40).on(
-    "value",
-    (snap) => {
-      const dados = snap.val();
-      if (!dados) {
-        box.innerHTML = `<p class="empty-msg">Nenhuma mensagem ainda. Seja a primeira a enviar!</p>`;
-        return;
-      }
-      box.innerHTML = "";
-      Object.values(dados).forEach((m) => {
-        const hora = m.timestamp ? new Date(m.timestamp).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
-        const div = document.createElement("div");
-        div.className = "msg-item" + (m.admin ? " msg-adm" : "");
-        div.innerHTML = `
-          <div class="msg-meta">
-            <span>${m.admin ? "👑 " : ""}${escaparHtml(m.nome || m.apelido)} (@${escaparHtml(m.apelido || "user")})</span>
-            <span>${hora}</span>
-          </div>
-          <div class="msg-text">${escaparHtml(m.texto)}</div>
-        `;
-        box.appendChild(div);
+  function handleIncomingChunk(chunk) {
+    rxBuf += chunk;
+    const lines = rxBuf.split(/\r?\n/);
+    rxBuf = lines.pop() || "";
+    lines.forEach((raw) => {
+      const msg = raw.trim();
+      if (!msg) return;
+      el("lora-log").innerHTML = `📩 <b>Recebido via LoRa:</b> ${esc(msg)}`;
+      pushMsg(state.room.id, {
+        autor: "📻 Rádio LoRa",
+        nick: "lora_vip",
+        texto: `📻 [LoRa] ${msg}`
       });
-      box.scrollTop = box.scrollHeight;
-    },
-    () => {
-      box.innerHTML = `<p class="empty-msg">Não foi possível carregar as mensagens agora.</p>`;
+      beep(960, 1400);
+      toast("Mensagem LoRa recebida!");
+    });
+  }
+
+  async function disconnectLora() {
+    try { if (bleDev?.gatt?.connected) bleDev.gatt.disconnect(); } catch (_) {}
+    try { await serialReader?.cancel(); } catch (_) {}
+    try { serialWriter?.releaseLock(); } catch (_) {}
+    try { await serialPort?.close(); } catch (_) {}
+    bleDev = bleTx = serialPort = serialWriter = serialReader = null;
+    rxBuf = "";
+    setStatus("Desconectada", false);
+  }
+
+  /* 1. Conexão Bluetooth BLE (Celular PWA no Chrome ou Desktop) */
+  el("btn-lora-ble").onclick = async () => {
+    if (!isVip()) return toast("Ative o VIP primeiro.");
+    if (!navigator.bluetooth) return toast("Abra o ZapNick no Chrome (Web/PWA) para usar Bluetooth BLE.");
+    try {
+      await disconnectLora();
+      bleDev = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [NUS_SVC] }],
+        optionalServices: [NUS_SVC]
+      });
+      bleDev.addEventListener("gattserverdisconnected", () => setStatus("Desconectada", false));
+      const server = await bleDev.gatt.connect();
+      const svc = await server.getPrimaryService(NUS_SVC);
+      bleTx = await svc.getCharacteristic(NUS_TX);
+      const rx = await svc.getCharacteristic(NUS_RX);
+      await rx.startNotifications();
+      rx.addEventListener("characteristicvaluechanged", (e) => {
+        handleIncomingChunk(new TextDecoder().decode(e.target.value));
+      });
+      setStatus("BLE Conectado", true);
+      el("lora-log").textContent = `✅ Conectado via Bluetooth à placa: ${bleDev.name || "ESP32 LoRa"}`;
+      toast("Placa LoRa conectada!");
+    } catch (_) {
+      toast("Conexão Bluetooth cancelada.");
     }
-  );
-}
-
-function enviarMensagem(e) {
-  e.preventDefault();
-  const input = document.getElementById("input-mensagem");
-  const texto = input.value.trim();
-  if (!texto) return;
-
-  const novaMsg = {
-    nome: USUARIO_ADM.nomeCompleto,
-    apelido: USUARIO_ADM.apelido,
-    admin: true,
-    texto: texto,
-    timestamp: Date.now()
   };
 
-  if (window.zapDb) {
-    window.zapDb.ref("mensagens").push(novaMsg);
-    window.zapDb.ref("digitando/" + USUARIO_ADM.apelido).remove();
-  } else {
-    const box = document.getElementById("lista-mensagens");
-    const div = document.createElement("div");
-    div.className = "msg-item msg-adm";
-    div.innerHTML = `
-      <div class="msg-meta"><span>👑 ${USUARIO_ADM.nomeCompleto} (@${USUARIO_ADM.apelido})</span><span>Agora</span></div>
-      <div class="msg-text">${escaparHtml(texto)}</div>
-    `;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-  }
+  /* 2. Conexão Cabo USB (Web Serial — PC/Notebook) */
+  el("btn-lora-usb").onclick = async () => {
+    if (!isVip()) return toast("Ative o VIP primeiro.");
+    if (!("serial" in navigator)) return toast("USB Serial disponível no Chrome/Edge de computador.");
+    try {
+      await disconnectLora();
+      serialPort = await navigator.serial.requestPort();
+      await serialPort.open({ baudRate: 115200 });
+      const enc = new TextEncoderStream();
+      enc.readable.pipeTo(serialPort.writable);
+      serialWriter = enc.writable.getWriter();
 
-  input.value = "";
-}
+      const dec = new TextDecoderStream();
+      serialPort.readable.pipeTo(dec.writable);
+      serialReader = dec.readable.getReader();
 
-function avisarDigitando() {
-  if (!window.zapDb) return;
-  window.zapDb.ref("digitando/" + USUARIO_ADM.apelido).set(USUARIO_ADM.nomeCompleto);
-  clearTimeout(window._typingTimer);
-  window._typingTimer = setTimeout(() => {
-    window.zapDb.ref("digitando/" + USUARIO_ADM.apelido).remove();
-  }, 2000);
-}
+      setStatus("USB Conectado", true);
+      el("lora-log").textContent = "✅ Placa LoRa conectada via cabo USB (115200 baud).";
+      toast("Placa LoRa USB conectada!");
 
-// ============================================================
-// GRUPOS E LIVES
-// ============================================================
-function carregarGrupos() {
-  const lista = document.getElementById("lista-grupos");
-  if (!window.zapDb) return;
-
-  window.zapDb.ref("grupos").on("value", (snap) => {
-    const dados = snap.val();
-    if (!dados) {
-      lista.innerHTML = `<p class="empty-msg">Nenhum grupo criado ainda.</p>`;
-      return;
+      (async () => {
+        try {
+          while (serialReader) {
+            const { value, done } = await serialReader.read();
+            if (done) break;
+            if (value) handleIncomingChunk(value);
+          }
+        } catch (_) {}
+      })();
+    } catch (_) {
+      toast("Conexão USB cancelada.");
     }
-    lista.innerHTML = "";
-    Object.entries(dados).forEach(([id, g]) => {
-      const item = document.createElement("div");
-      item.className = "list-item";
-      item.innerHTML = `
-        <div class="list-item-info">
-          <strong>👥 ${escaparHtml(g.nome)}</strong>
-          <span>${escaparHtml(g.descricao || "Grupo da comunidade")} • Criado por @${escaparHtml(g.criador || "lulu")}</span>
-        </div>
-        <button type="button" class="btn-danger" onclick="excluirItem('grupos', '${id}')">Excluir</button>
-      `;
-      lista.appendChild(item);
-    });
-  });
-}
+  };
 
-function criarGrupo(e) {
-  e.preventDefault();
-  const nome = document.getElementById("input-nome-grupo").value.trim();
-  const descricao = document.getElementById("input-desc-grupo").value.trim();
-  if (!nome) return;
+  el("btn-lora-off").onclick = () => { disconnectLora(); toast("Placa desconectada."); };
 
-  if (window.zapDb) {
-    window.zapDb.ref("grupos").push({
-      nome,
-      descricao,
-      criador: USUARIO_ADM.apelido,
-      criadoEm: Date.now()
-    });
-  }
-  document.getElementById("input-nome-grupo").value = "";
-  document.getElementById("input-desc-grupo").value = "";
-  mostrarToast("Grupo criado com sucesso!");
-}
+  /* 3. Enviar Mensagem para a Placa LoRa */
+  el("btn-lora-send").onclick = async () => {
+    if (!isVip()) return toast("VIP expirado.");
+    const txt = el("lora-in").value.trim();
+    if (!txt) return toast("Digite uma mensagem para o rádio LoRa.");
+    const payload = `@${state.user.nick}: ${txt}\n`;
 
-function carregarLives() {
-  const lista = document.getElementById("lista-lives");
-  if (!window.zapDb) return;
-
-  window.zapDb.ref("lives").on("value", (snap) => {
-    const dados = snap.val();
-    if (!dados) {
-      lista.innerHTML = `<p class="empty-msg">Nenhuma live ativa no momento.</p>`;
-      return;
-    }
-    lista.innerHTML = "";
-    Object.entries(dados).forEach(([id, l]) => {
-      const item = document.createElement("div");
-      item.className = "list-item";
-      item.innerHTML = `
-        <div class="list-item-info">
-          <strong>📡 ${escaparHtml(l.titulo)}</strong>
-          <span>Por ${escaparHtml(l.autor || "Luana Belusso")}</span>
-        </div>
-        <div class="list-item-actions">
-          <a href="${escaparHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="btn-secondary btn-small" style="text-decoration:none;display:inline-flex;align-items:center;">Assistir</a>
-          <button type="button" class="btn-danger" onclick="excluirItem('lives', '${id}')">Encerrar</button>
-        </div>
-      `;
-      lista.appendChild(item);
-    });
-  });
-}
-
-function iniciarLive(e) {
-  e.preventDefault();
-  const titulo = document.getElementById("input-titulo-live").value.trim();
-  const url = document.getElementById("input-url-live").value.trim();
-  if (!titulo || !url) return;
-
-  if (window.zapDb) {
-    window.zapDb.ref("lives").push({
-      titulo,
-      url,
-      autor: USUARIO_ADM.nomeCompleto,
-      criadoEm: Date.now()
-    });
-  }
-  document.getElementById("input-titulo-live").value = "";
-  document.getElementById("input-url-live").value = "";
-  mostrarToast("Live publicada!");
-}
-
-// ============================================================
-// FUNÇÕES DO PAINEL ADM (CÓDIGOS VIP E PROMOÇÃO)
-// ============================================================
-function salvarCodigoMestre() {
-  const codigo = document.getElementById("input-codigo-mestre").value.trim();
-  if (!codigo) return mostrarToast("Digite um código válido.");
-  if (window.zapDb) {
-    window.zapDb.ref("config_admin/codigo_adm").set(codigo);
-  }
-  mostrarToast("Código Mestre ADM atualizado!");
-}
-
-function promoverUsuarioAdm() {
-  const apelido = document.getElementById("input-promover-apelido").value.trim().replace(/^@/, "");
-  const senha = document.getElementById("input-promover-senha").value.trim();
-  if (!apelido) return mostrarToast("Informe o @apelido do usuário.");
-  if (senha !== USUARIO_ADM.senha) return mostrarToast("Código Mestre incorreto.");
-
-  if (window.zapDb) {
-    window.zapDb.ref("usuarios/" + apelido).update({
-      apelido: apelido,
-      admin: true,
-      isAdmin: true,
-      cargo: "adm"
-    });
-  }
-  document.getElementById("input-promover-apelido").value = "";
-  mostrarToast(`@${apelido} promovido a ADM!`);
-}
-
-function gerarCodigoAleatorio() {
-  const prefixos = ["VIP", "VITAL", "LULU", "PROMO", "ZAP"];
-  const p = prefixos[Math.floor(Math.random() * prefixos.length)];
-  const num = Math.floor(10 + Math.random() * 90);
-  document.getElementById("input-cupom-codigo").value = `${p}${num}`;
-}
-
-function criarCodigoPromocional(e) {
-  e.preventDefault();
-  const codigo = document.getElementById("input-cupom-codigo").value.trim().toUpperCase();
-  const plano = document.getElementById("select-cupom-plano").value;
-  const vagas = parseInt(document.getElementById("input-cupom-vagas").value, 10) || 20;
-  const dias = parseInt(document.getElementById("input-cupom-dias").value, 10) || 30;
-  if (!codigo) return;
-
-  if (window.zapDb) {
-    window.zapDb.ref("codigos_ativacao/" + codigo).set({
-      codigo,
-      plano,
-      vagas,
-      usados: 0,
-      dias,
-      criadoPor: USUARIO_ADM.apelido,
-      criadoEm: Date.now()
-    });
-  }
-  mostrarToast(`Código ${codigo} criado!`);
-}
-
-function carregarCodigosPromocionais() {
-  const lista = document.getElementById("lista-codigos-adm");
-  if (!window.zapDb) {
-    lista.innerHTML = `<p class="empty-msg">Nenhum código cadastrado ainda.</p>`;
-    return;
-  }
-
-  window.zapDb.ref("codigos_ativacao").on(
-    "value",
-    (snap) => {
-      const dados = snap.val();
-      if (!dados) {
-        lista.innerHTML = `<p class="empty-msg">Nenhum código cadastrado ainda.</p>`;
-        return;
+    try {
+      if (bleTx) {
+        const bytes = new TextEncoder().encode(payload);
+        for (let i = 0; i < bytes.length; i += 20) {
+          await bleTx.writeValue(bytes.slice(i, i + 20));
+        }
+      } else if (serialWriter) {
+        await serialWriter.write(payload);
+      } else {
+        return toast("Conecte uma placa LoRa (BLE ou USB) primeiro.");
       }
-      lista.innerHTML = "";
-      Object.entries(dados).forEach(([chave, c]) => {
-        const item = document.createElement("div");
-        item.className = "list-item";
-        item.innerHTML = `
-          <div class="list-item-info">
-            <strong>🎟️ ${escaparHtml(c.codigo || chave)}</strong>
-            <span>${escaparHtml(c.plano || "VIP")} • ${c.usados || 0}/${c.vagas || 20} vagas (${c.dias || 30} dias)</span>
-          </div>
-          <button type="button" class="btn-danger" onclick="excluirItem('codigos_ativacao', '${chave}')">Excluir</button>
-        `;
-        lista.appendChild(item);
-      });
-    },
-    () => {
-      lista.innerHTML = `<p class="empty-msg">Erro ao ler códigos. Verifique as regras do Firebase.</p>`;
+
+      el("lora-in").value = "";
+      el("lora-log").textContent = `📡 Enviado pelo rádio LoRa: ${txt}`;
+      pushMsg(state.room.id, { texto: `📡 [Enviado via LoRa] ${txt}` });
+    } catch (_) {
+      toast("Erro ao enviar para a placa. Reconecte e tente novamente.");
     }
-  );
-}
+  };
 
-function carregarSolicitacoesVip() {
-  const lista = document.getElementById("lista-solicitacoes-vip");
-  if (!window.zapDb) return;
+  /* 4. Ativação de Chave VIP Comprada (Firebase vip_keys) */
+  el("btn-vip-key").onclick = async () => {
+    const code = el("vip-key-in").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    if (code.length < 5) return toast("Digite uma chave VIP válida.");
 
-  window.zapDb.ref("solicitacoes_vip").on("value", (snap) => {
-    const dados = snap.val();
-    if (!dados) {
-      lista.innerHTML = `<p class="empty-msg">Nenhuma solicitação VIP pendente.</p>`;
-      return;
+    if (db) {
+      try {
+        const snap = await db.ref("vip_keys/" + code).once("value");
+        const k = snap.val();
+        if (!k || k.ativo === false || (k.usadoPor && k.usadoPor !== state.user.nick)) {
+          return toast("Chave VIP inválida ou já utilizada.");
+        }
+        const dias = Number(k.dias || 30);
+        await db.ref("vip_keys/" + code).update({ usadoPor: state.user.nick, ativadoEm: Date.now() });
+        state.vipUntil = Date.now() + dias * 86400000;
+        save(); renderVip(); syncLoraGate();
+        el("vip-key-in").value = "";
+        return toast(`VIP ativado por ${dias} dias! Placa LoRa liberada.`);
+      } catch (_) {
+        return toast("Erro ao validar chave VIP no Firebase.");
+      }
     }
-    lista.innerHTML = "";
-    Object.entries(dados).forEach(([id, s]) => {
-      const item = document.createElement("div");
-      item.className = "list-item";
-      item.innerHTML = `
-        <div class="list-item-info">
-          <strong>⭐ @${escaparHtml(s.apelido || id)}</strong>
-          <span>Plano: ${escaparHtml(s.plano || "VIP")} • Status: ${escaparHtml(s.status || "Pendente")}</span>
-        </div>
-        <div class="list-item-actions">
-          <button type="button" class="btn-primary btn-small" onclick="aprovarVip('${id}', '${escaparHtml(s.apelido || id)}')">Aprovar</button>
-          <button type="button" class="btn-danger" onclick="excluirItem('solicitacoes_vip', '${id}')">Recusar</button>
-        </div>
-      `;
-      lista.appendChild(item);
-    });
-  });
-}
+    toast("Conecte o Firebase na aba Perfil para validar chaves VIP compradas.");
+  };
 
-function aprovarVip(pedidoId, apelido) {
-  if (!window.zapDb) return;
-  window.zapDb.ref("usuarios/" + apelido).update({ vip: true });
-  window.zapDb.ref("solicitacoes_vip/" + pedidoId).update({ status: "Aprovado" });
-  mostrarToast(`VIP aprovado para @${apelido}!`);
-}
-
-function excluirItem(no, chave) {
-  if (!window.zapDb) return;
-  window.zapDb.ref(`${no}/${chave}`).remove();
-  mostrarToast("Item removido.");
-}
-
-// ============================================================
-// INICIALIZAÇÃO GERAL DO APP
-// ============================================================
-document.addEventListener("DOMContentLoaded", () => {
-  inicializarFirebase();
-  entrarComoAdmAutomatico();
-  carregarMensagens();
-  carregarGrupos();
-  carregarLives();
-  carregarCodigosPromocionais();
-  carregarSolicitacoesVip();
-
-  if (typeof iniciarGerenciadorAnuncios === "function") {
-    iniciarGerenciadorAnuncios();
-  }
-});
+  setInterval(syncLoraGate, 2000);
+  syncLoraGate();
+})();
