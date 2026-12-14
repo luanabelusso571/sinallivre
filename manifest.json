@@ -1,160 +1,84 @@
-package com.zapnick.app;
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
 
-import android.Manifest;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.webkit.GeolocationPermissions;
-import android.webkit.JavascriptInterface;
-import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.widget.Toast;
+    "posts": {
+      ".read": true,
+      ".indexOn": ["ts"],
+      "$postId": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['id', 'ts', 'autor', 'nick']) && newData.child('id').val() == $postId",
+        "id": { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "ts": { ".validate": "newData.isNumber()" },
+        "autor": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+        "nick": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,32}$/)" },
+        "tempo": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "texto": { ".validate": "newData.isString() && newData.val().length <= 1000" },
+        "img": { ".validate": "newData.isString() && newData.val().length <= 350000" },
+        "likes": {
+          ".write": "data.parent().exists() && newData.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+        },
+        "comments": {
+          ".write": "data.parent().exists() && newData.exists()",
+          "$commentId": {
+            ".validate": "newData.hasChildren(['nick', 'texto'])",
+            "nick": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,32}$/)" },
+            "autor": { ".validate": "newData.isString() && newData.val().length <= 60" },
+            "texto": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 400" },
+            "$other": { ".validate": false }
+          }
+        },
+        "live": {
+          ".validate": "newData.hasChildren(['mode', 'title'])",
+          "mode": { ".validate": "newData.val() == 'app' || newData.val() == 'link'" },
+          "title": { ".validate": "newData.isString() && newData.val().length <= 120" },
+          "url": { ".validate": "newData.isString() && newData.val().length <= 500 && (newData.val() == '' || newData.val().matches(/^https?:\\/\\/.+/))" },
+          "$other": { ".validate": false }
+        },
+        "$other": { ".validate": false }
+      }
+    },
 
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
+    "messages": {
+      "$roomId": {
+        ".read": "$roomId.matches(/^[a-zA-Z0-9_-]{1,64}$/)",
+        ".indexOn": ["ts"],
+        "$msgId": {
+          ".write": "!data.exists() && newData.exists() && $roomId.matches(/^[a-zA-Z0-9_-]{1,64}$/)",
+          ".validate": "newData.hasChildren(['id', 'ts', 'autor', 'nick']) && newData.child('id').val() == $msgId",
+          "id": { ".validate": "newData.isString() && newData.val().length <= 64" },
+          "ts": { ".validate": "newData.isNumber()" },
+          "autor": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+          "nick": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,32}$/)" },
+          "hora": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "texto": { ".validate": "newData.isString() && newData.val().length <= 1000" },
+          "img": { ".validate": "newData.isString() && newData.val().length <= 350000" },
+          "audio": { ".validate": "newData.isString() && newData.val().length <= 600000" },
+          "reacoes": {
+            ".write": "data.parent().exists() && newData.exists()",
+            "$emoji": {
+              ".validate": "$emoji.length <= 8 && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    },
 
-import com.getcapacitor.BridgeActivity;
-
-import java.util.ArrayList;
-import java.util.List;
-
-public class MainActivity extends BridgeActivity {
-
-    private static final int REQ_PERMISSIONS = 2026;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        configurarWebViewNativo();
-        solicitarPermissoesNecessarias();
+    "radar_vip": {
+      ".read": true,
+      "$nick": {
+        ".write": "$nick.matches(/^[a-z0-9_]{1,32}$/)",
+        ".validate": "newData.hasChildren(['nick', 'nome', 'lat', 'lng']) && newData.child('nick').val() == $nick",
+        "nick": { ".validate": "newData.isString() && newData.val() == $nick" },
+        "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
+        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
+        "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
+        "atualizadoEm": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
     }
-
-    private void configurarWebViewNativo() {
-        if (this.bridge == null || this.bridge.getWebView() == null) {
-            return;
-        }
-
-        WebView webView = this.bridge.getWebView();
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setGeolocationEnabled(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-
-        webView.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
-
-        final WebChromeClient originalClient =
-                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ? webView.getWebChromeClient() : null;
-
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(final PermissionRequest request) {
-                runOnUiThread(() -> {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        request.grant(request.getResources());
-                    }
-                });
-            }
-
-            @Override
-            public void onGeolocationPermissionsShowPrompt(
-                    String origin,
-                    GeolocationPermissions.Callback callback
-            ) {
-                callback.invoke(origin, true, false);
-            }
-
-            @Override
-            public boolean onShowFileChooser(
-                    WebView view,
-                    ValueCallback<Uri[]> filePathCallback,
-                    FileChooserParams fileChooserParams
-            ) {
-                if (originalClient != null) {
-                    return originalClient.onShowFileChooser(view, filePathCallback, fileChooserParams);
-                }
-                return super.onShowFileChooser(view, filePathCallback, fileChooserParams);
-            }
-        });
-    }
-
-    public void solicitarPermissoesNecessarias() {
-        String[] permissoes = new String[]{
-                Manifest.permission.CAMERA,
-                Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-        };
-
-        List<String> pendentes = new ArrayList<>();
-        for (String perm : permissoes) {
-            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
-                pendentes.add(perm);
-            }
-        }
-
-        if (!pendentes.isEmpty()) {
-            ActivityCompat.requestPermissions(
-                    this,
-                    pendentes.toArray(new String[0]),
-                    REQ_PERMISSIONS
-            );
-        }
-    }
-
-    public class ZapNickBridge {
-
-        @JavascriptInterface
-        public void vibrar(long milissegundos) {
-            try {
-                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                if (v == null || !v.hasVibrator()) return;
-                long duracao = Math.max(10L, Math.min(milissegundos, 500L));
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    v.vibrate(VibrationEffect.createOneShot(duracao, VibrationEffect.DEFAULT_AMPLITUDE));
-                } else {
-                    v.vibrate(duracao);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-
-        @JavascriptInterface
-        public void compartilharNativo(String titulo, String texto) {
-            runOnUiThread(() -> {
-                try {
-                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
-                    sendIntent.setType("text/plain");
-                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, titulo != null ? titulo : "ZapNick");
-                    sendIntent.putExtra(Intent.EXTRA_TEXT, texto != null ? texto : "");
-                    startActivity(Intent.createChooser(sendIntent, "Compartilhar via"));
-                } catch (Exception ignored) {
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void mostrarToastNativo(String mensagem) {
-            if (mensagem == null || mensagem.trim().isEmpty()) return;
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, mensagem, Toast.LENGTH_SHORT).show());
-        }
-
-        @JavascriptInterface
-        public void pedirPermissoesNativas() {
-            runOnUiThread(MainActivity.this::solicitarPermissoesNecessarias);
-        }
-
-        @JavascriptInterface
-        public String obterInfoAparelho() {
-            return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ")";
-        }
-    }
+  }
 }
