@@ -19,31 +19,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-android:
+  build:
     name: Compilar AAB e APK Android
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
     steps:
-      - name: 1. Baixar código do repositório
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 2. Configurar Node.js 20
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: 3. Configurar Java 21 (Temurin)
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "21"
-          cache: "gradle"
 
-      - name: 4. Configurar Android SDK
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: 5. Preparar projeto Node e Capacitor
+      - name: Preparar projeto Node e Capacitor
         run: |
           set -e
           if [ ! -f package.json ]; then
@@ -60,13 +59,12 @@ jobs:
             npm install @capacitor/core @capacitor/cli @capacitor/android
           fi
 
-      - name: 6. Organizar arquivos web em www/
+      - name: Organizar arquivos web em www/
         run: |
           set -e
           rm -rf www
           mkdir -p www
 
-          # Copia arquivos web da raiz ignorando pastas internas do sistema/build
           find . -maxdepth 1 -mindepth 1 \
             ! -name '.git' \
             ! -name '.github' \
@@ -78,7 +76,6 @@ jobs:
             ! -name 'README.md' \
             -exec cp -r {} www/ \;
 
-          # Garante que exista um index.html válido dentro de www/
           if [ ! -f www/index.html ]; then
             if [ -f zapnick-live.html ]; then
               cp zapnick-live.html www/index.html
@@ -93,7 +90,6 @@ jobs:
             fi
           fi
 
-          # Cria capacitor.config.json padrão se ainda não existir
           if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
             cat << 'EOF' > capacitor.config.json
           {
@@ -105,7 +101,7 @@ jobs:
           EOF
           fi
 
-      - name: 7. Sincronizar plataforma Android (Capacitor)
+      - name: Sincronizar plataforma Android (Capacitor)
         run: |
           set -e
           if [ ! -d android ]; then
@@ -113,7 +109,7 @@ jobs:
           fi
           npx cap sync android
 
-      - name: 8. Atualizar versionCode e versionName automaticamente
+      - name: Atualizar versionCode e versionName automaticamente
         env:
           INPUT_VERSION: ${{ github.event.inputs.release_version }}
           RUN_NUM: ${{ github.run_number }}
@@ -132,7 +128,7 @@ jobs:
           echo "VERSION_CODE=${NEW_VERSION_CODE}" >> $GITHUB_ENV
           echo "RELEASE_TAG=${INPUT_VERSION:-1.0.${RUN_NUM}}" >> $GITHUB_ENV
 
-      - name: 9. Compilar AAB (Play Store) e APK
+      - name: Compilar AAB (Play Store) e APK
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -144,7 +140,6 @@ jobs:
           chmod +x gradlew
 
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "Chave de assinatura detectada. Gerando AAB e APK assinados para Play Store..."
             echo "$KEYSTORE_BASE64" | base64 --decode > app/release-key.jks
 
             ./gradlew bundleRelease assembleRelease \
@@ -155,11 +150,10 @@ jobs:
 
             rm -f app/release-key.jks
           else
-            echo "Secrets de assinatura não configuradas. Gerando AAB release e APK instalável..."
             ./gradlew bundleRelease assembleDebug
           fi
 
-      - name: 10. Organizar arquivos finais (AAB e APK)
+      - name: Organizar arquivos finais (AAB e APK)
         run: |
           set -e
           mkdir -p dist
@@ -175,16 +169,14 @@ jobs:
             cp "$APK_FILE" "dist/ZapNick-v${RELEASE_TAG}.apk"
           fi
 
-          ls -lh dist/
-
-      - name: 11. Salvar artefatos do build no GitHub Actions
+      - name: Salvar artefatos do build no GitHub Actions
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-v${{ env.RELEASE_TAG }}
           path: dist/*
           retention-days: 30
 
-      - name: 12. Publicar na aba Versões (Releases) quando disparado manualmente
+      - name: Publicar na aba Versões (Releases)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_version != ''
         uses: softprops/action-gh-release@v2
         with:
