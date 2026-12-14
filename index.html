@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#075e54" />
-  <title>ZapNick</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>ZapNick — Chat, Lives &amp; Radar VIP</title>
   <style>
     * {
       box-sizing: border-box;
@@ -41,7 +43,7 @@
     html, body {
       height: 100%;
       height: 100dvh;
-      background: var(--feed-bg);
+      background: #dce3ea;
       color: var(--text-main);
       overflow: hidden;
     }
@@ -51,40 +53,57 @@
       flex-direction: column;
       max-width: 600px;
       margin: 0 auto;
-      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+      background: var(--feed-bg);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.14);
       position: relative;
     }
 
     @keyframes pulseRec {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
+      50% { opacity: 0.4; transform: scale(0.84); }
     }
 
-    /* Botão flutuante Fazer Live */
+    /* Toast */
+    .toast-msg {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%);
+      background: rgba(17, 27, 33, 0.94);
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      z-index: 150;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+    .toast-msg.show { display: block; }
+
+    /* Botão Flutuante Fazer Live */
     .fab-fazer-live {
       position: fixed;
       right: 16px;
-      bottom: 20px;
+      bottom: 18px;
       background: linear-gradient(135deg, #ef4444, #b91c1c);
       color: #ffffff;
       border: 2px solid #ffffff;
       border-radius: 999px;
       padding: 11px 16px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.42);
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.45);
       cursor: pointer;
       z-index: 45;
       transition: transform 0.15s;
     }
-
-    .fab-fazer-live:active {
-      transform: scale(0.96);
-    }
-
+    .fab-fazer-live:active { transform: scale(0.95); }
     .fab-dot {
       width: 9px;
       height: 9px;
@@ -93,16 +112,42 @@
       animation: pulseRec 1.1s infinite;
     }
 
+    /* Faixa Modo Kids */
+    .kids-banner-strip {
+      background: linear-gradient(90deg, #ede9fe, #f3e8ff);
+      border-bottom: 1px solid #ddd6fe;
+      color: #4c1d95;
+      padding: 6px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .kids-banner-strip.active { display: flex; }
+    .btn-kids-unlock {
+      background: var(--kids-purple);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     /* Cabeçalho */
     .top-header {
       background: linear-gradient(135deg, var(--top-bar), var(--top-bar-dark));
-      color: #fff;
-      padding: 10px 14px 0;
+      color: #ffffff;
+      padding: 10px 12px 0;
       flex-shrink: 0;
       z-index: 30;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     }
-
     .top-row {
       display: flex;
       align-items: center;
@@ -110,14 +155,12 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-
     .logo-area {
       display: flex;
       align-items: center;
       gap: 8px;
       min-width: 0;
     }
-
     .logo-circle {
       width: 34px;
       height: 34px;
@@ -131,33 +174,29 @@
       font-size: 1.05rem;
       flex-shrink: 0;
     }
-
     .logo-title {
-      font-size: 1.14rem;
+      font-size: 1.12rem;
       font-weight: 800;
       line-height: 1.1;
     }
-
     .logo-sub {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       opacity: 0.88;
       display: block;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .top-right-actions {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
     }
-
     .btn-kids-pill {
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
+      color: #ffffff;
       padding: 5px 9px;
       border-radius: 999px;
       font-size: 0.7rem;
@@ -165,28 +204,25 @@
       cursor: pointer;
       white-space: nowrap;
     }
-
     .adm-pill {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #fff;
-      padding: 4px 10px 4px 5px;
+      color: #ffffff;
+      padding: 3px 9px 3px 4px;
       border-radius: 999px;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 6px;
       white-space: nowrap;
       cursor: pointer;
-      max-width: 155px;
+      max-width: 150px;
     }
-
     .adm-pill span {
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .mini-avatar-top {
       width: 24px;
       height: 24px;
@@ -201,65 +237,30 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-
     .mini-avatar-top img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-
     .tabs-bar {
       display: flex;
       gap: 1px;
     }
-
     .tab-btn {
       flex: 1;
       background: transparent;
       border: none;
       color: rgba(255, 255, 255, 0.78);
       padding: 9px 2px;
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       border-bottom: 3px solid transparent;
       cursor: pointer;
     }
-
     .tab-btn.active {
       color: #ffffff;
       border-bottom-color: var(--accent-green);
-    }
-
-    /* Faixa Modo Kids */
-    .kids-banner-strip {
-      background: linear-gradient(90deg, #ede9fe, #f3e8ff);
-      border-bottom: 1px solid #ddd6fe;
-      color: #4c1d95;
-      padding: 6px 12px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .kids-banner-strip.active {
-      display: flex;
-    }
-
-    .btn-kids-unlock {
-      background: var(--kids-purple);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
     /* Faixa de Patrocinador / Anúncio */
@@ -270,80 +271,68 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
       z-index: 20;
     }
-
     .sponsor-main {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       flex: 1;
       min-width: 0;
-      text-decoration: none;
-      color: inherit;
+      cursor: pointer;
     }
-
     .sponsor-icon {
       width: 34px;
       height: 34px;
       border-radius: 9px;
       background: linear-gradient(135deg, var(--accent-blue), #3b82f6);
-      color: #fff;
+      color: #ffffff;
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      font-size: 0.95rem;
     }
-
-    .sponsor-info {
-      flex: 1;
-      min-width: 0;
-    }
-
+    .sponsor-info { flex: 1; min-width: 0; }
     .sponsor-tag {
-      font-size: 0.62rem;
+      font-size: 0.61rem;
       font-weight: 800;
       color: var(--accent-blue);
       text-transform: uppercase;
     }
-
     .sponsor-title {
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .sponsor-desc {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--text-sub);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .sponsor-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
-
     .btn-visit {
       background: #e7f3ff;
       color: var(--accent-blue);
       border: none;
       padding: 5px 10px;
       border-radius: 8px;
-      font-size: 0.73rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 800;
       cursor: pointer;
     }
-
     .btn-next-ad {
       background: #f1f5f9;
       color: var(--text-sub);
@@ -352,10 +341,10 @@
       height: 26px;
       border-radius: 50%;
       cursor: pointer;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    /* Visualizações */
+    /* Área Principal */
     .views-wrapper {
       flex: 1;
       min-height: 0;
@@ -363,29 +352,22 @@
       flex-direction: column;
       overflow-y: auto;
     }
-
     .view-section {
       display: none;
       flex: 1;
       flex-direction: column;
     }
-
-    .view-section.active {
-      display: flex;
-    }
-
-    #view-chat.active {
-      height: 100%;
-      overflow: hidden;
-    }
+    .view-section.active { display: flex; }
+    #view-chat.active { height: 100%; overflow: hidden; }
 
     .feed-container {
-      padding: 10px 10px 84px;
+      padding: 10px 10px 88px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
+    /* Stories */
     .stories-row {
       background: var(--card-bg);
       border-radius: 12px;
@@ -395,9 +377,8 @@
       overflow-x: auto;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
-
     .story-card {
-      min-width: 72px;
+      min-width: 70px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -405,7 +386,6 @@
       text-align: center;
       cursor: pointer;
     }
-
     .story-ring {
       width: 50px;
       height: 50px;
@@ -413,54 +393,49 @@
       padding: 2px;
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
     }
-
     .story-ring.live-ring {
       background: linear-gradient(135deg, #ef4444, #f97316);
     }
-
+    .story-ring.vip-ring {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+    }
     .story-avatar {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      background: #fff;
+      background: #ffffff;
       color: var(--top-bar);
       font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid #fff;
-      font-size: 0.85rem;
+      border: 2px solid #ffffff;
+      font-size: 0.9rem;
     }
-
     .story-name {
-      font-size: 0.7rem;
-      font-weight: 600;
-      max-width: 70px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      max-width: 68px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    /* Cards & Inputs */
     .composer-card, .post-card, .ui-card {
       background: var(--card-bg);
       border-radius: 12px;
       padding: 12px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
-
     .composer-top {
       display: flex;
       gap: 10px;
       align-items: center;
       margin-bottom: 10px;
     }
-
-    .user-avatar {
-      width: 38px;
-      height: 38px;
+    .user-avatar, .contact-avatar {
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--top-bar), var(--accent-green));
-      color: #fff;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -468,60 +443,49 @@
       flex-shrink: 0;
       overflow: hidden;
     }
-
+    .user-avatar {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--top-bar), var(--accent-green));
+      color: #ffffff;
+    }
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      background: #e2e8f0;
+      color: var(--top-bar);
+    }
     .user-avatar img, .contact-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
     }
-
-    .contact-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: #e2e8f0;
-      color: var(--top-bar);
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
     .composer-input, .field-input, .field-textarea, .field-select {
       width: 100%;
       background: #f0f2f5;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 9px 12px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       outline: none;
       color: var(--text-main);
     }
-
     .composer-input {
       flex: 1;
       min-width: 0;
       border-radius: 20px;
       border: none;
     }
-
     .field-textarea {
-      min-height: 68px;
+      min-height: 66px;
       resize: vertical;
     }
-
     .composer-preview-wrap {
       position: relative;
       margin-bottom: 10px;
       display: none;
     }
-
-    .composer-preview-wrap.active {
-      display: block;
-    }
-
+    .composer-preview-wrap.active { display: block; }
     .composer-preview-wrap img {
       width: 100%;
       max-height: 220px;
@@ -529,21 +493,19 @@
       border-radius: 10px;
       display: block;
     }
-
     .btn-clear-preview {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(17, 27, 33, 0.78);
-      color: #fff;
+      background: rgba(17, 27, 33, 0.8);
+      color: #ffffff;
       border: none;
       border-radius: 999px;
       padding: 4px 10px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
     }
-
     .composer-actions {
       display: flex;
       justify-content: space-between;
@@ -554,73 +516,42 @@
       flex-wrap: wrap;
     }
 
-    .btn-photo-feed {
-      background: #f0f2f5;
-      color: var(--text-main);
+    /* Botões */
+    .btn-photo-feed, .btn-live-feed, .btn-post, .btn-primary-green, .btn-secondary-light, .btn-danger-soft, .btn-gold {
       border: none;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      padding: 7px 12px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
+    .btn-photo-feed { background: #f0f2f5; color: var(--text-main); }
+    .btn-live-feed { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 800; }
+    .btn-post { background: var(--accent-blue); color: #ffffff; }
+    .btn-primary-green { background: var(--top-bar); color: #ffffff; }
+    .btn-secondary-light { background: #f1f5f9; color: var(--text-main); border: 1px solid #cbd5e1; }
+    .btn-danger-soft { background: #fee2e2; color: #b91c1c; }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .btn-live-feed {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-post, .btn-primary-green, .btn-secondary-light, .btn-danger-soft {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-post {
-      background: var(--accent-blue);
-      color: #fff;
-    }
-
-    .btn-primary-green {
-      background: var(--top-bar);
-      color: #fff;
-    }
-
-    .btn-secondary-light {
-      background: #f1f5f9;
-      color: var(--text-main);
-      border: 1px solid #cbd5e1;
-    }
-
-    .btn-danger-soft {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
+    /* Posts */
     .post-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 9px;
+      gap: 8px;
       margin-bottom: 8px;
     }
-
     .post-author-left {
       display: flex;
       align-items: center;
       gap: 9px;
       min-width: 0;
     }
-
     .post-author-name {
       font-size: 0.88rem;
       font-weight: 700;
@@ -629,90 +560,103 @@
       flex-wrap: wrap;
       gap: 4px;
     }
-
     .verified-badge {
       background: var(--accent-blue);
-      color: #fff;
-      font-size: 0.62rem;
+      color: #ffffff;
+      font-size: 0.61rem;
       padding: 1px 6px;
       border-radius: 999px;
     }
-
     .vip-badge {
       background: var(--gold);
-      color: #fff;
-      font-size: 0.62rem;
+      color: #ffffff;
+      font-size: 0.61rem;
       padding: 1px 6px;
       border-radius: 999px;
     }
-
-    .post-time {
-      font-size: 0.71rem;
-      color: var(--text-sub);
-    }
-
+    .post-time { font-size: 0.7rem; color: var(--text-sub); }
     .post-body {
       font-size: 0.9rem;
       line-height: 1.42;
       margin-bottom: 8px;
       word-break: break-word;
     }
-
+    .post-body a, .msg-content a {
+      color: #0369a1;
+      font-weight: 700;
+      word-break: break-all;
+    }
     .post-img {
       width: 100%;
-      max-height: 300px;
+      max-height: 310px;
       object-fit: cover;
       border-radius: 10px;
       margin-bottom: 8px;
       display: block;
     }
-
     .post-footer {
       display: flex;
       border-top: 1px solid #f1f5f9;
       padding-top: 6px;
-      gap: 8px;
+      gap: 6px;
     }
-
     .post-action-btn {
       flex: 1;
       background: transparent;
       border: none;
-      padding: 6px;
+      padding: 6px 4px;
       border-radius: 6px;
-      font-size: 0.79rem;
-      font-weight: 600;
+      font-size: 0.77rem;
+      font-weight: 700;
       color: var(--text-sub);
       cursor: pointer;
     }
-
     .post-action-btn.liked {
       color: var(--accent-blue);
       background: #e7f3ff;
     }
+    .post-comments-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .comment-item {
+      background: #f8fafc;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+    }
+    .comment-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
 
+    /* Live Card no Feed */
     .badge-live-app {
       display: inline-block;
       background: #fee2e2;
       color: #b91c1c;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-
     .badge-live-ext {
       display: inline-block;
       background: #e0f2fe;
       color: #0369a1;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 800;
       padding: 2px 6px;
       border-radius: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
-
     .feed-live-card {
       background: linear-gradient(135deg, #f0fdf4, #ecfdf5);
       border: 1px solid #86efac;
@@ -736,28 +680,22 @@
       gap: 8px;
       flex-shrink: 0;
     }
-
-    .chat-target-info {
-      min-width: 0;
-    }
-
+    .chat-target-info { min-width: 0; flex: 1; }
     .chat-target-title {
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 800;
       color: var(--top-bar);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .chat-target-sub {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--text-sub);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .chat-wrapper {
       flex: 1;
       min-height: 0;
@@ -767,17 +705,15 @@
       background-image: radial-gradient(#d4cdc3 1px, transparent 1px);
       background-size: 18px 18px;
     }
-
     .chat-messages {
       flex: 1;
       min-height: 0;
-      padding: 12px 12px 72px;
+      padding: 12px 12px 24px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       overflow-y: auto;
     }
-
     .msg-bubble {
       max-width: 84%;
       padding: 8px 11px;
@@ -785,47 +721,52 @@
       box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
       word-break: break-word;
     }
-
     .msg-bubble.me {
       align-self: flex-end;
       background: var(--bubble-me);
       border-top-right-radius: 2px;
     }
-
     .msg-bubble.other {
       align-self: flex-start;
       background: var(--bubble-other);
       border-top-left-radius: 2px;
     }
-
-    .msg-sender {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--top-bar);
+    .msg-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 2px;
     }
-
+    .msg-sender {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--top-bar);
+    }
+    .msg-time {
+      font-size: 0.64rem;
+      color: var(--text-sub);
+    }
     .msg-content {
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       line-height: 1.38;
     }
-
-    .msg-content a {
-      color: #0369a1;
-      font-weight: 700;
-      word-break: break-all;
+    .msg-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      margin-top: 5px;
+      display: block;
     }
-
     .chat-input-bar {
       background: #f0f2f5;
-      padding: 8px 86px 8px 10px;
+      padding: 8px 94px 8px 8px;
       display: flex;
       align-items: center;
       gap: 6px;
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
-
     .chat-input {
       flex: 1;
       min-width: 0;
@@ -833,10 +774,9 @@
       background: #ffffff;
       border-radius: 20px;
       padding: 9px 13px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       outline: none;
     }
-
     .btn-send-chat {
       background: var(--top-bar);
       color: #ffffff;
@@ -850,11 +790,11 @@
       flex-shrink: 0;
     }
 
-    /* Modais e Palco da Live */
+    /* Modais & Palco Live */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(11, 20, 26, 0.78);
+      background: rgba(11, 20, 26, 0.8);
       z-index: 105;
       display: none;
       align-items: center;
@@ -862,24 +802,19 @@
       padding: 16px;
       overflow-y: auto;
     }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
+    .modal-backdrop.active { display: flex; }
     .modal-card {
       background: #ffffff;
       width: 100%;
       max-width: 410px;
       border-radius: 18px;
       padding: 18px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       gap: 10px;
       margin: auto;
     }
-
     .live-mode-tabs {
       display: flex;
       gap: 6px;
@@ -887,44 +822,43 @@
       padding: 4px;
       border-radius: 10px;
     }
-
     .live-mode-btn {
       flex: 1;
       background: transparent;
       border: none;
       padding: 8px 6px;
       border-radius: 8px;
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-sub);
       cursor: pointer;
     }
-
     .live-mode-btn.active {
       background: #ffffff;
       color: var(--top-bar);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
     }
-
-    .check-divulgar-row {
+    .check-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
       font-size: 0.8rem;
       color: var(--text-main);
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       padding: 8px 10px;
       border-radius: 9px;
       cursor: pointer;
     }
-
-    .check-divulgar-row input {
-      width: 16px;
-      height: 16px;
+    .check-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
       accent-color: var(--top-bar);
+      flex-shrink: 0;
     }
 
+    /* Palco Live */
     .live-stage-overlay {
       position: fixed;
       inset: 0;
@@ -936,13 +870,9 @@
       max-width: 600px;
       margin: 0 auto;
     }
-
-    .live-stage-overlay.active {
-      display: flex;
-    }
-
+    .live-stage-overlay.active { display: flex; }
     .live-stage-header {
-      background: rgba(17, 27, 33, 0.95);
+      background: rgba(17, 27, 33, 0.96);
       padding: 10px 12px;
       display: flex;
       align-items: center;
@@ -951,11 +881,10 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       flex-shrink: 0;
     }
-
     .live-badge-pulse {
       background: var(--danger);
-      color: #fff;
-      font-size: 0.68rem;
+      color: #ffffff;
+      font-size: 0.67rem;
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 999px;
@@ -965,7 +894,6 @@
       animation: pulseRec 1.2s infinite;
       flex-shrink: 0;
     }
-
     .live-video-box {
       position: relative;
       width: 100%;
@@ -978,63 +906,55 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-
-    .live-video-box video,
-    .live-video-box img,
-    .live-video-box iframe {
+    .live-video-box video, .live-video-box img, .live-video-box iframe {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border: none;
     }
-
     .live-status-pill {
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(0, 0, 0, 0.68);
-      color: #fff;
-      font-size: 0.72rem;
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      font-size: 0.71rem;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
       z-index: 3;
     }
-
     .live-controls-bar {
       background: #111b21;
       padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       flex-shrink: 0;
     }
-
     .btn-live-ctrl {
       background: rgba(255, 255, 255, 0.14);
-      color: #fff;
+      color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
-
     .btn-live-end {
       background: var(--danger);
-      color: #fff;
+      color: #ffffff;
       border: none;
       border-radius: 8px;
       padding: 6px 12px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       cursor: pointer;
     }
-
     .live-chat-box {
       flex: 1;
       min-height: 0;
@@ -1045,21 +965,18 @@
       gap: 6px;
       background: #0f1a20;
     }
-
     .live-chat-item {
       background: rgba(255, 255, 255, 0.08);
       padding: 6px 10px;
       border-radius: 10px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       line-height: 1.35;
       word-break: break-word;
     }
-
     .live-chat-item strong {
       color: var(--accent-green);
       margin-right: 5px;
     }
-
     .live-chat-form {
       background: #111b21;
       padding: 8px 10px;
@@ -1068,38 +985,29 @@
       border-top: 1px solid rgba(255, 255, 255, 0.12);
       flex-shrink: 0;
     }
-
     .live-chat-form input {
       flex: 1;
       min-width: 0;
       background: #202c33;
-      color: #fff;
+      color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 20px;
       padding: 8px 14px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       outline: none;
     }
 
-    .toast-msg {
-      position: fixed;
-      left: 50%;
-      bottom: 72px;
-      transform: translateX(-50%);
-      background: rgba(17, 27, 33, 0.92);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      z-index: 120;
-      display: none;
-      max-width: 90%;
-      text-align: center;
-    }
-
-    .toast-msg.show {
-      display: block;
+    /* Radar List */
+    .radar-peer-card {
+      background: #ffffff;
+      border: 1px solid #bbf7d0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
   </style>
 </head>
@@ -1109,23 +1017,23 @@
   <!-- Faixa Modo Kids -->
   <div id="kids-banner-strip" class="kids-banner-strip">
     <span>🧒 Modo Kids ativo — proteção infantil e filtros ligados</span>
-    <button type="button" id="btn-open-kids-modal" class="btn-kids-unlock">Gerenciar Kids</button>
+    <button type="button" class="btn-kids-unlock" onclick="abrirModalKids()">Gerenciar Kids</button>
   </div>
 
-  <!-- Cabeçalho Principal -->
+  <!-- Cabeçalho -->
   <header class="top-header">
     <div class="top-row">
       <div class="logo-area">
         <div class="logo-circle">Z</div>
         <div>
           <div class="logo-title">ZapNick</div>
-          <span class="logo-sub" id="header-status-sub">Conectado • Radar &amp; Lives</span>
+          <span class="logo-sub" id="header-status-sub">Modo Local • Pronto para Firebase</span>
         </div>
       </div>
 
       <div class="top-right-actions">
-        <button type="button" id="btn-kids-top" class="btn-kids-pill">🧒 Kids</button>
-        <button type="button" id="btn-open-profile" class="adm-pill">
+        <button type="button" class="btn-kids-pill" onclick="abrirModalKids()">🧒 Kids</button>
+        <button type="button" class="adm-pill" onclick="irParaAba('profile')">
           <div class="mini-avatar-top" id="top-avatar">U</div>
           <span id="top-nick-label">@usuario</span>
         </button>
@@ -1136,30 +1044,30 @@
       <button type="button" class="tab-btn active" data-tab="feed">Feed</button>
       <button type="button" class="tab-btn" data-tab="chat">Chat</button>
       <button type="button" class="tab-btn" data-tab="vip">VIP &amp; GPS</button>
-      <button type="button" class="tab-btn" data-tab="people">Pessoas</button>
+      <button type="button" class="tab-btn" data-tab="people">Salas &amp; @</button>
       <button type="button" class="tab-btn" data-tab="profile">Perfil</button>
     </nav>
   </header>
 
-  <!-- Faixa de Anúncio Patrocinado -->
+  <!-- Faixa de Patrocinador / Anúncio -->
   <div class="sponsor-strip">
-    <div class="sponsor-main" onclick="abrirAnuncioPatrocinado()">
+    <div class="sponsor-main" onclick="irParaAba('vip')">
       <div class="sponsor-icon" id="sponsor-icon">★</div>
       <div class="sponsor-info">
-        <div class="sponsor-tag" id="sponsor-tag">Patrocinado</div>
-        <div class="sponsor-title" id="sponsor-title">ZapNick VIP por Anúncio</div>
-        <div class="sponsor-desc" id="sponsor-desc">Libere 30 min de localização ao vivo e recursos VIP sem pagar.</div>
+        <div class="sponsor-tag" id="sponsor-tag">Patrocinado • VIP Grátis</div>
+        <div class="sponsor-title" id="sponsor-title">Libere 30 min de Radar VIP com Anúncio</div>
+        <div class="sponsor-desc" id="sponsor-desc">Localização em tempo real e envio no chat sem gastar nada.</div>
       </div>
     </div>
     <div class="sponsor-actions">
-      <button type="button" class="btn-visit" onclick="abrirAnuncioPatrocinado()">Ver VIP</button>
+      <button type="button" class="btn-visit" onclick="irParaAba('vip')">Liberar VIP</button>
       <button type="button" class="btn-next-ad" onclick="proximoAnuncio()" title="Próximo anúncio">›</button>
     </div>
   </div>
 
-  <!-- Conteúdo das Abas -->
+  <!-- Visualizações -->
   <main class="views-wrapper">
-    <!-- FEED -->
+    <!-- 1. FEED -->
     <section id="view-feed" class="view-section active">
       <div class="feed-container">
         <div class="stories-row" id="stories-row"></div>
@@ -1167,10 +1075,10 @@
         <div class="composer-card">
           <div class="composer-top">
             <div class="user-avatar" id="composer-avatar">U</div>
-            <input type="text" id="post-text-input" class="composer-input" placeholder="O que está rolando no ZapNick?" />
+            <input type="text" id="post-text-input" class="composer-input" placeholder="Compartilhe novidades, fotos ou uma live..." />
           </div>
           <div id="composer-preview-wrap" class="composer-preview-wrap">
-            <img id="composer-preview-img" alt="Prévia da foto" />
+            <img id="composer-preview-img" alt="Prévia" />
             <button type="button" class="btn-clear-preview" onclick="limparFotoPost()">✕ Remover</button>
           </div>
           <div class="composer-actions">
@@ -1187,52 +1095,56 @@
       </div>
     </section>
 
-    <!-- CHAT -->
+    <!-- 2. CHAT -->
     <section id="view-chat" class="view-section">
       <div class="chat-header-strip">
         <div class="chat-target-info">
           <div class="chat-target-title" id="chat-room-title">Sala Geral ZapNick</div>
-          <div class="chat-target-sub" id="chat-room-sub">Mensagens em tempo real e envio de localização VIP</div>
+          <div class="chat-target-sub" id="chat-room-sub">Chat em tempo real • Toque em Salas &amp; @ para trocar de conversa</div>
         </div>
-        <button type="button" class="btn-secondary-light" onclick="enviarLocalizacaoNoChat()">📍 Enviar GPS</button>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button type="button" class="btn-secondary-light" onclick="enviarLocalizacaoNoChat()" title="Enviar localização VIP">📍 GPS</button>
+          <button type="button" class="btn-secondary-light" onclick="irParaAba('people')">Salas</button>
+        </div>
       </div>
 
       <div class="chat-wrapper">
         <div id="chat-messages" class="chat-messages"></div>
         <form class="chat-input-bar" onsubmit="enviarMensagemChat(event)">
-          <input type="text" id="chat-input" class="chat-input" placeholder="Digite uma mensagem..." autocomplete="off" />
-          <button type="button" class="btn-live-feed" onclick="abrirModalLive()" title="Fazer Live">🔴</button>
-          <button type="submit" class="btn-send-chat">➤</button>
+          <button type="button" class="btn-photo-feed" style="padding:7px 9px;" onclick="document.getElementById('chat-photo-file').click()" title="Enviar foto">📷</button>
+          <input type="file" id="chat-photo-file" accept="image/*" style="display:none" onchange="enviarFotoNoChat(event)" />
+          <input type="text" id="chat-input" class="chat-input" placeholder="Digite sua mensagem..." autocomplete="off" />
+          <button type="submit" class="btn-send-chat" title="Enviar">➤</button>
         </form>
       </div>
     </section>
 
-    <!-- VIP & LOCALIZAÇÃO EM TEMPO REAL -->
+    <!-- 3. VIP & LOCALIZAÇÃO EM TEMPO REAL -->
     <section id="view-vip" class="view-section">
       <div class="feed-container">
         <div class="ui-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <strong style="font-size:1rem;">📍 Localização em Tempo Real &amp; VIP</strong>
-            <span id="vip-status-badge" style="font-size:0.74rem;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:800;">
+            <strong style="font-size:0.98rem;">📍 Localização em Tempo Real &amp; VIP</strong>
+            <span id="vip-status-badge" style="font-size:0.73rem;padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:800;">
               Bloqueado
             </span>
           </div>
 
-          <p style="font-size:0.84rem;color:var(--text-sub);line-height:1.42;margin-bottom:10px;">
-            Ative sua localização em tempo real para usar recursos VIP (radar por proximidade, compartilhamento de posição no chat e destaque local) mediante visualização de anúncio gratuito.
+          <p style="font-size:0.83rem;color:var(--text-sub);line-height:1.42;margin-bottom:10px;">
+            Para usar os recursos VIP (radar de proximidade ao vivo, distância de outros membros VIP e compartilhamento rápido de posição no chat), visualize o anúncio patrocinado gratuito e ative sua localização.
           </p>
 
           <div style="background:#f8fafc;border:1px dashed #94a3b8;border-radius:10px;padding:10px;margin-bottom:10px;">
-            <div style="font-size:0.68rem;font-weight:800;color:var(--accent-blue);text-transform:uppercase;">
-              Anúncio Patrocinado • Acesso VIP Gratuito
+            <div style="font-size:0.67rem;font-weight:800;color:var(--accent-blue);text-transform:uppercase;">
+              Anúncio Patrocinado • Desbloqueio VIP Sem Custo
             </div>
-            <div style="font-size:0.88rem;font-weight:700;margin-top:2px;">
-              Desbloqueie 30 minutos de Radar VIP com anúncios
+            <div style="font-size:0.87rem;font-weight:700;margin-top:2px;">
+              Ganhe 30 minutos de Recursos VIP com Localização
             </div>
-            <div style="font-size:0.78rem;color:var(--text-sub);margin-bottom:8px;">
-              Sem cobrança em dinheiro: veja o anúncio rápido e libere o rastreamento contínuo da sua posição.
+            <div style="font-size:0.77rem;color:var(--text-sub);margin-bottom:8px;">
+              Você pode desligar o compartilhamento de localização a qualquer momento.
             </div>
-            <button type="button" id="btn-watch-vip-ad" class="btn-post" onclick="verAnuncioELiberarVip()">
+            <button type="button" id="btn-watch-vip-ad" class="btn-gold" onclick="verAnuncioELiberarVip()">
               ▶ Ver anúncio e liberar VIP (30 min)
             </button>
           </div>
@@ -1246,48 +1158,86 @@
             </button>
           </div>
 
-          <div id="live-coords-display" style="font-size:0.82rem;background:#f1f5f9;padding:10px;border-radius:10px;line-height:1.4;">
+          <div id="live-coords-display" style="font-size:0.81rem;background:#f1f5f9;padding:10px;border-radius:10px;line-height:1.45;">
             Localização: aguardando ativação.
           </div>
 
           <div id="vip-features-panel" style="display:none;margin-top:10px;padding:10px;border-radius:10px;background:#ecfdf5;border:1px solid #86efac;">
-            <strong style="color:#166534;font-size:0.88rem;">✨ Recursos VIP Ativos</strong>
-            <p style="font-size:0.8rem;color:#14532d;margin-top:4px;line-height:1.35;">
-              Sua posição é atualizada no Firebase (<code>radar_vip</code>) a cada 12s enquanto ativa e o envio rápido no chat está liberado.
+            <strong style="color:#166534;font-size:0.88rem;">✨ Radar VIP Ativo</strong>
+            <p style="font-size:0.79rem;color:#14532d;margin-top:3px;line-height:1.35;">
+              Sua posição é sincronizada no Firebase (<code>radar_vip</code>) a cada 12s sem custos extras.
             </p>
-            <div id="radar-peers-list" style="margin-top:8px;font-size:0.78rem;color:#065f46;"></div>
+            <div id="radar-peers-list" style="margin-top:8px;"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- PESSOAS -->
+    <!-- 4. SALAS & PESSOAS (@NICK) -->
     <section id="view-people" class="view-section">
-      <div class="feed-container" id="people-list"></div>
+      <div class="feed-container">
+        <div class="ui-card">
+          <strong style="font-size:0.95rem;display:block;margin-bottom:6px;">🔎 Buscar por @apelido ou Criar Sala</strong>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <input type="text" id="search-nick-input" class="field-input" placeholder="Digite um @apelido (ex.: zapnick) ou nome da sala..." oninput="renderRoomsAndPeople()" />
+            <button type="button" class="btn-primary-green" onclick="iniciarConversaPorNick()">Conversar</button>
+          </div>
+          <small style="font-size:0.74rem;color:var(--text-sub);">
+            Digite qualquer @nick para abrir um chat direto ou escolha uma sala pública abaixo.
+          </small>
+        </div>
+
+        <div class="ui-card">
+          <strong style="font-size:0.92rem;display:block;margin-bottom:8px;">💬 Salas Públicas</strong>
+          <div id="rooms-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="ui-card">
+          <strong style="font-size:0.92rem;display:block;margin-bottom:8px;">👥 Pessoas no ZapNick</strong>
+          <div id="people-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
     </section>
 
-    <!-- PERFIL -->
+    <!-- 5. PERFIL & FIREBASE -->
     <section id="view-profile" class="view-section">
       <div class="feed-container">
         <div class="ui-card">
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <div class="user-avatar" id="profile-avatar" style="width:64px;height:64px;font-size:1.4rem;">U</div>
+            <div class="user-avatar" id="profile-avatar" style="width:68px;height:68px;font-size:1.5rem;cursor:pointer;" onclick="document.getElementById('profile-photo-file').click()">U</div>
             <div>
               <div style="font-size:1.05rem;font-weight:800;" id="profile-display-name">Usuário</div>
               <div style="font-size:0.82rem;color:var(--text-sub);" id="profile-display-nick">@usuario</div>
+              <div style="display:flex;gap:6px;margin-top:6px;">
+                <button type="button" class="btn-secondary-light" style="padding:4px 9px;font-size:0.74rem;" onclick="document.getElementById('profile-photo-file').click()">📷 Alterar Foto</button>
+                <button type="button" class="btn-danger-soft" style="padding:4px 9px;font-size:0.74rem;" onclick="removerFotoPerfil()">Remover</button>
+              </div>
+              <input type="file" id="profile-photo-file" accept="image/*" style="display:none" onchange="alterarFotoPerfil(event)" />
             </div>
           </div>
 
-          <label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;">Nome de exibição</label>
+          <label style="font-size:0.77rem;font-weight:700;display:block;margin-bottom:4px;">Nome de exibição</label>
           <input type="text" id="input-profile-name" class="field-input" style="margin-bottom:8px;" placeholder="Seu nome" />
 
-          <label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;">Apelido (@nick)</label>
+          <label style="font-size:0.77rem;font-weight:700;display:block;margin-bottom:4px;">Apelido único (@nick)</label>
           <input type="text" id="input-profile-nick" class="field-input" style="margin-bottom:8px;" placeholder="seu_nick" />
 
-          <label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;">Recado / Bio</label>
-          <textarea id="input-profile-bio" class="field-textarea" style="margin-bottom:10px;" placeholder="Escreva seu recado..."></textarea>
+          <label style="font-size:0.77rem;font-weight:700;display:block;margin-bottom:4px;">Recado / Bio</label>
+          <textarea id="input-profile-bio" class="field-textarea" style="margin-bottom:10px;" placeholder="Seu recado no ZapNick..."></textarea>
 
-          <button type="button" class="btn-primary-green" onclick="salvarPerfil()">Salvar perfil</button>
+          <button type="button" class="btn-primary-green" onclick="salvarPerfil()">Salvar Perfil</button>
+        </div>
+
+        <div class="ui-card">
+          <strong style="font-size:0.95rem;display:block;margin-bottom:4px;">🔥 Conexão Firebase Realtime Database (Gratuita)</strong>
+          <p style="font-size:0.78rem;color:var(--text-sub);line-height:1.4;margin-bottom:8px;">
+            Cole a URL do seu Firebase Realtime Database para sincronizar chat, lives e radar VIP entre vários celulares sem custo de servidor.
+          </p>
+          <input type="url" id="input-firebase-url" class="field-input" style="margin-bottom:8px;" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-post" onclick="salvarFirebaseUrl()">Conectar Firebase</button>
+            <button type="button" class="btn-secondary-light" onclick="limparFirebaseUrl()">Usar Modo Local</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1299,11 +1249,11 @@
     Fazer Live
   </button>
 
-  <!-- Modal Fazer Live (No App ou Link de Terceiros) -->
+  <!-- MODAL: FAZER LIVE (NO APP OU LINK DE TERCEIROS) -->
   <div id="modal-live-setup" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>🔴 Iniciar ou Divulgar Live</strong>
+        <strong>🔴 Fazer Live ou Divulgar Link</strong>
         <button type="button" class="btn-secondary-light" onclick="fecharModalLive()">✕</button>
       </div>
 
@@ -1316,14 +1266,14 @@
         </button>
       </div>
 
-      <input type="text" id="live-title-input" class="field-input" placeholder="Título da live (ex.: Papo ao vivo no ZapNick)" />
+      <input type="text" id="live-title-input" class="field-input" placeholder="Título da live (ex.: Bate-papo ao vivo)" />
 
-      <!-- Modo 1: Rodando no App -->
+      <!-- Opção 1: Rodando no App -->
       <div id="painel-live-app" style="display:flex;flex-direction:column;gap:8px;">
         <select id="live-source-type" class="field-select" onchange="atualizarFonteLiveApp()">
           <option value="camera">Câmera + Microfone (ao vivo no aparelho)</option>
           <option value="screen">Compartilhar Tela / Janela</option>
-          <option value="banner">Transmissão por Capa / Imagem + Áudio/Chat</option>
+          <option value="banner">Live por Capa / Imagem + Chat ao Vivo</option>
         </select>
 
         <div id="live-banner-picker" style="display:none;">
@@ -1331,17 +1281,22 @@
         </div>
       </div>
 
-      <!-- Modo 2: Link de Terceiros -->
+      <!-- Opção 2: Link de Terceiros -->
       <div id="painel-live-link" style="display:none;flex-direction:column;gap:8px;">
-        <input type="url" id="live-external-url" class="field-input" placeholder="Cole o link da live (YouTube, Twitch, Stream, etc.)" />
-        <small style="font-size:0.74rem;color:var(--text-sub);">
-          Links do YouTube abrem direto no player do app; outros links podem abrir no player ou em nova janela.
+        <input type="url" id="live-external-url" class="field-input" placeholder="Cole o link da live (YouTube, Twitch, Kick, etc.)" />
+        <small style="font-size:0.74rem;color:var(--text-sub);line-height:1.35;">
+          Links do YouTube abrem direto no player dentro do ZapNick; outros links abrem com botão rápido e divulgação no feed.
         </small>
       </div>
 
-      <label class="check-divulgar-row">
+      <label class="check-row" style="background:#f0fdf4;border-color:#bbf7d0;">
+        <span>Divulgar no Feed para todos entrarem</span>
         <input type="checkbox" id="live-share-feed" checked />
-        <span>Divulgar no Feed para outras pessoas entrarem</span>
+      </label>
+
+      <label class="check-row" style="background:#eff6ff;border-color:#bfdbfe;">
+        <span>Avisar também na Sala Geral do Chat</span>
+        <input type="checkbox" id="live-share-chat" checked />
       </label>
 
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px;">
@@ -1351,23 +1306,24 @@
     </div>
   </div>
 
-  <!-- Palco da Live Ativa -->
+  <!-- PALCO DA LIVE ATIVA -->
   <div id="live-stage-overlay" class="live-stage-overlay">
     <div class="live-stage-header">
       <div style="display:flex;align-items:center;gap:8px;min-width:0;">
         <span class="live-badge-pulse">● AO VIVO</span>
-        <strong id="live-stage-title" style="font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Live</strong>
+        <strong id="live-stage-title" style="font-size:0.87rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Live</strong>
       </div>
-      <span id="live-viewer-count" style="font-size:0.75rem;opacity:0.85;white-space:nowrap;">👁 1</span>
+      <span id="live-viewer-count" style="font-size:0.74rem;opacity:0.88;white-space:nowrap;">👁 1 assistindo</span>
     </div>
 
     <div id="live-video-box" class="live-video-box">
-      <span id="live-status-pill" class="live-status-pill">Preparando transmissão...</span>
+      <span class="live-status-pill">Preparando transmissão...</span>
     </div>
 
     <div class="live-controls-bar">
-      <button type="button" id="btn-toggle-mic" class="btn-live-ctrl" onclick="alternarMicLive()">🎤 Mic Ligado</button>
-      <button type="button" id="btn-toggle-cam" class="btn-live-ctrl" onclick="alternarCamLive()">📷 Câmera Ligada</button>
+      <button type="button" id="btn-toggle-mic" class="btn-live-ctrl" onclick="alternarMicLive()">🎤 Mic On</button>
+      <button type="button" id="btn-toggle-cam" class="btn-live-ctrl" onclick="alternarCamLive()">📷 Câm On</button>
+      <button type="button" id="btn-switch-cam" class="btn-live-ctrl" onclick="trocarCameraLive()">🔄 Virar Câm</button>
       <button type="button" id="btn-open-ext-link" class="btn-live-ctrl" style="display:none;" onclick="abrirLinkExternoAtual()">↗ Abrir Link</button>
       <button type="button" class="btn-live-end" onclick="encerrarLive()">⏹ Encerrar</button>
     </div>
@@ -1375,95 +1331,183 @@
     <div id="live-chat-box" class="live-chat-box"></div>
 
     <form class="live-chat-form" onsubmit="enviarComentarioLive(event)">
-      <input type="text" id="live-chat-input" placeholder="Comentar na live..." autocomplete="off" />
+      <input type="text" id="live-chat-input" placeholder="Comentar ao vivo..." autocomplete="off" />
       <button type="submit" class="btn-post">Enviar</button>
     </form>
   </div>
 
-  <!-- Modal Modo Kids -->
+  <!-- MODAL: MODO KIDS (CONTROLE PARENTAL) -->
   <div id="modal-kids" class="modal-backdrop">
     <div class="modal-card">
-      <strong>🧒 Modo Kids &amp; Proteção</strong>
-      <p style="font-size:0.82rem;color:var(--text-sub);line-height:1.4;">
-        Ao ativar o Modo Kids, o visual muda para o tema infantil, recursos VIP de localização ficam bloqueados por segurança e você pode definir um PIN simples para sair.
+      <strong>🧒 Modo Kids &amp; Controle Parental</strong>
+      <p style="font-size:0.8rem;color:var(--text-sub);line-height:1.4;">
+        Proteja o uso infantil com PIN parental e bloqueios automáticos de GPS, links externos e filtro de palavras.
       </p>
-      <label class="check-divulgar-row">
+
+      <label class="check-row" style="background:#f3e8ff;border-color:#d8b4fe;">
+        <span><strong>Ativar Modo Kids neste aparelho</strong></span>
         <input type="checkbox" id="kids-enabled-checkbox" />
-        <span>Ativar Modo Kids neste dispositivo</span>
       </label>
-      <input type="password" id="kids-pin-input" class="field-input" maxlength="6" placeholder="PIN opcional (ex.: 1234)" />
+
+      <label class="check-row">
+        <span>Bloquear GPS e Radar VIP</span>
+        <input type="checkbox" id="kids-block-gps" checked />
+      </label>
+
+      <label class="check-row">
+        <span>Bloquear links externos e lives de terceiros</span>
+        <input type="checkbox" id="kids-block-ext" checked />
+      </label>
+
+      <label class="check-row">
+        <span>Bloquear câmera ao vivo no app</span>
+        <input type="checkbox" id="kids-block-cam" checked />
+      </label>
+
+      <label class="check-row">
+        <span>Filtrar palavras impróprias no chat/feed</span>
+        <input type="checkbox" id="kids-filter-words" checked />
+      </label>
+
+      <input type="password" id="kids-pin-input" class="field-input" inputmode="numeric" maxlength="6" placeholder="PIN parental (4 a 6 números)" />
+
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button type="button" class="btn-secondary-light" onclick="fecharModalKids()">Fechar</button>
-        <button type="button" class="btn-primary-green" onclick="salvarModoKids()">Salvar</button>
+        <button type="button" class="btn-primary-green" onclick="salvarModoKids()">Salvar Regras</button>
       </div>
     </div>
   </div>
 
   <script>
     /* =========================================================================
-       CONFIGURAÇÃO OPCIONAL DO FIREBASE REALTIME DATABASE (GRATUITO)
-       Se quiser sincronizar o radar VIP ou mensagens no Firebase, preencha aqui:
-       const firebaseConfig = { apiKey: "...", databaseURL: "https://SEU-PROJETO.firebaseio.com" };
+       1. PWA MANIFEST DINÂMICO (FUNCIONA MESMO EM ARQUIVO ÚNICO)
        ========================================================================= */
-    const firebaseConfig = null;
-    let db = null;
-    if (firebaseConfig && window.firebase && firebase.apps && !firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-    }
+    (function registrarManifestInline() {
+      try {
+        const manifest = {
+          name: "ZapNick",
+          short_name: "ZapNick",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#075e54",
+          theme_color: "#075e54",
+          icons: []
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
 
-    const STORAGE_KEY = "zapnick_full_state_v1";
+    /* =========================================================================
+       2. ESTADO GLOBAL & ARMAZENAMENTO LOCAL
+       ========================================================================= */
+    const STORAGE_KEY = "zapnick_unified_v2";
+    const DEFAULT_FIREBASE_URL = ""; // Opcional: cole aqui ou configure na aba Perfil
 
     const defaultState = {
+      firebaseUrl: DEFAULT_FIREBASE_URL,
       user: {
         nome: "Luana",
         apelido: "luanabelusso",
-        bio: "Criando no ZapNick • Lives, Radar VIP e Chat"
+        bio: "Conectada no ZapNick • Lives, Chat & Radar VIP",
+        foto: ""
       },
       kids: {
         enabled: false,
-        pin: ""
+        pin: "",
+        blockGps: true,
+        blockExt: true,
+        blockCam: true,
+        filterWords: true
       },
       vipLoc: {
         vipUnlockedUntil: 0,
         liveTracking: false,
         lastCoords: null
       },
+      currentRoom: {
+        id: "geral",
+        title: "Sala Geral ZapNick",
+        sub: "Conversa aberta em tempo real"
+      },
+      rooms: [
+        { id: "geral", title: "Sala Geral ZapNick", sub: "Conversa aberta para todos" },
+        { id: "lives", title: "Sala das Lives 🔴", sub: "Divulgue e comente lives" },
+        { id: "vip_radar", title: "Ponto de Encontro VIP 📍", sub: "Compartilhe localização em tempo real" }
+      ],
       posts: [
         {
-          id: "p1",
+          id: "post_welcome",
           autor: "ZapNick Oficial",
           apelido: "zapnick",
           verificado: true,
           vip: true,
           tempo: "Agora",
-          texto: "Bem-vindo ao ZapNick! Use o botão 🔴 Fazer Live para transmitir no app ou divulgar links de live de terceiros, e confira a aba VIP & GPS.",
+          texto: "Bem-vindo ao ZapNick! Toque em 🔴 Fazer Live para transmitir no app ou divulgar links de lives externas, e use a aba VIP & GPS para liberar localização em tempo real com anúncios.",
           imagem: "",
-          curtidas: 4,
+          curtidas: 5,
           curtido: false,
+          comentarios: [
+            { autor: "Equipe", nick: "zapnick", texto: "Tudo funciona em arquivo único e sincroniza com Firebase!" }
+          ],
           liveData: null
         }
       ],
-      messages: [
-        {
-          id: "m1",
-          autor: "ZapNick Bot",
-          apelido: "bot",
-          me: false,
-          texto: "Sala aberta! Se liberar o VIP na aba VIP & GPS, você pode mandar sua localização em tempo real no chat."
-        }
-      ],
+      messagesByRoom: {
+        geral: [
+          {
+            id: "m_init_1",
+            autor: "ZapNick Bot",
+            apelido: "bot",
+            texto: "Sala Geral pronta! Libere o VIP na aba VIP & GPS para mandar sua localização ao vivo no chat.",
+            imagem: "",
+            hora: "Agora"
+          }
+        ],
+        lives: [
+          {
+            id: "m_init_2",
+            autor: "ZapNick Bot",
+            apelido: "bot",
+            texto: "Espaço dedicado para lives ao vivo no app e links externos.",
+            imagem: "",
+            hora: "Agora"
+          }
+        ],
+        vip_radar: [
+          {
+            id: "m_init_3",
+            autor: "ZapNick Bot",
+            apelido: "bot",
+            texto: "Use o botão 📍 GPS no topo do chat após ativar seu VIP gratuito.",
+            imagem: "",
+            hora: "Agora"
+          }
+        ]
+      },
       people: [
-        { nome: "Equipe ZapNick", nick: "zapnick", bio: "Suporte e novidades do app", vip: true },
-        { nome: "Radar Comunitário", nick: "radar_vip", bio: "Aba VIP & GPS com anúncios gratuitos", vip: true }
-      ]
+        { nome: "ZapNick Oficial", nick: "zapnick", bio: "Novidades e suporte do app", vip: true },
+        { nome: "Comunidade Lives", nick: "lives_br", bio: "Transmissões e eventos ao vivo", vip: true }
+      ],
+      radarPeers: {}
     };
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {});
+    if (!state.messagesByRoom) state.messagesByRoom = defaultState.messagesByRoom;
+    if (!state.currentRoom) state.currentRoom = defaultState.currentRoom;
+    if (!state.kids) state.kids = defaultState.kids;
+    if (!state.vipLoc) state.vipLoc = defaultState.vipLoc;
+
+    let db = null;
+    let firebaseRoomRef = null;
     let pendingPostPhoto = "";
     let modoLiveAtual = "app";
     let liveStreamAtual = null;
     let liveLinkAtual = "";
+    let liveFacingMode = "user";
     let micLigado = true;
     let camLigada = true;
     let geoWatchId = null;
@@ -1473,26 +1517,43 @@
     const adsList = [
       {
         tag: "Patrocinado • VIP Grátis",
-        title: "Radar de Localização VIP por Anúncio",
-        desc: "Veja o anúncio e libere 30 min de localização ao vivo sem gastar dinheiro."
+        title: "Libere 30 min de Radar VIP com Anúncio",
+        desc: "Localização em tempo real e envio no chat sem gastar nada."
       },
       {
-        tag: "ZapNick Live",
+        tag: "ZapNick Ao Vivo",
         title: "Transmita no App ou Compartilhe Link Externo",
-        desc: "Toque em Fazer Live em qualquer tela para abrir o palco ou divulgar links."
+        desc: "Toque em Fazer Live para abrir câmera, tela ou link do YouTube."
+      },
+      {
+        tag: "Modo Kids Protegido",
+        title: "Controle Parental com PIN e Filtros",
+        desc: "Ative o Modo Kids no topo para proteger crianças."
       }
     ];
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {
+        avisar("Armazenamento local cheio. Limpe posts antigos se necessário.");
+      }
     }
 
     function avisar(msg) {
       const el = document.getElementById("toast-msg");
       el.textContent = msg;
       el.classList.add("show");
-      clearTimeout(avisar._t);
-      avisar._t = setTimeout(() => el.classList.remove("show"), 2600);
+      clearTimeout(avisar._timer);
+      avisar._timer = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    function sanitizeNick(raw) {
+      return String(raw || "")
+        .trim()
+        .replace(/^@/, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "") || "usuario";
     }
 
     function escapeHtml(str) {
@@ -1503,14 +1564,154 @@
         .replace(/"/g, "&quot;");
     }
 
+    function filtrarTextoKids(texto) {
+      if (!state.kids.enabled || !state.kids.filterWords) return texto;
+      const bloqueadas = ["palavrao", "idiota", "burro", "lixo", "odeio"];
+      let out = String(texto || "");
+      bloqueadas.forEach((p) => {
+        const re = new RegExp("\\b" + p + "\\b", "gi");
+        out = out.replace(re, "***");
+      });
+      return out;
+    }
+
     function linkifyText(rawText) {
-      const safe = escapeHtml(rawText);
+      const filtrado = filtrarTextoKids(rawText);
+      const safe = escapeHtml(filtrado);
       return safe.replace(/(https?:\/\/[^\s<]+)/g, (url) => {
         return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`;
       });
     }
 
-    /* ==================== NAVEGAÇÃO ENTRE ABAS ==================== */
+    function compressImageToDataUrl(file, maxSize, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) {
+                h = Math.round((h * maxSize) / w);
+                w = maxSize;
+              } else {
+                w = Math.round((w * maxSize) / h);
+                h = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality || 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =========================================================================
+       3. CONEXÃO DINÂMICA COM FIREBASE REALTIME DATABASE (GRATUITA)
+       ========================================================================= */
+    function conectarFirebase(url) {
+      const cleanUrl = String(url || "").trim().replace(/\/+$/, "");
+      if (!cleanUrl) {
+        db = null;
+        atualizarStatusTopo();
+        return;
+      }
+
+      const iniciar = () => {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp({ databaseURL: cleanUrl });
+          }
+          db = firebase.database();
+          atualizarStatusTopo();
+          iniciarListenersFirebase();
+          avisar("Conectado ao Firebase Realtime Database!");
+        } catch (err) {
+          db = null;
+          atualizarStatusTopo();
+          avisar("Não foi possível conectar ao Firebase. Verifique a URL.");
+        }
+      };
+
+      if (window.firebase && window.firebase.database) {
+        iniciar();
+      } else {
+        const s1 = document.createElement("script");
+        s1.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
+        s1.onload = () => {
+          const s2 = document.createElement("script");
+          s2.src = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
+          s2.onload = iniciar;
+          document.head.appendChild(s2);
+        };
+        document.head.appendChild(s1);
+      }
+    }
+
+    function iniciarListenersFirebase() {
+      if (!db) return;
+
+      db.ref("posts").limitToLast(25).on("value", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        const arr = Object.values(val).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        if (arr.length) {
+          state.posts = arr;
+          saveState();
+          renderFeed();
+        }
+      });
+
+      db.ref("radar_vip").on("value", (snap) => {
+        state.radarPeers = snap.val() || {};
+        renderVipLocationUI();
+      });
+
+      escutarSalaFirebase(state.currentRoom.id);
+    }
+
+    function escutarSalaFirebase(roomId) {
+      if (!db) return;
+      if (firebaseRoomRef) firebaseRoomRef.off();
+      firebaseRoomRef = db.ref("messages/" + roomId).limitToLast(60);
+      firebaseRoomRef.on("value", (snap) => {
+        const val = snap.val();
+        if (!val) return;
+        state.messagesByRoom[roomId] = Object.values(val);
+        saveState();
+        renderChat();
+      });
+    }
+
+    function salvarFirebaseUrl() {
+      const url = document.getElementById("input-firebase-url").value.trim();
+      if (!url) return avisar("Cole a URL do seu Firebase Realtime Database.");
+      state.firebaseUrl = url;
+      saveState();
+      conectarFirebase(url);
+    }
+
+    function limparFirebaseUrl() {
+      state.firebaseUrl = "";
+      db = null;
+      saveState();
+      document.getElementById("input-firebase-url").value = "";
+      atualizarStatusTopo();
+      avisar("Modo local ativado.");
+    }
+
+    /* =========================================================================
+       4. NAVEGAÇÃO ENTRE ABAS & ANÚNCIOS
+       ========================================================================= */
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
@@ -1518,8 +1719,8 @@
         document.querySelectorAll(".view-section").forEach((v) => v.classList.toggle("active", v.id === "view-" + tab));
         if (tab === "chat") renderChat();
         if (tab === "vip") renderVipLocationUI();
-        if (tab === "people") renderPeople();
-        if (tab === "profile") fillProfileForm();
+        if (tab === "people") renderRoomsAndPeople();
+        if (tab === "profile") preencherFormPerfil();
       });
     });
 
@@ -1528,7 +1729,6 @@
       if (btn) btn.click();
     }
 
-    /* ==================== ANÚNCIOS ==================== */
     function renderSponsor() {
       const ad = adsList[adIndex % adsList.length];
       document.getElementById("sponsor-tag").textContent = ad.tag;
@@ -1541,18 +1741,16 @@
       renderSponsor();
     }
 
-    function abrirAnuncioPatrocinado() {
-      irParaAba("vip");
-      avisar("Toque em 'Ver anúncio e liberar VIP' para ativar por 30 min.");
-    }
-
-    /* ==================== MODO KIDS ==================== */
-    document.getElementById("btn-kids-top").addEventListener("click", abrirModalKids);
-    document.getElementById("btn-open-kids-modal").addEventListener("click", abrirModalKids);
-
+    /* =========================================================================
+       5. MODO KIDS (CONTROLE PARENTAL COM PIN)
+       ========================================================================= */
     function abrirModalKids() {
       document.getElementById("kids-enabled-checkbox").checked = Boolean(state.kids.enabled);
-      document.getElementById("kids-pin-input").value = state.kids.pin || "";
+      document.getElementById("kids-block-gps").checked = state.kids.blockGps !== false;
+      document.getElementById("kids-block-ext").checked = state.kids.blockExt !== false;
+      document.getElementById("kids-block-cam").checked = state.kids.blockCam !== false;
+      document.getElementById("kids-filter-words").checked = state.kids.filterWords !== false;
+      document.getElementById("kids-pin-input").value = "";
       document.getElementById("modal-kids").classList.add("active");
     }
 
@@ -1562,24 +1760,31 @@
 
     function salvarModoKids() {
       const querAtivar = document.getElementById("kids-enabled-checkbox").checked;
-      const pinDigitado = document.getElementById("kids-pin-input").value.trim();
+      const pinNovo = document.getElementById("kids-pin-input").value.trim();
 
-      if (state.kids.enabled && !querAtivar && state.kids.pin) {
-        const conferido = prompt("Digite o PIN do Modo Kids para desativar:");
-        if (conferido !== state.kids.pin) {
-          return avisar("PIN incorreto. Modo Kids mantido ativo.");
+      if (state.kids.enabled && state.kids.pin) {
+        if (pinNovo !== state.kids.pin) {
+          return avisar("Digite o PIN atual para alterar ou desativar o Modo Kids.");
         }
       }
 
-      state.kids.enabled = querAtivar;
-      state.kids.pin = querAtivar ? pinDigitado : "";
+      state.kids = {
+        enabled: querAtivar,
+        pin: querAtivar ? (pinNovo || state.kids.pin || "") : "",
+        blockGps: document.getElementById("kids-block-gps").checked,
+        blockExt: document.getElementById("kids-block-ext").checked,
+        blockCam: document.getElementById("kids-block-cam").checked,
+        filterWords: document.getElementById("kids-filter-words").checked
+      };
 
-      if (state.kids.enabled && state.vipLoc.liveTracking) {
+      if (state.kids.enabled && state.kids.blockGps && state.vipLoc.liveTracking) {
         pararLocalizacaoTempoReal(true);
       }
 
       saveState();
       aplicarModoKidsUI();
+      renderFeed();
+      renderChat();
       renderVipLocationUI();
       fecharModalKids();
       avisar(state.kids.enabled ? "Modo Kids ativado!" : "Modo Kids desativado.");
@@ -1589,79 +1794,127 @@
       const ativo = Boolean(state.kids.enabled);
       document.body.classList.toggle("kids-active", ativo);
       document.getElementById("kids-banner-strip").classList.toggle("active", ativo);
-      document.getElementById("header-status-sub").textContent = ativo
-        ? "Modo Kids ativo • Proteção infantil"
-        : "Conectado • Radar VIP & Lives";
+      atualizarStatusTopo();
     }
 
-    /* ==================== PERFIL ==================== */
-    document.getElementById("btn-open-profile").addEventListener("click", () => irParaAba("profile"));
-
-    function fillProfileForm() {
-      document.getElementById("input-profile-name").value = state.user.nome || "";
-      document.getElementById("input-profile-nick").value = state.user.apelido || "";
-      document.getElementById("input-profile-bio").value = state.user.bio || "";
+    function atualizarStatusTopo() {
+      const sub = document.getElementById("header-status-sub");
+      if (state.kids.enabled) {
+        sub.textContent = "Modo Kids Ativo • Proteção Infantil";
+      } else if (db) {
+        sub.textContent = "Firebase Online • Lives & Radar VIP";
+      } else {
+        sub.textContent = "Modo Local • Lives & Radar VIP";
+      }
     }
 
-    function salvarPerfil() {
-      const nome = document.getElementById("input-profile-name").value.trim() || "Usuário";
-      const nick = (document.getElementById("input-profile-nick").value.trim() || "usuario")
-        .replace(/^@/, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9_]/g, "");
-      const bio = document.getElementById("input-profile-bio").value.trim();
-
-      state.user = { nome, apelido: nick || "usuario", bio };
-      saveState();
-      renderHeaderUser();
-      avisar("Perfil salvo!");
+    /* =========================================================================
+       6. PERFIL DO USUÁRIO
+       ========================================================================= */
+    function renderAvatarElement(el, nome, foto) {
+      if (!el) return;
+      if (foto) {
+        el.innerHTML = `<img src="${foto}" alt="Avatar" />`;
+      } else {
+        el.textContent = (nome || "U").charAt(0).toUpperCase();
+      }
     }
 
     function renderHeaderUser() {
-      const inicial = (state.user.nome || "U").charAt(0).toUpperCase();
-      document.getElementById("top-avatar").textContent = inicial;
-      document.getElementById("composer-avatar").textContent = inicial;
-      document.getElementById("profile-avatar").textContent = inicial;
+      renderAvatarElement(document.getElementById("top-avatar"), state.user.nome, state.user.foto);
+      renderAvatarElement(document.getElementById("composer-avatar"), state.user.nome, state.user.foto);
+      renderAvatarElement(document.getElementById("profile-avatar"), state.user.nome, state.user.foto);
       document.getElementById("top-nick-label").textContent = "@" + state.user.apelido;
       document.getElementById("profile-display-name").textContent = state.user.nome;
       document.getElementById("profile-display-nick").textContent = "@" + state.user.apelido;
     }
 
-    /* ==================== FEED E STORIES ==================== */
+    function preencherFormPerfil() {
+      document.getElementById("input-profile-name").value = state.user.nome || "";
+      document.getElementById("input-profile-nick").value = state.user.apelido || "";
+      document.getElementById("input-profile-bio").value = state.user.bio || "";
+      document.getElementById("input-firebase-url").value = state.firebaseUrl || "";
+    }
+
+    async function alterarFotoPerfil(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        state.user.foto = await compressImageToDataUrl(file, 260, 0.8);
+        saveState();
+        renderHeaderUser();
+        avisar("Foto de perfil atualizada!");
+      } catch (_) {
+        avisar("Não foi possível carregar essa imagem.");
+      }
+    }
+
+    function removerFotoPerfil() {
+      state.user.foto = "";
+      saveState();
+      renderHeaderUser();
+      avisar("Foto removida.");
+    }
+
+    function salvarPerfil() {
+      const nome = document.getElementById("input-profile-name").value.trim() || "Usuário";
+      const apelido = sanitizeNick(document.getElementById("input-profile-nick").value);
+      const bio = document.getElementById("input-profile-bio").value.trim();
+
+      state.user.nome = nome;
+      state.user.apelido = apelido;
+      state.user.bio = bio;
+      saveState();
+      renderHeaderUser();
+
+      if (db) {
+        db.ref("users/" + apelido).set({
+          nome,
+          nick: apelido,
+          bio,
+          vip: isVipActive(),
+          atualizadoEm: Date.now()
+        }).catch(() => {});
+      }
+
+      avisar("Perfil salvo com sucesso!");
+    }
+
+    /* =========================================================================
+       7. STORIES & FEED SOCIAL
+       ========================================================================= */
     function renderStories() {
       const row = document.getElementById("stories-row");
       row.innerHTML = `
         <div class="story-card" onclick="abrirModalLive()">
-          <div class="story-ring live-ring">
-            <div class="story-avatar">🔴</div>
-          </div>
+          <div class="story-ring live-ring"><div class="story-avatar">🔴</div></div>
           <div class="story-name">Fazer Live</div>
         </div>
         <div class="story-card" onclick="irParaAba('vip')">
-          <div class="story-ring">
-            <div class="story-avatar">📍</div>
-          </div>
+          <div class="story-ring vip-ring"><div class="story-avatar">📍</div></div>
           <div class="story-name">Radar VIP</div>
         </div>
-        <div class="story-card" onclick="irParaAba('chat')">
-          <div class="story-ring">
-            <div class="story-avatar">💬</div>
-          </div>
+        <div class="story-card" onclick="abrirSala('lives', 'Sala das Lives 🔴', 'Divulgue e assista lives')">
+          <div class="story-ring live-ring"><div class="story-avatar">🎬</div></div>
+          <div class="story-name">Sala Lives</div>
+        </div>
+        <div class="story-card" onclick="abrirSala('geral', 'Sala Geral ZapNick', 'Conversa aberta para todos')">
+          <div class="story-ring"><div class="story-avatar">💬</div></div>
           <div class="story-name">Sala Geral</div>
         </div>
       `;
     }
 
-    function selecionarFotoPost(event) {
+    async function selecionarFotoPost(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingPostPhoto = e.target.result;
+      try {
+        pendingPostPhoto = await compressImageToDataUrl(file, 720, 0.78);
         document.getElementById("composer-preview-img").src = pendingPostPhoto;
         document.getElementById("composer-preview-wrap").classList.add("active");
-      };
-      reader.readAsDataURL(file);
+      } catch (_) {
+        avisar("Erro ao processar imagem.");
+      }
     }
 
     function limparFotoPost() {
@@ -1677,24 +1930,31 @@
         return avisar("Escreva algo ou escolha uma foto para publicar.");
       }
 
-      state.posts.unshift({
-        id: "p_" + Date.now(),
+      const novoPost = {
+        id: "post_" + Date.now(),
+        ts: Date.now(),
         autor: state.user.nome,
         apelido: state.user.apelido,
         verificado: false,
         vip: isVipActive(),
-        tempo: "Agora",
+        tempo: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         texto,
         imagem: pendingPostPhoto,
         curtidas: 0,
         curtido: false,
+        comentarios: [],
         liveData: null
-      });
+      };
 
+      state.posts.unshift(novoPost);
       input.value = "";
       limparFotoPost();
       saveState();
       renderFeed();
+
+      if (db) {
+        db.ref("posts/" + novoPost.id).set(novoPost).catch(() => {});
+      }
       avisar("Publicado no feed!");
     }
 
@@ -1702,9 +1962,52 @@
       const post = state.posts.find((p) => p.id === postId);
       if (!post) return;
       post.curtido = !post.curtido;
-      post.curtidas += post.curtido ? 1 : -1;
+      post.curtidas = Math.max(0, (post.curtidas || 0) + (post.curtido ? 1 : -1));
       saveState();
       renderFeed();
+      if (db) {
+        db.ref("posts/" + post.id + "/curtidas").set(post.curtidas).catch(() => {});
+      }
+    }
+
+    function comentarNoPost(event, postId) {
+      event.preventDefault();
+      const post = state.posts.find((p) => p.id === postId);
+      if (!post) return;
+      const input = document.getElementById("comment-input-" + postId);
+      const texto = (input && input.value.trim()) || "";
+      if (!texto) return;
+
+      if (!Array.isArray(post.comentarios)) post.comentarios = [];
+      post.comentarios.push({
+        autor: state.user.nome,
+        nick: state.user.apelido,
+        texto
+      });
+
+      input.value = "";
+      saveState();
+      renderFeed();
+      if (db) {
+        db.ref("posts/" + post.id + "/comentarios").set(post.comentarios).catch(() => {});
+      }
+    }
+
+    function compartilharPostNoChat(postId) {
+      const post = state.posts.find((p) => p.id === postId);
+      if (!post) return;
+      const resumo = post.liveData
+        ? `🔴 Live de ${post.autor}: "${post.liveData.title}" ${post.liveData.url || ""}`
+        : `📢 Post de @${post.apelido}: "${post.texto || "Foto publicada"}"`;
+
+      adicionarMensagemNaSala(state.currentRoom.id, {
+        autor: state.user.nome,
+        apelido: state.user.apelido,
+        texto: resumo.trim(),
+        imagem: post.imagem || ""
+      });
+      irParaAba("chat");
+      avisar("Compartilhado no chat!");
     }
 
     function renderFeed() {
@@ -1723,15 +2026,22 @@
             : `<span class="badge-live-app">🔴 LIVE NO APP</span>`;
           liveHtml = `
             <div class="feed-live-card">
-              <div>
+              <div style="min-width:0;">
                 ${badge}
-                <div style="font-size:0.86rem;font-weight:700;">${escapeHtml(p.liveData.title)}</div>
-                <div style="font-size:0.73rem;color:var(--text-sub);">${isExt ? "Link externo divulgado" : "Transmissão ao vivo no ZapNick"}</div>
+                <div style="font-size:0.86rem;font-weight:700;word-break:break-word;">${escapeHtml(p.liveData.title)}</div>
+                <div style="font-size:0.72rem;color:var(--text-sub);">${isExt ? "Transmissão externa vinculada" : "Transmissão ao vivo no ZapNick"}</div>
               </div>
               <button type="button" class="btn-danger-soft" onclick="assistirLiveDePost('${p.id}')">Assistir</button>
             </div>
           `;
         }
+
+        const comentarios = Array.isArray(p.comentarios) ? p.comentarios : [];
+        const comentariosHtml = comentarios.map((c) => `
+          <div class="comment-item">
+            <strong>@${escapeHtml(c.nick)}:</strong> ${linkifyText(c.texto)}
+          </div>
+        `).join("");
 
         card.innerHTML = `
           <div class="post-header">
@@ -1743,39 +2053,105 @@
                   ${p.verificado ? '<span class="verified-badge">✓</span>' : ""}
                   ${p.vip ? '<span class="vip-badge">VIP</span>' : ""}
                 </div>
-                <div class="post-time">@${escapeHtml(p.apelido)} • ${escapeHtml(p.tempo)}</div>
+                <div class="post-time">@${escapeHtml(p.apelido)} • ${escapeHtml(p.tempo || "Agora")}</div>
               </div>
             </div>
           </div>
           ${p.texto ? `<div class="post-body">${linkifyText(p.texto)}</div>` : ""}
           ${liveHtml}
-          ${p.imagem ? `<img src="${p.imagem}" class="post-img" alt="Imagem do post" />` : ""}
+          ${p.imagem ? `<img src="${p.imagem}" class="post-img" alt="Foto do post" />` : ""}
           <div class="post-footer">
             <button type="button" class="post-action-btn ${p.curtido ? "liked" : ""}" onclick="toggleCurtir('${p.id}')">
-              👍 Curtir (${p.curtidas})
+              👍 Curtir (${p.curtidas || 0})
             </button>
-            <button type="button" class="post-action-btn" onclick="irParaAba('chat')">
-              💬 Comentar no Chat
+            <button type="button" class="post-action-btn" onclick="document.getElementById('comment-input-${p.id}').focus()">
+              💬 Comentar (${comentarios.length})
             </button>
+            <button type="button" class="post-action-btn" onclick="compartilharPostNoChat('${p.id}')">
+              ↗ Chat
+            </button>
+          </div>
+          <div class="post-comments-box">
+            ${comentariosHtml}
+            <form class="comment-form" onsubmit="comentarNoPost(event, '${p.id}')">
+              <input type="text" id="comment-input-${p.id}" class="field-input" style="padding:6px 10px;font-size:0.8rem;" placeholder="Escreva um comentário..." />
+              <button type="submit" class="btn-secondary-light" style="padding:6px 10px;">Enviar</button>
+            </form>
           </div>
         `;
         list.appendChild(card);
       });
     }
 
-    /* ==================== CHAT & LOCALIZAÇÃO NO CHAT ==================== */
+    /* =========================================================================
+       8. CHAT EM TEMPO REAL, SALAS E DMs POR @NICK
+       ========================================================================= */
+    function abrirSala(roomId, title, sub) {
+      state.currentRoom = { id: roomId, title, sub };
+      if (!state.messagesByRoom[roomId]) {
+        state.messagesByRoom[roomId] = [
+          {
+            id: "m_welcome_" + Date.now(),
+            autor: "ZapNick",
+            apelido: "sistema",
+            texto: `Conversa iniciada em: ${title}`,
+            imagem: "",
+            hora: "Agora"
+          }
+        ];
+      }
+      saveState();
+      escutarSalaFirebase(roomId);
+      irParaAba("chat");
+      renderChat();
+    }
+
+    function adicionarMensagemNaSala(roomId, payload) {
+      if (!state.messagesByRoom[roomId]) state.messagesByRoom[roomId] = [];
+      const msgObj = {
+        id: "msg_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+        ts: Date.now(),
+        autor: payload.autor || state.user.nome,
+        apelido: payload.apelido || state.user.apelido,
+        texto: payload.texto || "",
+        imagem: payload.imagem || "",
+        hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      };
+
+      state.messagesByRoom[roomId].push(msgObj);
+      saveState();
+
+      if (db) {
+        db.ref("messages/" + roomId + "/" + msgObj.id).set(msgObj).catch(() => {});
+      }
+      if (state.currentRoom.id === roomId) {
+        renderChat();
+      }
+    }
+
     function renderChat() {
+      document.getElementById("chat-room-title").textContent = state.currentRoom.title;
+      document.getElementById("chat-room-sub").textContent = state.currentRoom.sub;
+
       const box = document.getElementById("chat-messages");
       box.innerHTML = "";
-      state.messages.forEach((m) => {
+      const msgs = state.messagesByRoom[state.currentRoom.id] || [];
+
+      msgs.forEach((m) => {
+        const isMe = m.apelido === state.user.apelido;
         const div = document.createElement("div");
-        div.className = "msg-bubble " + (m.me ? "me" : "other");
+        div.className = "msg-bubble " + (isMe ? "me" : "other");
         div.innerHTML = `
-          <div class="msg-sender">${escapeHtml(m.autor)} (@${escapeHtml(m.apelido)})</div>
-          <div class="msg-content">${linkifyText(m.texto)}</div>
+          <div class="msg-top-row">
+            <span class="msg-sender">${escapeHtml(m.autor)} (@${escapeHtml(m.apelido)})</span>
+            <span class="msg-time">${escapeHtml(m.hora || "")}</span>
+          </div>
+          ${m.texto ? `<div class="msg-content">${linkifyText(m.texto)}</div>` : ""}
+          ${m.imagem ? `<img src="${m.imagem}" class="msg-img" alt="Foto enviada" />` : ""}
         `;
         box.appendChild(div);
       });
+
       box.scrollTop = box.scrollHeight;
     }
 
@@ -1785,26 +2161,38 @@
       const texto = input.value.trim();
       if (!texto) return;
 
-      state.messages.push({
-        id: "m_" + Date.now(),
+      adicionarMensagemNaSala(state.currentRoom.id, {
         autor: state.user.nome,
         apelido: state.user.apelido,
-        me: true,
         texto
       });
-
       input.value = "";
-      saveState();
-      renderChat();
+    }
+
+    async function enviarFotoNoChat(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageToDataUrl(file, 640, 0.76);
+        adicionarMensagemNaSala(state.currentRoom.id, {
+          autor: state.user.nome,
+          apelido: state.user.apelido,
+          texto: "",
+          imagem: dataUrl
+        });
+        event.target.value = "";
+      } catch (_) {
+        avisar("Não foi possível enviar a foto.");
+      }
     }
 
     function enviarLocalizacaoNoChat() {
-      if (state.kids.enabled) {
-        return avisar("Envio de localização desativado no Modo Kids.");
+      if (state.kids.enabled && state.kids.blockGps) {
+        return avisar("Compartilhamento de localização bloqueado no Modo Kids.");
       }
       if (!isVipActive()) {
         irParaAba("vip");
-        return avisar("Veja o anúncio na aba VIP & GPS para liberar o envio de localização no chat.");
+        return avisar("Veja o anúncio na aba VIP & GPS para liberar a localização no chat.");
       }
       const coords = state.vipLoc.lastCoords;
       if (!coords || typeof coords.lat !== "number" || typeof coords.lng !== "number") {
@@ -1816,28 +2204,26 @@
       const lng = coords.lng.toFixed(6);
       const url = `https://www.google.com/maps?q=${lat},${lng}`;
 
-      state.messages.push({
-        id: "m_" + Date.now(),
+      adicionarMensagemNaSala(state.currentRoom.id, {
         autor: state.user.nome,
         apelido: state.user.apelido,
-        me: true,
         texto: `📍 Minha localização VIP em tempo real: ${lat}, ${lng} — ${url}`
       });
 
-      saveState();
       irParaAba("chat");
-      renderChat();
       avisar("Localização enviada no chat!");
     }
 
-    /* ==================== VIP + ANÚNCIO + GPS EM TEMPO REAL ==================== */
+    /* =========================================================================
+       9. VIP + ANÚNCIO GRATUITO + GPS EM TEMPO REAL (WATCHPOSITION)
+       ========================================================================= */
     function isVipActive() {
       return Date.now() < Number(state.vipLoc.vipUnlockedUntil || 0);
     }
 
     function verAnuncioELiberarVip() {
-      if (state.kids.enabled) {
-        return avisar("Recursos VIP de localização ficam bloqueados no Modo Kids.");
+      if (state.kids.enabled && state.kids.blockGps) {
+        return avisar("Recursos VIP de localização bloqueados no Modo Kids.");
       }
       const btn = document.getElementById("btn-watch-vip-ad");
       btn.disabled = true;
@@ -1861,7 +2247,7 @@
     }
 
     function alternarLocalizacaoTempoReal() {
-      if (state.kids.enabled) {
+      if (state.kids.enabled && state.kids.blockGps) {
         return avisar("Localização em tempo real bloqueada no Modo Kids.");
       }
       if (state.vipLoc.liveTracking) {
@@ -1873,16 +2259,16 @@
 
     function iniciarLocalizacaoTempoReal() {
       if (!isVipActive()) {
-        return avisar("Veja o anúncio primeiro para liberar os recursos VIP.");
+        return avisar("Veja o anúncio patrocinado primeiro para liberar o VIP.");
       }
       if (!("geolocation" in navigator)) {
-        return avisar("Geolocalização não suportada neste dispositivo.");
+        return avisar("Geolocalização não suportada neste aparelho/navegador.");
       }
 
       state.vipLoc.liveTracking = true;
       saveState();
       renderVipLocationUI();
-      document.getElementById("live-coords-display").textContent = "Solicitando permissão e obtendo posição em tempo real...";
+      document.getElementById("live-coords-display").textContent = "Solicitando permissão de GPS e obtendo coordenadas ao vivo...";
 
       if (geoWatchId !== null) {
         navigator.geolocation.clearWatch(geoWatchId);
@@ -1890,7 +2276,7 @@
 
       geoWatchId = navigator.geolocation.watchPosition(
         (pos) => {
-          if (!isVipActive() || state.kids.enabled) {
+          if (!isVipActive() || (state.kids.enabled && state.kids.blockGps)) {
             pararLocalizacaoTempoReal(true);
             return;
           }
@@ -1908,7 +2294,7 @@
           state.vipLoc.liveTracking = false;
           saveState();
           renderVipLocationUI();
-          avisar(err.code === 1 ? "Permissão de localização negada." : "Não foi possível obter a localização agora.");
+          avisar(err.code === 1 ? "Permissão de GPS negada." : "Não foi possível obter a localização agora.");
         },
         {
           enableHighAccuracy: true,
@@ -1930,12 +2316,12 @@
     }
 
     function sincronizarRadarFirebase(coords) {
-      if (!db || !coords || !isVipActive() || state.kids.enabled) return;
+      if (!db || !coords || !isVipActive()) return;
       const agora = Date.now();
       if (agora - ultimoEnvioFirebase < 12000) return;
       ultimoEnvioFirebase = agora;
 
-      const nick = (state.user.apelido || "usuario").replace(/[^a-z0-9_]/g, "");
+      const nick = sanitizeNick(state.user.apelido);
       db.ref("radar_vip/" + nick).set({
         apelido: nick,
         nome: state.user.nome,
@@ -1945,12 +2331,27 @@
       }).catch(() => {});
     }
 
+    function calcularDistanciaKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
     function renderVipLocationUI() {
-      const ativo = isVipActive() && !state.kids.enabled;
+      const bloqueadoKids = state.kids.enabled && state.kids.blockGps;
+      const ativo = isVipActive() && !bloqueadoKids;
       const badge = document.getElementById("vip-status-badge");
       const panel = document.getElementById("vip-features-panel");
       const btnLoc = document.getElementById("btn-toggle-live-loc");
       const coordsBox = document.getElementById("live-coords-display");
+      const peersBox = document.getElementById("radar-peers-list");
 
       if (ativo) {
         const mins = Math.max(1, Math.ceil((state.vipLoc.vipUnlockedUntil - Date.now()) / 60000));
@@ -1959,7 +2360,7 @@
         badge.style.color = "#166534";
         panel.style.display = "block";
       } else {
-        badge.textContent = state.kids.enabled ? "Bloqueado (Kids)" : "Bloqueado";
+        badge.textContent = bloqueadoKids ? "Bloqueado (Kids)" : "Bloqueado";
         badge.style.background = "#fef3c7";
         badge.style.color = "#92400e";
         panel.style.display = "none";
@@ -1973,14 +2374,42 @@
         const { lat, lng, accuracy, updatedAt } = state.vipLoc.lastCoords;
         const mapUrl = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
         coordsBox.innerHTML = `
-          <strong>Lat:</strong> ${lat.toFixed(6)} | <strong>Lng:</strong> ${lng.toFixed(6)}<br>
-          <small>Precisão: ~${Math.round(accuracy || 0)}m • Atualizado: ${updatedAt}</small><br>
-          <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:700;font-size:0.78rem;">🗺 Abrir no Google Maps</a>
+          <strong>Latitude:</strong> ${lat.toFixed(6)} | <strong>Longitude:</strong> ${lng.toFixed(6)}<br>
+          <small>Precisão: ~${Math.round(accuracy || 0)}m • Atualizado às ${updatedAt}</small><br>
+          <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="color:#0369a1;font-weight:800;font-size:0.79rem;">🗺 Ver minha posição no Google Maps</a>
         `;
+      }
+
+      const peers = Object.values(state.radarPeers || {}).filter(
+        (p) => p && p.apelido !== sanitizeNick(state.user.apelido)
+      );
+
+      if (!peers.length) {
+        peersBox.innerHTML = `<div style="font-size:0.76rem;color:#065f46;">Nenhum outro membro VIP transmitindo localização no momento.</div>`;
+      } else {
+        peersBox.innerHTML = peers.map((p) => {
+          let distTxt = "Localização ativa";
+          if (state.vipLoc.lastCoords && typeof p.lat === "number") {
+            const km = calcularDistanciaKm(state.vipLoc.lastCoords.lat, state.vipLoc.lastCoords.lng, p.lat, p.lng);
+            distTxt = km < 1 ? `~${Math.round(km * 1000)}m de você` : `~${km.toFixed(1)} km de você`;
+          }
+          const link = `https://www.google.com/maps?q=${p.lat},${p.lng}`;
+          return `
+            <div class="radar-peer-card">
+              <div>
+                <div style="font-size:0.82rem;font-weight:700;">${escapeHtml(p.nome)} (@${escapeHtml(p.apelido)})</div>
+                <div style="font-size:0.71rem;color:var(--text-sub);">${distTxt}</div>
+              </div>
+              <a href="${link}" target="_blank" rel="noopener noreferrer" class="btn-visit">Mapa</a>
+            </div>
+          `;
+        }).join("");
       }
     }
 
-    /* ==================== LIVE NO APP & LINK DE TERCEIROS ==================== */
+    /* =========================================================================
+       10. LIVE NO APP & LINK DE LIVE DE TERCEIROS
+       ========================================================================= */
     function abrirModalLive() {
       document.getElementById("modal-live-setup").classList.add("active");
     }
@@ -1990,6 +2419,9 @@
     }
 
     function selecionarModoLive(mode) {
+      if (mode === "link" && state.kids.enabled && state.kids.blockExt) {
+        return avisar("Links de lives externas bloqueados no Modo Kids.");
+      }
       modoLiveAtual = mode;
       document.getElementById("tab-live-app").classList.toggle("active", mode === "app");
       document.getElementById("tab-live-link").classList.toggle("active", mode === "link");
@@ -2022,7 +2454,12 @@
 
     async function iniciarLiveAgora() {
       const titulo = document.getElementById("live-title-input").value.trim() || `Live de ${state.user.nome}`;
-      const divulgar = document.getElementById("live-share-feed").checked;
+      const divulgarFeed = document.getElementById("live-share-feed").checked;
+      const divulgarChat = document.getElementById("live-share-chat").checked;
+
+      if (modoLiveAtual === "link" && state.kids.enabled && state.kids.blockExt) {
+        return avisar("Links externos bloqueados no Modo Kids.");
+      }
 
       fecharModalLive();
       encerrarMidiaLive();
@@ -2032,6 +2469,7 @@
       const btnExt = document.getElementById("btn-open-ext-link");
       const btnMic = document.getElementById("btn-toggle-mic");
       const btnCam = document.getElementById("btn-toggle-cam");
+      const btnSwitch = document.getElementById("btn-switch-cam");
 
       document.getElementById("live-stage-title").textContent = titulo;
       document.getElementById("live-chat-box").innerHTML = "";
@@ -2039,23 +2477,23 @@
 
       if (modoLiveAtual === "link") {
         const url = document.getElementById("live-external-url").value.trim();
-        if (!url) {
-          return avisar("Cole o link da live de terceiros.");
-        }
+        if (!url) return avisar("Cole o link da live de terceiros.");
+
         liveLinkAtual = url;
         btnExt.style.display = "inline-block";
         btnMic.style.display = "none";
         btnCam.style.display = "none";
+        btnSwitch.style.display = "none";
 
         const embedUrl = extrairEmbedYoutube(url);
         if (embedUrl) {
           videoBox.innerHTML = `<iframe src="${embedUrl}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
         } else {
           videoBox.innerHTML = `
-            <span class="live-status-pill">🔗 Link de Terceiros</span>
-            <div style="padding:16px;text-align:center;">
-              <div style="font-size:0.92rem;font-weight:700;margin-bottom:8px;">Live externa vinculada</div>
-              <button type="button" class="btn-post" onclick="abrirLinkExternoAtual()">Abrir transmissão no navegador</button>
+            <span class="live-status-pill">🔗 Live de Terceiros</span>
+            <div style="padding:18px;text-align:center;">
+              <div style="font-size:0.94rem;font-weight:700;margin-bottom:8px;">Transmissão externa conectada</div>
+              <button type="button" class="btn-post" onclick="abrirLinkExternoAtual()">Abrir transmissão agora</button>
             </div>
           `;
         }
@@ -2063,101 +2501,129 @@
         btnExt.style.display = "none";
         btnMic.style.display = "inline-block";
         btnCam.style.display = "inline-block";
+        btnSwitch.style.display = "inline-block";
 
         const tipo = document.getElementById("live-source-type").value;
-        try {
-          if (tipo === "screen" && navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
-            liveStreamAtual = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-            videoBox.innerHTML = `<span class="live-status-pill">🖥 Tela ao vivo</span><video id="live-local-video" autoplay playsinline></video>`;
-            document.getElementById("live-local-video").srcObject = liveStreamAtual;
-          } else if (tipo === "banner") {
-            const file = document.getElementById("live-banner-file").files && document.getElementById("live-banner-file").files[0];
-            const imgSrc = file ? URL.createObjectURL(file) : "";
-            videoBox.innerHTML = `
-              <span class="live-status-pill">🎙 Live por Capa</span>
-              ${imgSrc ? `<img src="${imgSrc}" alt="Capa da live" />` : `<div style="padding:16px;text-align:center;">Transmissão ativa no ZapNick</div>`}
-            `;
-          } else {
-            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-              liveStreamAtual = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-              videoBox.innerHTML = `<span class="live-status-pill">📹 Câmera ao vivo</span><video id="live-local-video" autoplay playsinline muted></video>`;
-              document.getElementById("live-local-video").srcObject = liveStreamAtual;
-            } else {
-              videoBox.innerHTML = `<span class="live-status-pill">🔴 Live no App</span><div style="padding:16px;">Sala de live ativa.</div>`;
-            }
-          }
-        } catch (_) {
-          videoBox.innerHTML = `
-            <span class="live-status-pill">🔴 Modo Sala de Live</span>
-            <div style="padding:16px;text-align:center;">Câmera/tela não liberada — chat ao vivo ativo!</div>
-          `;
+        if (state.kids.enabled && state.kids.blockCam && tipo === "camera") {
+          videoBox.innerHTML = `<span class="live-status-pill">🧒 Modo Kids</span><div style="padding:16px;text-align:center;">Câmera bloqueada no Modo Kids. Chat ao vivo liberado!</div>`;
+        } else {
+          await iniciarCapturaMidiaApp(tipo, videoBox);
         }
       }
 
-      if (divulgar) {
-        state.posts.unshift({
+      if (divulgarFeed) {
+        const postLive = {
           id: "live_" + Date.now(),
+          ts: Date.now(),
           autor: state.user.nome,
           apelido: state.user.apelido,
           verificado: false,
           vip: isVipActive(),
           tempo: "Ao vivo agora",
           texto: modoLiveAtual === "link"
-            ? `Compartilhou um link de live: ${liveLinkAtual}`
-            : `Iniciou uma live no ZapNick: ${titulo}`,
+            ? `Compartilhou uma live de terceiros: ${liveLinkAtual}`
+            : `Entrou ao vivo no ZapNick: ${titulo}`,
           imagem: "",
           curtidas: 0,
           curtido: false,
+          comentarios: [],
           liveData: {
             mode: modoLiveAtual,
             title: titulo,
             url: liveLinkAtual
           }
-        });
+        };
+        state.posts.unshift(postLive);
         saveState();
         renderFeed();
+        if (db) db.ref("posts/" + postLive.id).set(postLive).catch(() => {});
+      }
+
+      if (divulgarChat) {
+        adicionarMensagemNaSala("geral", {
+          autor: state.user.nome,
+          apelido: state.user.apelido,
+          texto: modoLiveAtual === "link"
+            ? `🔗 Live externa divulgada (${titulo}): ${liveLinkAtual}`
+            : `🔴 Estou ao vivo agora no ZapNick: "${titulo}" — abra o Feed para assistir!`
+        });
       }
 
       stage.classList.add("active");
-      adicionarComentarioLiveSistema(`${state.user.nome} entrou na live.`);
+      adicionarComentarioLiveSistema(`${state.user.nome} (@${state.user.apelido}) iniciou a transmissão.`);
+    }
+
+    async function iniciarCapturaMidiaApp(tipo, videoBox) {
+      try {
+        if (tipo === "screen" && navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) {
+          liveStreamAtual = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+          videoBox.innerHTML = `<span class="live-status-pill">🖥 Tela ao vivo</span><video id="live-local-video" autoplay playsinline></video>`;
+          document.getElementById("live-local-video").srcObject = liveStreamAtual;
+        } else if (tipo === "banner") {
+          const file = document.getElementById("live-banner-file").files && document.getElementById("live-banner-file").files[0];
+          const src = file ? URL.createObjectURL(file) : "";
+          videoBox.innerHTML = `
+            <span class="live-status-pill">🎙 Live por Capa</span>
+            ${src ? `<img src="${src}" alt="Capa da live" />` : `<div style="padding:16px;text-align:center;">Sala de live ativa no ZapNick</div>`}
+          `;
+        } else if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          liveStreamAtual = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: liveFacingMode },
+            audio: true
+          });
+          videoBox.innerHTML = `<span class="live-status-pill">📹 Câmera ao vivo</span><video id="live-local-video" autoplay playsinline muted></video>`;
+          document.getElementById("live-local-video").srcObject = liveStreamAtual;
+        } else {
+          videoBox.innerHTML = `<span class="live-status-pill">🔴 Live no App</span><div style="padding:16px;">Transmissão ativa.</div>`;
+        }
+      } catch (_) {
+        videoBox.innerHTML = `
+          <span class="live-status-pill">🔴 Sala de Live Ativa</span>
+          <div style="padding:16px;text-align:center;">Câmera/tela indisponível — chat ao vivo funcionando normalmente!</div>
+        `;
+      }
+    }
+
+    async function trocarCameraLive() {
+      if (!liveStreamAtual) return;
+      liveFacingMode = liveFacingMode === "user" ? "environment" : "user";
+      encerrarMidiaLive();
+      await iniciarCapturaMidiaApp("camera", document.getElementById("live-video-box"));
     }
 
     function assistirLiveDePost(postId) {
       const post = state.posts.find((p) => p.id === postId);
       if (!post || !post.liveData) return;
 
+      document.getElementById("live-share-feed").checked = false;
+      document.getElementById("live-share-chat").checked = false;
+      document.getElementById("live-title-input").value = post.liveData.title;
+
       if (post.liveData.mode === "link" && post.liveData.url) {
         document.getElementById("live-external-url").value = post.liveData.url;
-        document.getElementById("live-title-input").value = post.liveData.title;
         selecionarModoLive("link");
-        document.getElementById("live-share-feed").checked = false;
-        iniciarLiveAgora();
       } else {
-        document.getElementById("live-title-input").value = post.liveData.title;
         selecionarModoLive("app");
-        document.getElementById("live-share-feed").checked = false;
-        iniciarLiveAgora();
       }
+      iniciarLiveAgora();
     }
 
     function abrirLinkExternoAtual() {
-      if (liveLinkAtual) {
-        window.open(liveLinkAtual, "_blank", "noopener,noreferrer");
-      }
+      if (liveLinkAtual) window.open(liveLinkAtual, "_blank", "noopener,noreferrer");
     }
 
     function alternarMicLive() {
       if (!liveStreamAtual) return;
       micLigado = !micLigado;
       liveStreamAtual.getAudioTracks().forEach((t) => (t.enabled = micLigado));
-      document.getElementById("btn-toggle-mic").textContent = micLigado ? "🎤 Mic Ligado" : "🔇 Mic Mudo";
+      document.getElementById("btn-toggle-mic").textContent = micLigado ? "🎤 Mic On" : "🔇 Mudo";
     }
 
     function alternarCamLive() {
       if (!liveStreamAtual) return;
       camLigada = !camLigada;
       liveStreamAtual.getVideoTracks().forEach((t) => (t.enabled = camLigada));
-      document.getElementById("btn-toggle-cam").textContent = camLigada ? "📷 Câmera Ligada" : "🚫 Câmera Off";
+      document.getElementById("btn-toggle-cam").textContent = camLigada ? "📷 Câm On" : "🚫 Câm Off";
     }
 
     function adicionarComentarioLiveSistema(texto) {
@@ -2174,10 +2640,11 @@
       const input = document.getElementById("live-chat-input");
       const texto = input.value.trim();
       if (!texto) return;
+
       const box = document.getElementById("live-chat-box");
       const item = document.createElement("div");
       item.className = "live-chat-item";
-      item.innerHTML = `<strong>@${escapeHtml(state.user.apelido)}</strong>${escapeHtml(texto)}`;
+      item.innerHTML = `<strong>@${escapeHtml(state.user.apelido)}</strong>${linkifyText(texto)}`;
       box.appendChild(item);
       box.scrollTop = box.scrollHeight;
       input.value = "";
@@ -2190,42 +2657,72 @@
       }
       micLigado = true;
       camLigada = true;
-      document.getElementById("btn-toggle-mic").textContent = "🎤 Mic Ligado";
-      document.getElementById("btn-toggle-cam").textContent = "📷 Câmera Ligada";
+      document.getElementById("btn-toggle-mic").textContent = "🎤 Mic On";
+      document.getElementById("btn-toggle-cam").textContent = "📷 Câm On";
     }
 
     function encerrarLive() {
       encerrarMidiaLive();
       document.getElementById("live-stage-overlay").classList.remove("active");
-      avisar("Live encerrada.");
+      avisar("Transmissão encerrada.");
     }
 
-    /* ==================== PESSOAS ==================== */
-    function renderPeople() {
-      const list = document.getElementById("people-list");
-      list.innerHTML = "";
-      state.people.forEach((person) => {
-        const card = document.createElement("div");
-        card.className = "ui-card";
-        card.style.display = "flex";
-        card.style.alignItems = "center";
-        card.style.justifyContent = "space-between";
-        card.style.gap = "10px";
-        card.innerHTML = `
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <div class="contact-avatar">${escapeHtml((person.nome || "P").charAt(0).toUpperCase())}</div>
+    /* =========================================================================
+       11. SALAS PÚBLICAS & BUSCA POR @NICK
+       ========================================================================= */
+    function iniciarConversaPorNick() {
+      const raw = document.getElementById("search-nick-input").value.trim();
+      if (!raw) return avisar("Digite um @apelido para iniciar conversa.");
+      const nick = sanitizeNick(raw);
+      const roomId = "dm_" + [sanitizeNick(state.user.apelido), nick].sort().join("_");
+      abrirSala(roomId, `Chat com @${nick}`, "Conversa direta por apelido");
+    }
+
+    function renderRoomsAndPeople() {
+      const filtro = (document.getElementById("search-nick-input").value || "").trim().toLowerCase().replace(/^@/, "");
+      const roomsEl = document.getElementById("rooms-list");
+      const peopleEl = document.getElementById("people-list");
+
+      roomsEl.innerHTML = "";
+      state.rooms
+        .filter((r) => !filtro || r.title.toLowerCase().includes(filtro))
+        .forEach((r) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#f8fafc;border-radius:10px;";
+          row.innerHTML = `
             <div style="min-width:0;">
-              <div style="font-size:0.9rem;font-weight:700;">${escapeHtml(person.nome)}</div>
-              <div style="font-size:0.75rem;color:var(--text-sub);">@${escapeHtml(person.nick)} • ${escapeHtml(person.bio)}</div>
+              <div style="font-size:0.87rem;font-weight:700;">${escapeHtml(r.title)}</div>
+              <div style="font-size:0.73rem;color:var(--text-sub);">${escapeHtml(r.sub)}</div>
             </div>
-          </div>
-          <button type="button" class="btn-secondary-light" onclick="irParaAba('chat')">Chat</button>
-        `;
-        list.appendChild(card);
-      });
+            <button type="button" class="btn-primary-green" onclick="abrirSala('${r.id}', '${escapeHtml(r.title)}', '${escapeHtml(r.sub)}')">Entrar</button>
+          `;
+          roomsEl.appendChild(row);
+        });
+
+      peopleEl.innerHTML = "";
+      state.people
+        .filter((p) => !filtro || p.nick.includes(filtro) || p.nome.toLowerCase().includes(filtro))
+        .forEach((p) => {
+          const dmId = "dm_" + [sanitizeNick(state.user.apelido), sanitizeNick(p.nick)].sort().join("_");
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#f8fafc;border-radius:10px;";
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <div class="contact-avatar">${escapeHtml((p.nome || "U").charAt(0).toUpperCase())}</div>
+              <div style="min-width:0;">
+                <div style="font-size:0.87rem;font-weight:700;">${escapeHtml(p.nome)} ${p.vip ? '<span class="vip-badge">VIP</span>' : ""}</div>
+                <div style="font-size:0.73rem;color:var(--text-sub);">@${escapeHtml(p.nick)} • ${escapeHtml(p.bio)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-secondary-light" onclick="abrirSala('${dmId}', 'Chat com @${escapeHtml(p.nick)}', 'Conversa direta')">Chat</button>
+          `;
+          peopleEl.appendChild(row);
+        });
     }
 
-    /* ==================== INICIALIZAÇÃO ==================== */
+    /* =========================================================================
+       12. INICIALIZAÇÃO DO APP
+       ========================================================================= */
     setInterval(renderVipLocationUI, 15000);
     aplicarModoKidsUI();
     renderHeaderUser();
@@ -2234,7 +2731,10 @@
     renderFeed();
     renderChat();
     renderVipLocationUI();
-    renderPeople();
+    renderRoomsAndPeople();
+    if (state.firebaseUrl) {
+      conectarFirebase(state.firebaseUrl);
+    }
   </script>
 </body>
 </html>
