@@ -29,9 +29,6 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebView wv = this.bridge.getWebView();
-            WebSettings s = wv.getSettings();
-            s.setGeolocationEnabled(true);
-            s.setMediaPlaybackRequiresUserGesture(false);
             wv.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
         }
         pedirPermissoes();
