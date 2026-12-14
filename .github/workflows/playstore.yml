@@ -2,189 +2,137 @@ name: Build & Release Play Store (ZapNick)
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
   workflow_dispatch:
-    inputs:
-      release_version:
-        description: "Versão da release (ex: 1.0.36). Deixe vazio para build normal."
-        required: false
-        default: ""
 
 permissions:
-  contents: write
-
-concurrency:
-  group: playstore-build-${{ github.ref }}
-  cancel-in-progress: true
+  contents: read
 
 jobs:
-  build:
+  build-android:
     name: Compilar AAB e APK Android
     runs-on: ubuntu-latest
-    timeout-minutes: 25
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout do código
+        uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v6
         with:
-          node-version: "20"
+          node-version: '22'
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Configurar Java 21
+        uses: actions/setup-java@v5
         with:
-          distribution: "temurin"
-          java-version: "21"
+          distribution: 'temurin'
+          java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Preparar projeto Node e Capacitor
+      - name: Preparar arquivos web e Capacitor
         run: |
-          set -e
-          if [ ! -f package.json ]; then
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            echo "Erro: index.html não encontrado na raiz do repositório."
+            exit 1
+          fi
+
+          for arquivo in manifest.json sw.js icon.png icon-192.png icon-512.png; do
+            if [ -f "$arquivo" ]; then
+              cp "$arquivo" www/
+            fi
+          done
+
+          if [ ! -f "package.json" ]; then
             npm init -y
           fi
 
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
+          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+
+          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
+            npx cap init "ZapNick" "com.zapnick.app" --web-dir=www
           fi
 
-          if ! grep -q "@capacitor/cli" package.json; then
-            npm install @capacitor/core @capacitor/cli @capacitor/android
-          fi
-
-      - name: Organizar arquivos web em www/
-        run: |
-          set -e
-          rm -rf www
-          mkdir -p www
-
-          find . -maxdepth 1 -mindepth 1 \
-            ! -name '.git' \
-            ! -name '.github' \
-            ! -name 'node_modules' \
-            ! -name 'android' \
-            ! -name 'www' \
-            ! -name 'package*.json' \
-            ! -name 'capacitor.config.*' \
-            ! -name 'README.md' \
-            -exec cp -r {} www/ \;
-
-          if [ ! -f www/index.html ]; then
-            if [ -f zapnick-live.html ]; then
-              cp zapnick-live.html www/index.html
-            else
-              FIRST_HTML=$(find www -maxdepth 1 -name "*.html" | head -n 1)
-              if [ -n "$FIRST_HTML" ]; then
-                cp "$FIRST_HTML" www/index.html
-              else
-                echo "Erro: Nenhum arquivo HTML encontrado para empacotar."
-                exit 1
-              fi
-            fi
-          fi
-
-          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
-            cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.zapnick.app",
-            "appName": "ZapNick",
-            "webDir": "www",
-            "bundledWebRuntime": false
-          }
-          EOF
-          fi
-
-      - name: Sincronizar plataforma Android (Capacitor)
-        run: |
-          set -e
-          if [ ! -d android ]; then
+          if [ ! -d "android" ]; then
             npx cap add android
           fi
+
           npx cap sync android
 
-      - name: Atualizar versionCode e versionName automaticamente
-        env:
-          INPUT_VERSION: ${{ github.event.inputs.release_version }}
-          RUN_NUM: ${{ github.run_number }}
+      - name: Configurar permissões de GPS, Câmera e Áudio no Android
         run: |
-          set -e
-          GRADLE_FILE="android/app/build.gradle"
-          NEW_VERSION_CODE=$((100 + RUN_NUM))
+          python3 - << 'PY'
+          import os
 
-          if [ -f "$GRADLE_FILE" ]; then
-            sed -i "s/versionCode [0-9]\+/versionCode ${NEW_VERSION_CODE}/g" "$GRADLE_FILE"
-            if [ -n "$INPUT_VERSION" ]; then
-              sed -i "s/versionName \"[^\"]*\"/versionName \"${INPUT_VERSION}\"/g" "$GRADLE_FILE"
-            fi
-          fi
+          manifest = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest):
+              with open(manifest, "r", encoding="utf-8") as f:
+                  content = f.read()
 
-          echo "VERSION_CODE=${NEW_VERSION_CODE}" >> $GITHUB_ENV
-          echo "RELEASE_TAG=${INPUT_VERSION:-1.0.${RUN_NUM}}" >> $GITHUB_ENV
+              permissoes = [
+                  "android.permission.INTERNET",
+                  "android.permission.ACCESS_COARSE_LOCATION",
+                  "android.permission.ACCESS_FINE_LOCATION",
+                  "android.permission.CAMERA",
+                  "android.permission.RECORD_AUDIO",
+                  "android.permission.MODIFY_AUDIO_SETTINGS",
+              ]
 
-      - name: Compilar AAB (Play Store) e APK
+              novas = [
+                  f'    <uses-permission android:name="{p}" />'
+                  for p in permissoes
+                  if p not in content
+              ]
+
+              if novas and "<application" in content:
+                  content = content.replace(
+                      "<application",
+                      "\n".join(novas) + "\n\n    <application",
+                      1
+                  )
+                  with open(manifest, "w", encoding="utf-8") as f:
+                      f.write(content)
+          PY
+
+      - name: Compilar APK Debug e AAB Release
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          ./gradlew bundleRelease
+
+      - name: Assinar AAB Release (quando houver chave nos Secrets)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          set -e
-          cd android
-          chmod +x gradlew
-
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > app/release-key.jks
-
-            ./gradlew bundleRelease assembleRelease \
-              -Pandroid.injected.signing.store.file="$(pwd)/app/release-key.jks" \
-              -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-              -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-              -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
-
-            rm -f app/release-key.jks
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > release-key.jks
+            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore release-key.jks \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
+              android/app/build/outputs/bundle/release/app-release.aab \
+              "$KEY_ALIAS"
+            rm -f release-key.jks
+            echo "AAB assinado com sucesso."
           else
-            ./gradlew bundleRelease assembleDebug
+            echo "Chave de assinatura não configurada nos Secrets; gerando AAB e APK sem assinatura de loja."
           fi
 
-      - name: Organizar arquivos finais (AAB e APK)
-        run: |
-          set -e
-          mkdir -p dist
-
-          AAB_FILE=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
-          APK_FILE=$(find android/app/build/outputs/apk -name "*.apk" | head -n 1)
-
-          if [ -n "$AAB_FILE" ]; then
-            cp "$AAB_FILE" "dist/ZapNick-v${RELEASE_TAG}-playstore.aab"
-          fi
-
-          if [ -n "$APK_FILE" ]; then
-            cp "$APK_FILE" "dist/ZapNick-v${RELEASE_TAG}.apk"
-          fi
-
-      - name: Salvar artefatos do build no GitHub Actions
-        uses: actions/upload-artifact@v4
+      - name: Upload do APK (instalação direta no celular)
+        uses: actions/upload-artifact@v7
         with:
-          name: ZapNick-v${{ env.RELEASE_TAG }}
-          path: dist/*
-          retention-days: 30
+          name: ZapNick-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
-      - name: Publicar na aba Versões (Releases)
-        if: github.event_name == 'workflow_dispatch' && github.event.inputs.release_version != ''
-        uses: softprops/action-gh-release@v2
+      - name: Upload do AAB (Google Play Store)
+        uses: actions/upload-artifact@v7
         with:
-          tag_name: v${{ github.event.inputs.release_version }}
-          name: ZapNick APK v${{ github.event.inputs.release_version }}
-          body: |
-            Build gerado automaticamente via GitHub Actions.
-            - **Arquivo Play Store:** `.aab`
-            - **Arquivo Android direto:** `.apk`
-            - **Version Code:** `${{ env.VERSION_CODE }}`
-          files: dist/*
+          name: ZapNick-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
