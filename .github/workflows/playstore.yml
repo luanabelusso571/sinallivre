@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: zapnick-ci-${{ github.ref }}
+  group: zapnick-main-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -17,16 +17,68 @@ env:
   JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
 
 jobs:
-  web-package:
-    name: 1. Validar e Empacotar Web
+  build-android:
+    name: Compilar APK e AAB Android
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
 
     steps:
-      - name: Baixar repositório
+      - name: 1. Baixar repositório
         uses: actions/checkout@v7
 
-      - name: Montar pasta www
+      - name: 2. Detectar versão ideal do Java para o Gradle do projeto
+        id: detect-java
+        run: |
+          JAVA_VER="21"
+          WRAPPER="android/gradle/wrapper/gradle-wrapper.properties"
+          if [ -f "$WRAPPER" ] && grep -Eq "gradle-(6\.|7\.|8\.[0-4][^0-9])" "$WRAPPER"; then
+            JAVA_VER="17"
+          fi
+          echo "java_version=$JAVA_VER" >> "$GITHUB_OUTPUT"
+          echo "Java selecionado: $JAVA_VER"
+
+      - name: 3. Configurar Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: 4. Configurar Java ${{ steps.detect-java.outputs.java_version }}
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: ${{ steps.detect-java.outputs.java_version }}
+
+      - name: 5. Configurar espelho Maven do Google (evita erro 429)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/mirrors.gradle
+          def googleMirror = "https://maven-central.storage-download.googleapis.com/maven2"
+
+          def rewriteRepos = { repos ->
+              if (repos != null) {
+                  repos.each { repo ->
+                      if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                          def u = repo.url.toString()
+                          if (u.contains("repo.maven.apache.org") || u.contains("repo1.maven.org")) {
+                              repo.setUrl(googleMirror)
+                          }
+                      }
+                  }
+              }
+          }
+
+          settingsEvaluated { settings ->
+              rewriteRepos(settings?.pluginManagement?.repositories)
+              rewriteRepos(settings?.dependencyResolutionManagement?.repositories)
+          }
+
+          gradle.allprojects { project ->
+              rewriteRepos(project.buildscript.repositories)
+              rewriteRepos(project.repositories)
+          }
+          EOF
+
+      - name: 6. Preparar pasta web (www)
         run: |
           mkdir -p www
           if [ -f "index.html" ]; then
@@ -36,98 +88,19 @@ jobs:
           elif [ -f "dist/index.html" ]; then
             cp -r dist/. www/
           elif [ ! -f "www/index.html" ]; then
-            echo "ERRO: index.html não encontrado na raiz do projeto."
+            echo "ERRO: index.html não encontrado na raiz."
             exit 1
           fi
 
-          for file in manifest.json sw.js service-worker.js favicon.ico icon.png icon-192.png icon-512.png style.css styles.css app.js script.js; do
-            [ -f "$file" ] && cp "$file" www/
+          for f in manifest.json sw.js service-worker.js favicon.ico icon.png icon-192.png icon-512.png style.css styles.css app.js script.js; do
+            [ -f "$f" ] && cp "$f" www/
           done
 
-          for folder in assets img images icons css js; do
-            [ -d "$folder" ] && cp -r "$folder" www/
+          for d in assets img images icons css js; do
+            [ -d "$d" ] && cp -r "$d" www/
           done
 
-          ls -lh www/
-
-      - name: Enviar pacote web
-        uses: actions/upload-artifact@v7
-        with:
-          name: zapnick-www
-          path: www
-          if-no-files-found: error
-
-  android-build:
-    name: 2. Compilar APK e AAB Android
-    needs: web-package
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: Baixar repositório
-        uses: actions/checkout@v7
-
-      - name: Restaurar pasta www
-        uses: actions/download-artifact@v8
-        with:
-          name: zapnick-www
-          path: www
-
-      - name: Detectar versão ideal do Java para o Gradle do projeto
-        id: detect-java
-        run: |
-          JAVA_VER="21"
-          WRAPPER="android/gradle/wrapper/gradle-wrapper.properties"
-          if [ -f "$WRAPPER" ]; then
-            if grep -Eq "gradle-(6\.|7\.|8\.[0-4][^0-9])" "$WRAPPER"; then
-              JAVA_VER="17"
-            fi
-          fi
-          echo "java_version=$JAVA_VER" >> "$GITHUB_OUTPUT"
-          echo "Java selecionado: $JAVA_VER"
-
-      - name: Configurar Node.js 22
-        uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-
-      - name: Configurar Java ${{ steps.detect-java.outputs.java_version }}
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: ${{ steps.detect-java.outputs.java_version }}
-
-      - name: Configurar espelho Maven do Google
-        run: |
-          mkdir -p ~/.gradle/init.d
-          cat << 'EOF' > ~/.gradle/init.d/mirrors.gradle
-          allprojects {
-              buildscript {
-                  repositories {
-                      all { repo ->
-                          if (repo.hasProperty('url') && repo.url != null) {
-                              def u = repo.url.toString()
-                              if (u.contains('repo.maven.apache.org') || u.contains('repo1.maven.org')) {
-                                  repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2')
-                              }
-                          }
-                      }
-                  }
-              }
-              repositories {
-                  all { repo ->
-                      if (repo.hasProperty('url') && repo.url != null) {
-                          def u = repo.url.toString()
-                          if (u.contains('repo.maven.apache.org') || u.contains('repo1.maven.org')) {
-                              repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2')
-                          }
-                      }
-                  }
-              }
-          }
-          EOF
-
-      - name: Instalar dependências e sincronizar Capacitor
+      - name: 7. Alinhar Capacitor e sincronizar Android
         run: |
           if [ ! -f "package.json" ]; then
             npm init -y
@@ -140,7 +113,15 @@ jobs:
           fi
 
           if ! grep -q '"@capacitor/android"' package.json; then
-            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+            CAP_TAG="latest"
+            if [ -f "android/variables.gradle" ]; then
+              if grep -q "compileSdkVersion = 34" android/variables.gradle; then
+                CAP_TAG="6"
+              elif grep -q "compileSdkVersion = 35" android/variables.gradle; then
+                CAP_TAG="7"
+              fi
+            fi
+            npm install --no-audit --no-fund @capacitor/core@$CAP_TAG @capacitor/cli@$CAP_TAG @capacitor/android@$CAP_TAG
           fi
 
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
@@ -153,50 +134,51 @@ jobs:
 
           npx cap sync android
 
-      - name: Alinhar google-services.json com applicationId e permissões
+      - name: 8. Alinhar google-services.json e permissões Android
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          APP_ID="com.zapnick.app"
-          if [ -f "android/app/build.gradle" ]; then
-            DETECTED=$(grep -E "applicationId" android/app/build.gradle | head -n 1 | sed -E 's/.*applicationId[[:space:]=]+["'\'']([^"'\'']+)["'\''].*/\1/')
-            if [ -n "$DETECTED" ]; then
-              APP_ID="$DETECTED"
-            fi
-          fi
-          echo "ApplicationId detectado: $APP_ID"
-
           if [ -n "$GOOGLE_SERVICES_JSON" ] && [ -d "android/app" ]; then
             echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
           fi
 
-          if [ -d "android/app" ] && [ ! -f "android/app/google-services.json" ]; then
-            cat << EOF > android/app/google-services.json
-          {
-            "project_info": {
-              "project_number": "100000000000",
-              "project_id": "zapnick-app",
-              "storage_bucket": "zapnick-app.appspot.com"
-            },
-            "client": [
-              {
-                "client_info": {
-                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000",
-                  "android_client_info": {
-                    "package_name": "$APP_ID"
-                  }
-                },
-                "api_key": [
-                  {
-                    "current_key": "AIzaSyDummyKeyForBuildOnly00000000000"
-                  }
-                ]
+          node -e '
+            const fs = require("fs");
+            const bgPath = "android/app/build.gradle";
+            const bgKtsPath = "android/app/build.gradle.kts";
+            const gsPath = "android/app/google-services.json";
+            let pkg = "com.zapnick.app";
+            for (const p of [bgPath, bgKtsPath]) {
+              if (fs.existsSync(p)) {
+                const txt = fs.readFileSync(p, "utf8");
+                const m = txt.match(/applicationId\s*=?\s*["\x27]([^"\x27]+)["\x27]/);
+                if (m) { pkg = m[1]; break; }
               }
-            ],
-            "configuration_version": "1"
-          }
-          EOF
-          fi
+            }
+            console.log("Pacote Android detectado:", pkg);
+            if (fs.existsSync("android/app")) {
+              let gs = {
+                project_info: { project_number: "100000000000", project_id: "zapnick-app", storage_bucket: "zapnick-app.appspot.com" },
+                client: [],
+                configuration_version: "1"
+              };
+              if (fs.existsSync(gsPath)) {
+                try { gs = JSON.parse(fs.readFileSync(gsPath, "utf8")); } catch (_) {}
+              }
+              if (!Array.isArray(gs.client)) gs.client = [];
+              const hasPkg = gs.client.some(c => c && c.client_info && c.client_info.android_client_info && c.client_info.android_client_info.package_name === pkg);
+              if (!hasPkg) {
+                gs.client.push({
+                  client_info: {
+                    mobilesdk_app_id: "1:100000000000:android:0000000000000000",
+                    android_client_info: { package_name: pkg }
+                  },
+                  api_key: [{ current_key: "AIzaSyDummyKeyForBuildOnly00000000000" }]
+                });
+              }
+              fs.writeFileSync(gsPath, JSON.stringify(gs, null, 2));
+            }
+          '
 
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
@@ -220,21 +202,21 @@ jobs:
             done
           fi
 
-      - name: Compilar APK Debug
+      - name: 9. Compilar APK Debug
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace --no-daemon --max-workers=2
+          ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 15 && ./gradlew assembleDebug --no-daemon --max-workers=2)
 
-      - name: Compilar AAB Release (Play Store)
+      - name: 10. Compilar AAB Release (opcional para Play Store)
         id: build-aab
         continue-on-error: true
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew bundleRelease -x lintVitalRelease --stacktrace --no-daemon --max-workers=2
+          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2
 
-      - name: Preparar e assinar arquivos gerados
+      - name: 11. Preparar e assinar arquivos finais
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -244,9 +226,9 @@ jobs:
           mkdir -p dist-android
           cp android/app/build/outputs/apk/debug/app-debug.apk dist-android/ZapNick-debug.apk
 
-          AAB_PATH="android/app/build/outputs/bundle/release/app-release.aab"
-          if [ -f "$AAB_PATH" ]; then
-            cp "$AAB_PATH" dist-android/ZapNick-release.aab
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ -f "$AAB" ]; then
+            cp "$AAB" dist-android/ZapNick-release.aab
             if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
               echo "$KEYSTORE_BASE64" | base64 --decode > release-key.jks
               jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
@@ -261,14 +243,14 @@ jobs:
 
           ls -lh dist-android/
 
-      - name: Publicar ZapNick-debug.apk
+      - name: 12. Publicar ZapNick-debug.apk (download direto sem ZIP)
         uses: actions/upload-artifact@v7
         with:
           path: dist-android/ZapNick-debug.apk
           archive: false
           if-no-files-found: error
 
-      - name: Publicar ZapNick-release.aab (se gerado)
+      - name: 13. Publicar ZapNick-release.aab (se gerado)
         uses: actions/upload-artifact@v7
         with:
           path: dist-android/ZapNick-release.aab
