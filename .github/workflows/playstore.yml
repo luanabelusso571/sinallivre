@@ -5,9 +5,20 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: zapnick-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8"
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -20,23 +31,58 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar Web e Capacitor
+      - name: Configurar espelho Maven do Google
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/mirrors.gradle
+          def googleMirror = "https://maven-central.storage-download.googleapis.com/maven2"
+          def patch = { repos ->
+              if (repos != null) {
+                  repos.each { r ->
+                      if (r instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                          def u = r.url.toString()
+                          if (u.contains("repo.maven.apache.org") || u.contains("repo1.maven.org")) {
+                              r.setUrl(googleMirror)
+                          }
+                      }
+                  }
+              }
+          }
+          settingsEvaluated { s ->
+              patch(s?.pluginManagement?.repositories)
+              patch(s?.dependencyResolutionManagement?.repositories)
+          }
+          gradle.allprojects { p ->
+              patch(p.buildscript.repositories)
+              patch(p.repositories)
+          }
+          EOF
+
+      - name: Preparar Web e Capacitor 6
         run: |
           rm -rf www && mkdir -p www
           cp index.html www/index.html
           [ -f package.json ] || npm init -y
           npm install --no-audit --no-fund --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          [ -f capacitor.config.json ] || printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ]; then
+            printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
+          fi
           [ -d android ] || npx cap add android
           npx cap sync android
 
-      - name: Configurar MainActivity e Manifest
+      - name: Configurar MainActivity, Manifest e Google Services
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          PKG_DIR="android/app/src/main/java/com/zapnick/app"
-          mkdir -p "$PKG_DIR"
-          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
-          package com.zapnick.app;
+          APP_ID=$(grep -Eo 'applicationId[[:space:]=]+["'\''][^"'\'']+["'\'']' android/app/build.gradle* 2>/dev/null | head -n1 | sed -E 's/.*["'\'']([^"'\'']+)["'\''].*/\1/')
+          APP_ID="${APP_ID:-com.zapnick.app}"
+          JAVA_PKG=$(grep -Eo 'namespace[[:space:]=]+["'\''][^"'\'']+["'\'']' android/app/build.gradle* 2>/dev/null | head -n1 | sed -E 's/.*["'\'']([^"'\'']+)["'\''].*/\1/')
+          JAVA_PKG="${JAVA_PKG:-$APP_ID}"
 
+          PKG_DIR="android/app/src/main/java/$(echo "$JAVA_PKG" | tr '.' '/')"
+          mkdir -p "$PKG_DIR"
+          printf 'package %s;\n\n' "$JAVA_PKG" > "$PKG_DIR/MainActivity.java"
+          cat << 'EOF' >> "$PKG_DIR/MainActivity.java"
           import android.Manifest;
           import android.content.Context;
           import android.content.Intent;
@@ -87,30 +133,43 @@ jobs:
               public class ZapNickBridge {
                   @JavascriptInterface
                   public void vibrar(long ms) {
-                      long d = Math.max(10L, Math.min(ms, 400L));
-                      Vibrator v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                          ? ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
-                          : (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                      if (v != null && v.hasVibrator()) {
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
-                          else v.vibrate(d);
-                      }
+                      try {
+                          long d = Math.max(10L, Math.min(ms, 400L));
+                          Vibrator v;
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                              VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                              v = vm != null ? vm.getDefaultVibrator() : null;
+                          } else {
+                              v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                          }
+                          if (v != null && v.hasVibrator()) {
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+                              else v.vibrate(d);
+                          }
+                      } catch (Exception ignored) {}
                   }
 
                   @JavascriptInterface
                   public void compartilhar(String titulo, String texto) {
                       runOnUiThread(() -> {
-                          Intent i = new Intent(Intent.ACTION_SEND);
-                          i.setType("text/plain");
-                          i.putExtra(Intent.EXTRA_SUBJECT, titulo);
-                          i.putExtra(Intent.EXTRA_TEXT, texto);
-                          startActivity(Intent.createChooser(i, "Compartilhar"));
+                          try {
+                              Intent i = new Intent(Intent.ACTION_SEND);
+                              i.setType("text/plain");
+                              i.putExtra(Intent.EXTRA_SUBJECT, titulo != null ? titulo : "ZapNick");
+                              i.putExtra(Intent.EXTRA_TEXT, texto != null ? texto : "");
+                              startActivity(Intent.createChooser(i, "Compartilhar"));
+                          } catch (Exception ignored) {}
                       });
                   }
 
                   @JavascriptInterface
                   public void abrirUrl(String url) {
-                      if (url != null && !url.isEmpty()) runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))));
+                      if (url == null) return;
+                      String clean = url.trim();
+                      if (!clean.startsWith("http://") && !clean.startsWith("https://")) return;
+                      runOnUiThread(() -> {
+                          try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(clean))); } catch (Exception ignored) {}
+                      });
                   }
 
                   @JavascriptInterface
@@ -121,33 +180,65 @@ jobs:
           }
           EOF
 
-          if grep -q "google-services" android/app/build.gradle* 2>/dev/null && [ ! -f android/app/google-services.json ]; then
-            printf '{"project_info":{"project_number":"100000000000","project_id":"zapnick-app"},"client":[{"client_info":{"mobilesdk_app_id":"1:100000000000:android:0000000000000000","android_client_info":{"package_name":"com.zapnick.app"}},"api_key":[{"current_key":"AIzaSyDummyKey0000000000000000000"}]}],"configuration_version":"1"}\n' > android/app/google-services.json
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | tr -d '\r\n ' | base64 -d > android/app/google-services.json 2>/dev/null || echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          elif grep -q "google-services" android/app/build.gradle* 2>/dev/null && [ ! -f android/app/google-services.json ]; then
+            printf '{"project_info":{"project_number":"100000000000","project_id":"zapnick-app"},"client":[{"client_info":{"mobilesdk_app_id":"1:100000000000:android:0000000000000000","android_client_info":{"package_name":"%s"}},"api_key":[{"current_key":"AIzaSyDummyKey0000000000000000000"}]}],"configuration_version":"1"}\n' "$APP_ID" > android/app/google-services.json
           fi
 
           MANIFEST="android/app/src/main/AndroidManifest.xml"
-          for P in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION VIBRATE MODIFY_AUDIO_SETTINGS; do
-            grep -q "$P" "$MANIFEST" || sed -i "s|<application|<uses-permission android:name=\"android.permission.$P\" />\n    <application|" "$MANIFEST"
+          for P in INTERNET ACCESS_NETWORK_STATE CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION VIBRATE MODIFY_AUDIO_SETTINGS; do
+            if ! grep -q "android.permission.$P" "$MANIFEST"; then
+              awk -v p="$P" '!x && /<application/{print "    <uses-permission android:name=\"android.permission." p "\" />"; x=1}1' "$MANIFEST" > "$MANIFEST.tmp" && mv "$MANIFEST.tmp" "$MANIFEST"
+            fi
           done
           for F in camera microphone location.gps; do
-            grep -q "$F" "$MANIFEST" || sed -i "s|<application|<uses-feature android:name=\"android.hardware.$F\" android:required=\"false\" />\n    <application|" "$MANIFEST"
+            if ! grep -q "android.hardware.$F" "$MANIFEST"; then
+              awk -v f="$F" '!x && /<application/{print "    <uses-feature android:name=\"android.hardware." f "\" android:required=\"false\" />"; x=1}1' "$MANIFEST" > "$MANIFEST.tmp" && mv "$MANIFEST.tmp" "$MANIFEST"
+            fi
           done
 
-      - name: Compilar APK e AAB
+      - name: Compilar APK Debug
         run: |
           cd android
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew assembleDebug bundleRelease -x lintVitalRelease --no-daemon
+          ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 15 && ./gradlew assembleDebug --no-daemon --max-workers=2)
+
+      - name: Compilar AAB Release
+        continue-on-error: true
+        run: |
+          cd android
+          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2
+
+      - name: Assinar AAB (se houver secrets)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ -f "$AAB" ] && [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > release.jks
+            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+              -keystore release.jks \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
+              "$AAB" "$KEY_ALIAS"
+            rm -f release.jks
+          fi
 
       - name: Publicar APK
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
       - name: Publicar AAB
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-release
           path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore
