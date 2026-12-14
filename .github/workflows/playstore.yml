@@ -26,7 +26,7 @@ jobs:
       - name: 1. Baixar repositório
         uses: actions/checkout@v4
 
-      - name: 2. Detectar versão ideal do Java para o projeto
+      - name: 2. Detectar versão ideal do Java para o Gradle
         id: detect-java
         run: |
           JAVA_VER="21"
@@ -48,32 +48,33 @@ jobs:
           distribution: 'temurin'
           java-version: ${{ steps.detect-java.outputs.java_version }}
 
-      - name: 5. Configurar espelho Maven do Google com fallback
+      - name: 5. Configurar espelho Maven do Google (evita erro 429)
         run: |
           mkdir -p ~/.gradle/init.d
           cat << 'EOF' > ~/.gradle/init.d/mirrors.gradle
           def googleMirror = "https://maven-central.storage-download.googleapis.com/maven2"
 
-          def addGoogleMirror = { repos ->
+          def rewriteRepos = { repos ->
               if (repos != null) {
-                  boolean hasMirror = repos.any { r ->
-                      r instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
-                      r.url.toString().contains("maven-central.storage-download.googleapis.com")
-                  }
-                  if (!hasMirror) {
-                      repos.maven { url = googleMirror }
+                  repos.each { repo ->
+                      if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                          def u = repo.url.toString()
+                          if (u.contains("repo.maven.apache.org") || u.contains("repo1.maven.org")) {
+                              repo.setUrl(googleMirror)
+                          }
+                      }
                   }
               }
           }
 
           settingsEvaluated { settings ->
-              addGoogleMirror(settings?.pluginManagement?.repositories)
-              addGoogleMirror(settings?.dependencyResolutionManagement?.repositories)
+              rewriteRepos(settings?.pluginManagement?.repositories)
+              rewriteRepos(settings?.dependencyResolutionManagement?.repositories)
           }
 
           gradle.allprojects { project ->
-              addGoogleMirror(project.buildscript.repositories)
-              addGoogleMirror(project.repositories)
+              rewriteRepos(project.buildscript.repositories)
+              rewriteRepos(project.repositories)
           }
           EOF
 
@@ -99,16 +100,16 @@ jobs:
             [ -d "$d" ] && cp -r "$d" www/
           done
 
-      - name: 7. Alinhar versões do Capacitor e sincronizar Android
+      - name: 7. Alinhar Capacitor e sincronizar Android
         run: |
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
 
           if [ -f "package-lock.json" ]; then
-            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+            npm ci --no-audit --no-fund --legacy-peer-deps || npm install --no-audit --no-fund --legacy-peer-deps
           else
-            npm install --no-audit --no-fund
+            npm install --no-audit --no-fund --legacy-peer-deps
           fi
 
           CAP_VER=$(node --input-type=commonjs -e '
@@ -133,17 +134,19 @@ jobs:
           fi
 
           echo "Versão Capacitor alvo: $CAP_VER"
-          npm install --no-audit --no-fund "@capacitor/core@$CAP_VER" "@capacitor/cli@$CAP_VER" "@capacitor/android@$CAP_VER"
+          npm install --no-audit --no-fund --legacy-peer-deps "@capacitor/core@$CAP_VER" "@capacitor/cli@$CAP_VER" "@capacitor/android@$CAP_VER"
 
-          node --input-type=commonjs -e '
-            const fs = require("fs");
-            let cfg = { appId: "com.zapnick.app", appName: "ZapNick", webDir: "www" };
-            if (fs.existsSync("capacitor.config.json")) {
-              try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync("capacitor.config.json", "utf8")) }; } catch (_) {}
-            }
-            cfg.webDir = "www";
-            fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
-          '
+          if [ ! -f "capacitor.config.ts" ] && [ ! -f "capacitor.config.js" ]; then
+            node --input-type=commonjs -e '
+              const fs = require("fs");
+              let cfg = { appId: "com.zapnick.app", appName: "ZapNick", webDir: "www" };
+              if (fs.existsSync("capacitor.config.json")) {
+                try { cfg = { ...cfg, ...JSON.parse(fs.readFileSync("capacitor.config.json", "utf8")) }; } catch (_) {}
+              }
+              cfg.webDir = "www";
+              fs.writeFileSync("capacitor.config.json", JSON.stringify(cfg, null, 2));
+            '
+          fi
 
           if [ ! -d "android" ]; then
             npx cap add android
@@ -160,13 +163,16 @@ jobs:
             const bgPath = "android/app/build.gradle";
             const bgKtsPath = "android/app/build.gradle.kts";
             const gsPath = "android/app/google-services.json";
-            let pkg = "com.zapnick.app";
+            const pkgs = new Set(["com.zapnick.app"]);
 
             for (const p of [bgPath, bgKtsPath]) {
               if (fs.existsSync(p)) {
                 const txt = fs.readFileSync(p, "utf8");
-                const m = txt.match(/applicationId\s*=?\s*["\x27]([^"\x27]+)["\x27]/);
-                if (m) { pkg = m[1]; break; }
+                const mApp = txt.match(/applicationId\s*=?\s*["\x27]([^"\x27]+)["\x27]/);
+                const mNs = txt.match(/namespace\s*=?\s*["\x27]([^"\x27]+)["\x27]/);
+                if (mApp) { pkgs.clear(); pkgs.add(mApp[1]); }
+                if (mNs) { pkgs.add(mNs[1]); }
+                break;
               }
             }
 
@@ -193,20 +199,22 @@ jobs:
             }
 
             if (!Array.isArray(gs.client)) gs.client = [];
-            const hasPkg = gs.client.some(c => c?.client_info?.android_client_info?.package_name === pkg);
-            if (!hasPkg) {
-              gs.client.push({
-                client_info: {
-                  mobilesdk_app_id: "1:100000000000:android:0000000000000000",
-                  android_client_info: { package_name: pkg }
-                },
-                api_key: [{ current_key: "AIzaSyDummyKeyForBuildOnly00000000000" }]
-              });
+            for (const pkg of pkgs) {
+              const hasPkg = gs.client.some(c => c?.client_info?.android_client_info?.package_name === pkg);
+              if (!hasPkg) {
+                gs.client.push({
+                  client_info: {
+                    mobilesdk_app_id: "1:100000000000:android:0000000000000000",
+                    android_client_info: { package_name: pkg }
+                  },
+                  api_key: [{ current_key: "AIzaSyDummyKeyForBuildOnly00000000000" }]
+                });
+              }
             }
 
             if (fs.existsSync("android/app")) {
               fs.writeFileSync(gsPath, JSON.stringify(gs, null, 2));
-              console.log("google-services.json alinhado para:", pkg);
+              console.log("google-services.json alinhado para:", Array.from(pkgs).join(", "));
             }
           '
 
@@ -276,13 +284,13 @@ jobs:
       - name: 12. Publicar ZapNick-debug.apk
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-debug.apk
+          name: ZapNick-debug
           path: dist-android/ZapNick-debug.apk
           if-no-files-found: error
 
       - name: 13. Publicar ZapNick-release.aab (se gerado)
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-release.aab
+          name: ZapNick-release
           path: dist-android/ZapNick-release.aab
           if-no-files-found: ignore
