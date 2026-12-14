@@ -1,33 +1,19 @@
 package com.zapnick.app;
 
 import android.Manifest;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Message;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
-import android.view.View;
-import android.webkit.ConsoleMessage;
-import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
-import android.webkit.JsPromptResult;
-import android.webkit.JsResult;
-import android.webkit.PermissionRequest;
-import android.webkit.ValueCallback;
-import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
-import android.widget.Toast;
 
-import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -38,299 +24,75 @@ import java.util.List;
 
 public class MainActivity extends BridgeActivity {
 
-    private static final int REQ_RUNTIME_PERMS = 2026;
-    private static final int REQ_MEDIA_WEBVIEW = 2027;
-    private static final int REQ_GEO_WEBVIEW = 2028;
-
-    private PermissionRequest pendingPermissionRequest;
-    private GeolocationPermissions.Callback pendingGeoCallback;
-    private String pendingGeoOrigin;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        configurarWebViewNativo();
-        solicitarPermissoesNecessarias(REQ_RUNTIME_PERMS);
-    }
-
-    private void configurarWebViewNativo() {
-        if (this.bridge == null || this.bridge.getWebView() == null) {
-            return;
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            WebView wv = this.bridge.getWebView();
+            WebSettings s = wv.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setGeolocationEnabled(true);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            wv.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
         }
-
-        WebView webView = this.bridge.getWebView();
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setGeolocationEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-
-        webView.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
-        webView.post(() -> webView.evaluateJavascript(
-                "window.dispatchEvent(new Event('zapnick-native-ready'));",
-                null
-        ));
-
-        final WebChromeClient originalClient =
-                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ? webView.getWebChromeClient() : null;
-
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public void onPermissionRequest(final PermissionRequest request) {
-                runOnUiThread(() -> {
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || request == null) {
-                        return;
-                    }
-                    if (temPermissoesMidia()) {
-                        request.grant(request.getResources());
-                    } else {
-                        if (pendingPermissionRequest != null) {
-                            pendingPermissionRequest.deny();
-                        }
-                        pendingPermissionRequest = request;
-                        ActivityCompat.requestPermissions(
-                                MainActivity.this,
-                                new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO},
-                                REQ_MEDIA_WEBVIEW
-                        );
-                    }
-                });
-            }
-
-            @Override
-            public void onPermissionRequestCanceled(PermissionRequest request) {
-                if (pendingPermissionRequest == request) {
-                    pendingPermissionRequest = null;
-                }
-                if (originalClient != null) {
-                    originalClient.onPermissionRequestCanceled(request);
-                }
-            }
-
-            @Override
-            public void onGeolocationPermissionsShowPrompt(
-                    String origin,
-                    GeolocationPermissions.Callback callback
-            ) {
-                if (temPermissaoLocalizacao()) {
-                    callback.invoke(origin, true, false);
-                } else {
-                    pendingGeoOrigin = origin;
-                    pendingGeoCallback = callback;
-                    ActivityCompat.requestPermissions(
-                            MainActivity.this,
-                            new String[]{
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                            },
-                            REQ_GEO_WEBVIEW
-                    );
-                }
-            }
-
-            @Override
-            public boolean onShowFileChooser(
-                    WebView view,
-                    ValueCallback<Uri[]> filePathCallback,
-                    FileChooserParams fileChooserParams
-            ) {
-                if (originalClient != null) {
-                    return originalClient.onShowFileChooser(view, filePathCallback, fileChooserParams);
-                }
-                return super.onShowFileChooser(view, filePathCallback, fileChooserParams);
-            }
-
-            @Override
-            public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
-                return originalClient != null
-                        ? originalClient.onJsAlert(view, url, message, result)
-                        : super.onJsAlert(view, url, message, result);
-            }
-
-            @Override
-            public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
-                return originalClient != null
-                        ? originalClient.onJsConfirm(view, url, message, result)
-                        : super.onJsConfirm(view, url, message, result);
-            }
-
-            @Override
-            public boolean onJsPrompt(WebView view, String url, String message, String defaultValue, JsPromptResult result) {
-                return originalClient != null
-                        ? originalClient.onJsPrompt(view, url, message, defaultValue, result)
-                        : super.onJsPrompt(view, url, message, defaultValue, result);
-            }
-
-            @Override
-            public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
-                return originalClient != null
-                        ? originalClient.onConsoleMessage(consoleMessage)
-                        : super.onConsoleMessage(consoleMessage);
-            }
-
-            @Override
-            public void onProgressChanged(WebView view, int newProgress) {
-                if (originalClient != null) {
-                    originalClient.onProgressChanged(view, newProgress);
-                } else {
-                    super.onProgressChanged(view, newProgress);
-                }
-            }
-
-            @Override
-            public Bitmap getDefaultVideoPoster() {
-                if (originalClient != null) {
-                    return originalClient.getDefaultVideoPoster();
-                }
-                return Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888);
-            }
-
-            @Override
-            public View getVideoLoadingProgressView() {
-                return originalClient != null
-                        ? originalClient.getVideoLoadingProgressView()
-                        : super.getVideoLoadingProgressView();
-            }
-
-            @Override
-            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                return originalClient != null
-                        ? originalClient.onCreateWindow(view, isDialog, isUserGesture, resultMsg)
-                        : super.onCreateWindow(view, isDialog, isUserGesture, resultMsg);
-            }
-        });
+        pedirPermissoes();
     }
 
-    private boolean temPermissoesMidia() {
-        return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-                && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    private boolean temPermissaoLocalizacao() {
-        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-    }
-
-    public void solicitarPermissoesNecessarias(int requestCode) {
-        String[] permissoes = new String[]{
-                Manifest.permission.CAMERA,
-                Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
+    public void pedirPermissoes() {
+        String[] perms = {
+            Manifest.permission.CAMERA,
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
         };
-
-        List<String> pendentes = new ArrayList<>();
-        for (String perm : permissoes) {
-            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
-                pendentes.add(perm);
+        List<String> req = new ArrayList<>();
+        for (String p : perms) {
+            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
+                req.add(p);
             }
         }
-
-        if (!pendentes.isEmpty()) {
-            ActivityCompat.requestPermissions(this, pendentes.toArray(new String[0]), requestCode);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-
-        if (requestCode == REQ_MEDIA_WEBVIEW && pendingPermissionRequest != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                if (temPermissoesMidia()) {
-                    pendingPermissionRequest.grant(pendingPermissionRequest.getResources());
-                } else {
-                    pendingPermissionRequest.deny();
-                }
-            }
-            pendingPermissionRequest = null;
-        }
-
-        if (requestCode == REQ_GEO_WEBVIEW && pendingGeoCallback != null) {
-            pendingGeoCallback.invoke(pendingGeoOrigin, temPermissaoLocalizacao(), false);
-            pendingGeoCallback = null;
-            pendingGeoOrigin = null;
+        if (!req.isEmpty()) {
+            ActivityCompat.requestPermissions(this, req.toArray(new String[0]), 101);
         }
     }
 
     public class ZapNickBridge {
-
         @JavascriptInterface
-        public void vibrar(long milissegundos) {
-            try {
-                long duracao = Math.max(10L, Math.min(milissegundos, 500L));
-                Vibrator vibrator;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-                    vibrator = vm != null ? vm.getDefaultVibrator() : null;
-                } else {
-                    vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                }
-
-                if (vibrator == null || !vibrator.hasVibrator()) return;
+        public void vibrar(long ms) {
+            long d = Math.max(10L, Math.min(ms, 400L));
+            Vibrator v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
+                : (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    vibrator.vibrate(VibrationEffect.createOneShot(duracao, VibrationEffect.DEFAULT_AMPLITUDE));
+                    v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
                 } else {
-                    vibrator.vibrate(duracao);
+                    v.vibrate(d);
                 }
-            } catch (Exception ignored) {
             }
         }
 
         @JavascriptInterface
-        public void compartilharNativo(String titulo, String texto) {
+        public void compartilhar(String titulo, String texto) {
             runOnUiThread(() -> {
-                try {
-                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
-                    sendIntent.setType("text/plain");
-                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, titulo != null ? titulo : "ZapNick");
-                    sendIntent.putExtra(Intent.EXTRA_TEXT, texto != null ? texto : "");
-                    startActivity(Intent.createChooser(sendIntent, "Compartilhar via"));
-                } catch (Exception ignored) {
-                }
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, titulo);
+                i.putExtra(Intent.EXTRA_TEXT, texto);
+                startActivity(Intent.createChooser(i, "Compartilhar"));
             });
         }
 
         @JavascriptInterface
-        public void abrirUrlExterna(String url) {
-            if (url == null || url.trim().isEmpty()) return;
-            runOnUiThread(() -> {
-                try {
-                    Intent viewIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()));
-                    startActivity(viewIntent);
-                } catch (Exception ignored) {
-                }
-            });
+        public void abrirUrl(String url) {
+            if (url == null || url.isEmpty()) return;
+            runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))));
         }
 
         @JavascriptInterface
-        public void copiarTexto(String texto) {
-            if (texto == null) return;
-            try {
-                ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                if (clipboard != null) {
-                    clipboard.setPrimaryClip(ClipData.newPlainText("ZapNick", texto));
-                }
-            } catch (Exception ignored) {
-            }
-        }
-
-        @JavascriptInterface
-        public void mostrarToastNativo(String mensagem) {
-            if (mensagem == null || mensagem.trim().isEmpty()) return;
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, mensagem, Toast.LENGTH_SHORT).show());
-        }
-
-        @JavascriptInterface
-        public void pedirPermissoesNativas() {
-            runOnUiThread(() -> solicitarPermissoesNecessarias(REQ_RUNTIME_PERMS));
-        }
-
-        @JavascriptInterface
-        public String obterInfoAparelho() {
-            return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ")";
+        public void pedirPermissoes() {
+            runOnUiThread(MainActivity.this::pedirPermissoes);
         }
     }
 }
