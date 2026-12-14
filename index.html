@@ -63,15 +63,14 @@
       50% { opacity: 0.4; transform: scale(0.84); }
     }
 
-    /* Toast */
     .toast-msg {
       position: fixed;
       left: 50%;
-      bottom: 76px;
+      bottom: 78px;
       transform: translateX(-50%);
       background: rgba(17, 27, 33, 0.94);
       color: #ffffff;
-      padding: 9px 15px;
+      padding: 9px 16px;
       border-radius: 999px;
       font-size: 0.79rem;
       font-weight: 700;
@@ -129,7 +128,7 @@
     .kids-banner-strip.active { display: flex; }
     .btn-kids-unlock {
       background: var(--kids-purple);
-      color: #fff;
+      color: #ffffff;
       border: none;
       border-radius: 999px;
       padding: 4px 10px;
@@ -181,7 +180,7 @@
     }
     .logo-sub {
       font-size: 0.67rem;
-      opacity: 0.88;
+      opacity: 0.9;
       display: block;
       white-space: nowrap;
       overflow: hidden;
@@ -332,6 +331,7 @@
       font-size: 0.72rem;
       font-weight: 800;
       cursor: pointer;
+      text-decoration: none;
     }
     .btn-next-ad {
       background: #f1f5f9;
@@ -393,12 +393,8 @@
       padding: 2px;
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
     }
-    .story-ring.live-ring {
-      background: linear-gradient(135deg, #ef4444, #f97316);
-    }
-    .story-ring.vip-ring {
-      background: linear-gradient(135deg, #f59e0b, #eab308);
-    }
+    .story-ring.live-ring { background: linear-gradient(135deg, #ef4444, #f97316); }
+    .story-ring.vip-ring { background: linear-gradient(135deg, #f59e0b, #eab308); }
     .story-avatar {
       width: 100%;
       height: 100%;
@@ -758,12 +754,19 @@
       margin-top: 5px;
       display: block;
     }
+    .msg-audio {
+      width: 215px;
+      max-width: 100%;
+      height: 36px;
+      margin-top: 5px;
+      display: block;
+    }
     .chat-input-bar {
       background: #f0f2f5;
-      padding: 8px 94px 8px 8px;
+      padding: 8px 96px 8px 8px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -773,18 +776,18 @@
       border: none;
       background: #ffffff;
       border-radius: 20px;
-      padding: 9px 13px;
-      font-size: 0.89rem;
+      padding: 9px 12px;
+      font-size: 0.88rem;
       outline: none;
     }
     .btn-send-chat {
       background: var(--top-bar);
       color: #ffffff;
       border: none;
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
@@ -997,7 +1000,6 @@
       outline: none;
     }
 
-    /* Radar List */
     .radar-peer-card {
       background: #ffffff;
       border: 1px solid #bbf7d0;
@@ -1111,8 +1113,9 @@
       <div class="chat-wrapper">
         <div id="chat-messages" class="chat-messages"></div>
         <form class="chat-input-bar" onsubmit="enviarMensagemChat(event)">
-          <button type="button" class="btn-photo-feed" style="padding:7px 9px;" onclick="document.getElementById('chat-photo-file').click()" title="Enviar foto">📷</button>
+          <button type="button" class="btn-photo-feed" style="padding:7px 8px;" onclick="document.getElementById('chat-photo-file').click()" title="Enviar foto">📷</button>
           <input type="file" id="chat-photo-file" accept="image/*" style="display:none" onchange="enviarFotoNoChat(event)" />
+          <button type="button" id="btn-record-audio" class="btn-photo-feed" style="padding:7px 8px;" onclick="alternarGravacaoAudio()" title="Gravar voz">🎤</button>
           <input type="text" id="chat-input" class="chat-input" placeholder="Digite sua mensagem..." autocomplete="off" />
           <button type="submit" class="btn-send-chat" title="Enviar">➤</button>
         </form>
@@ -1177,14 +1180,15 @@
     <section id="view-people" class="view-section">
       <div class="feed-container">
         <div class="ui-card">
-          <strong style="font-size:0.95rem;display:block;margin-bottom:6px;">🔎 Buscar por @apelido ou Criar Sala</strong>
+          <strong style="font-size:0.95rem;display:block;margin-bottom:6px;">🔎 Buscar por @apelido ou Abrir Sala</strong>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
-            <input type="text" id="search-nick-input" class="field-input" placeholder="Digite um @apelido (ex.: zapnick) ou nome da sala..." oninput="renderRoomsAndPeople()" />
+            <input type="text" id="search-nick-input" class="field-input" placeholder="Digite um @apelido (ex.: zapnick)..." oninput="renderRoomsAndPeople()" />
             <button type="button" class="btn-primary-green" onclick="iniciarConversaPorNick()">Conversar</button>
           </div>
-          <small style="font-size:0.74rem;color:var(--text-sub);">
-            Digite qualquer @nick para abrir um chat direto ou escolha uma sala pública abaixo.
-          </small>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="new-room-input" class="field-input" placeholder="Criar nova sala pública..." />
+            <button type="button" class="btn-post" onclick="criarNovaSalaPublica()">+ Sala</button>
+          </div>
         </div>
 
         <div class="ui-card">
@@ -1231,7 +1235,7 @@
         <div class="ui-card">
           <strong style="font-size:0.95rem;display:block;margin-bottom:4px;">🔥 Conexão Firebase Realtime Database (Gratuita)</strong>
           <p style="font-size:0.78rem;color:var(--text-sub);line-height:1.4;margin-bottom:8px;">
-            Cole a URL do seu Firebase Realtime Database para sincronizar chat, lives e radar VIP entre vários celulares sem custo de servidor.
+            Cole a URL do seu Firebase Realtime Database (ex.: <code>https://zapnick-default-rtdb.firebaseio.com</code>) para sincronizar chat, lives e radar VIP entre aparelhos sem custo de servidor.
           </p>
           <input type="url" id="input-firebase-url" class="field-input" style="margin-bottom:8px;" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1249,7 +1253,7 @@
     Fazer Live
   </button>
 
-  <!-- MODAL: FAZER LIVE (NO APP OU LINK DE TERCEIROS) -->
+  <!-- MODAL: FAZER LIVE -->
   <div id="modal-live-setup" class="modal-backdrop">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1268,7 +1272,6 @@
 
       <input type="text" id="live-title-input" class="field-input" placeholder="Título da live (ex.: Bate-papo ao vivo)" />
 
-      <!-- Opção 1: Rodando no App -->
       <div id="painel-live-app" style="display:flex;flex-direction:column;gap:8px;">
         <select id="live-source-type" class="field-select" onchange="atualizarFonteLiveApp()">
           <option value="camera">Câmera + Microfone (ao vivo no aparelho)</option>
@@ -1281,7 +1284,6 @@
         </div>
       </div>
 
-      <!-- Opção 2: Link de Terceiros -->
       <div id="painel-live-link" style="display:none;flex-direction:column;gap:8px;">
         <input type="url" id="live-external-url" class="field-input" placeholder="Cole o link da live (YouTube, Twitch, Kick, etc.)" />
         <small style="font-size:0.74rem;color:var(--text-sub);line-height:1.35;">
@@ -1313,7 +1315,7 @@
         <span class="live-badge-pulse">● AO VIVO</span>
         <strong id="live-stage-title" style="font-size:0.87rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Live</strong>
       </div>
-      <span id="live-viewer-count" style="font-size:0.74rem;opacity:0.88;white-space:nowrap;">👁 1 assistindo</span>
+      <span id="live-viewer-count" style="font-size:0.74rem;opacity:0.88;white-space:nowrap;">👁 Ao vivo</span>
     </div>
 
     <div id="live-video-box" class="live-video-box">
@@ -1336,7 +1338,7 @@
     </form>
   </div>
 
-  <!-- MODAL: MODO KIDS (CONTROLE PARENTAL) -->
+  <!-- MODAL: MODO KIDS -->
   <div id="modal-kids" class="modal-backdrop">
     <div class="modal-card">
       <strong>🧒 Modo Kids &amp; Controle Parental</strong>
@@ -1380,7 +1382,7 @@
 
   <script>
     /* =========================================================================
-       1. PWA MANIFEST DINÂMICO (FUNCIONA MESMO EM ARQUIVO ÚNICO)
+       1. PWA MANIFEST DINÂMICO INLINE
        ========================================================================= */
     (function registrarManifestInline() {
       try {
@@ -1402,10 +1404,10 @@
     })();
 
     /* =========================================================================
-       2. ESTADO GLOBAL & ARMAZENAMENTO LOCAL
+       2. ESTADO GLOBAL COM MERGE PROFUNDO SEGURO
        ========================================================================= */
-    const STORAGE_KEY = "zapnick_unified_v2";
-    const DEFAULT_FIREBASE_URL = ""; // Opcional: cole aqui ou configure na aba Perfil
+    const STORAGE_KEY = "zapnick_unified_v3";
+    const DEFAULT_FIREBASE_URL = "";
 
     const defaultState = {
       firebaseUrl: DEFAULT_FIREBASE_URL,
@@ -1435,12 +1437,13 @@
       },
       rooms: [
         { id: "geral", title: "Sala Geral ZapNick", sub: "Conversa aberta para todos" },
-        { id: "lives", title: "Sala das Lives 🔴", sub: "Divulgue e comente lives" },
+        { id: "lives", title: "Sala das Lives 🔴", sub: "Divulgue e assista lives" },
         { id: "vip_radar", title: "Ponto de Encontro VIP 📍", sub: "Compartilhe localização em tempo real" }
       ],
       posts: [
         {
           id: "post_welcome",
+          ts: Date.now(),
           autor: "ZapNick Oficial",
           apelido: "zapnick",
           verificado: true,
@@ -1464,6 +1467,7 @@
             apelido: "bot",
             texto: "Sala Geral pronta! Libere o VIP na aba VIP & GPS para mandar sua localização ao vivo no chat.",
             imagem: "",
+            audio: "",
             hora: "Agora"
           }
         ],
@@ -1474,6 +1478,7 @@
             apelido: "bot",
             texto: "Espaço dedicado para lives ao vivo no app e links externos.",
             imagem: "",
+            audio: "",
             hora: "Agora"
           }
         ],
@@ -1484,6 +1489,7 @@
             apelido: "bot",
             texto: "Use o botão 📍 GPS no topo do chat após ativar seu VIP gratuito.",
             imagem: "",
+            audio: "",
             hora: "Agora"
           }
         ]
@@ -1495,11 +1501,28 @@
       radarPeers: {}
     };
 
-    let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {});
-    if (!state.messagesByRoom) state.messagesByRoom = defaultState.messagesByRoom;
-    if (!state.currentRoom) state.currentRoom = defaultState.currentRoom;
-    if (!state.kids) state.kids = defaultState.kids;
-    if (!state.vipLoc) state.vipLoc = defaultState.vipLoc;
+    function carregarEstadoSeguro() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {};
+      } catch (_) {
+        saved = {};
+      }
+      const merged = Object.assign({}, defaultState, saved);
+      merged.user = Object.assign({}, defaultState.user, saved.user || {});
+      merged.kids = Object.assign({}, defaultState.kids, saved.kids || {});
+      merged.vipLoc = Object.assign({}, defaultState.vipLoc, saved.vipLoc || {});
+      merged.vipLoc.liveTracking = false; // sempre reinicia desligado ao abrir a página
+      merged.currentRoom = Object.assign({}, defaultState.currentRoom, saved.currentRoom || {});
+      merged.rooms = Array.isArray(saved.rooms) && saved.rooms.length ? saved.rooms : defaultState.rooms;
+      merged.posts = Array.isArray(saved.posts) ? saved.posts : defaultState.posts;
+      merged.people = Array.isArray(saved.people) ? saved.people : defaultState.people;
+      merged.messagesByRoom = Object.assign({}, defaultState.messagesByRoom, saved.messagesByRoom || {});
+      merged.radarPeers = saved.radarPeers || {};
+      return merged;
+    }
+
+    let state = carregarEstadoSeguro();
 
     let db = null;
     let firebaseRoomRef = null;
@@ -1513,6 +1536,8 @@
     let geoWatchId = null;
     let ultimoEnvioFirebase = 0;
     let adIndex = 0;
+    let mediaRecorder = null;
+    let audioChunks = [];
 
     const adsList = [
       {
@@ -1536,7 +1561,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (_) {
-        avisar("Armazenamento local cheio. Limpe posts antigos se necessário.");
+        avisar("Armazenamento local cheio.");
       }
     }
 
@@ -1616,7 +1641,7 @@
     }
 
     /* =========================================================================
-       3. CONEXÃO DINÂMICA COM FIREBASE REALTIME DATABASE (GRATUITA)
+       3. CONEXÃO DINÂMICA COM FIREBASE REALTIME DATABASE
        ========================================================================= */
     function conectarFirebase(url) {
       const cleanUrl = String(url || "").trim().replace(/\/+$/, "");
@@ -1635,7 +1660,7 @@
           atualizarStatusTopo();
           iniciarListenersFirebase();
           avisar("Conectado ao Firebase Realtime Database!");
-        } catch (err) {
+        } catch (_) {
           db = null;
           atualizarStatusTopo();
           avisar("Não foi possível conectar ao Firebase. Verifique a URL.");
@@ -1742,7 +1767,7 @@
     }
 
     /* =========================================================================
-       5. MODO KIDS (CONTROLE PARENTAL COM PIN)
+       5. MODO KIDS
        ========================================================================= */
     function abrirModalKids() {
       document.getElementById("kids-enabled-checkbox").checked = Boolean(state.kids.enabled);
@@ -1762,10 +1787,8 @@
       const querAtivar = document.getElementById("kids-enabled-checkbox").checked;
       const pinNovo = document.getElementById("kids-pin-input").value.trim();
 
-      if (state.kids.enabled && state.kids.pin) {
-        if (pinNovo !== state.kids.pin) {
-          return avisar("Digite o PIN atual para alterar ou desativar o Modo Kids.");
-        }
+      if (state.kids.enabled && state.kids.pin && pinNovo !== state.kids.pin) {
+        return avisar("Digite o PIN atual para alterar ou desativar o Modo Kids.");
       }
 
       state.kids = {
@@ -1877,7 +1900,7 @@
         }).catch(() => {});
       }
 
-      avisar("Perfil salvo com sucesso!");
+      avisar("Perfil salvo!");
     }
 
     /* =========================================================================
@@ -2084,7 +2107,7 @@
     }
 
     /* =========================================================================
-       8. CHAT EM TEMPO REAL, SALAS E DMs POR @NICK
+       8. CHAT EM TEMPO REAL, FOTO, VOZ, SALAS E DMs POR @NICK
        ========================================================================= */
     function abrirSala(roomId, title, sub) {
       state.currentRoom = { id: roomId, title, sub };
@@ -2096,6 +2119,7 @@
             apelido: "sistema",
             texto: `Conversa iniciada em: ${title}`,
             imagem: "",
+            audio: "",
             hora: "Agora"
           }
         ];
@@ -2115,6 +2139,7 @@
         apelido: payload.apelido || state.user.apelido,
         texto: payload.texto || "",
         imagem: payload.imagem || "",
+        audio: payload.audio || "",
         hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
       };
 
@@ -2148,6 +2173,7 @@
           </div>
           ${m.texto ? `<div class="msg-content">${linkifyText(m.texto)}</div>` : ""}
           ${m.imagem ? `<img src="${m.imagem}" class="msg-img" alt="Foto enviada" />` : ""}
+          ${m.audio ? `<audio controls src="${m.audio}" class="msg-audio"></audio>` : ""}
         `;
         box.appendChild(div);
       });
@@ -2177,12 +2203,54 @@
         adicionarMensagemNaSala(state.currentRoom.id, {
           autor: state.user.nome,
           apelido: state.user.apelido,
-          texto: "",
           imagem: dataUrl
         });
         event.target.value = "";
       } catch (_) {
         avisar("Não foi possível enviar a foto.");
+      }
+    }
+
+    async function alternarGravacaoAudio() {
+      const btn = document.getElementById("btn-record-audio");
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        btn.textContent = "🎤";
+        btn.style.background = "";
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return avisar("Microfone não disponível neste navegador.");
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onload = () => {
+            adicionarMensagemNaSala(state.currentRoom.id, {
+              autor: state.user.nome,
+              apelido: state.user.apelido,
+              audio: reader.result
+            });
+            avisar("Áudio enviado!");
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        btn.textContent = "⏹";
+        btn.style.background = "#fecaca";
+        avisar("Gravando áudio... toque novamente para enviar.");
+      } catch (_) {
+        avisar("Permissão de microfone negada.");
       }
     }
 
@@ -2215,7 +2283,7 @@
     }
 
     /* =========================================================================
-       9. VIP + ANÚNCIO GRATUITO + GPS EM TEMPO REAL (WATCHPOSITION)
+       9. VIP + ANÚNCIO GRATUITO + GPS EM TEMPO REAL
        ========================================================================= */
     function isVipActive() {
       return Date.now() < Number(state.vipLoc.vipUnlockedUntil || 0);
@@ -2311,8 +2379,12 @@
       }
       state.vipLoc.liveTracking = false;
       saveState();
+      if (db) {
+        const nick = sanitizeNick(state.user.apelido);
+        db.ref("radar_vip/" + nick).remove().catch(() => {});
+      }
       renderVipLocationUI();
-      if (!silencioso) avisar("Localização em tempo real pausada.");
+      if (!silencioso) avisar("Localização em tempo real encerrada.");
     }
 
     function sincronizarRadarFirebase(coords) {
@@ -2663,6 +2735,7 @@
 
     function encerrarLive() {
       encerrarMidiaLive();
+      document.getElementById("live-video-box").innerHTML = "";
       document.getElementById("live-stage-overlay").classList.remove("active");
       avisar("Transmissão encerrada.");
     }
@@ -2676,6 +2749,22 @@
       const nick = sanitizeNick(raw);
       const roomId = "dm_" + [sanitizeNick(state.user.apelido), nick].sort().join("_");
       abrirSala(roomId, `Chat com @${nick}`, "Conversa direta por apelido");
+    }
+
+    function criarNovaSalaPublica() {
+      const input = document.getElementById("new-room-input");
+      const title = input.value.trim();
+      if (!title) return avisar("Digite o nome da nova sala.");
+      const id = "sala_" + sanitizeNick(title) + "_" + Date.now().toString().slice(-4);
+      state.rooms.unshift({
+        id,
+        title,
+        sub: `Criada por @${state.user.apelido}`
+      });
+      input.value = "";
+      saveState();
+      renderRoomsAndPeople();
+      abrirSala(id, title, `Criada por @${state.user.apelido}`);
     }
 
     function renderRoomsAndPeople() {
@@ -2721,7 +2810,7 @@
     }
 
     /* =========================================================================
-       12. INICIALIZAÇÃO DO APP
+       12. INICIALIZAÇÃO
        ========================================================================= */
     setInterval(renderVipLocationUI, 15000);
     aplicarModoKidsUI();
