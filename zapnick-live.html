@@ -1,56 +1,96 @@
-mkdir -p .github/workflows www && \
-cp index.html www/index.html && \
-cat << 'EOF' > .github/workflows/android.yml
-name: Build Android ZapNick
+package com.zapnick.app;
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
-    steps:
-      - name: Checkout do código
-        uses: actions/checkout@v4
+import com.getcapacitor.BridgeActivity;
 
-      - name: Configurar Node.js 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
+import java.util.ArrayList;
+import java.util.List;
 
-      - name: Configurar Java 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
+public class MainActivity extends BridgeActivity {
 
-      - name: Preparar pasta web e Capacitor
-        run: |
-          mkdir -p www
-          if [ -f "index.html" ]; then cp index.html www/index.html; fi
-          if [ ! -f "package.json" ]; then npm init -y; fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "ZapNick" "com.zapnick.app" --web-dir=www
-          fi
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
-          npx cap sync android
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            WebView wv = this.bridge.getWebView();
+            WebSettings s = wv.getSettings();
+            s.setGeolocationEnabled(true);
+            s.setMediaPlaybackRequiresUserGesture(false);
+            wv.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
+        }
+        pedirPermissoes();
+    }
 
-      - name: Permissões e Build APK Debug
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+    public void pedirPermissoes() {
+        String[] perms = {
+            Manifest.permission.CAMERA,
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        };
+        List<String> req = new ArrayList<>();
+        for (String p : perms) {
+            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
+                req.add(p);
+            }
+        }
+        if (!req.isEmpty()) {
+            ActivityCompat.requestPermissions(this, req.toArray(new String[0]), 101);
+        }
+    }
 
-      - name: Upload do APK gerado
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZapNick-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-EOF
-git status -s && rm -f .github/workflows/build.yml && git add . && git commit -m "Corrige workflow Android no main" && git push origin main
+    public class ZapNickBridge {
+        @JavascriptInterface
+        public void vibrar(long ms) {
+            long d = Math.max(10L, Math.min(ms, 400L));
+            Vibrator v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
+                : (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    v.vibrate(d);
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public void compartilhar(String titulo, String texto) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_SUBJECT, titulo);
+                i.putExtra(Intent.EXTRA_TEXT, texto);
+                startActivity(Intent.createChooser(i, "Compartilhar"));
+            });
+        }
+
+        @JavascriptInterface
+        public void abrirUrl(String url) {
+            if (url == null || url.isEmpty()) return;
+            runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))));
+        }
+
+        @JavascriptInterface
+        public void pedirPermissoes() {
+            runOnUiThread(MainActivity.this::pedirPermissoes);
+        }
+    }
+}
