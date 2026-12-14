@@ -75,7 +75,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 6. Configurar MainActivity, USB-C OTG e Ícones
+      - name: 6. Configurar MainActivity, Tela Responsiva, USB-C OTG e Ícones
         run: |
           PKG_DIR="_cap_build/android/app/src/main/java/com/zapnick/app"
           RES_DIR="_cap_build/android/app/src/main/res"
@@ -114,6 +114,7 @@ jobs:
           import android.webkit.WebView;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
+          import androidx.core.view.WindowCompat;
           import com.getcapacitor.BridgeActivity;
           import org.json.JSONObject;
           import java.nio.charset.StandardCharsets;
@@ -159,6 +160,7 @@ jobs:
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
                   usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
                   IntentFilter filter = new IntentFilter();
                   filter.addAction(ACTION_USB_PERMISSION);
@@ -173,6 +175,9 @@ jobs:
                       WebSettings s = wv.getSettings();
                       s.setGeolocationEnabled(true);
                       s.setMediaPlaybackRequiresUserGesture(false);
+                      s.setUseWideViewPort(true);
+                      s.setLoadWithOverviewMode(true);
+                      s.setTextZoom(100);
                       wv.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
                   }
                   pedirPermissoes();
@@ -325,9 +330,13 @@ jobs:
                   @JavascriptInterface @SuppressWarnings("deprecation") public void vibrar(long ms) {
                       try {
                           long d = Math.max(10L, Math.min(ms, 400L));
-                          Vibrator v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                              ? ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
-                              : (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                          Vibrator v;
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                              VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                              v = vm != null ? vm.getDefaultVibrator() : null;
+                          } else {
+                              v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                          }
                           if (v != null && v.hasVibrator()) {
                               if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
                               else v.vibrate(d);
@@ -391,6 +400,11 @@ jobs:
             for (const p of perms) if (!xml.includes(`android.permission.${p}`)) insert += `    <uses-permission android:name="android.permission.${p}" />\n`;
             for (const f of feats) if (!xml.includes(`android.hardware.${f}`)) insert += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
             xml = xml.replace("<application", `${insert}    <application`);
+            if (xml.includes("android:windowSoftInputMode")) {
+              xml = xml.replace(/android:windowSoftInputMode="[^"]*"/, `android:windowSoftInputMode="adjustResize"`);
+            } else {
+              xml = xml.replace("<activity", `<activity android:windowSoftInputMode="adjustResize"`);
+            }
             if (!xml.includes("USB_DEVICE_ATTACHED")) {
               xml = xml.replace("</activity>", `        <intent-filter>\n                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />\n            </intent-filter>\n            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/usb_device_filter" />\n        </activity>`);
             }
