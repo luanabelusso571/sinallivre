@@ -1,31 +1,160 @@
-{
-  "name": "ZapNick — WhatsApp & Facebook Social Chat",
-  "short_name": "ZapNick",
-  "description": "Mensagens estilo WhatsApp + Lives e Comunidade estilo Facebook com @apelido único, SOS e Rádio LoRa.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#0b141a",
-  "theme_color": "#111b21",
-  "lang": "pt-BR",
-  "categories": [
-    "social",
-    "communication",
-    "lifestyle"
-  ],
-  "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%231877f2'/><path d='M96 42c-31.5 0-57 23.4-57 52.5 0 12.9 5.1 24.9 13.8 34.2L45 153l26.4-8.7c7.8 2.7 15.9 4.2 24.6 4.2 31.5 0 57-23.4 57-52.5S127.5 42 96 42z' fill='%2325d366'/><text x='96' y='114' font-size='60' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'>Z</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='118' fill='%231877f2'/><path d='M256 112c-84 0-152 62.4-152 140 0 34.4 13.6 66.4 36.8 91.2L120 408l70.4-23.2c20.8 7.2 42.4 11.2 65.6 11.2 84 0 152-62.4 152-140s-68-144-152-144z' fill='%2325d366'/><text x='256' y='304' font-size='160' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='%23ffffff'>Z</text></svg>",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+package com.zapnick.app;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.widget.Toast;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.getcapacitor.BridgeActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends BridgeActivity {
+
+    private static final int REQ_PERMISSIONS = 2026;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        configurarWebViewNativo();
+        solicitarPermissoesNecessarias();
     }
-  ]
+
+    private void configurarWebViewNativo() {
+        if (this.bridge == null || this.bridge.getWebView() == null) {
+            return;
+        }
+
+        WebView webView = this.bridge.getWebView();
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setGeolocationEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+
+        webView.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
+
+        final WebChromeClient originalClient =
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ? webView.getWebChromeClient() : null;
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        request.grant(request.getResources());
+                    }
+                });
+            }
+
+            @Override
+            public void onGeolocationPermissionsShowPrompt(
+                    String origin,
+                    GeolocationPermissions.Callback callback
+            ) {
+                callback.invoke(origin, true, false);
+            }
+
+            @Override
+            public boolean onShowFileChooser(
+                    WebView view,
+                    ValueCallback<Uri[]> filePathCallback,
+                    FileChooserParams fileChooserParams
+            ) {
+                if (originalClient != null) {
+                    return originalClient.onShowFileChooser(view, filePathCallback, fileChooserParams);
+                }
+                return super.onShowFileChooser(view, filePathCallback, fileChooserParams);
+            }
+        });
+    }
+
+    public void solicitarPermissoesNecessarias() {
+        String[] permissoes = new String[]{
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        };
+
+        List<String> pendentes = new ArrayList<>();
+        for (String perm : permissoes) {
+            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
+                pendentes.add(perm);
+            }
+        }
+
+        if (!pendentes.isEmpty()) {
+            ActivityCompat.requestPermissions(
+                    this,
+                    pendentes.toArray(new String[0]),
+                    REQ_PERMISSIONS
+            );
+        }
+    }
+
+    public class ZapNickBridge {
+
+        @JavascriptInterface
+        public void vibrar(long milissegundos) {
+            try {
+                Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                if (v == null || !v.hasVibrator()) return;
+                long duracao = Math.max(10L, Math.min(milissegundos, 500L));
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    v.vibrate(VibrationEffect.createOneShot(duracao, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    v.vibrate(duracao);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        @JavascriptInterface
+        public void compartilharNativo(String titulo, String texto) {
+            runOnUiThread(() -> {
+                try {
+                    Intent sendIntent = new Intent(Intent.ACTION_SEND);
+                    sendIntent.setType("text/plain");
+                    sendIntent.putExtra(Intent.EXTRA_SUBJECT, titulo != null ? titulo : "ZapNick");
+                    sendIntent.putExtra(Intent.EXTRA_TEXT, texto != null ? texto : "");
+                    startActivity(Intent.createChooser(sendIntent, "Compartilhar via"));
+                } catch (Exception ignored) {
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void mostrarToastNativo(String mensagem) {
+            if (mensagem == null || mensagem.trim().isEmpty()) return;
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, mensagem, Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public void pedirPermissoesNativas() {
+            runOnUiThread(MainActivity.this::solicitarPermissoesNecessarias);
+        }
+
+        @JavascriptInterface
+        public String obterInfoAparelho() {
+            return Build.MANUFACTURER + " " + Build.MODEL + " (Android " + Build.VERSION.RELEASE + ")";
+        }
+    }
 }
