@@ -1,4 +1,4 @@
-name: Build Android (ZapNick)
+name: Build e Link APK (ZapNick)
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: zapnick-${{ github.ref }}
@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    name: Compilar ZapNick (APK e AAB)
+    name: Compilar ZapNick e Gerar Link APK
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -55,14 +55,12 @@ jobs:
             cp -r www/. _cap_build/www/
           elif [ -f "public/index.html" ]; then
             cp -r public/. _cap_build/www/
-          elif [ -f "dist/index.html" ]; then
-            cp -r dist/. _cap_build/www/
           else
-            echo "ERRO: index.html não encontrado no repositório."
+            echo "ERRO: index.html não encontrado."
             exit 1
           fi
 
-          for f in manifest.json sw.js service-worker.js favicon.ico icon.png icon-192.png icon-512.png style.css styles.css app.js script.js; do
+          for f in manifest.json sw.js privacidade.html favicon.ico icon.svg icon.png icon-192.png icon-512.png style.css app.js; do
             [ -f "$f" ] && cp "$f" _cap_build/www/
           done
           for d in assets img images icons css js; do
@@ -77,17 +75,34 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 6. Configurar MainActivity.java e AndroidManifest.xml
+      - name: 6. Configurar MainActivity, USB-C OTG e Ícones
         run: |
           PKG_DIR="_cap_build/android/app/src/main/java/com/zapnick/app"
-          mkdir -p "$PKG_DIR"
-          cat << 'EOF' > "$PKG_DIR/MainActivity.java"
+          RES_DIR="_cap_build/android/app/src/main/res"
+          mkdir -p "$PKG_DIR" "$RES_DIR/xml"
+
+          if [ -f "android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
+            cp android/app/src/main/java/com/zapnick/app/MainActivity.java "$PKG_DIR/MainActivity.java"
+          elif [ -f "MainActivity.java" ]; then
+            cp MainActivity.java "$PKG_DIR/MainActivity.java"
+          else
+            cat << 'EOF' > "$PKG_DIR/MainActivity.java"
           package com.zapnick.app;
 
           import android.Manifest;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.IntentFilter;
           import android.content.pm.PackageManager;
+          import android.hardware.camera2.CameraManager;
+          import android.hardware.usb.UsbConstants;
+          import android.hardware.usb.UsbDevice;
+          import android.hardware.usb.UsbDeviceConnection;
+          import android.hardware.usb.UsbEndpoint;
+          import android.hardware.usb.UsbInterface;
+          import android.hardware.usb.UsbManager;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
@@ -97,20 +112,62 @@ jobs:
           import android.webkit.JavascriptInterface;
           import android.webkit.WebSettings;
           import android.webkit.WebView;
-
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
-
           import com.getcapacitor.BridgeActivity;
-
+          import org.json.JSONObject;
+          import java.nio.charset.StandardCharsets;
           import java.util.ArrayList;
+          import java.util.HashMap;
           import java.util.List;
 
           public class MainActivity extends BridgeActivity {
+              private static final String ACTION_USB_PERMISSION = "com.zapnick.app.USB_PERMISSION";
+              private UsbManager usbManager;
+              private UsbDevice usbDevice;
+              private UsbDeviceConnection usbConn;
+              private UsbInterface usbDataIface, usbCtrlIface;
+              private UsbEndpoint usbEpIn, usbEpOut;
+              private volatile boolean usbRunning = false;
+              private Thread usbReadThread;
+
+              private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
+                  @Override
+                  @SuppressWarnings("deprecation")
+                  public void onReceive(Context context, Intent intent) {
+                      String action = intent.getAction();
+                      if (ACTION_USB_PERMISSION.equals(action)) {
+                          UsbDevice dev = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                              ? intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice.class)
+                              : intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                          if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false) && dev != null) {
+                              abrirDispositivoUsb(dev);
+                          } else {
+                              notificarStatusUsb("error", "Permissão USB OTG negada.");
+                          }
+                      } else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action)) {
+                          UsbDevice dev = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                              ? intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice.class)
+                              : intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                          if (dev != null && usbDevice != null && dev.getDeviceId() == usbDevice.getDeviceId()) {
+                              fecharUsb(true);
+                          }
+                      }
+                  }
+              };
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
+                  IntentFilter filter = new IntentFilter();
+                  filter.addAction(ACTION_USB_PERMISSION);
+                  filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      registerReceiver(usbReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+                  } else {
+                      registerReceiver(usbReceiver, filter);
+                  }
                   if (this.bridge != null && this.bridge.getWebView() != null) {
                       WebView wv = this.bridge.getWebView();
                       WebSettings s = wv.getSettings();
@@ -119,6 +176,13 @@ jobs:
                       wv.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
                   }
                   pedirPermissoes();
+              }
+
+              @Override
+              public void onDestroy() {
+                  fecharUsb(false);
+                  try { unregisterReceiver(usbReceiver); } catch (Exception ignored) {}
+                  super.onDestroy();
               }
 
               public void pedirPermissoes() {
@@ -130,40 +194,147 @@ jobs:
                   };
                   List<String> req = new ArrayList<>();
                   for (String p : perms) {
-                      if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
-                          req.add(p);
-                      }
+                      if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) req.add(p);
                   }
-                  if (!req.isEmpty()) {
-                      ActivityCompat.requestPermissions(this, req.toArray(new String[0]), 101);
+                  if (!req.isEmpty()) ActivityCompat.requestPermissions(this, req.toArray(new String[0]), 101);
+              }
+
+              private void chamarJs(String js) {
+                  runOnUiThread(() -> {
+                      if (this.bridge != null && this.bridge.getWebView() != null) {
+                          this.bridge.getWebView().evaluateJavascript(js, null);
+                      }
+                  });
+              }
+
+              private void notificarStatusUsb(String status, String msg) {
+                  chamarJs("window.onZapNickUsbStatus&&window.onZapNickUsbStatus(" + JSONObject.quote(status) + "," + JSONObject.quote(msg) + ");");
+              }
+
+              private void notificarDadosUsb(String chunk) {
+                  chamarJs("window.onZapNickUsbData&&window.onZapNickUsbData(" + JSONObject.quote(chunk) + ");");
+              }
+
+              private void iniciarConexaoUsb() {
+                  if (usbManager == null) { notificarStatusUsb("error", "Aparelho sem suporte USB OTG."); return; }
+                  HashMap<String, UsbDevice> devices = usbManager.getDeviceList();
+                  if (devices == null || devices.isEmpty()) { notificarStatusUsb("error", "Nenhuma placa LoRa na porta USB-C."); return; }
+                  UsbDevice alvo = null;
+                  for (UsbDevice d : devices.values()) {
+                      int vid = d.getVendorId();
+                      if (vid == 0x10C4 || vid == 0x1A86 || vid == 0x0403 || vid == 0x303A || vid == 0x067B) { alvo = d; break; }
+                      if (alvo == null) alvo = d;
+                  }
+                  if (usbManager.hasPermission(alvo)) {
+                      abrirDispositivoUsb(alvo);
+                  } else {
+                      int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0);
+                      Intent permIntent = new Intent(ACTION_USB_PERMISSION);
+                      permIntent.setPackage(getPackageName());
+                      usbManager.requestPermission(alvo, PendingIntent.getBroadcast(this, 0, permIntent, flags));
+                      notificarStatusUsb("pending", "Autorize o acesso USB OTG na tela...");
                   }
               }
 
-              public class ZapNickBridge {
-                  @JavascriptInterface
-                  @SuppressWarnings("deprecation")
-                  public void vibrar(long ms) {
-                      try {
-                          long d = Math.max(10L, Math.min(ms, 400L));
-                          Vibrator v;
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                              VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-                              v = vm != null ? vm.getDefaultVibrator() : null;
-                          } else {
-                              v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-                          }
-                          if (v != null && v.hasVibrator()) {
-                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                  v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
-                              } else {
-                                  v.vibrate(d);
+              private synchronized void abrirDispositivoUsb(UsbDevice dev) {
+                  fecharUsb(false);
+                  try {
+                      UsbDeviceConnection conn = usbManager.openDevice(dev);
+                      if (conn == null) { notificarStatusUsb("error", "Falha ao abrir USB."); return; }
+                      UsbInterface ctrlIf = null, dataIf = null;
+                      UsbEndpoint epIn = null, epOut = null;
+                      for (int i = 0; i < dev.getInterfaceCount(); i++) {
+                          UsbInterface iface = dev.getInterface(i);
+                          if (iface.getInterfaceClass() == UsbConstants.USB_CLASS_COMM && ctrlIf == null) ctrlIf = iface;
+                          UsbEndpoint fIn = null, fOut = null;
+                          for (int e = 0; e < iface.getEndpointCount(); e++) {
+                              UsbEndpoint ep = iface.getEndpoint(e);
+                              if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK) {
+                                  if (ep.getDirection() == UsbConstants.USB_DIR_IN) fIn = ep;
+                                  else if (ep.getDirection() == UsbConstants.USB_DIR_OUT) fOut = ep;
                               }
+                          }
+                          if (fIn != null && fOut != null) { dataIf = iface; epIn = fIn; epOut = fOut; break; }
+                      }
+                      if (dataIf == null || epIn == null || epOut == null) { conn.close(); notificarStatusUsb("error", "USB incompatível."); return; }
+                      if (ctrlIf != null && ctrlIf != dataIf) conn.claimInterface(ctrlIf, true);
+                      if (!conn.claimInterface(dataIf, true)) { conn.close(); notificarStatusUsb("error", "Falha na interface USB."); return; }
+                      int ctrlId = ctrlIf != null ? ctrlIf.getId() : dataIf.getId();
+                      int vid = dev.getVendorId(), pid = dev.getProductId();
+                      if (vid == 0x10C4) {
+                          conn.controlTransfer(0x41, 0x00, 0x0001, ctrlId, null, 0, 500);
+                          conn.controlTransfer(0x41, 0x1E, 0x0000, ctrlId, new byte[]{0x00, (byte) 0xC2, 0x01, 0x00}, 4, 500);
+                          conn.controlTransfer(0x41, 0x03, 0x0800, ctrlId, null, 0, 500);
+                      } else if (vid == 0x1A86 && (pid == 0x7523 || pid == 0x5523)) {
+                          conn.controlTransfer(0x40, 0xA1, 0x0000, 0x0000, null, 0, 500);
+                          conn.controlTransfer(0x40, 0x9A, 0x2518, 0x00C3, null, 0, 500);
+                          conn.controlTransfer(0x40, 0x9A, 0x1312, 0xCC03, null, 0, 500);
+                          conn.controlTransfer(0x40, 0x9A, 0x0F2C, 0x0008, null, 0, 500);
+                      } else {
+                          conn.controlTransfer(0x21, 0x20, 0x0000, ctrlId, new byte[]{0x00, (byte) 0xC2, 0x01, 0x00, 0x00, 0x00, 0x08}, 7, 500);
+                          conn.controlTransfer(0x21, 0x22, 0x0001, ctrlId, null, 0, 500);
+                      }
+                      usbDevice = dev; usbConn = conn; usbCtrlIface = ctrlIf; usbDataIface = dataIf; usbEpIn = epIn; usbEpOut = epOut; usbRunning = true;
+                      usbReadThread = new Thread(() -> {
+                          byte[] buf = new byte[256];
+                          while (usbRunning && usbConn != null && usbEpIn != null) {
+                              int n = usbConn.bulkTransfer(usbEpIn, buf, buf.length, 300);
+                              if (n > 0) {
+                                  int off = (vid == 0x0403 && n >= 2) ? 2 : 0;
+                                  if (n > off) notificarDadosUsb(new String(buf, off, n - off, StandardCharsets.UTF_8));
+                              }
+                          }
+                      });
+                      usbReadThread.setDaemon(true);
+                      usbReadThread.start();
+                      notificarStatusUsb("connected", "Conectado via USB-C OTG: " + (dev.getProductName() != null ? dev.getProductName() : "ESP32 LoRa"));
+                  } catch (Exception e) {
+                      fecharUsb(false);
+                      notificarStatusUsb("error", "Erro USB: " + e.getMessage());
+                  }
+              }
+
+              private synchronized void fecharUsb(boolean notificar) {
+                  usbRunning = false;
+                  if (usbReadThread != null) { usbReadThread.interrupt(); usbReadThread = null; }
+                  if (usbConn != null) {
+                      try { if (usbDataIface != null) usbConn.releaseInterface(usbDataIface); } catch (Exception ignored) {}
+                      try { if (usbCtrlIface != null && usbCtrlIface != usbDataIface) usbConn.releaseInterface(usbCtrlIface); } catch (Exception ignored) {}
+                      try { usbConn.close(); } catch (Exception ignored) {}
+                  }
+                  usbConn = null; usbDevice = null; usbDataIface = null; usbCtrlIface = null; usbEpIn = null; usbEpOut = null;
+                  if (notificar) notificarStatusUsb("disconnected", "Placa USB desconectada.");
+              }
+
+              public class ZapNickBridge {
+                  @JavascriptInterface public void conectarUsbOtg() { runOnUiThread(MainActivity.this::iniciarConexaoUsb); }
+                  @JavascriptInterface public void desconectarUsbOtg() { fecharUsb(true); }
+                  @JavascriptInterface public void enviarUsbOtg(String texto) {
+                      if (texto == null || !usbRunning || usbConn == null || usbEpOut == null) return;
+                      final byte[] data = texto.getBytes(StandardCharsets.UTF_8);
+                      new Thread(() -> { try { if (usbConn != null && usbEpOut != null) usbConn.bulkTransfer(usbEpOut, data, data.length, 1000); } catch (Exception ignored) {} }).start();
+                  }
+                  @JavascriptInterface public void lanterna(boolean ligar) {
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                              CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+                              if (cm != null && cm.getCameraIdList().length > 0) cm.setTorchMode(cm.getCameraIdList()[0], ligar);
                           }
                       } catch (Exception ignored) {}
                   }
-
-                  @JavascriptInterface
-                  public void compartilhar(String titulo, String texto) {
+                  @JavascriptInterface @SuppressWarnings("deprecation") public void vibrar(long ms) {
+                      try {
+                          long d = Math.max(10L, Math.min(ms, 400L));
+                          Vibrator v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                              ? ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
+                              : (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                          if (v != null && v.hasVibrator()) {
+                              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+                              else v.vibrate(d);
+                          }
+                      } catch (Exception ignored) {}
+                  }
+                  @JavascriptInterface public void compartilhar(String titulo, String texto) {
                       runOnUiThread(() -> {
                           try {
                               Intent i = new Intent(Intent.ACTION_SEND);
@@ -174,54 +345,55 @@ jobs:
                           } catch (Exception ignored) {}
                       });
                   }
-
-                  @JavascriptInterface
-                  public void abrirUrl(String url) {
+                  @JavascriptInterface public void abrirUrl(String url) {
                       if (url == null) return;
                       String clean = url.trim();
                       if (!clean.startsWith("http://") && !clean.startsWith("https://")) return;
-                      runOnUiThread(() -> {
-                          try {
-                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(clean)));
-                          } catch (Exception ignored) {}
-                      });
+                      runOnUiThread(() -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(clean))); } catch (Exception ignored) {} });
                   }
-
-                  @JavascriptInterface
-                  public void pedirPermissoes() {
-                      runOnUiThread(MainActivity.this::pedirPermissoes);
-                  }
+                  @JavascriptInterface public void pedirPermissoes() { runOnUiThread(MainActivity.this::pedirPermissoes); }
               }
           }
           EOF
+          fi
+
+          cat << 'EOF' > "$RES_DIR/xml/usb_device_filter.xml"
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <usb-device vendor-id="4292" />
+              <usb-device vendor-id="6790" />
+              <usb-device vendor-id="1027" />
+              <usb-device vendor-id="12346" />
+              <usb-device vendor-id="1659" />
+          </resources>
+          EOF
+
+          if [ -f "icon.svg" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null 2>&1 || true
+            if command -v rsvg-convert >/dev/null 2>&1; then
+              for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+                DENS="${pair%%:*}"
+                SIZE="${pair##*:}"
+                mkdir -p "$RES_DIR/mipmap-$DENS"
+                rsvg-convert -w "$SIZE" -h "$SIZE" icon.svg -o "$RES_DIR/mipmap-$DENS/ic_launcher.png" || true
+                cp "$RES_DIR/mipmap-$DENS/ic_launcher.png" "$RES_DIR/mipmap-$DENS/ic_launcher_round.png" 2>/dev/null || true
+              done
+            fi
+          fi
 
           node -e '
             const fs = require("fs");
             const path = "_cap_build/android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(path, "utf8");
-            const perms = [
-              "INTERNET",
-              "ACCESS_NETWORK_STATE",
-              "CAMERA",
-              "RECORD_AUDIO",
-              "ACCESS_FINE_LOCATION",
-              "ACCESS_COARSE_LOCATION",
-              "VIBRATE",
-              "MODIFY_AUDIO_SETTINGS"
-            ];
-            const feats = ["camera", "microphone", "location.gps"];
+            const perms = ["INTERNET","ACCESS_NETWORK_STATE","CAMERA","RECORD_AUDIO","ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION","VIBRATE","MODIFY_AUDIO_SETTINGS"];
+            const feats = ["camera","microphone","location.gps","usb.host"];
             let insert = "";
-            for (const p of perms) {
-              if (!xml.includes(`android.permission.${p}`)) {
-                insert += `    <uses-permission android:name="android.permission.${p}" />\n`;
-              }
-            }
-            for (const f of feats) {
-              if (!xml.includes(`android.hardware.${f}`)) {
-                insert += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
-              }
-            }
+            for (const p of perms) if (!xml.includes(`android.permission.${p}`)) insert += `    <uses-permission android:name="android.permission.${p}" />\n`;
+            for (const f of feats) if (!xml.includes(`android.hardware.${f}`)) insert += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
             xml = xml.replace("<application", `${insert}    <application`);
+            if (!xml.includes("USB_DEVICE_ATTACHED")) {
+              xml = xml.replace("</activity>", `        <intent-filter>\n                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />\n            </intent-filter>\n            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/usb_device_filter" />\n        </activity>`);
+            }
             fs.writeFileSync(path, xml);
           '
 
@@ -230,42 +402,29 @@ jobs:
           cd _cap_build/android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 15 && ./gradlew assembleDebug --no-daemon --max-workers=2)
+          cp app/build/outputs/apk/debug/app-debug.apk ../../ZapNick.apk
 
-      - name: 8. Compilar AAB Release (Play Store)
-        continue-on-error: true
-        run: |
-          cd _cap_build/android
-          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2
-
-      - name: 9. Assinar AAB (quando houver secrets)
+      - name: 8. Publicar Link Direto do APK (GitHub Release)
         continue-on-error: true
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          AAB="_cap_build/android/app/build/outputs/bundle/release/app-release.aab"
-          if [ -f "$AAB" ] && [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
-            echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > release.jks
-            jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
-              -keystore release.jks \
-              -storepass "$KEYSTORE_PASSWORD" \
-              -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
-              "$AAB" "$KEY_ALIAS"
-            rm -f release.jks
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest ZapNick.apk --clobber
+          else
+            gh release create apk-latest ZapNick.apk \
+              --title "ZapNick APK (Última Versão)" \
+              --notes "Download direto do APK compilado automaticamente pelo branch main."
           fi
+          LINK="${{ github.server_url }}/${{ github.repository }}/releases/download/apk-latest/ZapNick.apk"
+          echo "### ✅ APK Pronto para Download Direto" >> "$GITHUB_STEP_SUMMARY"
+          echo "👉 **[Baixar ZapNick.apk agora]($LINK)**" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Link permanente para compartilhar: \`$LINK\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 10. Publicar APK
+      - name: 9. Publicar APK nos Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-debug
-          path: _cap_build/android/app/build/outputs/apk/debug/app-debug.apk
+          path: ZapNick.apk
           if-no-files-found: error
-
-      - name: 11. Publicar AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZapNick-release
-          path: _cap_build/android/app/build/outputs/bundle/release/app-release.aab
-          if-no-files-found: ignore
