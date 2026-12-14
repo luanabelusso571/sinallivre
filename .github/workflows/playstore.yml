@@ -25,7 +25,7 @@ jobs:
           rm -rf www && mkdir -p www
           cp index.html www/index.html
           [ -f package.json ] || npm init -y
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-audit --no-fund --legacy-peer-deps @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           [ -f capacitor.config.json ] || printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
           [ -d android ] || npx cap add android
           npx cap sync android
@@ -73,9 +73,16 @@ jobs:
               }
 
               public void pedirPermissoes() {
-                  String[] perms = { Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION };
+                  String[] perms = {
+                      Manifest.permission.CAMERA,
+                      Manifest.permission.RECORD_AUDIO,
+                      Manifest.permission.ACCESS_FINE_LOCATION,
+                      Manifest.permission.ACCESS_COARSE_LOCATION
+                  };
                   List<String> req = new ArrayList<>();
-                  for (String p : perms) if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) req.add(p);
+                  for (String p : perms) {
+                      if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) req.add(p);
+                  }
                   if (!req.isEmpty()) ActivityCompat.requestPermissions(this, req.toArray(new String[0]), 101);
               }
 
@@ -91,6 +98,7 @@ jobs:
                           else v.vibrate(d);
                       }
                   }
+
                   @JavascriptInterface
                   public void compartilhar(String titulo, String texto) {
                       runOnUiThread(() -> {
@@ -101,15 +109,23 @@ jobs:
                           startActivity(Intent.createChooser(i, "Compartilhar"));
                       });
                   }
+
                   @JavascriptInterface
                   public void abrirUrl(String url) {
                       if (url != null && !url.isEmpty()) runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))));
                   }
+
                   @JavascriptInterface
-                  public void pedirPermissoes() { runOnUiThread(MainActivity.this::pedirPermissoes); }
+                  public void pedirPermissoes() {
+                      runOnUiThread(MainActivity.this::pedirPermissoes);
+                  }
               }
           }
           EOF
+
+          if grep -q "google-services" android/app/build.gradle* 2>/dev/null && [ ! -f android/app/google-services.json ]; then
+            printf '{"project_info":{"project_number":"100000000000","project_id":"zapnick-app"},"client":[{"client_info":{"mobilesdk_app_id":"1:100000000000:android:0000000000000000","android_client_info":{"package_name":"com.zapnick.app"}},"api_key":[{"current_key":"AIzaSyDummyKey0000000000000000000"}]}],"configuration_version":"1"}\n' > android/app/google-services.json
+          fi
 
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           for P in CAMERA RECORD_AUDIO ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION VIBRATE MODIFY_AUDIO_SETTINGS; do
@@ -122,6 +138,7 @@ jobs:
       - name: Compilar APK e AAB
         run: |
           cd android
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease -x lintVitalRelease --no-daemon
 
