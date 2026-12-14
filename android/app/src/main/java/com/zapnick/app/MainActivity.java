@@ -105,6 +105,20 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(intent.getAction())) {
+            UsbDevice dev = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                ? intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice.class)
+                : intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+            if (dev != null && usbManager != null && usbManager.hasPermission(dev)) {
+                abrirDispositivoUsb(dev);
+            }
+        }
+    }
+
+    @Override
     public void onDestroy() {
         fecharUsb(false);
         try {
@@ -158,7 +172,7 @@ public class MainActivity extends BridgeActivity {
         }
         HashMap<String, UsbDevice> devices = usbManager.getDeviceList();
         if (devices == null || devices.isEmpty()) {
-            notificarStatusUsb("error", "Nenhuma placa encontrada na porta USB-C. Conecte um cabo OTG de dados.");
+            notificarStatusUsb("error", "Nenhuma placa encontrada na porta USB-C. Use cabo OTG de dados.");
             return;
         }
 
@@ -225,7 +239,7 @@ public class MainActivity extends BridgeActivity {
 
             if (dataIf == null || epIn == null || epOut == null) {
                 conn.close();
-                notificarStatusUsb("error", "Dispositivo USB não possui canais seriais compatíveis.");
+                notificarStatusUsb("error", "Dispositivo USB sem canal serial compatível.");
                 return;
             }
 
@@ -234,7 +248,7 @@ public class MainActivity extends BridgeActivity {
             }
             if (!conn.claimInterface(dataIf, true)) {
                 conn.close();
-                notificarStatusUsb("error", "Falha ao assumir controle da interface USB.");
+                notificarStatusUsb("error", "Falha ao assumir interface USB.");
                 return;
             }
 
@@ -252,13 +266,15 @@ public class MainActivity extends BridgeActivity {
             final int vid = dev.getVendorId();
             usbReadThread = new Thread(() -> {
                 byte[] buf = new byte[256];
-                while (usbRunning && usbConn != null && usbEpIn != null) {
-                    int n = usbConn.bulkTransfer(usbEpIn, buf, buf.length, 300);
+                while (usbRunning) {
+                    UsbDeviceConnection c = usbConn;
+                    UsbEndpoint in = usbEpIn;
+                    if (c == null || in == null) break;
+                    int n = c.bulkTransfer(in, buf, buf.length, 300);
                     if (n > 0) {
                         int offset = (vid == 0x0403 && n >= 2) ? 2 : 0;
                         if (n > offset) {
-                            String txt = new String(buf, offset, n - offset, StandardCharsets.UTF_8);
-                            notificarDadosUsb(txt);
+                            notificarDadosUsb(new String(buf, offset, n - offset, StandardCharsets.UTF_8));
                         }
                     }
                 }
