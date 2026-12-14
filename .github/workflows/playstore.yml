@@ -1,4 +1,4 @@
-name: Build ZapNick (APK + Link Direto)
+name: Build ZapNick (APK + Play Store + Web)
 
 on:
   push:
@@ -19,7 +19,7 @@ env:
 
 jobs:
   build:
-    name: Compilar ZapNick Android
+    name: Nova Versão ZapNick (APK, Play Store e Web)
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -27,24 +27,29 @@ jobs:
       - name: 1. Baixar repositório
         uses: actions/checkout@v4
 
-      - name: 2. Configurar Node.js 22
+      - name: 2. Gerar número automático da nova versão
+        run: |
+          echo "VER_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "VER_NAME=5.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: 3. Configurar Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: 3. Configurar Java 17 (Capacitor 6)
+      - name: 4. Configurar Java 17 (Sem Cache Gradle)
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: 4. Aceitar licenças do Android SDK
+      - name: 5. Aceitar licenças do Android SDK
         run: |
           if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
             yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
 
-      - name: 5. Preparar arquivos Web e sincronizar Capacitor 6
+      - name: 6. Preparar Versão Web e sincronizar Capacitor 6
         run: |
           rm -rf _cap_build
           mkdir -p _cap_build/www
@@ -60,12 +65,25 @@ jobs:
             exit 1
           fi
 
-          for f in manifest.json sw.js privacidade.html favicon.ico icon.svg icon.png icon-192.png icon-512.png style.css app.js; do
+          for f in manifest.json sw.js privacidade.html netlify.toml favicon.ico icon.svg icon.png icon-192.png icon-512.png style.css app.js; do
             [ -f "$f" ] && cp "$f" _cap_build/www/
           done
           for d in assets img images icons css js; do
             [ -d "$d" ] && cp -r "$d" _cap_build/www/
           done
+
+          node -e '
+            const fs = require("fs");
+            const verCode = process.env.VER_CODE;
+            const swPath = "_cap_build/www/sw.js";
+            if (fs.existsSync(swPath)) {
+              let sw = fs.readFileSync(swPath, "utf8");
+              sw = sw.replace(/const CACHE\s*=\s*"[^"]*"/, `const CACHE = "zapnick-v${verCode}"`);
+              fs.writeFileSync(swPath, sw);
+            }
+          '
+
+          (cd _cap_build/www && zip -rq ../../ZapNick-Web.zip .)
 
           cd _cap_build
           npm init -y >/dev/null
@@ -75,7 +93,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 6. Aplicar MainActivity, USB-C OTG, Tela Responsiva e Ícones
+      - name: 7. Configurar Versão Play Store, MainActivity, USB-C OTG e Ícones
         run: |
           PKG_DIR="_cap_build/android/app/src/main/java/com/zapnick/app"
           RES_DIR="_cap_build/android/app/src/main/res"
@@ -83,16 +101,20 @@ jobs:
 
           if [ -f "android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
             cp "android/app/src/main/java/com/zapnick/app/MainActivity.java" "$PKG_DIR/MainActivity.java"
-            echo "MainActivity.java personalizada aplicada."
           elif [ -f "MainActivity.java" ]; then
             cp "MainActivity.java" "$PKG_DIR/MainActivity.java"
-            echo "MainActivity.java da raiz aplicada."
-          else
-            echo "Aviso: MainActivity.java nao encontrada no repo; mantendo padrao do Capacitor."
           fi
 
           node -e '
             const fs = require("fs");
+            const verCode = process.env.VER_CODE;
+            const verName = process.env.VER_NAME;
+
+            const gradlePath = "_cap_build/android/app/build.gradle";
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${verCode}`);
+            gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${verName}"`);
+            fs.writeFileSync(gradlePath, gradle);
 
             fs.writeFileSync(
               "_cap_build/android/app/src/main/res/xml/usb_device_filter.xml",
@@ -146,7 +168,20 @@ jobs:
             fs.writeFileSync(path, xml);
           '
 
-          if [ -f "icon.svg" ]; then
+          if [ -f "icon.png" ]; then
+            (
+              sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null 2>&1
+              if command -v convert >/dev/null 2>&1; then
+                for pair in "mdpi:48:108" "hdpi:72:162" "xhdpi:96:216" "xxhdpi:144:324" "xxxhdpi:192:432"; do
+                  IFS=":" read -r DENS SIZE FG <<< "$pair"
+                  mkdir -p "$RES_DIR/mipmap-$DENS"
+                  convert icon.png -resize "${SIZE}x${SIZE}!" "$RES_DIR/mipmap-$DENS/ic_launcher.png"
+                  cp "$RES_DIR/mipmap-$DENS/ic_launcher.png" "$RES_DIR/mipmap-$DENS/ic_launcher_round.png"
+                  convert icon.png -resize "${FG}x${FG}!" "$RES_DIR/mipmap-$DENS/ic_launcher_foreground.png"
+                done
+              fi
+            ) || true
+          elif [ -f "icon.svg" ]; then
             (
               sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null 2>&1
               if command -v rsvg-convert >/dev/null 2>&1; then
@@ -161,23 +196,23 @@ jobs:
             ) || true
           fi
 
-      - name: 7. Compilar APK Debug
+      - name: 8. Compilar APK (Android Direto)
         run: |
           cd _cap_build/android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 15 && ./gradlew assembleDebug --no-daemon --max-workers=2)
           cp app/build/outputs/apk/debug/app-debug.apk ../../ZapNick.apk
 
-      - name: 8. Compilar AAB Release (Play Store)
+      - name: 9. Compilar AAB (Google Play Store)
         continue-on-error: true
         run: |
           cd _cap_build/android
           ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2
           if [ -f "app/build/outputs/bundle/release/app-release.aab" ]; then
-            cp app/build/outputs/bundle/release/app-release.aab ../../ZapNick-release.aab
+            cp app/build/outputs/bundle/release/app-release.aab ../../ZapNick-PlayStore.aab
           fi
 
-      - name: 9. Assinar AAB (quando houver secrets de keystore)
+      - name: 10. Assinar AAB para Play Store (quando houver secrets)
         continue-on-error: true
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -185,44 +220,77 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -f "ZapNick-release.aab" ] && [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+          if [ -f "ZapNick-PlayStore.aab" ] && [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
             echo "$KEYSTORE_BASE64" | tr -d "\r\n " | base64 -d > release.jks
             jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
               -keystore release.jks \
               -storepass "$KEYSTORE_PASSWORD" \
               -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
-              ZapNick-release.aab "$KEY_ALIAS"
+              ZapNick-PlayStore.aab "$KEY_ALIAS"
             rm -f release.jks
           fi
 
-      - name: 10. Publicar Link Direto do APK (GitHub Release)
+      - name: 11. Publicar Nova Versão Web (Branch gh-pages grátis)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view apk-latest >/dev/null 2>&1; then
-            gh release upload apk-latest ZapNick.apk --clobber
-          else
-            gh release create apk-latest ZapNick.apk \
-              --title "ZapNick APK (Última Versão)" \
-              --notes "Download direto do ZapNick.apk compilado automaticamente pelo branch main."
-          fi
-          LINK="${{ github.server_url }}/${{ github.repository }}/releases/download/apk-latest/ZapNick.apk"
-          echo "### ✅ ZapNick Compilado com Sucesso" >> "$GITHUB_STEP_SUMMARY"
-          echo "👉 **[Baixar ZapNick.apk agora]($LINK)**" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Link permanente para compartilhar: \`$LINK\`" >> "$GITHUB_STEP_SUMMARY"
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          rm -rf _web_publish
+          mkdir -p _web_publish
+          cp -r _cap_build/www/. _web_publish/
+          touch _web_publish/.nojekyll
+          cd _web_publish
+          git init -b gh-pages
+          git add -A
+          git commit -m "Deploy Web ZapNick v${VER_NAME}"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
-      - name: 11. Publicar APK nos Artifacts
+      - name: 12. Publicar Links Diretos (APK + Play Store AAB + Web ZIP)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          FILES="ZapNick.apk ZapNick-Web.zip"
+          [ -f "ZapNick-PlayStore.aab" ] && FILES="$FILES ZapNick-PlayStore.aab"
+
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest $FILES --clobber
+            gh release edit apk-latest --title "ZapNick v${VER_NAME} (APK + Play Store + Web)" || true
+          else
+            gh release create apk-latest $FILES \
+              --title "ZapNick v${VER_NAME} (APK + Play Store + Web)" \
+              --notes "Nova versão compilada automaticamente pelo branch main."
+          fi
+
+          BASE="${{ github.server_url }}/${{ github.repository }}/releases/download/apk-latest"
+          OWNER=$(echo "$GITHUB_REPOSITORY" | cut -d"/" -f1 | tr "[:upper:]" "[:lower:]")
+          REPO=$(echo "$GITHUB_REPOSITORY" | cut -d"/" -f2)
+
+          echo "### ✅ ZapNick v${VER_NAME} (Código ${VER_CODE}) — Pronto!" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 📱 **APK Android (Instalar direto):** [Baixar ZapNick.apk](${BASE}/ZapNick.apk)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 🏪 **Play Store (AAB):** [Baixar ZapNick-PlayStore.aab](${BASE}/ZapNick-PlayStore.aab)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 🌐 **Versão Web (Online grátis):** https://${OWNER}.github.io/${REPO}/" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 📦 **Pacote Web (Netlify/Backup):** [Baixar ZapNick-Web.zip](${BASE}/ZapNick-Web.zip)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 13. Salvar APK nos Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-APK
+          name: ZapNick-APK-v${{ env.VER_NAME }}
           path: ZapNick.apk
           if-no-files-found: error
 
-      - name: 12. Publicar AAB nos Artifacts (Play Store)
+      - name: 14. Salvar AAB Play Store nos Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-PlayStore-AAB
-          path: ZapNick-release.aab
+          name: ZapNick-PlayStore-AAB-v${{ env.VER_NAME }}
+          path: ZapNick-PlayStore.aab
+          if-no-files-found: ignore
+
+      - name: 15. Salvar Pacote Web nos Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZapNick-Web-v${{ env.VER_NAME }}
+          path: ZapNick-Web.zip
           if-no-files-found: ignore
