@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - name: Preparar Web e Capacitor
         run: |
@@ -63,8 +63,6 @@ jobs:
                   if (this.bridge != null && this.bridge.getWebView() != null) {
                       WebView wv = this.bridge.getWebView();
                       WebSettings s = wv.getSettings();
-                      s.setJavaScriptEnabled(true);
-                      s.setDomStorageEnabled(true);
                       s.setGeolocationEnabled(true);
                       s.setMediaPlaybackRequiresUserGesture(false);
                       wv.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
