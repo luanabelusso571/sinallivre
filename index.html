@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#075e54" />
-  <title>ZapNick 2.0</title>
+  <title>ZapNick 2.1</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <style>
@@ -29,20 +29,20 @@
     .kids-bar { background: #ede9fe; color: #4c1d95; padding: 6px 12px; font-size: .75rem; font-weight: 700; display: none; justify-content: space-between; align-items: center; flex-shrink: 0; }
     .kids-bar.active { display: flex; }
 
-    header { background: linear-gradient(135deg, var(--top), var(--top2)); color: #fff; padding: 10px 12px 0; flex-shrink: 0; }
-    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
-    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .logo { width: 34px; height: 34px; border-radius: 50%; background: var(--green); color: #052e16; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .brand-title { font-size: 1.05rem; font-weight: 800; line-height: 1.1; display: flex; align-items: center; gap: 5px; }
-    .ver-tag { font-size: .6rem; background: rgba(255,255,255,.22); padding: 1px 6px; border-radius: 99px; }
-    .brand-sub { font-size: .66rem; opacity: .9; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .pill-btn { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32); color: #fff; border-radius: 99px; padding: 4px 9px; font-size: .72rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-    .avatar-sm { width: 22px; height: 22px; border-radius: 50%; background: var(--green); color: #052e16; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: .7rem; flex-shrink: 0; }
-    .avatar-sm img, .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    header { background: linear-gradient(135deg, var(--top), var(--top2)); color: #fff; padding: 10px 10px 0; flex-shrink: 0; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 5px; margin-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .logo { width: 32px; height: 32px; border-radius: 50%; background: var(--green); color: #052e16; font-weight: 900; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-title { font-size: 1rem; font-weight: 800; line-height: 1.1; display: flex; align-items: center; gap: 4px; }
+    .ver-tag { font-size: .58rem; background: rgba(255,255,255,.22); padding: 1px 5px; border-radius: 99px; }
+    .brand-sub { font-size: .64rem; opacity: .9; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pill-btn { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32); color: #fff; border-radius: 99px; padding: 4px 7px; font-size: .7rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .avatar-sm { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: #052e16; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: .68rem; flex-shrink: 0; }
+    .avatar-sm img, .avatar img, .story-in img { width: 100%; height: 100%; object-fit: cover; }
 
     .tabs { display: flex; }
-    .tab { flex: 1; background: transparent; border: none; border-bottom: 3px solid transparent; color: rgba(255,255,255,.75); padding: 8px 2px; font-size: .67rem; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+    .tab { flex: 1; background: transparent; border: none; border-bottom: 3px solid transparent; color: rgba(255,255,255,.75); padding: 8px 2px; font-size: .66rem; font-weight: 800; text-transform: uppercase; cursor: pointer; }
     .tab.active { color: #fff; border-bottom-color: var(--green); }
 
     .ad-bar { background: var(--card); border-bottom: 1px solid var(--border); padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
@@ -58,9 +58,11 @@
 
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .stories { display: flex; gap: 10px; overflow-x: auto; }
-    .story { min-width: 68px; text-align: center; cursor: pointer; font-size: .7rem; font-weight: 700; }
-    .story-ring { width: 48px; height: 48px; margin: 0 auto 4px; border-radius: 50%; padding: 2px; background: linear-gradient(135deg, var(--blue), var(--green)); }
-    .story-in { width: 100%; height: 100%; border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+    .story { min-width: 68px; max-width: 72px; text-align: center; cursor: pointer; font-size: .69rem; font-weight: 700; flex-shrink: 0; }
+    .story-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .story-ring { width: 52px; height: 52px; margin: 0 auto 4px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, var(--blue), var(--green)); }
+    .story-ring.hot { background: linear-gradient(135deg, #f59e0b, #ef4444, #a855f7); }
+    .story-in { width: 100%; height: 100%; border-radius: 50%; background: var(--card); border: 2px solid var(--card); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; overflow: hidden; }
 
     .row { display: flex; align-items: center; gap: 8px; }
     .between { justify-content: space-between; }
@@ -79,6 +81,7 @@
 
     .item-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--soft); border: 1px solid var(--border); border-radius: 10px; }
     .online-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 4px; }
+    .code-pill { font-family: monospace; font-weight: 800; font-size: .74rem; background: rgba(24,119,242,.12); color: var(--blue); padding: 2px 6px; border-radius: 6px; }
 
     .post-body { font-size: .89rem; line-height: 1.42; margin: 8px 0; word-break: break-word; }
     .post-body a, .msg-text a { color: #0284c7; font-weight: 700; text-decoration: underline; word-break: break-all; }
@@ -103,11 +106,12 @@
     .fab-live { position: fixed; right: max(14px, calc(50vw - 286px)); bottom: 16px; background: #dc2626; color: #fff; border: 2px solid #fff; border-radius: 99px; padding: 9px 15px; font-size: .8rem; font-weight: 800; box-shadow: 0 6px 18px rgba(220,38,38,.45); cursor: pointer; z-index: 40; }
     body.in-chat .fab-live { bottom: 60px; padding: 7px 12px; font-size: .74rem; }
 
-    .modal { position: fixed; inset: 0; background: rgba(2,6,23,.8); z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal { position: fixed; inset: 0; background: rgba(2,6,23,.82); z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal.active { display: flex; }
     .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 400px; padding: 16px; display: flex; flex-direction: column; gap: 9px; }
     .check-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--border); padding: 8px 10px; border-radius: 9px; font-size: .8rem; }
 
+    /* Palco Live e Visualizador de Status */
     .stage { position: fixed; inset: 0; background: #0b141a; color: #fff; z-index: 95; display: none; flex-direction: column; max-width: 600px; margin: 0 auto; }
     .stage.active { display: flex; }
     .stage-top { background: #111b21; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -118,6 +122,10 @@
     .stage-item { background: rgba(255,255,255,.08); padding: 6px 9px; border-radius: 8px; }
     .float-emoji { position: absolute; bottom: 10px; font-size: 1.5rem; pointer-events: none; animation: floatUp 1.8s ease-out forwards; }
     @keyframes floatUp { to { opacity: 0; transform: translateY(-190px) scale(1.2); } }
+
+    .story-view-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; background: #000; position: relative; }
+    .story-view-body img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px; }
+    .story-caption { position: absolute; left: 12px; right: 12px; bottom: 12px; background: rgba(0,0,0,.72); color: #fff; padding: 8px 12px; border-radius: 10px; font-size: .88rem; text-align: center; }
   </style>
 </head>
 <body>
@@ -133,13 +141,14 @@
       <div class="brand">
         <div class="logo">Z</div>
         <div style="min-width:0;">
-          <div class="brand-title">ZapNick <span class="ver-tag">v2.0</span></div>
-          <span class="brand-sub" id="status-sub">Modo Local • Contatos, Lives &amp; VIP</span>
+          <div class="brand-title">ZapNick <span class="ver-tag">v2.1</span></div>
+          <span class="brand-sub" id="status-sub">Modo Local • Status, Grupos &amp; Lives</span>
         </div>
       </div>
       <div class="top-btns">
-        <button type="button" class="pill-btn" id="btn-theme" data-action="toggle-theme">🌙</button>
-        <button type="button" class="pill-btn" data-action="open-kids">🧒 Kids</button>
+        <button type="button" class="pill-btn" id="btn-sound" data-action="toggle-sound" title="Notificação sonora">🔔</button>
+        <button type="button" class="pill-btn" id="btn-theme" data-action="toggle-theme" title="Tema">🌙</button>
+        <button type="button" class="pill-btn" data-action="open-kids">🧒</button>
         <button type="button" class="pill-btn" data-tab="profile">
           <span class="avatar-sm" id="top-avatar">L</span>
           <span id="top-nick">@luanabelusso</span>
@@ -157,8 +166,8 @@
 
   <div class="ad-bar">
     <div class="ad-text" data-tab="people">
-      <div class="ad-tag" id="ad-tag">Novidade v2.0 • Contatos</div>
-      <div class="ad-title" id="ad-title">Adicione amigos por @apelido ou link de convite</div>
+      <div class="ad-tag" id="ad-tag">Novidade v2.1 • Status &amp; Grupos</div>
+      <div class="ad-title" id="ad-title">Poste Status com foto e crie grupos fechados por código</div>
     </div>
     <div class="row">
       <button type="button" class="btn btn-blue" data-action="copy-invite">Convidar</button>
@@ -167,15 +176,10 @@
   </div>
 
   <main>
-    <!-- FEED -->
+    <!-- FEED & STATUS -->
     <section id="view-feed" class="view active">
       <div class="pad-list">
-        <div class="card stories">
-          <div class="story" data-action="open-live"><div class="story-ring"><div class="story-in">🔴</div></div>Fazer Live</div>
-          <div class="story" data-tab="people"><div class="story-ring"><div class="story-in">➕</div></div>Add Pessoa</div>
-          <div class="story" data-tab="vip"><div class="story-ring"><div class="story-in">📍</div></div>Radar VIP</div>
-          <div class="story" data-action="open-room" data-id="geral"><div class="story-ring"><div class="story-in">💬</div></div>Sala Geral</div>
-        </div>
+        <div class="card stories" id="stories-row"></div>
 
         <div class="card">
           <div class="row" style="margin-bottom:8px;">
@@ -190,7 +194,8 @@
             <div class="row">
               <button type="button" class="btn btn-soft" data-action="pick-post-photo">📷 Foto</button>
               <input type="file" id="post-file" accept="image/*" hidden />
-              <button type="button" class="btn btn-red" data-action="open-live">🔴 Fazer Live</button>
+              <button type="button" class="btn btn-soft" data-action="open-story-modal">✨ Status</button>
+              <button type="button" class="btn btn-red" data-action="open-live">🔴 Live</button>
             </div>
             <button type="button" class="btn btn-blue" data-action="publish-post">Publicar</button>
           </div>
@@ -208,6 +213,7 @@
           <small id="room-sub" style="color:var(--sub);font-size:.7rem;">Chat em tempo real</small>
         </div>
         <div class="row">
+          <button type="button" id="btn-grp-code" class="btn btn-blue" style="display:none;" data-action="share-current-grp">🔑 Código</button>
           <button type="button" class="btn btn-soft" data-action="send-gps">📍 GPS</button>
           <button type="button" class="btn btn-soft" data-tab="people">Contatos</button>
         </div>
@@ -224,13 +230,13 @@
       </div>
     </section>
 
-    <!-- CONTATOS & SALAS -->
+    <!-- CONTATOS & GRUPOS -->
     <section id="view-people" class="view">
       <div class="pad-list">
         <div class="card">
           <div class="row between" style="margin-bottom:8px;">
             <strong style="font-size:.92rem;">➕ Adicionar Pessoa para Conversar</strong>
-            <button type="button" class="btn btn-blue" data-action="copy-invite">🔗 Meu Convite</button>
+            <button type="button" class="btn btn-blue" data-action="copy-invite">🔗 Convite</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:7px;">
             <input type="text" id="add-name" class="input" placeholder="Nome da pessoa (ex.: Maria)" />
@@ -242,9 +248,22 @@
         </div>
 
         <div class="card">
+          <strong style="font-size:.92rem;display:block;margin-bottom:8px;">🔐 Grupos Fechados por Código</strong>
+          <div class="row" style="margin-bottom:7px;">
+            <input type="text" id="grp-name" class="input" placeholder="Nome do novo grupo fechado..." />
+            <button type="button" class="btn btn-green" data-action="create-grp">+ Criar</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" id="grp-code" class="input" style="text-transform:uppercase;" maxlength="10" placeholder="Entrar com código (ex.: A7K9P2)" />
+            <button type="button" class="btn btn-blue" data-action="join-grp">Entrar</button>
+          </div>
+          <div id="groups-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <div class="card">
           <div class="row between" style="margin-bottom:8px;">
             <strong style="font-size:.9rem;">👥 Meus Contatos (<span id="contacts-count">0</span>)</strong>
-            <input type="text" id="nick-search" class="input" style="max-width:170px;padding:5px 9px;font-size:.78rem;" placeholder="Buscar..." />
+            <input type="text" id="nick-search" class="input" style="max-width:165px;padding:5px 9px;font-size:.78rem;" placeholder="Buscar..." />
           </div>
           <div id="people-list" style="display:flex;flex-direction:column;gap:7px;"></div>
         </div>
@@ -315,7 +334,7 @@
         <div class="card">
           <strong style="font-size:.9rem;display:block;margin-bottom:4px;">🔥 Firebase Realtime Database</strong>
           <p style="font-size:.77rem;color:var(--sub);margin-bottom:8px;">
-            Cole a URL do seu banco (ex.: <code>https://seu-app-default-rtdb.firebaseio.com</code>) para conversar em tempo real e encontrar pessoas online.
+            Cole a URL do seu banco (ex.: <code>https://seu-app-default-rtdb.firebaseio.com</code>) para sincronizar chat, Status, grupos e pessoas online.
           </p>
           <input type="url" id="in-fb" class="input" style="margin-bottom:8px;" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div class="row">
@@ -328,6 +347,43 @@
   </main>
 
   <button type="button" class="fab-live" data-action="open-live">● Fazer Live</button>
+
+  <!-- MODAL NOVO STATUS / STORY -->
+  <div id="modal-story" class="modal">
+    <div class="modal-box">
+      <div class="row between">
+        <strong>✨ Novo Status com Foto (24h)</strong>
+        <button type="button" class="btn btn-soft" data-action="close-story-modal">✕</button>
+      </div>
+      <button type="button" class="btn btn-soft" data-action="pick-story-photo">📷 Escolher Foto da Galeria / Câmera</button>
+      <input type="file" id="story-file" accept="image/*" hidden />
+      <img id="story-prev" class="media-img" style="display:none;max-height:220px;" alt="Prévia do Status" />
+      <input type="text" id="story-cap" class="input" maxlength="140" placeholder="Legenda opcional..." />
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-soft" data-action="close-story-modal">Cancelar</button>
+        <button type="button" class="btn btn-green" data-action="publish-story">Publicar Status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUALIZADOR DE STATUS -->
+  <div id="story-viewer" class="stage">
+    <div class="stage-top">
+      <div style="min-width:0;">
+        <strong id="sv-author" style="font-size:.9rem;display:block;">@usuario</strong>
+        <small id="sv-time" style="opacity:.78;font-size:.7rem;">Agora</small>
+      </div>
+      <button type="button" class="btn btn-soft" data-action="close-story-viewer">✕ Fechar</button>
+    </div>
+    <div class="story-view-body">
+      <img id="sv-img" alt="Status" />
+      <div id="sv-cap" class="story-caption" style="display:none;"></div>
+    </div>
+    <form id="story-reply-form" class="chat-form" style="background:#111b21;">
+      <input type="text" id="sv-reply-input" class="input" placeholder="Responder este Status no privado..." autocomplete="off" />
+      <button type="submit" class="btn btn-green">Enviar</button>
+    </form>
+  </div>
 
   <!-- MODAL LIVE -->
   <div id="modal-live" class="modal">
@@ -402,15 +458,16 @@
 
   <script>
     const KEY = "zapnick_v8";
+    const STORY_TTL = 86400000;
     const ADS = [
-      { tag: "Novidade v2.0 • Contatos", title: "Adicione amigos por @apelido ou link de convite" },
-      { tag: "Patrocinado • VIP Grátis", title: "Libere 30 min de Radar VIP com Anúncio" },
-      { tag: "ZapNick Ao Vivo", title: "Transmita no App ou Compartilhe Link de Live" }
+      { tag: "Novidade v2.1 • Status & Grupos", title: "Poste Status com foto e crie grupos fechados por código" },
+      { tag: "Contatos & Convite", title: "Adicione amigos por @apelido ou link de convite" },
+      { tag: "Patrocinado • VIP Grátis", title: "Libere 30 min de Radar VIP com Anúncio" }
     ];
 
     const DEFAULTS = {
-      dark: false, fbUrl: "", liked: {}, adIdx: 0,
-      user: { nome: "Luana", nick: "luanabelusso", bio: "Conectada no ZapNick 2.0", foto: "" },
+      dark: false, sound: true, fbUrl: "", liked: {}, adIdx: 0,
+      user: { nome: "Luana", nick: "luanabelusso", bio: "Conectada no ZapNick 2.1", foto: "" },
       kids: { on: false, pin: "", gps: true, ext: true, cam: true, words: true },
       vipUntil: 0, coords: null,
       room: { id: "geral", title: "Sala Geral ZapNick", sub: "Chat em tempo real" },
@@ -418,9 +475,11 @@
         { id: "geral", title: "Sala Geral ZapNick", sub: "Conversa aberta" },
         { id: "lives", title: "Sala das Lives 🔴", sub: "Divulgue e assista lives" }
       ],
+      privateGroups: [],
+      stories: [],
       posts: [{
         id: "p1", ts: Date.now(), autor: "ZapNick", nick: "zapnick", tempo: "Agora",
-        texto: "ZapNick 2.0 no ar! Agora você pode adicionar contatos para conversar, enviar seu link de convite e encontrar pessoas online.",
+        texto: "ZapNick 2.1 chegou! Agora com Status com foto (24h), grupos fechados por código de convite e notificações sonoras.",
         img: "", likes: 1, comments: [], live: null
       }],
       msgs: { geral: [], lives: [] },
@@ -433,11 +492,14 @@
       try { s = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (_) {}
       return {
         ...DEFAULTS, ...s,
+        sound: s.sound !== false,
         liked: { ...DEFAULTS.liked, ...(s.liked || {}) },
         user: { ...DEFAULTS.user, ...(s.user || {}) },
         kids: { ...DEFAULTS.kids, ...(s.kids || {}) },
         room: { ...DEFAULTS.room, ...(s.room || {}) },
         rooms: Array.isArray(s.rooms) && s.rooms.length ? s.rooms : DEFAULTS.rooms,
+        privateGroups: Array.isArray(s.privateGroups) ? s.privateGroups : [],
+        stories: Array.isArray(s.stories) ? s.stories : [],
         posts: Array.isArray(s.posts) ? s.posts : DEFAULTS.posts,
         people: Array.isArray(s.people) ? s.people : DEFAULTS.people,
         msgs: { ...DEFAULTS.msgs, ...(s.msgs || {}) },
@@ -446,16 +508,20 @@
     }
 
     const state = loadState();
-    let db = null, fbApp = null, postsRef = null, peersRef = null, usersRef = null, roomRef = null;
-    let onlineUsers = {}, pendingImg = "", liveMode = "app", liveStream = null, liveUrl = "";
-    let facing = "user", micOn = true, camOn = true, geoId = null, lastSync = 0, recorder = null;
+    let db = null, fbApp = null, postsRef = null, peersRef = null, usersRef = null, storiesRef = null, roomRef = null;
+    let onlineUsers = {}, pendingImg = "", pendingStoryImg = "", viewingStory = null;
+    let liveMode = "app", liveStream = null, liveUrl = "", facing = "user", micOn = true, camOn = true;
+    let geoId = null, lastSync = 0, recorder = null;
+    const roomReady = {}, lastSeenMsg = {};
 
     const $ = (id) => document.getElementById(id);
     const nickClean = (s) => String(s || "").trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_]/g, "") || "usuario";
+    const codeClean = (s) => String(s || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const isVip = () => Date.now() < Number(state.vipUntil || 0);
     const native = () => window.ZapNickNative || null;
     const toList = (v) => Array.isArray(v) ? v : (v && typeof v === "object" ? Object.values(v) : []);
+    const activeStories = () => state.stories.filter((s) => s && s.img && (Date.now() - (s.ts || 0) < STORY_TTL));
 
     function toast(txt) {
       const el = $("toast");
@@ -465,9 +531,30 @@
       toast.t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
+    /* Notificação Sonora (Web Audio API) */
+    function playBeep() {
+      if (!state.sound) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(840, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(1180, ctx.currentTime + 0.11);
+        g.gain.setValueAtTime(0.11, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 0.23);
+        setTimeout(() => ctx.close().catch(() => {}), 300);
+      } catch (_) {}
+    }
+
     function save() {
+      state.stories = activeStories().slice(0, 15);
       try { localStorage.setItem(KEY, JSON.stringify(state)); }
       catch (_) {
+        state.stories = state.stories.slice(0, 5);
         state.posts.slice(4).forEach((p) => { p.img = ""; });
         Object.values(state.msgs).forEach((arr) => {
           if (Array.isArray(arr)) arr.slice(0, -10).forEach((m) => { m.img = ""; m.audio = ""; });
@@ -511,44 +598,73 @@
       });
     }
 
-    /* Contatos e Convite */
+    function genCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function appBaseUrl() {
+      return location.origin && location.origin !== "null" ? (location.origin + location.pathname) : "https://zapnick.netlify.app/";
+    }
+
+    function shareText(title, msg, fallbackCopy) {
+      if (native()?.compartilhar) return native().compartilhar(title, msg);
+      if (navigator.share) return navigator.share({ title, text: msg }).catch(() => {});
+      if (navigator.clipboard) return navigator.clipboard.writeText(fallbackCopy || msg).then(() => toast("Copiado para compartilhar!")).catch(() => toast(fallbackCopy || msg));
+      toast(fallbackCopy || msg);
+    }
+
+    /* Contatos, Grupos Fechados e Links de Convite */
     function addContact(nome, rawNick, bio = "Contato adicionado") {
       const nick = nickClean(rawNick);
       if (nick === state.user.nick) { toast("Esse é o seu próprio @apelido."); return null; }
       const cleanName = String(nome || "").trim() || ("@" + nick);
       const idx = state.people.findIndex((p) => p.nick === nick);
-      if (idx >= 0) {
-        state.people[idx].nome = cleanName;
-        if (bio) state.people[idx].bio = bio;
-      } else {
-        state.people.unshift({ nome: cleanName, nick, bio });
-      }
-      save();
-      renderPeople();
+      if (idx >= 0) state.people[idx].nome = cleanName;
+      else state.people.unshift({ nome: cleanName, nick, bio });
+      save(); renderPeople();
       return { nome: cleanName, nick };
     }
 
-    function shareInviteLink() {
-      const base = location.origin && location.origin !== "null" ? (location.origin + location.pathname) : "https://zapnick.netlify.app/";
-      const link = `${base}?add=${encodeURIComponent(state.user.nick)}&nome=${encodeURIComponent(state.user.nome)}`;
-      const msg = `Me adicione para conversar no ZapNick: ${link}`;
-      if (native()?.compartilhar) return native().compartilhar("Convite ZapNick", msg);
-      if (navigator.share) return navigator.share({ title: "Convite ZapNick", text: msg, url: link }).catch(() => {});
-      if (navigator.clipboard) return navigator.clipboard.writeText(link).then(() => toast("Link de convite copiado!")).catch(() => toast(link));
-      toast("Link: " + link);
+    function savePrivateGroup(code, title) {
+      const c = codeClean(code);
+      if (c.length < 4) { toast("Código inválido (mínimo 4 caracteres)."); return null; }
+      const id = "grp_" + c;
+      const cleanTitle = String(title || "").trim() || `Grupo ${c}`;
+      const existing = state.privateGroups.find((g) => g.code === c);
+      if (!existing) {
+        state.privateGroups.unshift({ id, code: c, title: cleanTitle });
+        save(); renderPeople();
+      }
+      return existing || { id, code: c, title: cleanTitle };
+    }
+
+    function shareGroupInvite(code, title) {
+      const link = `${appBaseUrl()}?grp=${encodeURIComponent(code)}&gname=${encodeURIComponent(title)}`;
+      shareText("Grupo Fechado ZapNick", `Entre no grupo fechado "${title}" no ZapNick!\nCódigo: ${code}\nLink direto: ${link}`, `${code} — ${link}`);
     }
 
     function checkInviteUrl() {
       try {
         const params = new URLSearchParams(location.search);
         const addNick = params.get("add");
-        if (!addNick) return;
-        const nome = params.get("nome") || addNick;
-        const c = addContact(nome, addNick, "Adicionado via convite");
-        history.replaceState({}, "", location.pathname);
-        if (c) {
-          toast(`${c.nome} (@${c.nick}) adicionado!`);
-          openRoom("dm_" + [state.user.nick, c.nick].sort().join("_"), `${c.nome} (@${c.nick})`, "Conversa direta");
+        const grpCode = params.get("grp");
+        if (addNick) {
+          const c = addContact(params.get("nome") || addNick, addNick, "Via convite");
+          history.replaceState({}, "", location.pathname);
+          if (c) {
+            toast(`${c.nome} adicionado!`);
+            openRoom("dm_" + [state.user.nick, c.nick].sort().join("_"), `${c.nome} (@${c.nick})`, "Conversa direta");
+          }
+        } else if (grpCode) {
+          const g = savePrivateGroup(grpCode, params.get("gname") || `Grupo ${codeClean(grpCode)}`);
+          history.replaceState({}, "", location.pathname);
+          if (g) {
+            toast(`Você entrou no grupo ${g.title}!`);
+            openRoom(g.id, `🔐 ${g.title}`, `Grupo fechado • Código: ${g.code}`);
+          }
         }
       } catch (_) {}
     }
@@ -557,16 +673,13 @@
     function publishOnlineProfile() {
       if (!db) return;
       db.ref("users/" + state.user.nick).set({
-        nick: state.user.nick,
-        nome: state.user.nome,
-        bio: state.user.bio || "",
-        atualizadoEm: Date.now()
+        nick: state.user.nick, nome: state.user.nome, bio: state.user.bio || "", atualizadoEm: Date.now()
       }).catch(() => {});
     }
 
     function detachFb() {
-      postsRef?.off(); peersRef?.off(); usersRef?.off(); roomRef?.off();
-      postsRef = peersRef = usersRef = roomRef = db = null;
+      postsRef?.off(); peersRef?.off(); usersRef?.off(); storiesRef?.off(); roomRef?.off();
+      postsRef = peersRef = usersRef = storiesRef = roomRef = db = null;
       onlineUsers = {};
     }
 
@@ -588,6 +701,13 @@
             if (s.val()) {
               state.posts = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
               save(); renderFeed();
+            }
+          });
+          storiesRef = db.ref("stories").limitToLast(15);
+          storiesRef.on("value", (s) => {
+            if (s.val()) {
+              state.stories = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+              save(); renderStories();
             }
           });
           peersRef = db.ref("radar_vip");
@@ -617,7 +737,17 @@
       roomRef?.off();
       roomRef = db.ref("messages/" + id).limitToLast(50);
       roomRef.on("value", (s) => {
-        if (s.val()) { state.msgs[id] = Object.values(s.val()); save(); renderChat(); }
+        if (!s.val()) { roomReady[id] = true; return; }
+        const arr = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        const last = arr[arr.length - 1];
+        if (roomReady[id] && last && last.id !== lastSeenMsg[id] && last.nick !== state.user.nick) {
+          playBeep();
+          native()?.vibrar?.(40);
+        }
+        if (last) lastSeenMsg[id] = last.id;
+        roomReady[id] = true;
+        state.msgs[id] = arr;
+        save(); renderChat();
       });
     }
 
@@ -626,17 +756,46 @@
       document.body.classList.toggle("dark", !!state.dark);
       document.body.classList.toggle("kids", !!state.kids.on);
       $("kids-bar").classList.toggle("active", !!state.kids.on);
+      $("btn-sound").textContent = state.sound ? "🔔" : "🔕";
       $("btn-theme").textContent = state.dark ? "☀️" : "🌙";
       $("top-nick").textContent = "@" + state.user.nick;
       $("prof-name").textContent = state.user.nome;
       $("prof-nick").textContent = "@" + state.user.nick;
-      $("status-sub").textContent = state.kids.on ? "Modo Kids Ativo" : (db ? "Firebase Online" : (native() ? "Android Nativo • Local" : "Modo Local • Contatos & Lives"));
+      $("status-sub").textContent = state.kids.on ? "Modo Kids Ativo" : (db ? "Firebase Online" : (native() ? "Android Nativo • Local" : "Modo Local • Status & Grupos"));
       ["top-avatar", "comp-avatar", "prof-avatar"].forEach((id) => {
         $(id).innerHTML = state.user.foto ? `<img src="${state.user.foto}" alt="">` : esc((state.user.nome || "U")[0].toUpperCase());
       });
       const ad = ADS[state.adIdx % ADS.length];
       $("ad-tag").textContent = ad.tag;
       $("ad-title").textContent = ad.title;
+    }
+
+    function renderStories() {
+      const list = activeStories();
+      const cards = list.map((s) => `
+        <div class="story" data-action="view-story" data-id="${esc(s.id)}">
+          <div class="story-ring hot"><div class="story-in"><img src="${s.img}" alt=""></div></div>
+          <div class="story-label">${esc(s.autor)}</div>
+        </div>`).join("");
+
+      $("stories-row").innerHTML = `
+        <div class="story" data-action="open-story-modal">
+          <div class="story-ring"><div class="story-in">📸</div></div>
+          <div class="story-label">+ Status</div>
+        </div>
+        <div class="story" data-action="open-live">
+          <div class="story-ring hot"><div class="story-in">🔴</div></div>
+          <div class="story-label">Fazer Live</div>
+        </div>
+        ${cards}
+        <div class="story" data-tab="people">
+          <div class="story-ring"><div class="story-in">🔐</div></div>
+          <div class="story-label">Grupos</div>
+        </div>
+        <div class="story" data-tab="vip">
+          <div class="story-ring"><div class="story-in">📍</div></div>
+          <div class="story-label">Radar VIP</div>
+        </div>`;
     }
 
     function renderFeed() {
@@ -678,6 +837,7 @@
     function renderChat() {
       $("room-title").textContent = state.room.title;
       $("room-sub").textContent = state.room.sub;
+      $("btn-grp-code").style.display = state.room.id.startsWith("grp_") ? "inline-flex" : "none";
       const box = $("chat-msgs");
       const list = toList(state.msgs[state.room.id]);
       box.innerHTML = list.length ? list.map((m) => {
@@ -743,6 +903,19 @@
       const filteredPeople = state.people.filter((p) => !q || p.nick.includes(q) || p.nome.toLowerCase().includes(q));
       $("contacts-count").textContent = state.people.length;
 
+      $("groups-list").innerHTML = state.privateGroups.length ? state.privateGroups.map((g) => `
+        <div class="item-box">
+          <div style="min-width:0;">
+            <b style="font-size:.84rem;">🔐 ${esc(g.title)}</b>
+            <div style="margin-top:2px;"><span class="code-pill">${esc(g.code)}</span></div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-green" data-action="open-grp" data-code="${esc(g.code)}">Abrir</button>
+            <button type="button" class="btn btn-blue" style="padding:7px 9px;" data-action="share-grp" data-code="${esc(g.code)}" title="Compartilhar código">🔑</button>
+            <button type="button" class="btn btn-red" style="padding:7px 9px;" data-action="del-grp" data-code="${esc(g.code)}" title="Sair">✕</button>
+          </div>
+        </div>`).join("") : `<div style="font-size:.78rem;color:var(--sub);">Nenhum grupo fechado salvo ainda. Crie um acima ou digite um código.</div>`;
+
       $("people-list").innerHTML = filteredPeople.length ? filteredPeople.map((p) => `
         <div class="item-box">
           <div class="row" style="min-width:0;">
@@ -756,7 +929,7 @@
             <button type="button" class="btn btn-green" data-action="open-dm" data-nick="${esc(p.nick)}" data-name="${esc(p.nome)}">Conversar</button>
             <button type="button" class="btn btn-red" style="padding:7px 9px;" data-action="del-contact" data-nick="${esc(p.nick)}" title="Remover">✕</button>
           </div>
-        </div>`).join("") : `<div style="font-size:.8rem;color:var(--sub);">Nenhum contato encontrado. Adicione alguém acima!</div>`;
+        </div>`).join("") : `<div style="font-size:.8rem;color:var(--sub);">Nenhum contato encontrado.</div>`;
 
       const onlineList = Object.values(onlineUsers || {}).filter((u) =>
         u && u.nick && u.nick !== state.user.nick && (!q || u.nick.includes(q) || (u.nome || "").toLowerCase().includes(q))
@@ -811,6 +984,7 @@
         ...data
       };
       state.msgs[roomId].push(m);
+      lastSeenMsg[roomId] = m.id;
       save();
       if (db) db.ref(`messages/${roomId}/${m.id}`).set(m).catch(() => {});
       if (state.room.id === roomId) renderChat();
@@ -933,20 +1107,92 @@
       if (!el) return;
       const act = el.dataset.action;
 
+      if (act === "toggle-sound") { state.sound = !state.sound; save(); updateHeader(); if (state.sound) playBeep(); toast(state.sound ? "Som ativado!" : "Som silenciado."); }
       if (act === "toggle-theme") { state.dark = !state.dark; save(); updateHeader(); }
       if (act === "next-ad") { state.adIdx++; updateHeader(); }
       if (act === "ext-url") { e.preventDefault(); openUrl(el.dataset.url); }
       if (act === "open-ext") openUrl(liveUrl);
-      if (act === "copy-invite") shareInviteLink();
 
+      if (act === "copy-invite") {
+        const link = `${appBaseUrl()}?add=${encodeURIComponent(state.user.nick)}&nome=${encodeURIComponent(state.user.nome)}`;
+        shareText("Convite ZapNick", `Me adicione para conversar no ZapNick: ${link}`, link);
+      }
+
+      /* Status / Stories */
+      if (act === "open-story-modal") {
+        pendingStoryImg = ""; $("story-file").value = ""; $("story-cap").value = "";
+        $("story-prev").style.display = "none"; $("modal-story").classList.add("active");
+      }
+      if (act === "close-story-modal") $("modal-story").classList.remove("active");
+      if (act === "pick-story-photo") $("story-file").click();
+      if (act === "publish-story") {
+        if (!pendingStoryImg) return toast("Escolha uma foto primeiro.");
+        const st = {
+          id: "st_" + Date.now(), ts: Date.now(), autor: state.user.nome, nick: state.user.nick,
+          hora: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+          img: pendingStoryImg, legenda: $("story-cap").value.trim()
+        };
+        state.stories.unshift(st); save(); renderStories();
+        if (db) db.ref("stories/" + st.id).set(st).catch(() => {});
+        $("modal-story").classList.remove("active");
+        toast("Status publicado por 24h!");
+      }
+      if (act === "view-story") {
+        const st = activeStories().find((x) => x.id === el.dataset.id);
+        if (!st) return;
+        viewingStory = st;
+        $("sv-author").textContent = `${st.autor} (@${st.nick})`;
+        $("sv-time").textContent = `Publicado às ${st.hora || "Agora"}`;
+        $("sv-img").src = st.img;
+        $("sv-cap").style.display = st.legenda ? "block" : "none";
+        $("sv-cap").innerHTML = formatText(st.legenda || "");
+        $("story-reply-form").style.display = st.nick === state.user.nick ? "none" : "flex";
+        $("story-viewer").classList.add("active");
+      }
+      if (act === "close-story-viewer") { viewingStory = null; $("story-viewer").classList.remove("active"); }
+
+      /* Grupos Fechados */
+      if (act === "create-grp") {
+        const g = savePrivateGroup(genCode(), $("grp-name").value.trim());
+        if (!g) return;
+        $("grp-name").value = "";
+        toast(`Grupo criado! Código: ${g.code}`);
+        openRoom(g.id, `🔐 ${g.title}`, `Grupo fechado • Código: ${g.code}`);
+      }
+      if (act === "join-grp") {
+        const code = codeClean($("grp-code").value);
+        const g = savePrivateGroup(code, `Grupo ${code}`);
+        if (!g) return;
+        $("grp-code").value = "";
+        toast(`Conectado ao grupo ${g.code}!`);
+        openRoom(g.id, `🔐 ${g.title}`, `Grupo fechado • Código: ${g.code}`);
+      }
+      if (act === "open-grp") {
+        const g = state.privateGroups.find((x) => x.code === el.dataset.code);
+        if (g) openRoom(g.id, `🔐 ${g.title}`, `Grupo fechado • Código: ${g.code}`);
+      }
+      if (act === "share-grp") {
+        const g = state.privateGroups.find((x) => x.code === el.dataset.code);
+        if (g) shareGroupInvite(g.code, g.title);
+      }
+      if (act === "share-current-grp") {
+        const code = state.room.id.replace(/^grp_/, "");
+        const g = state.privateGroups.find((x) => x.code === code);
+        shareGroupInvite(code, g ? g.title : state.room.title.replace(/^🔐\s*/, ""));
+      }
+      if (act === "del-grp") {
+        state.privateGroups = state.privateGroups.filter((x) => x.code !== el.dataset.code);
+        save(); renderPeople(); toast("Você saiu do grupo.");
+      }
+
+      /* Contatos */
       if (act === "add-contact") {
-        const nome = $("add-name").value.trim();
         const rawNick = $("add-nick").value.trim();
         if (!rawNick) return toast("Digite o @apelido da pessoa.");
-        const c = addContact(nome, rawNick);
+        const c = addContact($("add-name").value.trim(), rawNick);
         if (!c) return;
         $("add-name").value = ""; $("add-nick").value = "";
-        toast(`${c.nome} adicionado aos contatos!`);
+        toast(`${c.nome} adicionado!`);
         openRoom("dm_" + [state.user.nick, c.nick].sort().join("_"), `${c.nome} (@${c.nick})`, "Conversa direta");
       }
       if (act === "add-quick") {
@@ -959,6 +1205,7 @@
         save(); renderPeople(); toast("Contato removido.");
       }
 
+      /* Feed */
       if (act === "pick-post-photo") $("post-file").click();
       if (act === "clear-photo") { pendingImg = ""; $("post-file").value = ""; $("preview-wrap").style.display = "none"; }
       if (act === "publish-post") {
@@ -969,7 +1216,6 @@
         save(); renderFeed(); native()?.vibrar?.(25);
         if (db) db.ref("posts/" + p.id).set(p).catch(() => {});
       }
-
       if (act === "like-post") {
         const p = state.posts.find((x) => x.id === el.dataset.id);
         if (!p) return;
@@ -984,22 +1230,18 @@
       }
       if (act === "share-ext") {
         const p = state.posts.find((x) => x.id === el.dataset.id);
-        const txt = p ? `${p.autor} (@${p.nick}): ${p.texto}` : "";
-        if (native()?.compartilhar) native().compartilhar("ZapNick", txt);
-        else if (navigator.share) navigator.share({ title: "ZapNick", text: txt }).catch(() => {});
-        else navigator.clipboard?.writeText(txt).then(() => toast("Copiado!"));
+        if (p) shareText("ZapNick", `${p.autor} (@${p.nick}): ${p.texto}`);
       }
       if (act === "watch-post") {
         const p = state.posts.find((x) => x.id === el.dataset.id);
-        if (!p?.live) return;
-        startLive({ isHost: false, hostNick: p.nick, mode: p.live.mode, title: p.live.title, url: p.live.url, shareFeed: false, shareChat: false });
+        if (p?.live) startLive({ isHost: false, hostNick: p.nick, mode: p.live.mode, title: p.live.title, url: p.live.url, shareFeed: false, shareChat: false });
       }
 
+      /* Salas e Chat */
       if (act === "open-room") openRoom(el.dataset.id);
       if (act === "open-dm") {
         const n = nickClean(el.dataset.nick);
-        const label = el.dataset.name ? `${el.dataset.name} (@${n})` : `Chat com @${n}`;
-        openRoom("dm_" + [state.user.nick, n].sort().join("_"), label, "Conversa direta");
+        openRoom("dm_" + [state.user.nick, n].sort().join("_"), el.dataset.name ? `${el.dataset.name} (@${n})` : `Chat com @${n}`, "Conversa direta");
       }
       if (act === "create-room") {
         const t = $("new-room").value.trim();
@@ -1008,7 +1250,6 @@
         state.rooms.unshift({ id, title: t, sub: `Criada por @${state.user.nick}` });
         $("new-room").value = ""; save(); openRoom(id);
       }
-
       if (act === "react-msg") {
         const m = toList(state.msgs[state.room.id]).find((x) => x.id === el.dataset.id);
         if (!m) return;
@@ -1021,28 +1262,23 @@
       if (act === "toggle-audio") {
         if (recorder?.state === "recording") { recorder.stop(); $("btn-mic-chat").textContent = "🎤"; return; }
         native()?.pedirPermissoes?.();
-        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-          return toast("Gravação indisponível neste aparelho.");
-        }
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") return toast("Gravação indisponível.");
         try {
           const st = await navigator.mediaDevices.getUserMedia({ audio: true });
-          const chunks = [];
-          const rec = new MediaRecorder(st);
+          const chunks = [], rec = new MediaRecorder(st);
           recorder = rec;
           rec.ondataavailable = (ev) => { if (ev.data.size) chunks.push(ev.data); };
           rec.onstop = () => {
-            st.getTracks().forEach((t) => t.stop());
-            recorder = null;
+            st.getTracks().forEach((t) => t.stop()); recorder = null;
             const r = new FileReader();
             r.onload = () => pushMsg(state.room.id, { audio: r.result });
             r.readAsDataURL(new Blob(chunks, { type: rec.mimeType || "audio/webm" }));
           };
-          rec.start();
-          $("btn-mic-chat").textContent = "⏹";
-          toast("Gravando... toque novamente para enviar.");
+          rec.start(); $("btn-mic-chat").textContent = "⏹"; toast("Gravando... toque novamente para enviar.");
         } catch (_) { toast("Permissão de microfone negada."); }
       }
 
+      /* VIP & GPS */
       if (act === "unlock-vip") {
         if (state.kids.on && state.kids.gps) return toast("Bloqueado no Modo Kids.");
         const btn = $("btn-vip-ad"); btn.disabled = true; let s = 3;
@@ -1080,13 +1316,8 @@
         switchTab("chat");
       }
 
-      if (act === "open-live") {
-        native()?.pedirPermissoes?.();
-        setLiveMode("app");
-        $("live-feed").checked = true;
-        $("live-chat").checked = true;
-        $("modal-live").classList.add("active");
-      }
+      /* Live */
+      if (act === "open-live") { native()?.pedirPermissoes?.(); setLiveMode("app"); $("live-feed").checked = true; $("live-chat").checked = true; $("modal-live").classList.add("active"); }
       if (act === "close-live") $("modal-live").classList.remove("active");
       if (act === "live-mode") setLiveMode(el.dataset.mode);
       if (act === "start-live") startLive();
@@ -1100,6 +1331,7 @@
         setTimeout(() => sp.remove(), 1800);
       }
 
+      /* Modo Kids & Perfil */
       if (act === "open-kids") {
         $("k-on").checked = state.kids.on; $("k-gps").checked = state.kids.gps;
         $("k-ext").checked = state.kids.ext; $("k-cam").checked = state.kids.cam;
@@ -1117,7 +1349,6 @@
         $("modal-kids").classList.remove("active");
         toast(on ? "Modo Kids ativado!" : "Modo Kids desativado.");
       }
-
       if (act === "pick-prof-photo") $("prof-file").click();
       if (act === "clear-prof-photo") { state.user.foto = ""; save(); updateHeader(); }
       if (act === "save-profile") {
@@ -1129,8 +1360,7 @@
           db.ref("radar_vip/" + oldNick).remove().catch(() => {});
           db.ref("users/" + oldNick).remove().catch(() => {});
         }
-        publishOnlineProfile();
-        save(); updateHeader(); toast("Perfil salvo!");
+        publishOnlineProfile(); save(); updateHeader(); toast("Perfil salvo!");
       }
       if (act === "save-fb") { state.fbUrl = $("in-fb").value.trim(); save(); connectFb(state.fbUrl); }
       if (act === "clear-fb") { state.fbUrl = ""; save(); connectFb(""); toast("Modo local ativado."); }
@@ -1147,6 +1377,19 @@
           $("stage-chat").innerHTML += `<div class="stage-item"><b>@${esc(state.user.nick)}:</b> ${formatText(t)}</div>`;
           $("stage-input").value = ""; $("stage-chat").scrollTop = $("stage-chat").scrollHeight;
         }
+      } else if (e.target.id === "story-reply-form") {
+        const t = $("sv-reply-input").value.trim();
+        if (t && viewingStory) {
+          const target = addContact(viewingStory.autor, viewingStory.nick);
+          $("sv-reply-input").value = "";
+          $("story-viewer").classList.remove("active");
+          if (target) {
+            const dmId = "dm_" + [state.user.nick, target.nick].sort().join("_");
+            pushMsg(dmId, { texto: `✨ Respondeu seu Status: "${t}"` });
+            openRoom(dmId, `${target.nome} (@${target.nick})`, "Conversa direta");
+          }
+          viewingStory = null;
+        }
       } else if (e.target.classList.contains("comment-form")) {
         const p = state.posts.find((x) => x.id === e.target.dataset.id);
         const inp = e.target.querySelector("input");
@@ -1161,10 +1404,10 @@
 
     $("nick-search").oninput = renderPeople;
     $("post-file").onchange = async (e) => {
-      if (e.target.files[0]) {
-        pendingImg = await compressImg(e.target.files[0]);
-        $("preview-img").src = pendingImg; $("preview-wrap").style.display = "block";
-      }
+      if (e.target.files[0]) { pendingImg = await compressImg(e.target.files[0]); $("preview-img").src = pendingImg; $("preview-wrap").style.display = "block"; }
+    };
+    $("story-file").onchange = async (e) => {
+      if (e.target.files[0]) { pendingStoryImg = await compressImg(e.target.files[0], 720); $("story-prev").src = pendingStoryImg; $("story-prev").style.display = "block"; }
     };
     $("chat-file").onchange = async (e) => {
       if (e.target.files[0]) { pushMsg(state.room.id, { img: await compressImg(e.target.files[0]) }); e.target.value = ""; }
@@ -1174,7 +1417,7 @@
     };
 
     setInterval(renderVip, 20000);
-    updateHeader(); renderFeed(); renderChat(); renderPeople(); renderVip();
+    updateHeader(); renderStories(); renderFeed(); renderChat(); renderPeople(); renderVip();
     checkInviteUrl();
     if (state.fbUrl) connectFb(state.fbUrl);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
