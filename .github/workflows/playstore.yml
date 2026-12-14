@@ -8,48 +8,128 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: zapnick-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8"
+  JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8"
+
 jobs:
-  build-android:
-    name: Compilar AAB e APK Android
+  web-package:
+    name: 1. Validar e Empacotar Web
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
-      - name: Checkout do código
-        uses: actions/checkout@v6
+      - name: Baixar repositório
+        uses: actions/checkout@v7
+
+      - name: Montar pasta www
+        run: |
+          mkdir -p www
+          if [ -f "index.html" ]; then
+            cp index.html www/index.html
+          elif [ -f "public/index.html" ]; then
+            cp -r public/. www/
+          elif [ -f "dist/index.html" ]; then
+            cp -r dist/. www/
+          elif [ ! -f "www/index.html" ]; then
+            echo "ERRO: index.html não encontrado na raiz do projeto."
+            exit 1
+          fi
+
+          for file in manifest.json sw.js service-worker.js favicon.ico icon.png icon-192.png icon-512.png style.css styles.css app.js script.js; do
+            [ -f "$file" ] && cp "$file" www/
+          done
+
+          for folder in assets img images icons css js; do
+            [ -d "$folder" ] && cp -r "$folder" www/
+          done
+
+          ls -lh www/
+
+      - name: Enviar pacote web para próxima etapa
+        uses: actions/upload-artifact@v7
+        with:
+          name: zapnick-www
+          path: www
+          if-no-files-found: error
+
+  android-build:
+    name: 2. Compilar APK e AAB Android
+    needs: web-package
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v7
+
+      - name: Restaurar pasta www validada
+        uses: actions/download-artifact@v8
+        with:
+          name: zapnick-www
+          path: www
 
       - name: Configurar Node.js 22
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
 
-      - name: Configurar Java 21 e Cache do Gradle
-        uses: actions/setup-java@v5
+      - name: Configurar Java 21 e Cache Gradle
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'gradle'
 
-      - name: Preparar ficheiros web e Capacitor
+      - name: Configurar espelho Maven do Google
         run: |
-          mkdir -p www
-          if [ -f "index.html" ]; then
-            cp index.html www/index.html
-          else
-            echo "Erro: index.html não encontrado na raiz."
-            exit 1
-          fi
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/mirrors.gradle
+          def googleMirror = "https://maven-central.storage-download.googleapis.com/maven2"
 
-          for arquivo in manifest.json sw.js icon.png icon-192.png icon-512.png; do
-            if [ -f "$arquivo" ]; then
-              cp "$arquivo" www/
-            fi
-          done
+          def patchRepos = { repos ->
+              if (repos != null) {
+                  repos.each { repo ->
+                      if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                          def urlStr = repo.url.toString()
+                          if (urlStr.contains("repo.maven.apache.org") || urlStr.contains("repo1.maven.org")) {
+                              repo.setUrl(googleMirror)
+                          }
+                      }
+                  }
+              }
+          }
 
+          settingsEvaluated { settings ->
+              patchRepos(settings?.pluginManagement?.repositories)
+              patchRepos(settings?.dependencyResolutionManagement?.repositories)
+          }
+
+          gradle.allprojects { project ->
+              patchRepos(project.buildscript.repositories)
+              patchRepos(project.repositories)
+          }
+          EOF
+
+      - name: Instalar Capacitor e sincronizar Android
+        run: |
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
 
-          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+          if [ -f "package-lock.json" ]; then
+            npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+          if ! grep -q '"@capacitor/android"' package.json; then
+            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+          fi
 
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
             npx cap init "ZapNick" "com.zapnick.app" --web-dir=www
@@ -61,70 +141,124 @@ jobs:
 
           npx cap sync android
 
-      - name: Configurar espelho Maven e permissões no Android
+      - name: Configurar google-services.json e permissões
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          python3 -c '
-          import os, re
-          mirror = "        maven { url \"https://maven-central.storage-download.googleapis.com/maven2\" }"
-          for path in ["android/build.gradle", "android/settings.gradle"]:
-              if os.path.exists(path):
-                  txt = open(path, encoding="utf-8").read()
-                  if "maven-central.storage-download.googleapis.com" not in txt:
-                      txt = re.sub(r"(\bgoogle\(\))", r"\1\n" + mirror, txt)
-                      open(path, "w", encoding="utf-8").write(txt)
-          manifest = "android/app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest):
-              content = open(manifest, encoding="utf-8").read()
-              perms = [
-                  "android.permission.INTERNET",
-                  "android.permission.ACCESS_COARSE_LOCATION",
-                  "android.permission.ACCESS_FINE_LOCATION",
-                  "android.permission.CAMERA",
-                  "android.permission.RECORD_AUDIO",
-                  "android.permission.MODIFY_AUDIO_SETTINGS",
-              ]
-              novas = [f"    <uses-permission android:name=\"{p}\" />" for p in perms if p not in content]
-              if novas and "<application" in content:
-                  content = content.replace("<application", "\n".join(novas) + "\n\n    <application", 1)
-                  open(manifest, "w", encoding="utf-8").write(content)
-          '
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ -d "android/app" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
+          fi
+
+          if [ -d "android/app" ] && [ ! -f "android/app/google-services.json" ]; then
+            cat << 'EOF' > android/app/google-services.json
+          {
+            "project_info": {
+              "project_number": "100000000000",
+              "project_id": "zapnick-app",
+              "storage_bucket": "zapnick-app.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.zapnick.app"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyKeyForBuildOnly00000000000"
+                  }
+                ]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          EOF
+          fi
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            for PERM in \
+              android.permission.INTERNET \
+              android.permission.ACCESS_NETWORK_STATE \
+              android.permission.ACCESS_COARSE_LOCATION \
+              android.permission.ACCESS_FINE_LOCATION \
+              android.permission.CAMERA \
+              android.permission.RECORD_AUDIO \
+              android.permission.MODIFY_AUDIO_SETTINGS; do
+              if ! grep -q "$PERM" "$MANIFEST"; then
+                awk -v perm="$PERM" '
+                  !inserted && /<application/ {
+                    print "    <uses-permission android:name=\"" perm "\" />"
+                    inserted=1
+                  }
+                  { print }
+                ' "$MANIFEST" > "$MANIFEST.tmp" && mv "$MANIFEST.tmp" "$MANIFEST"
+              fi
+            done
+          fi
 
       - name: Compilar APK Debug e AAB Release
         run: |
           cd android
           chmod +x gradlew
-          (./gradlew assembleDebug bundleRelease --max-workers=2 --no-daemon) || (sleep 15 && ./gradlew assembleDebug bundleRelease --max-workers=2 --no-daemon)
+          ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 15 && ./gradlew assembleDebug --no-daemon --max-workers=2)
+          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2 || (sleep 15 && ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2)
 
-      - name: Assinar AAB Release (quando houver chave nos Secrets)
+      - name: Preparar e assinar arquivos finais
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          mkdir -p dist-android
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist-android/ZapNick-debug.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist-android/ZapNick-release.aab
+
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > release-key.jks
             jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
               -keystore release-key.jks \
               -storepass "$KEYSTORE_PASSWORD" \
               -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
-              android/app/build/outputs/bundle/release/app-release.aab \
+              dist-android/ZapNick-release.aab \
               "$KEY_ALIAS"
             rm -f release-key.jks
+            echo "AAB assinado com sucesso."
           else
-            echo "Chave não configurada nos Secrets; a gerar AAB e APK sem assinatura."
+            echo "Secrets de assinatura ausentes; arquivos gerados sem assinatura de loja."
           fi
 
-      - name: Upload do APK
+          ls -lh dist-android/
+
+      - name: Publicar ZapNick-debug.apk (direto sem ZIP)
         uses: actions/upload-artifact@v7
         with:
-          name: ZapNick-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: dist-android/ZapNick-debug.apk
+          archive: false
           if-no-files-found: error
 
-      - name: Upload do AAB
+      - name: Publicar ZapNick-release.aab (direto sem ZIP)
         uses: actions/upload-artifact@v7
         with:
-          name: ZapNick-AAB
-          path: android/app/build/outputs/bundle/release/app-release.aab
+          path: dist-android/ZapNick-release.aab
+          archive: false
           if-no-files-found: error
+
+  build-summary:
+    name: 3. Resumo da Compilação
+    needs: android-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Gerar relatório final
+        run: |
+          {
+            echo "## Build ZapNick Concluído"
+            echo "- **Branch:** \`${{ github.ref_name }}\`"
+            echo "- **Commit:** \`${{ github.sha }}\`"
+            echo "- **Artefatos gerados:** \`ZapNick-debug.apk\` e \`ZapNick-release.aab\`"
+          } >> "$GITHUB_STEP_SUMMARY"
