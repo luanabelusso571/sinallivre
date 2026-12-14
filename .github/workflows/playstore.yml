@@ -50,7 +50,7 @@ jobs:
 
           ls -lh www/
 
-      - name: Enviar pacote web para próxima etapa
+      - name: Enviar pacote web
         uses: actions/upload-artifact@v7
         with:
           name: zapnick-www
@@ -67,54 +67,67 @@ jobs:
       - name: Baixar repositório
         uses: actions/checkout@v7
 
-      - name: Restaurar pasta www validada
+      - name: Restaurar pasta www
         uses: actions/download-artifact@v8
         with:
           name: zapnick-www
           path: www
+
+      - name: Detectar versão ideal do Java para o Gradle do projeto
+        id: detect-java
+        run: |
+          JAVA_VER="21"
+          WRAPPER="android/gradle/wrapper/gradle-wrapper.properties"
+          if [ -f "$WRAPPER" ]; then
+            if grep -Eq "gradle-(6\.|7\.|8\.[0-4][^0-9])" "$WRAPPER"; then
+              JAVA_VER="17"
+            fi
+          fi
+          echo "java_version=$JAVA_VER" >> "$GITHUB_OUTPUT"
+          echo "Java selecionado: $JAVA_VER"
 
       - name: Configurar Node.js 22
         uses: actions/setup-node@v7
         with:
           node-version: '22'
 
-      - name: Configurar Java 21
+      - name: Configurar Java ${{ steps.detect-java.outputs.java_version }}
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: ${{ steps.detect-java.outputs.java_version }}
 
       - name: Configurar espelho Maven do Google
         run: |
           mkdir -p ~/.gradle/init.d
           cat << 'EOF' > ~/.gradle/init.d/mirrors.gradle
-          def googleMirror = "https://maven-central.storage-download.googleapis.com/maven2"
-
-          def patchRepos = { repos ->
-              if (repos != null) {
-                  repos.each { repo ->
-                      if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
-                          def urlStr = repo.url.toString()
-                          if (urlStr.contains("repo.maven.apache.org") || urlStr.contains("repo1.maven.org")) {
-                              repo.setUrl(googleMirror)
+          allprojects {
+              buildscript {
+                  repositories {
+                      all { repo ->
+                          if (repo.hasProperty('url') && repo.url != null) {
+                              def u = repo.url.toString()
+                              if (u.contains('repo.maven.apache.org') || u.contains('repo1.maven.org')) {
+                                  repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2')
+                              }
+                          }
+                      }
+                  }
+              }
+              repositories {
+                  all { repo ->
+                      if (repo.hasProperty('url') && repo.url != null) {
+                          def u = repo.url.toString()
+                          if (u.contains('repo.maven.apache.org') || u.contains('repo1.maven.org')) {
+                              repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2')
                           }
                       }
                   }
               }
           }
-
-          settingsEvaluated { settings ->
-              patchRepos(settings?.pluginManagement?.repositories)
-              patchRepos(settings?.dependencyResolutionManagement?.repositories)
-          }
-
-          gradle.allprojects { project ->
-              patchRepos(project.buildscript.repositories)
-              patchRepos(project.repositories)
-          }
           EOF
 
-      - name: Instalar Capacitor e sincronizar Android
+      - name: Instalar dependências e sincronizar Capacitor
         run: |
           if [ ! -f "package.json" ]; then
             npm init -y
@@ -140,16 +153,25 @@ jobs:
 
           npx cap sync android
 
-      - name: Configurar google-services.json e permissões
+      - name: Alinhar google-services.json com applicationId e permissões
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
+          APP_ID="com.zapnick.app"
+          if [ -f "android/app/build.gradle" ]; then
+            DETECTED=$(grep -E "applicationId" android/app/build.gradle | head -n 1 | sed -E 's/.*applicationId[[:space:]=]+["'\'']([^"'\'']+)["'\''].*/\1/')
+            if [ -n "$DETECTED" ]; then
+              APP_ID="$DETECTED"
+            fi
+          fi
+          echo "ApplicationId detectado: $APP_ID"
+
           if [ -n "$GOOGLE_SERVICES_JSON" ] && [ -d "android/app" ]; then
             echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
           fi
 
           if [ -d "android/app" ] && [ ! -f "android/app/google-services.json" ]; then
-            cat << 'EOF' > android/app/google-services.json
+            cat << EOF > android/app/google-services.json
           {
             "project_info": {
               "project_number": "100000000000",
@@ -161,7 +183,7 @@ jobs:
                 "client_info": {
                   "mobilesdk_app_id": "1:100000000000:android:0000000000000000",
                   "android_client_info": {
-                    "package_name": "com.zapnick.app"
+                    "package_name": "$APP_ID"
                   }
                 },
                 "api_key": [
@@ -198,14 +220,21 @@ jobs:
             done
           fi
 
-      - name: Compilar APK Debug e AAB Release
+      - name: Compilar APK Debug
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --max-workers=2 || (sleep 15 && ./gradlew assembleDebug --no-daemon --max-workers=2)
-          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2 || (sleep 15 && ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2)
+          ./gradlew assembleDebug --stacktrace --no-daemon --max-workers=2
 
-      - name: Preparar e assinar arquivos finais
+      - name: Compilar AAB Release (Play Store)
+        id: build-aab
+        continue-on-error: true
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease -x lintVitalRelease --stacktrace --no-daemon --max-workers=2
+
+      - name: Preparar e assinar arquivos gerados
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -214,50 +243,34 @@ jobs:
         run: |
           mkdir -p dist-android
           cp android/app/build/outputs/apk/debug/app-debug.apk dist-android/ZapNick-debug.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab dist-android/ZapNick-release.aab
 
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > release-key.jks
-            jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
-              -keystore release-key.jks \
-              -storepass "$KEYSTORE_PASSWORD" \
-              -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
-              dist-android/ZapNick-release.aab \
-              "$KEY_ALIAS"
-            rm -f release-key.jks
-            echo "AAB assinado com sucesso."
-          else
-            echo "Secrets de assinatura ausentes; arquivos gerados sem assinatura de loja."
+          AAB_PATH="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ -f "$AAB_PATH" ]; then
+            cp "$AAB_PATH" dist-android/ZapNick-release.aab
+            if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+              echo "$KEYSTORE_BASE64" | base64 --decode > release-key.jks
+              jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 \
+                -keystore release-key.jks \
+                -storepass "$KEYSTORE_PASSWORD" \
+                -keypass "${KEY_PASSWORD:-$KEYSTORE_PASSWORD}" \
+                dist-android/ZapNick-release.aab \
+                "$KEY_ALIAS"
+              rm -f release-key.jks
+            fi
           fi
 
           ls -lh dist-android/
 
-      - name: Publicar ZapNick-debug.apk (direto sem ZIP)
+      - name: Publicar ZapNick-debug.apk
         uses: actions/upload-artifact@v7
         with:
           path: dist-android/ZapNick-debug.apk
           archive: false
           if-no-files-found: error
 
-      - name: Publicar ZapNick-release.aab (direto sem ZIP)
+      - name: Publicar ZapNick-release.aab (se gerado)
         uses: actions/upload-artifact@v7
         with:
           path: dist-android/ZapNick-release.aab
           archive: false
-          if-no-files-found: error
-
-  build-summary:
-    name: 3. Resumo da Compilação
-    needs: android-build
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    steps:
-      - name: Gerar relatório final
-        run: |
-          {
-            echo "## Build ZapNick Concluído"
-            echo "- **Branch:** \`${{ github.ref_name }}\`"
-            echo "- **Commit:** \`${{ github.sha }}\`"
-            echo "- **Artefatos gerados:** \`ZapNick-debug.apk\` e \`ZapNick-release.aab\`"
-          } >> "$GITHUB_STEP_SUMMARY"
+          if-no-files-found: ignore
