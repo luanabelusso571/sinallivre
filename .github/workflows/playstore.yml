@@ -1,4 +1,4 @@
-name: Build ZapNick APK
+name: Build Playstore ZapNick
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -17,89 +17,60 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
+          cache: "npm"
 
-      - name: Setup Java 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: "temurin"
+          java-version: "21"
 
-      - name: Prepare web files and config
-        run: |
-          rm -rf www android package.json package-lock.json capacitor.config.json
-          mkdir -p www
-          cp -f index.html www/index.html
-          [ -f manifest.json ] && cp -f manifest.json www/manifest.json || true
-          [ -f banner.png ] && cp -f banner.png www/banner.png || true
-          [ -f sw.js ] && cp -f sw.js www/sw.js || true
-
-          cat << 'EOF' > package.json
-          {
-            "name": "zapnick",
-            "version": "1.0.0",
-            "private": true,
-            "dependencies": {
-              "@capacitor/core": "6.1.2",
-              "@capacitor/cli": "6.1.2",
-              "@capacitor/android": "6.1.2",
-              "@capacitor-community/admob": "6.0.0"
-            }
-          }
-          EOF
-
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.zapnick.app",
-            "appName": "ZapNick",
-            "webDir": "www",
-            "bundledWebRuntime": false
-          }
-          EOF
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Generate Android project
         run: |
-          npx cap add android
-          npx cap sync android
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f package.json ]; then
+            npm install
+          fi
 
-      - name: Configure AndroidManifest
+      - name: Prepare web assets for Capacitor
         run: |
-          python3 -c '
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              xml = f.read()
+          mkdir -p www
+          if [ -f index.html ]; then
+            cp index.html www/index.html
+          elif [ -f zapnick-live.html ]; then
+            cp zapnick-live.html www/index.html
+          fi
 
-          perms = """    <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.RECORD_AUDIO" />
-              <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-              <uses-permission android:name="android.permission.CAMERA" />
-              <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-              <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
-              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />"""
-
-          if "RECORD_AUDIO" not in xml:
-              xml = xml.replace("<uses-permission android:name=\"android.permission.INTERNET\" />", perms)
-
-          meta = """        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6060926380662086~6060926380"/>\n    </application>"""
-          if "APPLICATION_ID" not in xml:
-              xml = xml.replace("</application>", meta)
-
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(xml)
-          '
-
-      - name: Build Debug APK
+      - name: Sync Capacitor Android
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          if [ -f package.json ] && grep -q "@capacitor/cli" package.json; then
+            if [ ! -d android ]; then
+              npx cap add android
+            fi
+            npx cap sync android
+          fi
 
-      - name: Upload ZapNick APK
+      - name: Build Android AAB and APK
+        run: |
+          if [ -d android ]; then
+            cd android
+            chmod +x gradlew
+            ./gradlew bundleRelease assembleDebug
+          else
+            echo "Pasta android não encontrada; verifique a estrutura do projeto Capacitor."
+            exit 1
+          fi
+
+      - name: Upload AAB and APK artifacts
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          name: zapnick-playstore-builds
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk
