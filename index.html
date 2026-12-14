@@ -1406,7 +1406,7 @@
     /* =========================================================================
        2. ESTADO GLOBAL COM MERGE PROFUNDO SEGURO
        ========================================================================= */
-    const STORAGE_KEY = "zapnick_unified_v3";
+    const STORAGE_KEY = "zapnick_unified_v4";
     const DEFAULT_FIREBASE_URL = "";
 
     const defaultState = {
@@ -1512,7 +1512,7 @@
       merged.user = Object.assign({}, defaultState.user, saved.user || {});
       merged.kids = Object.assign({}, defaultState.kids, saved.kids || {});
       merged.vipLoc = Object.assign({}, defaultState.vipLoc, saved.vipLoc || {});
-      merged.vipLoc.liveTracking = false; // sempre reinicia desligado ao abrir a página
+      merged.vipLoc.liveTracking = false;
       merged.currentRoom = Object.assign({}, defaultState.currentRoom, saved.currentRoom || {});
       merged.rooms = Array.isArray(saved.rooms) && saved.rooms.length ? saved.rooms : defaultState.rooms;
       merged.posts = Array.isArray(saved.posts) ? saved.posts : defaultState.posts;
@@ -1586,7 +1586,8 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function filtrarTextoKids(texto) {
@@ -2054,7 +2055,7 @@
                 <div style="font-size:0.86rem;font-weight:700;word-break:break-word;">${escapeHtml(p.liveData.title)}</div>
                 <div style="font-size:0.72rem;color:var(--text-sub);">${isExt ? "Transmissão externa vinculada" : "Transmissão ao vivo no ZapNick"}</div>
               </div>
-              <button type="button" class="btn-danger-soft" onclick="assistirLiveDePost('${p.id}')">Assistir</button>
+              <button type="button" class="btn-danger-soft" onclick="assistirLiveDePost('${escapeHtml(p.id)}')">Assistir</button>
             </div>
           `;
         }
@@ -2084,20 +2085,20 @@
           ${liveHtml}
           ${p.imagem ? `<img src="${p.imagem}" class="post-img" alt="Foto do post" />` : ""}
           <div class="post-footer">
-            <button type="button" class="post-action-btn ${p.curtido ? "liked" : ""}" onclick="toggleCurtir('${p.id}')">
+            <button type="button" class="post-action-btn ${p.curtido ? "liked" : ""}" onclick="toggleCurtir('${escapeHtml(p.id)}')">
               👍 Curtir (${p.curtidas || 0})
             </button>
-            <button type="button" class="post-action-btn" onclick="document.getElementById('comment-input-${p.id}').focus()">
+            <button type="button" class="post-action-btn" onclick="document.getElementById('comment-input-${escapeHtml(p.id)}').focus()">
               💬 Comentar (${comentarios.length})
             </button>
-            <button type="button" class="post-action-btn" onclick="compartilharPostNoChat('${p.id}')">
+            <button type="button" class="post-action-btn" onclick="compartilharPostNoChat('${escapeHtml(p.id)}')">
               ↗ Chat
             </button>
           </div>
           <div class="post-comments-box">
             ${comentariosHtml}
-            <form class="comment-form" onsubmit="comentarNoPost(event, '${p.id}')">
-              <input type="text" id="comment-input-${p.id}" class="field-input" style="padding:6px 10px;font-size:0.8rem;" placeholder="Escreva um comentário..." />
+            <form class="comment-form" onsubmit="comentarNoPost(event, '${escapeHtml(p.id)}')">
+              <input type="text" id="comment-input-${escapeHtml(p.id)}" class="field-input" style="padding:6px 10px;font-size:0.8rem;" placeholder="Escreva um comentário..." />
               <button type="submit" class="btn-secondary-light" style="padding:6px 10px;">Enviar</button>
             </form>
           </div>
@@ -2233,7 +2234,8 @@
         };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach((t) => t.stop());
-          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const mime = (mediaRecorder && mediaRecorder.mimeType) || "audio/webm";
+          const blob = new Blob(audioChunks, { type: mime });
           const reader = new FileReader();
           reader.onload = () => {
             adicionarMensagemNaSala(state.currentRoom.id, {
@@ -2783,7 +2785,7 @@
               <div style="font-size:0.87rem;font-weight:700;">${escapeHtml(r.title)}</div>
               <div style="font-size:0.73rem;color:var(--text-sub);">${escapeHtml(r.sub)}</div>
             </div>
-            <button type="button" class="btn-primary-green" onclick="abrirSala('${r.id}', '${escapeHtml(r.title)}', '${escapeHtml(r.sub)}')">Entrar</button>
+            <button type="button" class="btn-primary-green" onclick="abrirSala('${escapeHtml(r.id)}', '${escapeHtml(r.title)}', '${escapeHtml(r.sub)}')">Entrar</button>
           `;
           roomsEl.appendChild(row);
         });
@@ -2803,7 +2805,7 @@
                 <div style="font-size:0.73rem;color:var(--text-sub);">@${escapeHtml(p.nick)} • ${escapeHtml(p.bio)}</div>
               </div>
             </div>
-            <button type="button" class="btn-secondary-light" onclick="abrirSala('${dmId}', 'Chat com @${escapeHtml(p.nick)}', 'Conversa direta')">Chat</button>
+            <button type="button" class="btn-secondary-light" onclick="abrirSala('${escapeHtml(dmId)}', 'Chat com @${escapeHtml(p.nick)}', 'Conversa direta')">Chat</button>
           `;
           peopleEl.appendChild(row);
         });
