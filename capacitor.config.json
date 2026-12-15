@@ -1,6 +1,10 @@
 {
   "appId": "com.zapnick.app",
   "appName": "ZapNick",
-  "webDir": "www",
-  "bundledWebRuntime": false
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#075e54"
+  }
 }
