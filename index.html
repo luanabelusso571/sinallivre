@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-app-version="6.3.0">
+<html lang="pt-BR" data-app-version="6.3.1">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" />
@@ -261,9 +261,9 @@
         <div class="row"><input type="text" id="n-search" class="in" placeholder="🔎 Buscar @apelido, contato ou canal..." /><button type="button" class="btn b-b" data-act="invite">🔗 Convite</button></div>
         <div class="seg" id="chat-seg">
           <button type="button" class="active" data-cf="all">Todos</button>
-          <button type="button" data-cf="dm">👤 Diretas</button>
-          <button type="button" data-cf="grp">🔐 Grupos</button>
-          <button type="button" data-cf="chn">📢 Canais</button>
+          <button type="button" class="cf-btn" data-cf="dm">👤 Diretas</button>
+          <button type="button" class="cf-btn" data-cf="grp">🔐 Grupos</button>
+          <button type="button" class="cf-btn" data-cf="chn">📢 Canais</button>
         </div>
         <div class="card col">
           <strong style="font-size:.86rem">➕ Nova Conversa (Sem Chip)</strong>
@@ -373,7 +373,7 @@
       <div class="pad">
         <div class="card col">
           <div class="row between"><strong>📍 Radar VIP &amp; GPS ao Vivo</strong><span id="v-badge" class="code">Bloqueado</span></div>
-          <p style="font-size:.78rem;color:var(--sub)">Libere 30 min grátis para testar ou ative um plano VIP acima (Mensal ou Vitalício).</p>
+          <p style="font-size:.78rem;color:var(--sub)">Libere 30 min grátis assistindo um anúncio ou ative um plano VIP acima (Mensal ou Vitalício).</p>
           <div class="row wrap"><button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Teste VIP (30m)</button><button type="button" id="b-gps" class="btn b-g" data-act="gps-tog">📡 Ativar GPS</button><button type="button" class="btn b-s" data-act="send-gps">💬 No Chat</button></div>
           <div id="gps-box" class="log-box">Localização: aguardando.</div>
           <div id="rad-list" class="col"></div>
@@ -429,7 +429,7 @@
           <p style="font-size:.76rem;color:var(--sub)">Cole a URL do Realtime Database para chat E2EE, sessão única, chamadas P2P, lives e aprovação VIP.</p>
           <input type="url" id="i-fb" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div class="row wrap"><button type="button" class="btn b-b" data-act="save-fb">Conectar</button><button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button><a href="privacidade.html" target="_blank" class="btn b-s">🔒 Privacidade</a></div>
-          <small id="ver-lbl" style="color:var(--sub);font-size:.71rem">ZapNick v6.3.0 • Sessão Única + E2EE</small>
+          <small id="ver-lbl" style="color:var(--sub);font-size:.71rem">ZapNick v6.3.1 • Sessão Única + E2EE + AdMob</small>
         </div>
       </div>
     </section>
@@ -524,7 +524,7 @@
   </div>
 
   <script>
-    const APP_VERSION="6.3.0",KEY="zapnick_v8",TTL=864e5,$=i=>document.getElementById(i);
+    const APP_VERSION="6.3.1",KEY="zapnick_v8",TTL=864e5,$=i=>document.getElementById(i);
 
     /* Tela de Abertura Animada */
     (()=>{
@@ -1034,5 +1034,6 @@
     if(state.fbUrl&&!isKickedBoot())connectFb(state.fbUrl);
   </script>
   <script src="app.js" defer></script>
+  <script src="ads-manager.js" defer></script>
 </body>
 </html>
