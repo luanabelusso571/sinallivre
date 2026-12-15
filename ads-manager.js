@@ -1,26 +1,31 @@
-async function iniciarAdMobAndroid() {
-  try {
-    // Verifica se está rodando dentro do APK Android (Capacitor)
-    const Capacitor = window.Capacitor;
-    if (!Capacitor || !Capacitor.isNativePlatform || !Capacitor.isNativePlatform()) {
-      return;
+/* Gerenciador de Anúncios / Teste VIP do ZapNick (desativa anúncios para quem já é VIP) */
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "zapnick_v8";
+
+  function isUserVip() {
+    try {
+      const st = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return Date.now() < Number(st.vipUntil || 0);
+    } catch (_) {
+      return false;
     }
-
-    const AdMob = Capacitor.Plugins && Capacitor.Plugins.AdMob;
-    if (!AdMob) return;
-
-    await AdMob.initialize({
-      initializeForTesting: true // Troque para false somente quando publicar na Play Store
-    });
-
-    await AdMob.showBanner({
-      adId: "ca-app-pub-6060926380662086/1028740007",
-      adSize: "ADAPTIVE_BANNER",
-      position: "TOP_CENTER",
-      margin: 56, // Espaço para não cobrir o cabeçalho do app
-      isTesting: true // Troque para false na versão final da Play Store
-    });
-  } catch (erro) {
-    console.warn("AdMob não disponível neste ambiente:", erro);
   }
-}
+
+  window.ZapNickAds = {
+    isVip: isUserVip,
+    showRewardedVip: function (onReward) {
+      if (isUserVip()) {
+        if (typeof onReward === "function") onReward();
+        return;
+      }
+      if (typeof window.toast === "function") {
+        window.toast("Liberando acesso VIP temporário...");
+      }
+      setTimeout(function () {
+        if (typeof onReward === "function") onReward();
+      }, 2500);
+    }
+  };
+})();
