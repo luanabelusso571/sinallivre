@@ -1,96 +1,20 @@
-package com.zapnick.app;
-
-import android.Manifest;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
-import android.os.VibratorManager;
-import android.webkit.JavascriptInterface;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-
-import com.getcapacitor.BridgeActivity;
-
-import java.util.ArrayList;
-import java.util.List;
-
-public class MainActivity extends BridgeActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (this.bridge != null && this.bridge.getWebView() != null) {
-            WebView wv = this.bridge.getWebView();
-            WebSettings s = wv.getSettings();
-            s.setGeolocationEnabled(true);
-            s.setMediaPlaybackRequiresUserGesture(false);
-            wv.addJavascriptInterface(new ZapNickBridge(), "ZapNickNative");
-        }
-        pedirPermissoes();
-    }
-
-    public void pedirPermissoes() {
-        String[] perms = {
-            Manifest.permission.CAMERA,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        };
-        List<String> req = new ArrayList<>();
-        for (String p : perms) {
-            if (ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED) {
-                req.add(p);
-            }
-        }
-        if (!req.isEmpty()) {
-            ActivityCompat.requestPermissions(this, req.toArray(new String[0]), 101);
-        }
-    }
-
-    public class ZapNickBridge {
-        @JavascriptInterface
-        public void vibrar(long ms) {
-            long d = Math.max(10L, Math.min(ms, 400L));
-            Vibrator v = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                ? ((VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
-                : (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
-            if (v != null && v.hasVibrator()) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
-                } else {
-                    v.vibrate(d);
-                }
-            }
-        }
-
-        @JavascriptInterface
-        public void compartilhar(String titulo, String texto) {
-            runOnUiThread(() -> {
-                Intent i = new Intent(Intent.ACTION_SEND);
-                i.setType("text/plain");
-                i.putExtra(Intent.EXTRA_SUBJECT, titulo);
-                i.putExtra(Intent.EXTRA_TEXT, texto);
-                startActivity(Intent.createChooser(i, "Compartilhar"));
-            });
-        }
-
-        @JavascriptInterface
-        public void abrirUrl(String url) {
-            if (url == null || url.isEmpty()) return;
-            runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url.trim()))));
-        }
-
-        @JavascriptInterface
-        public void pedirPermissoes() {
-            runOnUiThread(MainActivity.this::pedirPermissoes);
-        }
-    }
-}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ZapNick Live</title>
+  <meta http-equiv="refresh" content="0;url=index.html#live" />
+  <style>
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#075e54;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:20px}
+    a{color:#25d366;font-weight:700}
+  </style>
+</head>
+<body>
+  <div>
+    <h2>🔴 Abrindo ZapNick Live...</h2>
+    <p>Se não redirecionar automaticamente, <a href="index.html">toque aqui</a>.</p>
+  </div>
+  <script>location.replace("index.html");</script>
+</body>
+</html>
