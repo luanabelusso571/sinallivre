@@ -1,84 +1,25 @@
 {
-  "rules": {
-    ".read": false,
-    ".write": false,
-
-    "posts": {
-      ".read": true,
-      ".indexOn": ["ts"],
-      "$postId": {
-        ".write": "!data.exists() && newData.exists()",
-        ".validate": "newData.hasChildren(['id', 'ts', 'autor', 'nick']) && newData.child('id').val() == $postId",
-        "id": { ".validate": "newData.isString() && newData.val().length <= 64" },
-        "ts": { ".validate": "newData.isNumber()" },
-        "autor": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
-        "nick": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,32}$/)" },
-        "tempo": { ".validate": "newData.isString() && newData.val().length <= 30" },
-        "texto": { ".validate": "newData.isString() && newData.val().length <= 1000" },
-        "img": { ".validate": "newData.isString() && newData.val().length <= 350000" },
-        "likes": {
-          ".write": "data.parent().exists() && newData.exists()",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
-        },
-        "comments": {
-          ".write": "data.parent().exists() && newData.exists()",
-          "$commentId": {
-            ".validate": "newData.hasChildren(['nick', 'texto'])",
-            "nick": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,32}$/)" },
-            "autor": { ".validate": "newData.isString() && newData.val().length <= 60" },
-            "texto": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 400" },
-            "$other": { ".validate": false }
-          }
-        },
-        "live": {
-          ".validate": "newData.hasChildren(['mode', 'title'])",
-          "mode": { ".validate": "newData.val() == 'app' || newData.val() == 'link'" },
-          "title": { ".validate": "newData.isString() && newData.val().length <= 120" },
-          "url": { ".validate": "newData.isString() && newData.val().length <= 500 && (newData.val() == '' || newData.val().matches(/^https?:\\/\\/.+/))" },
-          "$other": { ".validate": false }
-        },
-        "$other": { ".validate": false }
-      }
+  "name": "ZapNick",
+  "short_name": "ZapNick",
+  "description": "Mensageiro e rede social sem chip com modos offline, P2P, VIP e rádio LoRa",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#075e54",
+  "theme_color": "#075e54",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     },
-
-    "messages": {
-      "$roomId": {
-        ".read": "$roomId.matches(/^[a-zA-Z0-9_-]{1,64}$/)",
-        ".indexOn": ["ts"],
-        "$msgId": {
-          ".write": "!data.exists() && newData.exists() && $roomId.matches(/^[a-zA-Z0-9_-]{1,64}$/)",
-          ".validate": "newData.hasChildren(['id', 'ts', 'autor', 'nick']) && newData.child('id').val() == $msgId",
-          "id": { ".validate": "newData.isString() && newData.val().length <= 64" },
-          "ts": { ".validate": "newData.isNumber()" },
-          "autor": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
-          "nick": { ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,32}$/)" },
-          "hora": { ".validate": "newData.isString() && newData.val().length <= 20" },
-          "texto": { ".validate": "newData.isString() && newData.val().length <= 1000" },
-          "img": { ".validate": "newData.isString() && newData.val().length <= 350000" },
-          "audio": { ".validate": "newData.isString() && newData.val().length <= 600000" },
-          "reacoes": {
-            ".write": "data.parent().exists() && newData.exists()",
-            "$emoji": {
-              ".validate": "$emoji.length <= 8 && newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
-            }
-          },
-          "$other": { ".validate": false }
-        }
-      }
-    },
-
-    "radar_vip": {
-      ".read": true,
-      "$nick": {
-        ".write": "$nick.matches(/^[a-z0-9_]{1,32}$/)",
-        ".validate": "newData.hasChildren(['nick', 'nome', 'lat', 'lng']) && newData.child('nick').val() == $nick",
-        "nick": { ".validate": "newData.isString() && newData.val() == $nick" },
-        "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60" },
-        "lat": { ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90" },
-        "lng": { ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180" },
-        "atualizadoEm": { ".validate": "newData.isNumber()" },
-        "$other": { ".validate": false }
-      }
+    {
+      "src": "banner.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
-  }
+  ]
 }
