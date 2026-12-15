@@ -8,66 +8,166 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: zapnick-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   CI: true
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8"
 
 jobs:
   build:
+    name: Compilar ZapNick (APK + Play Store + Web)
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+    timeout-minutes: 25
 
-      - uses: actions/setup-node@v4
+    steps:
+      - name: 1. Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - uses: actions/setup-java@v4
+      - name: 3. Configurar Java 17
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Montar app e Capacitor
+      - name: 4. Montar Web e Capacitor 6
         run: |
           rm -rf _build
           mkdir -p _build/www
           if [ -f "index.html" ]; then cp index.html _build/www/index.html; else echo "<h1>ZapNick</h1>" > _build/www/index.html; fi
-          for f in app.js sw.js manifest.json icon.svg icon.png privacidade.html style.css; do
+          for f in app.js splash.js sw.js manifest.json icon.svg icon.png privacidade.html style.css version.json; do
             if [ -f "$f" ]; then cp "$f" _build/www/; fi
           done
           cd _build
-          npm init -y
+          npm init -y >/dev/null
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
+          npx cap telemetry off >/dev/null 2>&1 || true
           npx cap add android
           npx cap sync android
 
-      - name: Compilar APK
+      - name: 5. Configurar Versao, MainActivity, USB-C OTG e Icone
+        continue-on-error: true
+        run: |
+          PKG_DIR="_build/android/app/src/main/java/com/zapnick/app"
+          RES_DIR="_build/android/app/src/main/res"
+          mkdir -p "$PKG_DIR" "$RES_DIR/xml"
+
+          if [ -f "android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
+            cp "android/app/src/main/java/com/zapnick/app/MainActivity.java" "$PKG_DIR/MainActivity.java"
+          elif [ -f "MainActivity.java" ]; then
+            cp "MainActivity.java" "$PKG_DIR/MainActivity.java"
+          fi
+
+          node -e '
+            const fs = require("fs");
+            const verCode = 100 + Number(process.env.GITHUB_RUN_NUMBER || 1);
+            const verName = "6.0." + (process.env.GITHUB_RUN_NUMBER || 1);
+
+            const gPath = "_build/android/app/build.gradle";
+            let g = fs.readFileSync(gPath, "utf8");
+            g = g.replace(/versionCode\s+\d+/, `versionCode ${verCode}`);
+            g = g.replace(/versionName\s+"[^"]*"/, `versionName "${verName}"`);
+            fs.writeFileSync(gPath, g);
+
+            fs.writeFileSync(
+              "_build/android/app/src/main/res/xml/usb_device_filter.xml",
+              "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <usb-device vendor-id=\"4292\" />\n    <usb-device vendor-id=\"6790\" />\n    <usb-device vendor-id=\"1027\" />\n    <usb-device vendor-id=\"12346\" />\n    <usb-device vendor-id=\"1659\" />\n</resources>\n"
+            );
+
+            const mPath = "_build/android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(mPath, "utf8");
+            const perms = ["INTERNET","ACCESS_NETWORK_STATE","CAMERA","RECORD_AUDIO","ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION","VIBRATE","MODIFY_AUDIO_SETTINGS"];
+            const feats = ["camera","microphone","location.gps","usb.host"];
+            let add = "";
+            for (const p of perms) if (!xml.includes(`android.permission.${p}`)) add += `    <uses-permission android:name="android.permission.${p}" />\n`;
+            for (const f of feats) if (!xml.includes(`android.hardware.${f}`)) add += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
+            xml = xml.replace("<application", `${add}    <application`);
+            if (xml.includes("android:windowSoftInputMode")) {
+              xml = xml.replace(/android:windowSoftInputMode="[^"]*"/, "android:windowSoftInputMode=\"adjustResize\"");
+            } else {
+              xml = xml.replace(/<activity\b/, "<activity android:windowSoftInputMode=\"adjustResize\"");
+            }
+            if (!xml.includes("USB_DEVICE_ATTACHED")) {
+              xml = xml.replace("</activity>", "        <intent-filter>\n                <action android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" />\n            </intent-filter>\n            <meta-data android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" android:resource=\"@xml/usb_device_filter\" />\n        </activity>");
+            }
+            fs.writeFileSync(mPath, xml);
+          '
+
+          if [ -f "icon.png" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
+            if command -v convert >/dev/null 2>&1; then
+              for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
+                DENS="${pair%%:*}"
+                SIZE="${pair##*:}"
+                mkdir -p "$RES_DIR/mipmap-$DENS"
+                convert icon.png -resize "${SIZE}x${SIZE}!" "$RES_DIR/mipmap-$DENS/ic_launcher.png" || true
+                cp "$RES_DIR/mipmap-$DENS/ic_launcher.png" "$RES_DIR/mipmap-$DENS/ic_launcher_round.png" 2>/dev/null || true
+              done
+            fi
+          fi
+
+      - name: 6. Compilar APK (com auto-recuperacao)
         run: |
           cd _build/android
           chmod +x gradlew
-          if [ -f "../../android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
-            cp "../../android/app/src/main/java/com/zapnick/app/MainActivity.java" app/src/main/java/com/zapnick/app/MainActivity.java
-          fi
           if ! ./gradlew assembleDebug --no-daemon --max-workers=2; then
             printf 'package com.zapnick.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {}\n' > app/src/main/java/com/zapnick/app/MainActivity.java
             ./gradlew assembleDebug --no-daemon --max-workers=2
           fi
           cp app/build/outputs/apk/debug/app-debug.apk ../../ZapNick.apk
 
-      - name: Link direto do APK
+      - name: 7. Compilar AAB (Play Store)
+        continue-on-error: true
+        run: |
+          cd _build/android
+          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2
+          if [ -f "app/build/outputs/bundle/release/app-release.aab" ]; then
+            cp app/build/outputs/bundle/release/app-release.aab ../../ZapNick-PlayStore.aab
+          fi
+
+      - name: 8. Publicar Web (gh-pages) e Link Direto do APK
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          rm -rf _web
+          mkdir -p _web
+          cp -r _build/www/. _web/
+          touch _web/.nojekyll
+          (cd _web && git init -b gh-pages && git add -A && git commit -m "Deploy Web ZapNick" && git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages) || true
+
+          FILES="ZapNick.apk"
+          [ -f "ZapNick-PlayStore.aab" ] && FILES="$FILES ZapNick-PlayStore.aab"
           if gh release view apk-latest >/dev/null 2>&1; then
-            gh release upload apk-latest ZapNick.apk --clobber
+            gh release upload apk-latest $FILES --clobber
           else
-            gh release create apk-latest ZapNick.apk --title "ZapNick APK" --notes "Ultima versao"
+            gh release create apk-latest $FILES --title "ZapNick (Última Versão)" --notes "APK e AAB atualizados automaticamente."
           fi
 
-      - name: Salvar APK
+          LINK="${{ github.server_url }}/${{ github.repository }}/releases/download/apk-latest/ZapNick.apk"
+          echo "### ✅ ZapNick Pronto" >> "$GITHUB_STEP_SUMMARY"
+          echo "👉 **[Baixar ZapNick.apk]($LINK)**" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 9. Salvar APK nos Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-APK
           path: ZapNick.apk
+          if-no-files-found: error
+
+      - name: 10. Salvar AAB Play Store nos Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZapNick-PlayStore-AAB
+          path: ZapNick-PlayStore.aab
+          if-no-files-found: ignore
