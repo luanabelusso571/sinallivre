@@ -1,10 +1,9 @@
 {
-  "name": "sinallivre",
-  "compatibility_date": "2026-12-11",
+  "name": "zapnick",
   "main": "worker.js",
+  "compatibility_date": "2026-01-01",
   "assets": {
     "directory": ".",
-    "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS"
   }
 }
