@@ -1,11 +1,17 @@
 {
   "name": "zapnick",
-  "version": "1.0.0",
+  "version": "6.2.0",
+  "description": "ZapNick - Rede social e mensageiro sem chip, offline, P2P e LoRa",
   "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "dev": "npx serve ."
+  },
   "dependencies": {
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/cli": "^6.1.2",
-    "@capacitor/android": "^6.1.2",
-    "@capacitor-community/admob": "^6.0.0"
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
   }
 }
