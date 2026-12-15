@@ -18,7 +18,7 @@ env:
 
 jobs:
   build:
-    name: Compilar ZapNick v6.2
+    name: Compilar ZapNick v6.3 (AdMob + E2EE)
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -37,17 +37,17 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: 4. Montar Web e Capacitor 6
+      - name: 4. Montar Web e Capacitor 6 (com AdMob)
         run: |
           rm -rf _build
           mkdir -p _build/www
           VER_CODE=$((100 + GITHUB_RUN_NUMBER))
-          VER_NAME="6.2.${GITHUB_RUN_NUMBER}"
+          VER_NAME="6.3.${GITHUB_RUN_NUMBER}"
           echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
           echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
 
           if [ -f "index.html" ]; then cp index.html _build/www/index.html; else echo "<h1>ZapNick</h1>" > _build/www/index.html; fi
-          for f in app.js ads-manager.js style.css sw.js manifest.json privacidade.html zapnick-live.html icon.svg icon.png banner.png netlify.toml; do
+          for f in app.js ads-manager.js style.css sw.js manifest.json privacidade.html zapnick-live.html icon.svg icon.png banner.png netlify.toml app-ads.txt; do
             if [ -f "$f" ]; then cp "$f" _build/www/; fi
           done
 
@@ -65,14 +65,16 @@ jobs:
 
           cd _build
           npm init -y >/dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6
           printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
           npx cap telemetry off >/dev/null 2>&1 || true
           npx cap add android
           npx cap sync android
 
-      - name: 5. Configurar Versao, MainActivity, USB-C OTG e Icone
+      - name: 5. Configurar AndroidManifest (AdMob App ID, USB-C OTG e Permissoes)
         continue-on-error: true
+        env:
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
         run: |
           PKG_DIR="_build/android/app/src/main/java/com/zapnick/app"
           RES_DIR="_build/android/app/src/main/res"
@@ -105,6 +107,15 @@ jobs:
             for (const p of perms) if (!xml.includes(`android.permission.${p}`)) add += `    <uses-permission android:name="android.permission.${p}" />\n`;
             for (const f of feats) if (!xml.includes(`android.hardware.${f}`)) add += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
             xml = xml.replace("<application", `${add}    <application`);
+
+            const admobId = (process.env.ADMOB_APP_ID || "").trim() || "ca-app-pub-6062926380660566~4363856493";
+            if (!xml.includes("com.google.android.gms.ads.APPLICATION_ID")) {
+              xml = xml.replace(
+                "</application>",
+                `        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobId}" />\n    </application>`
+              );
+            }
+
             if (xml.includes("android:windowSoftInputMode")) {
               xml = xml.replace(/android:windowSoftInputMode="[^"]*"/, "android:windowSoftInputMode=\"adjustResize\"");
             } else {
