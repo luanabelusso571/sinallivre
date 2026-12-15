@@ -4,63 +4,50 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" />
   <meta name="theme-color" content="#075e54" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ZapNick</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <style>
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-    :root{
-      --top:#075e54;--top2:#0d9488;--green:#25d366;--blue:#2563eb;--red:#ef4444;--amber:#f59e0b;
-      --bg:#f1f5f9;--card:#ffffff;--soft:#f8fafc;--chat:#ebe5dc;--me:#dcfce7;--other:#ffffff;
-      --text:#0f172a;--sub:#64748b;--border:#e2e8f0;--nav:#ffffff;
-    }
-    body.dark{
-      --bg:#0b141a;--card:#111b21;--soft:#182229;--chat:#080f14;--me:#005c4b;--other:#202c33;
-      --text:#e9edef;--sub:#8696a0;--border:#233138;--nav:#111b21;
-    }
+    :root{--top:#075e54;--top2:#0d9488;--green:#25d366;--blue:#2563eb;--red:#ef4444;--amber:#f59e0b;--bg:#f1f5f9;--card:#fff;--soft:#f8fafc;--chat:#ebe5dc;--me:#dcfce7;--other:#fff;--text:#0f172a;--sub:#64748b;--border:#e2e8f0;--nav:#fff}
+    body.dark{--bg:#0b141a;--card:#111b21;--soft:#182229;--chat:#080f14;--me:#005c4b;--other:#202c33;--text:#e9edef;--sub:#8696a0;--border:#233138;--nav:#111b21}
     body.kids{--top:#6d28d9;--top2:#8b5cf6}
-
     html,body{width:100%;max-width:100vw;height:100%;height:100dvh;background:#0f172a;color:var(--text);overflow:hidden}
-    body{
-      display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg);
-      box-shadow:0 0 32px rgba(0,0,0,.3);
-      padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);
-    }
+    body{display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:var(--bg);box-shadow:0 0 32px rgba(0,0,0,.3);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 
-    .toast{
-      position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
-      background:rgba(15,23,42,.95);color:#fff;padding:9px 16px;border-radius:99px;font-size:.8rem;
-      font-weight:700;z-index:260;display:none;max-width:90%;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.3);
-    }
+    /* Tela de Abertura Animada (Splash) */
+    #zapnick-splash{position:fixed;inset:0;z-index:99999;max-width:560px;margin:0 auto;background:linear-gradient(145deg,#054a42 0%,#075e54 55%,#0b8473 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;padding:24px;transition:opacity .55s ease,transform .55s ease,visibility .55s ease}
+    #zapnick-splash.zn-hide{opacity:0;transform:scale(1.04);visibility:hidden;pointer-events:none}
+    .zn-logo-box{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center}
+    .zn-ring{position:absolute;inset:-10px;border-radius:34px;border:2px solid rgba(37,211,102,.55);animation:znPulse 1.4s ease-out infinite}
+    .zn-logo{width:104px;height:104px;border-radius:28px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:znPop .65s cubic-bezier(.22,1,.36,1) both}
+    .zn-title{font-size:1.9rem;font-weight:900;letter-spacing:-.4px;animation:znUp .55s .15s ease both}
+    .zn-sub{font-size:.82rem;opacity:.88;letter-spacing:.35px;animation:znUp .55s .25s ease both}
+    .zn-bar{width:140px;height:4px;margin-top:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;animation:znUp .55s .3s ease both}
+    .zn-bar i{display:block;width:100%;height:100%;border-radius:99px;background:var(--green);transform-origin:left;animation:znLoad 1.25s ease-in-out forwards}
+    @keyframes znPop{0%{opacity:0;transform:scale(.55) rotate(-8deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+    @keyframes znUp{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
+    @keyframes znPulse{0%{transform:scale(.95);opacity:.85}100%{transform:scale(1.24);opacity:0}}
+    @keyframes znLoad{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+    @media (prefers-reduced-motion:reduce){.zn-ring,.zn-logo,.zn-title,.zn-sub,.zn-bar,.zn-bar i{animation:none}}
+
+    .toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:9px 16px;border-radius:99px;font-size:.8rem;font-weight:700;z-index:260;display:none;max-width:90%;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}
     .toast.show{display:block}
-
-    .kids-bar{
-      background:#ede9fe;color:#4c1d95;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;
-      font-size:.74rem;font-weight:700;display:none;justify-content:space-between;align-items:center;flex-shrink:0;
-    }
+    .kids-bar{background:#ede9fe;color:#4c1d95;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;font-size:.74rem;font-weight:700;display:none;justify-content:space-between;align-items:center;flex-shrink:0}
     .kids-bar.active{display:flex}
 
-    header{
-      background:linear-gradient(135deg,var(--top),var(--top2));color:#fff;
-      padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;flex-shrink:0;
-      box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:10;
-    }
+    header{background:linear-gradient(135deg,var(--top),var(--top2));color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:10}
     .kids-bar.active+header{padding-top:10px}
     .top-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
     .brand{display:flex;align-items:center;gap:9px;min-width:0}
-    .logo{
-      width:34px;height:34px;border-radius:11px;background:var(--green);color:#052e16;
-      font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;
-      box-shadow:0 2px 8px rgba(0,0,0,.18);
-    }
+    .logo{width:34px;height:34px;border-radius:11px;background:var(--green);color:#052e16;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.18)}
     .b-title{font-size:1.05rem;font-weight:800;letter-spacing:-.2px;line-height:1.1}
     .b-sub{font-size:.66rem;opacity:.9;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
     .top-btns{display:flex;align-items:center;gap:5px;flex-shrink:0}
-    .icon-btn{
-      width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);
-      border:1px solid rgba(255,255,255,.22);color:#fff;font-size:.82rem;cursor:pointer;
-      display:inline-flex;align-items:center;justify-content:center;
-    }
+    .icon-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
     .icon-btn.on{background:#dc2626;border-color:#fff}
 
     main{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
@@ -69,58 +56,32 @@
     #view-chat.active{height:100%;overflow:hidden}
     .pad{padding:11px 11px 26px;display:flex;flex-direction:column;gap:10px}
 
-    /* Barra de Navegação Inferior (Nativa Android) */
-    .bnav{
-      display:flex;background:var(--nav);border-top:1px solid var(--border);
-      padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));flex-shrink:0;z-index:20;
-    }
+    .bnav{display:flex;background:var(--nav);border-top:1px solid var(--border);padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));flex-shrink:0;z-index:20}
     body.in-chat .bnav{display:none}
-    .btab{
-      flex:1;background:0;border:0;color:var(--sub);padding:4px 2px;cursor:pointer;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-      font-size:.63rem;font-weight:700;position:relative;border-radius:10px;
-    }
+    .btab{flex:1;background:0;border:0;color:var(--sub);padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.63rem;font-weight:700;position:relative;border-radius:10px}
     .btab .ic{font-size:1.12rem;line-height:1.1}
     .btab.active{color:var(--top)}
     body.dark .btab.active{color:var(--green)}
-    .btab .nbadge{
-      position:absolute;top:1px;right:calc(50% - 18px);background:var(--green);color:#052e16;
-      font-size:.58rem;font-weight:900;padding:1px 5px;border-radius:99px;min-width:16px;text-align:center;
-    }
+    .btab .nbadge{position:absolute;top:1px;right:calc(50% - 18px);background:var(--green);color:#052e16;font-size:.58rem;font-weight:900;padding:1px 5px;border-radius:99px;min-width:16px;text-align:center}
 
     .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
     .row{display:flex;align-items:center;gap:8px}
     .between{justify-content:space-between}
     .wrap{flex-wrap:wrap}
     .col{display:flex;flex-direction:column;gap:8px}
-    .av{
-      width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--top),var(--top2));
-      color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;
-    }
+    .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--top),var(--top2));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
     .av img,.st-in img{width:100%;height:100%;object-fit:cover}
-    .in,.sel,.txt{
-      width:100%;background:var(--soft);border:1px solid var(--border);color:var(--text);
-      border-radius:12px;padding:9px 11px;font-size:.86rem;outline:none;
-    }
+    .in,.sel,.txt{width:100%;background:var(--soft);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px 11px;font-size:.86rem;outline:none}
     .in:focus,.txt:focus{border-color:var(--top2)}
     .txt{min-height:60px;resize:vertical}
 
-    .btn{
-      border:0;border-radius:11px;padding:8px 12px;font-size:.78rem;font-weight:700;cursor:pointer;
-      display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
-    }
-    .b-g{background:var(--top);color:#fff}
-    .b-b{background:var(--blue);color:#fff}
-    .b-s{background:var(--soft);color:var(--text);border:1px solid var(--border)}
-    .b-r{background:rgba(239,68,68,.14);color:var(--red);border:1px solid rgba(239,68,68,.3)}
-    .b-y{background:var(--amber);color:#fff}
+    .btn{border:0;border-radius:11px;padding:8px 12px;font-size:.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+    .b-g{background:var(--top);color:#fff}.b-b{background:var(--blue);color:#fff}.b-s{background:var(--soft);color:var(--text);border:1px solid var(--border)}
+    .b-r{background:rgba(239,68,68,.14);color:var(--red);border:1px solid rgba(239,68,68,.3)}.b-y{background:var(--amber);color:#fff}
     .btn:disabled{opacity:.55;cursor:not-allowed}
 
     .seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
-    .seg button{
-      padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card);
-      color:var(--sub);font-size:.74rem;font-weight:800;cursor:pointer;white-space:nowrap;
-    }
+    .seg button{padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--sub);font-size:.74rem;font-weight:800;cursor:pointer;white-space:nowrap}
     .seg button.active{background:var(--top);color:#fff;border-color:var(--top)}
 
     .stories{display:flex;gap:11px;overflow-x:auto;padding:10px}
@@ -130,10 +91,7 @@
     .st-in{width:100%;height:100%;border-radius:50%;background:var(--card);border:2px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:1.15rem;overflow:hidden}
     .cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-    .item{
-      display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 11px;
-      background:var(--soft);border:1px solid var(--border);border-radius:13px;cursor:pointer;
-    }
+    .item{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 11px;background:var(--soft);border:1px solid var(--border);border-radius:13px;cursor:pointer}
     .code{font-family:ui-monospace,monospace;font-weight:800;font-size:.72rem;background:rgba(37,99,235,.12);color:var(--blue);padding:3px 7px;border-radius:7px}
     .badge{background:var(--green);color:#052e16;font-size:.64rem;font-weight:900;padding:2px 6px;border-radius:99px;min-width:19px;text-align:center}
     .dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px}
@@ -141,56 +99,30 @@
     .p-body{font-size:.9rem;line-height:1.45;margin:8px 0;word-break:break-word}
     .p-body a,.m-txt a{color:#0284c7;font-weight:700;text-decoration:underline;word-break:break-all}
     .m-img{width:100%;max-height:290px;object-fit:cover;border-radius:12px;margin:6px 0;display:block}
-    .live-card{
-      background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);border-radius:12px;
-      padding:9px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;
-    }
+    .live-card{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);border-radius:12px;padding:9px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
     .p-acts{display:flex;border-top:1px solid var(--border);padding-top:6px;gap:4px}
     .p-acts .btn{flex:1;background:0;color:var(--sub);padding:6px}
     .p-acts .btn.liked{color:var(--blue);background:rgba(37,99,235,.1)}
     .cmt{background:var(--soft);padding:6px 9px;border-radius:9px;font-size:.78rem;margin-top:4px}
 
-    /* Chat */
-    .chat-head{
-      background:var(--card);border-bottom:1px solid var(--border);padding:8px 10px;
-      display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0;
-    }
+    .chat-head{background:var(--card);border-bottom:1px solid var(--border);padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0}
     .chat-area{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--chat)}
     .msgs{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
     .bub{max-width:86%;padding:8px 11px;border-radius:14px;font-size:.87rem;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.1)}
     .bub.me{align-self:flex-end;background:var(--me);border-bottom-right-radius:4px}
     .bub.other{align-self:flex-start;background:var(--other);border-bottom-left-radius:4px}
     .m-meta{font-size:.66rem;color:var(--sub);display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
-    .locked-msg{
-      background:rgba(245,158,11,.14);border:1px dashed var(--amber);padding:7px 9px;border-radius:10px;
-      font-size:.79rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
-    }
-    .pulse-msg{
-      background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.35);padding:7px 9px;border-radius:10px;
-      font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;
-    }
+    .locked-msg{background:rgba(245,158,11,.14);border:1px dashed var(--amber);padding:7px 9px;border-radius:10px;font-size:.79rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    .pulse-msg{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.35);padding:7px 9px;border-radius:10px;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .chip{background:rgba(148,163,184,.18);border:1px solid var(--border);color:var(--text);border-radius:99px;padding:2px 7px;font-size:.67rem;cursor:pointer}
-    .c-form{
-      background:var(--card);border-top:1px solid var(--border);
-      padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;flex-shrink:0;
-    }
+    .c-form{background:var(--card);border-top:1px solid var(--border);padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;flex-shrink:0}
 
-    /* Modais e Palcos */
     .modal{position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:120;display:none;align-items:center;justify-content:center;padding:14px}
     .modal.active{display:flex}
-    .m-box{
-      background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;
-      width:100%;max-width:390px;max-height:88dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;
-    }
-    .chk{
-      display:flex;justify-content:space-between;align-items:center;gap:8px;
-      background:var(--soft);border:1px solid var(--border);padding:8px 10px;border-radius:10px;font-size:.8rem;
-    }
+    .m-box{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;width:100%;max-width:390px;max-height:88dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px}
+    .chk{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--border);padding:8px 10px;border-radius:10px;font-size:.8rem}
 
-    .stage{
-      position:fixed;inset:0;background:#0b141a;color:#fff;z-index:100;display:none;flex-direction:column;
-      max-width:560px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px);
-    }
+    .stage{position:fixed;inset:0;background:#0b141a;color:#fff;z-index:100;display:none;flex-direction:column;max-width:560px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px)}
     .stage.active{display:flex}
     .st-top{background:#111b21;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
     .st-vid{position:relative;width:100%;aspect-ratio:16/9;max-height:42vh;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -206,7 +138,6 @@
     #call-remote{width:100%;height:100%;object-fit:cover}
     #call-local{position:absolute;right:12px;bottom:12px;width:106px;height:146px;object-fit:cover;border-radius:14px;border:2px solid var(--green);background:#111}
 
-    /* Lab Sensorial */
     .cv-box{width:100%;border-radius:10px;display:block;background:#020617}
     #cam-box{position:relative;display:none;border-radius:12px;overflow:hidden;background:#000;max-height:220px}
     #cam-vid{width:100%;height:220px;object-fit:cover;display:block}
@@ -214,29 +145,43 @@
     #xray-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.55;mix-blend-mode:difference;display:none;pointer-events:none}
     .log-box{font-size:.78rem;background:var(--soft);border:1px solid var(--border);padding:8px 10px;border-radius:10px;min-height:36px;word-break:break-word}
 
-    /* Camuflagem Calculadora */
-    #calc-mask{
-      position:fixed;inset:0;background:#000;color:#fff;z-index:300;display:none;flex-direction:column;
-      max-width:560px;margin:0 auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));justify-content:flex-end;gap:12px;
-    }
+    #calc-mask{position:fixed;inset:0;background:#000;color:#fff;z-index:300;display:none;flex-direction:column;max-width:560px;margin:0 auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));justify-content:flex-end;gap:12px}
     #calc-mask.active{display:flex}
     #calc-disp{font-size:3rem;text-align:right;padding:10px 8px;word-break:break-all;font-weight:300;min-height:74px}
     .calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
     .ck{height:64px;border-radius:50%;border:0;font-size:1.45rem;font-weight:600;cursor:pointer;background:#333;color:#fff}
     .ck.op{background:#f59e0b}.ck.fn{background:#a5a5a5;color:#000}
 
-    @media (max-width:360px){
-      .icon-btn{width:29px;height:29px;font-size:.76rem}
-      .b-title{font-size:.96rem}
-      .btn{padding:7px 9px;font-size:.74rem}
-      .bub{max-width:92%}
-    }
+    @media (max-width:360px){.icon-btn{width:29px;height:29px;font-size:.76rem}.b-title{font-size:.96rem}.btn{padding:7px 9px;font-size:.74rem}.bub{max-width:92%}}
   </style>
 </head>
 <body>
+  <!-- TELA DE ABERTURA ANIMADA -->
+  <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick">
+    <div class="zn-logo-box">
+      <div class="zn-ring"></div>
+      <div class="zn-logo">
+        <svg viewBox="0 0 512 512" width="104" height="104" aria-hidden="true">
+          <defs>
+            <linearGradient id="znBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#075E54" />
+              <stop offset="100%" stop-color="#0B8473" />
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" fill="url(#znBg)" />
+          <circle cx="256" cy="256" r="172" fill="#25D366" />
+          <path d="M180 184h152v34L232 300h100v36H180v-34l100-82H180z" fill="#052E16" />
+        </svg>
+      </div>
+    </div>
+    <div class="zn-title">ZapNick</div>
+    <div class="zn-sub">Sem Chip • Livre • Offline</div>
+    <div class="zn-bar"><i></i></div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
-  <!-- CAMUFLAGEM CALCULADORA (777= OU PIN KIDS PARA VOLTAR) -->
+  <!-- CAMUFLAGEM CALCULADORA (777= OU PIN KIDS) -->
   <div id="calc-mask">
     <div id="calc-disp">0</div>
     <div class="calc-grid">
@@ -278,16 +223,9 @@
     <section id="view-feed" class="view active">
       <div class="pad">
         <div class="card stories" id="stories-row"></div>
-
         <div class="card col">
-          <div class="row">
-            <div class="av" id="c-av">L</div>
-            <input type="text" id="p-in" class="in" placeholder="Compartilhe uma foto, ideia ou live..." />
-          </div>
-          <div id="p-prev-w" style="display:none;position:relative">
-            <img id="p-prev" class="m-img" alt="" />
-            <button type="button" class="btn b-r" style="position:absolute;top:8px;right:8px" data-act="clr-p">✕</button>
-          </div>
+          <div class="row"><div class="av" id="c-av">L</div><input type="text" id="p-in" class="in" placeholder="Compartilhe uma foto, ideia ou live..." /></div>
+          <div id="p-prev-w" style="display:none;position:relative"><img id="p-prev" class="m-img" alt="" /><button type="button" class="btn b-r" style="position:absolute;top:8px;right:8px" data-act="clr-p">✕</button></div>
           <div class="row between wrap">
             <div class="row">
               <button type="button" class="btn b-s" data-act="pick-p">📷 Foto</button>
@@ -298,13 +236,11 @@
             <button type="button" class="btn b-b" data-act="pub-p">Publicar</button>
           </div>
         </div>
-
         <div class="seg" id="feed-seg">
           <button type="button" class="active" data-ff="all">Tudo</button>
           <button type="button" data-ff="photo">📷 Fotos</button>
           <button type="button" data-ff="live">🔴 Ao Vivo</button>
         </div>
-
         <div id="feed-list" class="col"></div>
       </div>
     </section>
@@ -312,68 +248,41 @@
     <!-- 2. CONVERSAS -->
     <section id="view-people" class="view">
       <div class="pad">
-        <div class="row">
-          <input type="text" id="n-search" class="in" placeholder="🔎 Buscar @apelido, contato ou canal..." />
-          <button type="button" class="btn b-b" data-act="invite">🔗 Convite</button>
-        </div>
-
+        <div class="row"><input type="text" id="n-search" class="in" placeholder="🔎 Buscar @apelido, contato ou canal..." /><button type="button" class="btn b-b" data-act="invite">🔗 Convite</button></div>
         <div class="seg" id="chat-seg">
           <button type="button" class="active" data-cf="all">Todos</button>
           <button type="button" data-cf="dm">👤 Diretas</button>
           <button type="button" data-cf="grp">🔐 Grupos</button>
           <button type="button" data-cf="chn">📢 Canais</button>
         </div>
-
         <div class="card col">
           <strong style="font-size:.86rem">➕ Nova Conversa (Sem Chip)</strong>
-          <div class="row">
-            <input type="text" id="a-name" class="in" placeholder="Nome" />
-            <input type="text" id="a-nick" class="in" placeholder="@apelido" />
-            <button type="button" class="btn b-g" data-act="add-c">Abrir</button>
-          </div>
+          <div class="row"><input type="text" id="a-name" class="in" placeholder="Nome" /><input type="text" id="a-nick" class="in" placeholder="@apelido" /><button type="button" class="btn b-g" data-act="add-c">Abrir</button></div>
         </div>
-
         <div id="conv-list" class="col"></div>
-
         <div class="card col">
           <strong style="font-size:.86rem">🔐 Grupos Fechados &amp; 📢 Canais Públicos</strong>
-          <div class="row">
-            <input type="text" id="g-name" class="in" placeholder="Nome do grupo fechado..." />
-            <button type="button" class="btn b-g" data-act="new-g">+ Grupo</button>
-          </div>
-          <div class="row">
-            <input type="text" id="g-code" class="in" style="text-transform:uppercase" maxlength="10" placeholder="Código (ex.: A7K9P2)" />
-            <button type="button" class="btn b-b" data-act="join-g">Entrar</button>
-          </div>
-          <div class="row">
-            <input type="text" id="new-r" class="in" placeholder="Criar novo canal público..." />
-            <button type="button" class="btn b-s" data-act="new-r">+ Canal</button>
-          </div>
+          <div class="row"><input type="text" id="g-name" class="in" placeholder="Nome do grupo fechado..." /><button type="button" class="btn b-g" data-act="new-g">+ Grupo</button></div>
+          <div class="row"><input type="text" id="g-code" class="in" style="text-transform:uppercase" maxlength="10" placeholder="Código (ex.: A7K9P2)" /><button type="button" class="btn b-b" data-act="join-g">Entrar</button></div>
+          <div class="row"><input type="text" id="new-r" class="in" placeholder="Criar novo canal público..." /><button type="button" class="btn b-s" data-act="new-r">+ Canal</button></div>
         </div>
-
-        <div class="card col" id="on-card" style="display:none">
-          <strong style="font-size:.86rem">🌐 Pessoas Online Agora</strong>
-          <div id="on-list" class="col"></div>
-        </div>
+        <div class="card col" id="on-card" style="display:none"><strong style="font-size:.86rem">🌐 Pessoas Online Agora</strong><div id="on-list" class="col"></div></div>
       </div>
     </section>
 
-    <!-- SALA DE CHAT ATIVA -->
+    <!-- SALA DE CHAT -->
     <section id="view-chat" class="view">
       <div class="chat-head">
         <div class="row" style="min-width:0">
           <button type="button" class="btn b-s" style="padding:6px 9px" data-tab="people">←</button>
-          <div style="min-width:0">
-            <strong id="r-title" class="cut" style="font-size:.9rem;display:block">Canal Geral</strong>
-            <small id="r-sub" style="color:var(--sub);font-size:.7rem">Sem chip</small>
-          </div>
+          <div style="min-width:0"><strong id="r-title" class="cut" style="font-size:.9rem;display:block">Canal Geral</strong><small id="r-sub" style="color:var(--sub);font-size:.7rem">Sem chip</small></div>
         </div>
         <div class="row">
-          <button type="button" id="b-call-a" class="btn b-g" style="display:none;padding:6px 8px" data-act="call-start" data-vid="0" title="Chamada de Voz">📞</button>
-          <button type="button" id="b-call-v" class="btn b-b" style="display:none;padding:6px 8px" data-act="call-start" data-vid="1" title="Chamada de Vídeo">📹</button>
-          <button type="button" id="b-gcode" class="btn b-b" style="display:none;padding:6px 8px" data-act="share-cur-g" title="Código do Grupo">🔑</button>
-          <button type="button" class="btn b-s" style="padding:6px 8px" data-act="open-pulse" title="Pulso Cardíaco">💓</button>
-          <button type="button" class="btn b-s" style="padding:6px 8px" data-act="open-lock" title="Cadeado Físico">🗝️</button>
+          <button type="button" id="b-call-a" class="btn b-g" style="display:none;padding:6px 8px" data-act="call-start" data-vid="0">📞</button>
+          <button type="button" id="b-call-v" class="btn b-b" style="display:none;padding:6px 8px" data-act="call-start" data-vid="1">📹</button>
+          <button type="button" id="b-gcode" class="btn b-b" style="display:none;padding:6px 8px" data-act="share-cur-g">🔑</button>
+          <button type="button" class="btn b-s" style="padding:6px 8px" data-act="open-pulse">💓</button>
+          <button type="button" class="btn b-s" style="padding:6px 8px" data-act="open-lock">🗝️</button>
         </div>
       </div>
       <div class="chat-area">
@@ -401,130 +310,71 @@
         </div>
 
         <div class="card col lab-card" data-lcat="som">
-          <div class="row between">
-            <strong style="font-size:.88rem">👻 1. Sussurro Fantasma (Som / Ultrassom)</strong>
-            <select id="ac-mode" class="sel" style="width:auto;padding:5px 8px;font-size:.73rem">
-              <option value="ultra">Ultrassom</option>
-              <option value="aud">Audível</option>
-            </select>
-          </div>
+          <div class="row between"><strong style="font-size:.88rem">👻 1. Sussurro Fantasma</strong><select id="ac-mode" class="sel" style="width:auto;padding:5px 8px;font-size:.73rem"><option value="ultra">Ultrassom</option><option value="aud">Audível</option></select></div>
           <p style="font-size:.76rem;color:var(--sub)">Envia texto pelo ar entre alto-falante e microfone sem chip e sem Wi-Fi.</p>
           <canvas id="spec-cv" class="cv-box" width="360" height="58"></canvas>
-          <div class="row">
-            <input type="text" id="ac-in" class="in" maxlength="55" placeholder="Mensagem pelo ar..." />
-            <button type="button" id="b-ac-tx" class="btn b-g" data-act="ac-tx">🔊 Enviar</button>
-          </div>
+          <div class="row"><input type="text" id="ac-in" class="in" maxlength="55" placeholder="Mensagem pelo ar..." /><button type="button" id="b-ac-tx" class="btn b-g" data-act="ac-tx">🔊 Enviar</button></div>
           <button type="button" id="b-ac-rx" class="btn b-b" data-act="ac-rx">🎙 Escutar Sussurro</button>
           <div id="ac-log" class="log-box">Pronto. Um aparelho toca em Escutar e o outro em Enviar.</div>
         </div>
 
         <div class="card col lab-card" data-lcat="cor">
-          <div class="row between">
-            <strong style="font-size:.88rem">🌈 2. Tela Camaleão (Mosaico de Cores)</strong>
-            <span class="code">TELA → CÂMERA</span>
-          </div>
+          <div class="row between"><strong style="font-size:.88rem">🌈 2. Tela Camaleão</strong><span class="code">TELA → CÂMERA</span></div>
           <p style="font-size:.76rem;color:var(--sub)">Transforma texto em quadrados coloridos lidos pela câmera do outro aparelho.</p>
           <canvas id="chama-cv" class="cv-box" width="220" height="220" style="width:220px;height:220px;margin:0 auto;display:none"></canvas>
-          <div class="row">
-            <input type="text" id="ch-in" class="in" maxlength="80" placeholder="Texto para animar em cores..." />
-            <button type="button" id="b-ch-tx" class="btn b-g" data-act="ch-tx">🌈 Transmitir</button>
-          </div>
-          <div class="row wrap">
-            <button type="button" id="b-cam-ch" class="btn b-b" data-act="cam-open" data-cm="chama">📷 Ler Camaleão</button>
-            <button type="button" id="b-cam-xr" class="btn b-y" data-act="cam-open" data-cm="xray">📺 Ler Raio-X</button>
-          </div>
-          <div id="cam-box">
-            <video id="cam-vid" autoplay playsinline muted></video>
-            <img id="xray-overlay" alt="" />
-            <div id="cam-grid-aim"></div>
-          </div>
+          <div class="row"><input type="text" id="ch-in" class="in" maxlength="80" placeholder="Texto para animar em cores..." /><button type="button" id="b-ch-tx" class="btn b-g" data-act="ch-tx">🌈 Transmitir</button></div>
+          <div class="row wrap"><button type="button" id="b-cam-ch" class="btn b-b" data-act="cam-open" data-cm="chama">📷 Ler Camaleão</button><button type="button" id="b-cam-xr" class="btn b-y" data-act="cam-open" data-cm="xray">📺 Ler Raio-X</button></div>
+          <div id="cam-box"><video id="cam-vid" autoplay playsinline muted></video><img id="xray-overlay" alt="" /><div id="cam-grid-aim"></div></div>
           <div id="opt-log" class="log-box">Aponte o quadrado verde para a tela colorida ou chuvisco.</div>
         </div>
 
         <div class="card col lab-card" data-lcat="pulso">
-          <div class="row between">
-            <strong style="font-size:.88rem">💓 3. Pulso Vivo (Batimento Cardíaco)</strong>
-            <span id="bpm-badge" class="code">-- BPM</span>
-          </div>
+          <div class="row between"><strong style="font-size:.88rem">💓 3. Pulso Vivo</strong><span id="bpm-badge" class="code">-- BPM</span></div>
           <p style="font-size:.76rem;color:var(--sub)">Encoste o dedo na câmera traseira + flash por 6s para mandar seu batimento.</p>
           <canvas id="ppg-cv" class="cv-box" width="360" height="54"></canvas>
-          <div class="row wrap">
-            <button type="button" id="b-ppg" class="btn b-r" data-act="ppg-go">💓 Medir Pulso (6s)</button>
-            <button type="button" id="b-ppg-send" class="btn b-g" disabled data-act="ppg-send">↗ Mandar no Chat</button>
-          </div>
+          <div class="row wrap"><button type="button" id="b-ppg" class="btn b-r" data-act="ppg-go">💓 Medir Pulso (6s)</button><button type="button" id="b-ppg-send" class="btn b-g" disabled data-act="ppg-send">↗ Mandar no Chat</button></div>
         </div>
 
         <div class="card col lab-card" data-lcat="mag">
-          <div class="row between">
-            <strong style="font-size:.88rem">🧲 4. Cofre Magnético</strong>
-            <span id="mag-val" class="code">Bússola: --</span>
-          </div>
+          <div class="row between"><strong style="font-size:.88rem">🧲 4. Cofre Magnético</strong><span id="mag-val" class="code">Bússola: --</span></div>
           <p style="font-size:.76rem;color:var(--sub)">Tranque um segredo a um ponto magnético ou encostando um ímã no celular.</p>
           <input type="text" id="mag-sec" class="in" placeholder="Segredo do cofre magnético..." />
-          <div class="row wrap">
-            <button type="button" class="btn b-g" data-act="mag-lock">🔒 Gravar Ponto/Ímã</button>
-            <button type="button" class="btn b-b" data-act="mag-try">🔓 Destravar</button>
-          </div>
+          <div class="row wrap"><button type="button" class="btn b-g" data-act="mag-lock">🔒 Gravar Ponto/Ímã</button><button type="button" class="btn b-b" data-act="mag-try">🔓 Destravar</button></div>
           <div id="mag-box" class="log-box">Nenhum cofre magnético gravado.</div>
         </div>
 
         <div class="card col lab-card" data-lcat="xray">
-          <div class="row between">
-            <strong style="font-size:.88rem">📺 5. Raio-X de Chuvisco (2 Telas)</strong>
-            <span class="code">VISUAL CRYPTO</span>
-          </div>
+          <div class="row between"><strong style="font-size:.88rem">📺 5. Raio-X de Chuvisco</strong><span class="code">VISUAL CRYPTO</span></div>
           <p style="font-size:.76rem;color:var(--sub)">Divide uma palavra em 2 chuviscos que só aparecem ao sobrepor pela câmera.</p>
-          <div class="row">
-            <input type="text" id="xr-in" class="in" maxlength="16" placeholder="Palavra curta (até 16 letras)..." />
-            <button type="button" class="btn b-g" data-act="xr-gen">Gerar Par</button>
-          </div>
+          <div class="row"><input type="text" id="xr-in" class="in" maxlength="16" placeholder="Palavra curta (até 16 letras)..." /><button type="button" class="btn b-g" data-act="xr-gen">Gerar Par</button></div>
           <div id="xr-pair" style="display:none" class="col">
             <div class="row">
               <div style="flex:1;text-align:center"><small>Tela 1 (Amigo)</small><img id="xr-a" class="m-img" style="image-rendering:pixelated" alt="" /></div>
               <div style="flex:1;text-align:center"><small>Tela 2 (Chave)</small><img id="xr-b" class="m-img" style="image-rendering:pixelated" alt="" /></div>
             </div>
-            <div class="row wrap">
-              <button type="button" class="btn b-b" data-act="xr-chat">↗ Mandar Tela 1 no Chat</button>
-              <button type="button" class="btn b-y" data-act="cam-open" data-cm="xray">📷 Câmera Raio-X</button>
-            </div>
+            <div class="row wrap"><button type="button" class="btn b-b" data-act="xr-chat">↗ Mandar Tela 1 no Chat</button><button type="button" class="btn b-y" data-act="cam-open" data-cm="xray">📷 Câmera Raio-X</button></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. VIP, GPS & USB-C OTG LORA -->
+    <!-- 4. VIP, GPS & LORA -->
     <section id="view-vip" class="view">
       <div class="pad">
         <div class="card col">
-          <div class="row between">
-            <strong>📍 Radar VIP &amp; GPS ao Vivo</strong>
-            <span id="v-badge" class="code">Bloqueado</span>
-          </div>
+          <div class="row between"><strong>📍 Radar VIP &amp; GPS ao Vivo</strong><span id="v-badge" class="code">Bloqueado</span></div>
           <p style="font-size:.78rem;color:var(--sub)">Libere 30 min gratuitos para compartilhar localização ao vivo e encontrar pessoas próximas.</p>
-          <div class="row wrap">
-            <button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Liberar VIP (30m)</button>
-            <button type="button" id="b-gps" class="btn b-g" data-act="gps-tog">📡 Ativar GPS</button>
-            <button type="button" class="btn b-s" data-act="send-gps">💬 No Chat</button>
-          </div>
+          <div class="row wrap"><button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Liberar VIP (30m)</button><button type="button" id="b-gps" class="btn b-g" data-act="gps-tog">📡 Ativar GPS</button><button type="button" class="btn b-s" data-act="send-gps">💬 No Chat</button></div>
           <div id="gps-box" class="log-box">Localização: aguardando.</div>
           <div id="rad-list" class="col"></div>
         </div>
 
         <div class="card col" id="usb-otg-card">
-          <div class="row between">
-            <strong>🔌 Rádio LoRa (USB-C OTG Android)</strong>
-            <span id="usb-st" class="code">Desconectado</span>
-          </div>
-          <p style="font-size:.76rem;color:var(--sub)">Conecte sua placa ESP32/LoRa por cabo USB-C OTG para enviar mensagens em longa distância sem internet.</p>
-          <div class="row wrap">
-            <button type="button" class="btn b-g" data-act="usb-con">🔌 Conectar USB-C</button>
-            <button type="button" class="btn b-r" data-act="usb-dis">Desconectar</button>
-          </div>
-          <div class="row">
-            <input type="text" id="usb-in" class="in" placeholder="Mensagem via rádio LoRa..." />
-            <button type="button" class="btn b-b" data-act="usb-tx">Enviar</button>
-          </div>
-          <div id="usb-log" class="log-box">Aguardando placa USB-C OTG.</div>
+          <div class="row between"><strong>🔌 Rádio LoRa (USB-C OTG / Web)</strong><span id="usb-st" class="code">Desconectado</span></div>
+          <p style="font-size:.76rem;color:var(--sub)">Conecte sua placa ESP32/LoRa via USB-C OTG (Android), USB Web ou Bluetooth BLE para mensagens sem internet.</p>
+          <div class="row wrap"><button type="button" class="btn b-g" data-act="usb-con">🔌 Conectar USB-C</button><button type="button" class="btn b-r" data-act="usb-dis">Desconectar</button></div>
+          <div class="row"><input type="text" id="usb-in" class="in" placeholder="Mensagem via rádio LoRa..." /><button type="button" class="btn b-b" data-act="usb-tx">Enviar</button></div>
+          <div id="usb-log" class="log-box">Aguardando placa LoRa.</div>
         </div>
       </div>
     </section>
@@ -547,49 +397,34 @@
               </div>
             </div>
           </div>
-
           <input type="text" id="i-name" class="in" placeholder="Seu nome" />
           <input type="text" id="i-nick" class="in" placeholder="seu_apelido" />
           <textarea id="i-bio" class="txt" placeholder="Sua bio..."></textarea>
-
           <div class="card col" style="background:var(--soft);padding:10px">
             <strong style="font-size:.82rem">📱 Telefone / Chip (Opcional)</strong>
             <input type="tel" id="i-phone" class="in" placeholder="Deixe vazio para usar sem chip" />
-            <label class="chk" style="background:var(--card)">
-              <span>Mostrar meu número no perfil</span>
-              <input type="checkbox" id="i-show-phone" />
-            </label>
+            <label class="chk" style="background:var(--card)"><span>Mostrar meu número no perfil</span><input type="checkbox" id="i-show-phone" /></label>
           </div>
-
           <button type="button" class="btn b-g" data-act="save-pr">Salvar Perfil</button>
         </div>
 
         <div class="card col">
           <strong style="font-size:.88rem">💾 Backup da Conta Sem Chip</strong>
-          <p style="font-size:.76rem;color:var(--sub)">Exporte seu @apelido, contatos, grupos e histórico em um arquivo para trocar de celular sem perder nada.</p>
-          <div class="row wrap">
-            <button type="button" class="btn b-g" data-act="bk-exp">⬇ Exportar (.json)</button>
-            <button type="button" class="btn b-s" data-act="bk-imp">⬆ Restaurar Backup</button>
-            <input type="file" id="bk-file" accept="application/json,.json" hidden />
-          </div>
+          <p style="font-size:.76rem;color:var(--sub)">Exporte seu @apelido, contatos, grupos e histórico em um arquivo .json.</p>
+          <div class="row wrap"><button type="button" class="btn b-g" data-act="bk-exp">⬇ Exportar (.json)</button><button type="button" class="btn b-s" data-act="bk-imp">⬆ Restaurar Backup</button><input type="file" id="bk-file" accept="application/json,.json" hidden /></div>
         </div>
 
         <div class="card col">
           <strong style="font-size:.88rem">🔥 Servidor Online (Opcional)</strong>
-          <p style="font-size:.76rem;color:var(--sub)">Cole a URL do Realtime Database para chat online, chamadas P2P e lives em tempo real.</p>
+          <p style="font-size:.76rem;color:var(--sub)">Cole a URL do Realtime Database para chat online, chamadas P2P e lives.</p>
           <input type="url" id="i-fb" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
-          <div class="row wrap">
-            <button type="button" class="btn b-b" data-act="save-fb">Conectar</button>
-            <button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button>
-            <a href="privacidade.html" target="_blank" class="btn b-s">🔒 Privacidade</a>
-          </div>
-          <small id="ver-lbl" style="color:var(--sub);font-size:.71rem">ZapNick 6.0 • Modo local pronto</small>
+          <div class="row wrap"><button type="button" class="btn b-b" data-act="save-fb">Conectar</button><button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button><a href="privacidade.html" target="_blank" class="btn b-s">🔒 Privacidade</a></div>
+          <small id="ver-lbl" style="color:var(--sub);font-size:.71rem">ZapNick 6.1 • Pronto</small>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- NAVEGAÇÃO INFERIOR -->
   <nav class="bnav">
     <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Início</span></button>
     <button type="button" class="btab" data-tab="people"><span class="ic">💬</span><span>Conversas</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
@@ -598,7 +433,7 @@
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span>Perfil</span></button>
   </nav>
 
-  <!-- MODAIS -->
+  <!-- MODAIS E PALCOS -->
   <div id="m-story" class="modal"><div class="m-box">
     <div class="row between"><strong>✨ Novo Status (24h)</strong><button type="button" class="btn b-s" data-act="cls-m">✕</button></div>
     <button type="button" class="btn b-s" data-act="pick-st">📷 Escolher Foto</button>
@@ -612,22 +447,16 @@
     <div class="row between"><strong>🗝️ Cadeado do Mundo Real</strong><button type="button" class="btn b-s" data-act="cls-m">✕</button></div>
     <input type="text" id="lk-txt" class="in" placeholder="Mensagem secreta..." />
     <select id="lk-type" class="sel">
-      <option value="DARK">🌑 Só abre no Escuro Total (câmera)</option>
-      <option value="SHAKE">📳 Só abre Sacudindo o celular</option>
-      <option value="BLOW">💨 Só abre Assoprando no microfone</option>
-      <option value="NORTH">🧭 Só abre apontando para o Norte</option>
-      <option value="BATT">🪫 Só abre com Bateria abaixo de 25%</option>
-      <option value="TIME">⏳ Só abre após 30 segundos</option>
+      <option value="DARK">🌑 Escuro Total (câmera)</option><option value="SHAKE">📳 Sacudir o celular</option>
+      <option value="BLOW">💨 Assoprar no microfone</option><option value="NORTH">🧭 Apontar para o Norte</option>
+      <option value="BATT">🪫 Bateria abaixo de 25%</option><option value="TIME">⏳ Abrir após 30 segundos</option>
     </select>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn b-y" data-act="send-lock">🔒 Enviar</button></div>
   </div></div>
 
   <div id="m-live" class="modal"><div class="m-box">
     <div class="row between"><strong>🔴 Live ou Link</strong><button type="button" class="btn b-s" data-act="cls-m">✕</button></div>
-    <div class="row">
-      <button type="button" id="md-app" class="btn b-g" style="flex:1" data-act="l-mode" data-m="app">📹 Ao Vivo P2P</button>
-      <button type="button" id="md-lnk" class="btn b-s" style="flex:1" data-act="l-mode" data-m="link">🔗 Link</button>
-    </div>
+    <div class="row"><button type="button" id="md-app" class="btn b-g" style="flex:1" data-act="l-mode" data-m="app">📹 Ao Vivo P2P</button><button type="button" id="md-lnk" class="btn b-s" style="flex:1" data-act="l-mode" data-m="link">🔗 Link</button></div>
     <input type="text" id="l-title" class="in" placeholder="Título da live..." />
     <div id="bx-app"><select id="l-src" class="sel"><option value="camera">Câmera + Microfone (P2P)</option><option value="screen">Compartilhar Tela (P2P)</option><option value="banner">Só Chat</option></select></div>
     <div id="bx-lnk" style="display:none"><input type="url" id="l-url" class="in" placeholder="Link da transmissão..." /></div>
@@ -650,29 +479,15 @@
   <div id="m-ring" class="modal"><div class="m-box" style="text-align:center">
     <strong id="ring-title" style="font-size:1rem">📞 Chamada Recebida</strong>
     <p id="ring-sub" style="font-size:.82rem;color:var(--sub)">Chamada P2P sem chip</p>
-    <div class="row" style="justify-content:center;gap:14px;margin-top:6px">
-      <button type="button" class="btn b-r" data-act="call-rej">✕ Recusar</button>
-      <button type="button" class="btn b-g" data-act="call-acc">✓ Atender</button>
-    </div>
+    <div class="row" style="justify-content:center;gap:14px;margin-top:6px"><button type="button" class="btn b-r" data-act="call-rej">✕ Recusar</button><button type="button" class="btn b-g" data-act="call-acc">✓ Atender</button></div>
   </div></div>
 
-  <!-- PALCO CHAMADA P2P -->
   <div id="call-stage" class="stage">
-    <div class="st-top">
-      <div><strong id="call-peer">Chamada P2P</strong><div id="call-st" style="font-size:.7rem;opacity:.8">Conectando...</div></div>
-      <button type="button" class="btn b-r" data-act="call-end">⏹ Desligar</button>
-    </div>
-    <div class="call-grid">
-      <video id="call-remote" autoplay playsinline></video>
-      <video id="call-local" autoplay playsinline muted></video>
-    </div>
-    <div class="st-ctrl">
-      <button type="button" id="cm-mic" class="btn b-s" data-act="call-mic">🎤 Mic</button>
-      <button type="button" id="cm-cam" class="btn b-s" data-act="call-cam">📷 Câm</button>
-    </div>
+    <div class="st-top"><div><strong id="call-peer">Chamada P2P</strong><div id="call-st" style="font-size:.7rem;opacity:.8">Conectando...</div></div><button type="button" class="btn b-r" data-act="call-end">⏹ Desligar</button></div>
+    <div class="call-grid"><video id="call-remote" autoplay playsinline></video><video id="call-local" autoplay playsinline muted></video></div>
+    <div class="st-ctrl"><button type="button" id="cm-mic" class="btn b-s" data-act="call-mic">🎤 Mic</button><button type="button" id="cm-cam" class="btn b-s" data-act="call-cam">📷 Câm</button></div>
   </div>
 
-  <!-- PALCO LIVE -->
   <div id="stage" class="stage">
     <div class="st-top"><strong id="st-ttl" class="cut">● AO VIVO</strong><button type="button" class="btn b-r" data-act="end-live">⏹ Sair</button></div>
     <div id="st-vid" class="st-vid"></div>
@@ -689,7 +504,6 @@
     <form id="st-form" class="c-form" style="background:#111b21"><input type="text" id="st-in" class="in" placeholder="Comentar na live..." /><button type="submit" class="btn b-b">Enviar</button></form>
   </div>
 
-  <!-- VISUALIZADOR STATUS -->
   <div id="sv" class="stage">
     <div class="st-top"><div><strong id="sv-au"></strong><div id="sv-tm" style="font-size:.69rem;opacity:.75"></div></div><button type="button" class="btn b-s" data-act="cls-sv">✕</button></div>
     <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative;padding:10px">
@@ -701,48 +515,24 @@
 
   <script>
     const KEY="zapnick_v8",TTL=864e5,$=i=>document.getElementById(i);
-    const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
-    const DEF={
-      dark:false,sound:true,fbUrl:"",liked:{},unread:{},outbox:[],
-      user:{nome:"Luana",nick:"luanabelusso",bio:"Conectada sem chip no ZapNick",foto:"",phone:"",showPhone:false,uid:""},
-      kids:{on:false,pin:"",gps:true,ext:true,cam:true,words:true},
-      vipUntil:0,coords:null,
-      room:{id:"geral",title:"Canal Geral ZapNick",sub:"Aberto • Sem chip"},
-      rooms:[{id:"geral",title:"Canal Geral ZapNick",sub:"Canal aberto"},{id:"lives",title:"Canal das Lives 🔴",sub:"Transmissões"}],
-      privateGroups:[],stories:[],
-      posts:[{id:"p1",ts:Date.now(),autor:"ZapNick",nick:"zapnick",tempo:"Agora",texto:"Bem-vinda ao novo ZapNick 6.0! Visual nativo Android, chamadas P2P sem chip, live ao vivo, rádio LoRa USB-C OTG e modos sensoriais na aba 🧪 Sem Chip.",img:"",likes:1,comments:[],live:null}],
-      msgs:{geral:[],lives:[]},
-      people:[{nome:"ZapNick Oficial",nick:"zapnick",bio:"Suporte"}],
-      peers:{},magVault:null
-    };
 
-    const state=(()=>{
-      let s={};try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}
-      return{
-        ...DEF,...s,
-        sound:s.sound!==false,
-        liked:{...DEF.liked,...(s.liked||{})},
-        unread:s.unread||{},
-        outbox:Array.isArray(s.outbox)?s.outbox:[],
-        user:{...DEF.user,...(s.user||{})},
-        kids:{...DEF.kids,...(s.kids||{})},
-        room:{...DEF.room,...(s.room||{})},
-        rooms:Array.isArray(s.rooms)&&s.rooms.length?s.rooms:DEF.rooms,
-        privateGroups:Array.isArray(s.privateGroups)?s.privateGroups:[],
-        stories:Array.isArray(s.stories)?s.stories:[],
-        posts:Array.isArray(s.posts)?s.posts:DEF.posts,
-        people:Array.isArray(s.people)?s.people:DEF.people,
-        msgs:{...DEF.msgs,...(s.msgs||{})},
-        peers:s.peers||{}
-      };
+    /* Controle da Tela de Abertura Animada */
+    (()=>{
+      const sp=$("zapnick-splash");if(!sp)return;
+      const close=()=>{if(sp.classList.contains("zn-hide"))return;sp.classList.add("zn-hide");setTimeout(()=>sp.remove(),600)};
+      window.addEventListener("load",()=>setTimeout(close,1350));
+      setTimeout(close,2200);
+      sp.addEventListener("click",close,{once:true});
     })();
 
-    let db=null,fbApp=null,refs={},onUsers={},presMap={},pImg="",sImg="",vStory=null;
-    let lMode="app",lStream=null,lUrl="",face="user",micOn=true,camOn=true,geoId=null,lastSync=0,rec=null,calcExpr="0";
+    const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
+    const DEF={dark:false,sound:true,fbUrl:"",liked:{},unread:{},outbox:[],user:{nome:"Luana",nick:"luanabelusso",bio:"Conectada sem chip no ZapNick",foto:"",phone:"",showPhone:false,uid:""},kids:{on:false,pin:"",gps:true,ext:true,cam:true,words:true},vipUntil:0,coords:null,room:{id:"geral",title:"Canal Geral ZapNick",sub:"Aberto • Sem chip"},rooms:[{id:"geral",title:"Canal Geral ZapNick",sub:"Canal aberto"},{id:"lives",title:"Canal das Lives 🔴",sub:"Transmissões"}],privateGroups:[],stories:[],posts:[{id:"p1",ts:Date.now(),autor:"ZapNick",nick:"zapnick",tempo:"Agora",texto:"ZapNick 6.1 pronto! Abertura animada, visual Android, chamadas P2P, rádio LoRa (USB-C OTG / Web / BLE) e modos offline na aba 🧪 Sem Chip.",img:"",likes:1,comments:[],live:null}],msgs:{geral:[],lives:[]},people:[{nome:"ZapNick Oficial",nick:"zapnick",bio:"Suporte"}],peers:{},magVault:null};
+    const state=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}return{...DEF,...s,sound:s.sound!==false,liked:{...DEF.liked,...(s.liked||{})},unread:s.unread||{},outbox:Array.isArray(s.outbox)?s.outbox:[],user:{...DEF.user,...(s.user||{})},kids:{...DEF.kids,...(s.kids||{})},room:{...DEF.room,...(s.room||{})},rooms:Array.isArray(s.rooms)&&s.rooms.length?s.rooms:DEF.rooms,privateGroups:Array.isArray(s.privateGroups)?s.privateGroups:[],stories:Array.isArray(s.stories)?s.stories:[],posts:Array.isArray(s.posts)?s.posts:DEF.posts,people:Array.isArray(s.people)?s.people:DEF.people,msgs:{...DEF.msgs,...(s.msgs||{})},peers:s.peers||{}}})();
+
+    let db=null,fbApp=null,refs={},onUsers={},presMap={},pImg="",sImg="",vStory=null,lMode="app",lStream=null,lUrl="",face="user",micOn=true,camOn=true,geoId=null,lastSync=0,rec=null,calcExpr="0";
     let feedFilter="all",chatFilter="all",lastBpm=0,xrayShareA="",xrayShareB="",compassNow=null,magVec=[0,0,0];
     let acRxCtx=null,acRxStream=null,acRxTimer=null,chamaTimer=null,camStream=null,camTimer=null,camMode="",dopCtx=null,dopStream=null,dopTimer=null;
-    let pcCall=null,callStream=null,callRoomRef=null,incomingCall=null,callMic=true,callCam=true,typingTimer=null;
-    let livePeers={},liveRefClean=null,usbBuf="";
+    let pcCall=null,callStream=null,callRoomRef=null,incomingCall=null,callMic=true,callCam=true,typingTimer=null,livePeers={},liveRefClean=null,usbBuf="";
     const ready={},seen={};
 
     const nClean=s=>String(s||"").trim().replace(/^@/,"").toLowerCase().replace(/[^a-z0-9_]/g,"")||"usuario";
@@ -763,119 +553,50 @@
     function share(t,m,cp){if(nat()?.compartilhar)return nat().compartilhar(t,m);if(navigator.share)return navigator.share({title:t,text:m}).catch(()=>{});navigator.clipboard?.writeText(cp||m).then(()=>toast("Copiado!")).catch(()=>toast(cp||m))}
     function compImg(f,max=640){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=e=>{const i=new Image();i.onerror=rej;i.onload=()=>{const sc=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*sc);c.height=Math.round(i.height*sc);c.getContext("2d").drawImage(i,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.75))};i.src=e.target.result};r.readAsDataURL(f)})}
 
-    /* ===== PONTE USB-C OTG LORA EMBUTIDA ===== */
-    window.onZapNickUsbStatus=function(st,msg){
-      if($("usb-st"))$("usb-st").textContent=st==="connected"?"Conectado":(st==="pending"?"Autorize...":"Desconectado");
-      if($("usb-log"))$("usb-log").textContent=msg||st;
-      toast(msg||st);
-    };
-    window.onZapNickUsbData=function(chunk){
-      usbBuf+=String(chunk||"");
-      const lines=usbBuf.split(/\r?\n/);
-      usbBuf=lines.pop()||"";
-      lines.forEach(l=>{
-        const txt=l.trim();if(!txt)return;
-        if($("usb-log"))$("usb-log").textContent="📡 Recebido: "+txt;
-        pushMsg(state.room.id,{autor:"📡 Rádio LoRa",nick:"lora_usb",texto:`📡 ${txt}`});
-        beep(980,1400);
-      });
-    };
+    window.onZapNickUsbStatus=function(st,msg){if($("usb-st"))$("usb-st").textContent=st==="connected"?"Conectado":(st==="pending"?"Autorize...":"Desconectado");if($("usb-log"))$("usb-log").textContent=msg||st;toast(msg||st)};
+    window.onZapNickUsbData=function(chunk){usbBuf+=String(chunk||"");const lines=usbBuf.split(/\r?\n/);usbBuf=lines.pop()||"";lines.forEach(l=>{const txt=l.trim();if(!txt)return;if($("usb-log"))$("usb-log").textContent="📡 Recebido: "+txt;pushMsg(state.room.id,{autor:"📡 Rádio LoRa",nick:"lora_usb",texto:`📡 ${txt}`});beep(980,1400)})};
 
-    /* ===== OUTBOX & NÃO LIDAS ===== */
-    function flushOutbox(){
-      if(!db||!navigator.onLine||!state.outbox.length)return;
-      const q=[...state.outbox];state.outbox=[];save();
-      q.forEach(item=>{db.ref(`messages/${item.rid}/${item.msg.id}`).set(item.msg).catch(()=>{state.outbox.push(item);save()})});
-    }
+    function flushOutbox(){if(!db||!navigator.onLine||!state.outbox.length)return;const q=[...state.outbox];state.outbox=[];save();q.forEach(item=>{db.ref(`messages/${item.rid}/${item.msg.id}`).set(item.msg).catch(()=>{state.outbox.push(item);save()})})}
     window.addEventListener("online",flushOutbox);
+    function updUnreadBadge(){const tot=Object.values(state.unread||{}).reduce((a,b)=>a+(Number(b)||0),0),b=$("tab-unread");b.style.display=tot>0?"inline-block":"none";b.textContent=tot>99?"99+":String(tot)}
 
-    function updUnreadBadge(){
-      const tot=Object.values(state.unread||{}).reduce((a,b)=>a+(Number(b)||0),0);
-      const b=$("tab-unread");
-      b.style.display=tot>0?"inline-block":"none";
-      b.textContent=tot>99?"99+":String(tot);
-    }
-
-    /* ===== CHAMADAS P2P (WEBRTC) ===== */
-    function closeCall(remoteEnded=false){
-      try{callRoomRef?.off()}catch(_){}
-      callRoomRef=null;
-      try{pcCall?.close()}catch(_){}
-      pcCall=null;
-      callStream?.getTracks().forEach(t=>t.stop());callStream=null;
-      $("call-remote").srcObject=null;$("call-local").srcObject=null;
-      $("call-stage").classList.remove("active");
-      if(remoteEnded)toast("Chamada encerrada.");
-    }
-
+    function closeCall(rem=false){try{callRoomRef?.off()}catch(_){}callRoomRef=null;try{pcCall?.close()}catch(_){}pcCall=null;callStream?.getTracks().forEach(t=>t.stop());callStream=null;$("call-remote").srcObject=null;$("call-local").srcObject=null;$("call-stage").classList.remove("active");if(rem)toast("Chamada encerrada.")}
     async function startP2PCall(withVideo){
       if(!db)return toast("Conecte o servidor online na aba Perfil para chamadas P2P.");
       if(!state.room.id.startsWith("dm_"))return;
       if(state.kids.on&&state.kids.cam&&withVideo)return toast("Vídeo bloqueado no Modo Kids.");
-      const peerNick=state.room.id.replace(/^dm_/,"").split("_").find(x=>x!==state.user.nick);
-      if(!peerNick)return;
-
-      closeCall();
-      try{callStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!withVideo})}catch(_){return toast("Permissão de microfone/câmera negada.")}
-      callMic=true;callCam=!!withVideo;
-      $("cm-mic").textContent="🎤 Mic";$("cm-cam").style.display=withVideo?"inline-flex":"none";$("cm-cam").textContent="📷 Câm";
-      $("call-local").srcObject=callStream;
-      $("call-peer").textContent=`@${peerNick}`;$("call-st").textContent="Chamando...";
-      $("call-stage").classList.add("active");
-
-      const cid="c_"+Date.now()+"_"+Math.floor(Math.random()*999);
-      const rRef=db.ref("webrtc_rooms/"+cid);callRoomRef=rRef;
-      pcCall=new RTCPeerConnection(ICE);
-      callStream.getTracks().forEach(t=>pcCall.addTrack(t,callStream));
+      const peerNick=state.room.id.replace(/^dm_/,"").split("_").find(x=>x!==state.user.nick);if(!peerNick)return;
+      closeCall();try{callStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!withVideo})}catch(_){return toast("Permissão negada.")}
+      callMic=true;callCam=!!withVideo;$("cm-mic").textContent="🎤 Mic";$("cm-cam").style.display=withVideo?"inline-flex":"none";$("cm-cam").textContent="📷 Câm";
+      $("call-local").srcObject=callStream;$("call-peer").textContent=`@${peerNick}`;$("call-st").textContent="Chamando...";$("call-stage").classList.add("active");
+      const cid="c_"+Date.now()+"_"+Math.floor(Math.random()*999),rRef=db.ref("webrtc_rooms/"+cid);callRoomRef=rRef;
+      pcCall=new RTCPeerConnection(ICE);callStream.getTracks().forEach(t=>pcCall.addTrack(t,callStream));
       pcCall.ontrack=ev=>{$("call-remote").srcObject=ev.streams[0];$("call-st").textContent="● Em chamada P2P"};
       pcCall.onicecandidate=ev=>{if(ev.candidate)rRef.child("callerIce").push(ev.candidate.toJSON()).catch(()=>{})};
-
-      const offer=await pcCall.createOffer();
-      await pcCall.setLocalDescription(offer);
+      const offer=await pcCall.createOffer();await pcCall.setLocalDescription(offer);
       await rRef.set({offer:{type:offer.type,sdp:offer.sdp},state:"ringing",ts:Date.now()});
       await db.ref("webrtc_calls/"+peerNick).set({cid,fromNick:state.user.nick,fromName:state.user.nome,video:!!withVideo,ts:Date.now()});
-
-      rRef.child("answer").on("value",async s=>{
-        const ans=s.val();
-        if(ans&&pcCall&&!pcCall.currentRemoteDescription){
-          await pcCall.setRemoteDescription(new RTCSessionDescription(ans));
-          $("call-st").textContent="● Conectado";
-        }
-      });
+      rRef.child("answer").on("value",async s=>{const ans=s.val();if(ans&&pcCall&&!pcCall.currentRemoteDescription){await pcCall.setRemoteDescription(new RTCSessionDescription(ans));$("call-st").textContent="● Conectado"}});
       rRef.child("calleeIce").on("child_added",async s=>{const c=s.val();if(c&&pcCall)try{await pcCall.addIceCandidate(new RTCIceCandidate(c))}catch(_){}});
       rRef.child("state").on("value",s=>{if(s.val()==="ended")closeCall(true)});
     }
-
     async function acceptIncomingCall(){
-      const inc=incomingCall;incomingCall=null;$("m-ring").classList.remove("active");
-      if(!inc||!db)return;
-      closeCall();
-      try{callStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!inc.video})}catch(_){return toast("Microfone/câmera negados.")}
-      callMic=true;callCam=!!inc.video;
-      $("cm-mic").textContent="🎤 Mic";$("cm-cam").style.display=inc.video?"inline-flex":"none";
-      $("call-local").srcObject=callStream;
-      $("call-peer").textContent=`${inc.fromName} (@${inc.fromNick})`;$("call-st").textContent="Conectando...";
-      $("call-stage").classList.add("active");
-
-      const rRef=db.ref("webrtc_rooms/"+inc.cid);callRoomRef=rRef;
-      pcCall=new RTCPeerConnection(ICE);
+      const inc=incomingCall;incomingCall=null;$("m-ring").classList.remove("active");if(!inc||!db)return;closeCall();
+      try{callStream=await navigator.mediaDevices.getUserMedia({audio:true,video:!!inc.video})}catch(_){return toast("Permissão negada.")}
+      callMic=true;callCam=!!inc.video;$("cm-mic").textContent="🎤 Mic";$("cm-cam").style.display=inc.video?"inline-flex":"none";
+      $("call-local").srcObject=callStream;$("call-peer").textContent=`${inc.fromName} (@${inc.fromNick})`;$("call-st").textContent="Conectando...";$("call-stage").classList.add("active");
+      const rRef=db.ref("webrtc_rooms/"+inc.cid);callRoomRef=rRef;pcCall=new RTCPeerConnection(ICE);
       callStream.getTracks().forEach(t=>pcCall.addTrack(t,callStream));
       pcCall.ontrack=ev=>{$("call-remote").srcObject=ev.streams[0];$("call-st").textContent="● Em chamada P2P"};
       pcCall.onicecandidate=ev=>{if(ev.candidate)rRef.child("calleeIce").push(ev.candidate.toJSON()).catch(()=>{})};
-
-      const offSnap=await rRef.child("offer").once("value");
-      const offer=offSnap.val();
-      if(!offer)return closeCall(true);
+      const offer=(await rRef.child("offer").once("value")).val();if(!offer)return closeCall(true);
       await pcCall.setRemoteDescription(new RTCSessionDescription(offer));
-      const answer=await pcCall.createAnswer();
-      await pcCall.setLocalDescription(answer);
+      const answer=await pcCall.createAnswer();await pcCall.setLocalDescription(answer);
       await rRef.update({answer:{type:answer.type,sdp:answer.sdp},state:"connected"});
-
       rRef.child("callerIce").on("child_added",async s=>{const c=s.val();if(c&&pcCall)try{await pcCall.addIceCandidate(new RTCIceCandidate(c))}catch(_){}});
       rRef.child("state").on("value",s=>{if(s.val()==="ended")closeCall(true)});
     }
 
-    /* ===== MODOS SENSORIAIS OFFLINE ===== */
     function getBand(){return $("ac-mode").value==="ultra"?{start:18500,sep:18750,base:19000,step:50,end:19900,tol:22,min:18400,max:20050}:{start:1000,sep:1180,base:1400,step:120,end:3500,tol:52,min:900,max:3700}}
     async function sendAcoustic(text){
       const clean=String(text||"").trim();if(!clean)return toast("Digite uma mensagem.");
@@ -890,8 +611,7 @@
     }
     function stopAcousticRx(){if(acRxTimer){cancelAnimationFrame(acRxTimer);acRxTimer=null}if(acRxStream){acRxStream.getTracks().forEach(t=>t.stop());acRxStream=null}if(acRxCtx){acRxCtx.close().catch(()=>{});acRxCtx=null}$("b-ac-rx").textContent="🎙 Escutar Sussurro"}
     async function toggleAcousticRx(){
-      if(acRxCtx)return stopAcousticRx();
-      nat()?.pedirPermissoes?.();if(!navigator.mediaDevices?.getUserMedia)return toast("Microfone indisponível.");
+      if(acRxCtx)return stopAcousticRx();nat()?.pedirPermissoes?.();if(!navigator.mediaDevices?.getUserMedia)return toast("Microfone indisponível.");
       try{
         acRxStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
         const C=window.AudioContext||window.webkitAudioContext;acRxCtx=new C();
@@ -991,16 +711,10 @@
       return cipher;
     }
 
-    /* ===== CONTATOS, GRUPOS & SERVIDOR ===== */
     function addContact(nm,raw,bio="Sem chip"){const nick=nClean(raw);if(nick===state.user.nick){toast("Esse é seu @apelido.");return null}const nome=String(nm||"").trim()||("@"+nick),i=state.people.findIndex(p=>p.nick===nick);if(i>=0)state.people[i].nome=nome;else state.people.unshift({nome,nick,bio});save();renderPeople();return{nome,nick}}
     function saveGrp(code,title){const c=cClean(code);if(c.length<4){toast("Código mínimo: 4 caracteres.");return null}const ex=state.privateGroups.find(g=>g.code===c);if(ex)return ex;const g={id:"grp_"+c,code:c,title:String(title||"").trim()||`Grupo ${c}`};state.privateGroups.unshift(g);save();renderPeople();return g}
     function genCode(){const ch="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from({length:6},()=>ch[Math.floor(Math.random()*ch.length)]).join("")}
-    function pubOnline(typingIn=""){
-      if(!db)return;
-      const uid=state.user.uid||"local";
-      db.ref("users/"+state.user.nick).set({nick:state.user.nick,nome:state.user.nome,bio:state.user.bio||"",uid,atualizadoEm:Date.now()}).catch(()=>{});
-      db.ref("presence/"+state.user.nick).set({ts:Date.now(),typingIn,uid}).catch(()=>{});
-    }
+    function pubOnline(typingIn=""){if(!db)return;const uid=state.user.uid||"local";db.ref("users/"+state.user.nick).set({nick:state.user.nick,nome:state.user.nome,bio:state.user.bio||"",uid,atualizadoEm:Date.now()}).catch(()=>{});db.ref("presence/"+state.user.nick).set({ts:Date.now(),typingIn,uid}).catch(()=>{})}
     function detachFb(){Object.values(refs).forEach(r=>r?.off());refs={};db=null;onUsers={};presMap={}}
     function connectFb(url){
       const cl=String(url||"").trim().replace(/\/+$/,"");detachFb();if(!cl){updHead();renderPeople();return}
@@ -1009,106 +723,61 @@
           const old=fbApp;fbApp=firebase.initializeApp({databaseURL:cl},"z"+Date.now());old?.delete().catch(()=>{});
           if(fbApp.auth){try{const cred=await fbApp.auth().signInAnonymously();if(cred?.user?.uid){state.user.uid=cred.user.uid;save()}}catch(_){}}
           db=fbApp.database();updHead();pubOnline();flushOutbox();
-
           refs.p=db.ref("posts").limitToLast(20);refs.p.on("value",s=>{if(s.val()){state.posts=Object.values(s.val()).sort((a,b)=>(b.ts||0)-(a.ts||0));save();renderFeed()}});
           refs.s=db.ref("stories").limitToLast(15);refs.s.on("value",s=>{if(s.val()){state.stories=Object.values(s.val()).sort((a,b)=>(b.ts||0)-(a.ts||0));save();renderStories()}});
           refs.r=db.ref("radar_vip");refs.r.on("value",s=>{state.peers=s.val()||{};renderVip()});
           refs.u=db.ref("users").limitToLast(40);refs.u.on("value",s=>{onUsers=s.val()||{};renderPeople()});
           refs.pr=db.ref("presence").limitToLast(50);refs.pr.on("value",s=>{presMap=s.val()||{};renderPeople();if($("view-chat").classList.contains("active"))updChatSub()});
-          refs.cl=db.ref("webrtc_calls/"+state.user.nick);refs.cl.on("value",s=>{
-            const v=s.val();
-            if(v&&v.cid&&v.fromNick!==state.user.nick&&(Date.now()-(v.ts||0)<45000)&&!pcCall){
-              incomingCall=v;$("ring-title").textContent=`${v.video?"📹":"📞"} ${v.fromName} (@${v.fromNick})`;
-              $("ring-sub").textContent=v.video?"Chamada de vídeo P2P":"Chamada de voz P2P";
-              $("m-ring").classList.add("active");beep(900,1300);
-            }
-          });
+          refs.cl=db.ref("webrtc_calls/"+state.user.nick);refs.cl.on("value",s=>{const v=s.val();if(v&&v.cid&&v.fromNick!==state.user.nick&&(Date.now()-(v.ts||0)<45000)&&!pcCall){incomingCall=v;$("ring-title").textContent=`${v.video?"📹":"📞"} ${v.fromName} (@${v.fromNick})`;$("ring-sub").textContent=v.video?"Chamada de vídeo P2P":"Chamada de voz P2P";$("m-ring").classList.add("active");beep(900,1300)}});
           listenRoom(state.room.id);toast("Servidor conectado!");
         }catch(_){detachFb();updHead();toast("URL inválida.")}
       };
       if(window.firebase?.database)return boot();
       const loadS=src=>new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)});
-      loadS("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
-        .then(()=>loadS("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"))
-        .then(()=>loadS("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"))
-        .then(boot).catch(()=>{detachFb();updHead();toast("Sem rede para carregar SDK.")});
+      loadS("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(()=>loadS("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js")).then(()=>loadS("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js")).then(boot).catch(()=>{detachFb();updHead();toast("Sem rede para carregar SDK.")});
     }
     function listenRoom(id){
       if(!db)return;refs.m?.off();refs.m=db.ref("messages/"+id).limitToLast(50);
       refs.m.on("value",s=>{
         if(!s.val()){ready[id]=true;return}
         const a=Object.values(s.val()).sort((x,y)=>(x.ts||0)-(y.ts||0)),last=a[a.length-1];
-        if(ready[id]&&last&&last.id!==seen[id]&&last.nick!==state.user.nick){
-          beep();nat()?.vibrar?.(40);
-          if(!(state.room.id===id&&$("view-chat").classList.contains("active"))){
-            state.unread[id]=(Number(state.unread[id])||0)+1;
-            updUnreadBadge();renderPeople();
-          }
-        }
-        if(last)seen[id]=last.id;ready[id]=true;state.msgs[id]=a;save();
-        if(state.room.id===id)renderChat();
+        if(ready[id]&&last&&last.id!==seen[id]&&last.nick!==state.user.nick){beep();nat()?.vibrar?.(40);if(!(state.room.id===id&&$("view-chat").classList.contains("active"))){state.unread[id]=(Number(state.unread[id])||0)+1;updUnreadBadge();renderPeople()}}
+        if(last)seen[id]=last.id;ready[id]=true;state.msgs[id]=a;save();if(state.room.id===id)renderChat();
       });
     }
 
-    /* ===== RENDERIZAÇÃO ===== */
     function updHead(){
-      document.body.classList.toggle("dark",!!state.dark);
-      document.body.classList.toggle("kids",!!state.kids.on);
-      $("kids-bar").classList.toggle("active",!!state.kids.on);
-      $("btn-snd").textContent=state.sound?"🔔":"🔕";
-      $("btn-thm").textContent=state.dark?"☀️":"🌙";
-      $("pr-name").textContent=state.user.nome;
-      $("pr-nick").textContent="@"+state.user.nick;
+      document.body.classList.toggle("dark",!!state.dark);document.body.classList.toggle("kids",!!state.kids.on);
+      $("kids-bar").classList.toggle("active",!!state.kids.on);$("btn-snd").textContent=state.sound?"🔔":"🔕";$("btn-thm").textContent=state.dark?"☀️":"🌙";
+      $("pr-name").textContent=state.user.nome;$("pr-nick").textContent="@"+state.user.nick;
       const hasPhone=state.user.phone&&state.user.showPhone;
       $("pr-phone-badge").textContent=hasPhone?`📱 Número visível: ${state.user.phone}`:"📵 Sem chip / Número oculto";
       $("st-sub").textContent=state.kids.on?"Modo Kids ativo":(hasPhone?`${state.user.phone} • @${state.user.nick}`:`Sem Chip • @${state.user.nick}`);
       ["c-av","pr-av"].forEach(i=>$(i).innerHTML=state.user.foto?`<img src="${state.user.foto}" alt="">`:esc((state.user.nome||"U")[0].toUpperCase()));
       updUnreadBadge();
     }
-    function renderStories(){
-      const cards=actSt().map(s=>`<div class="story" data-act="v-st" data-id="${esc(s.id)}"><div class="st-ring hot"><div class="st-in"><img src="${s.img}" alt=""></div></div><div class="cut">${esc(s.autor)}</div></div>`).join("");
-      $("stories-row").innerHTML=`<div class="story" data-act="open-st"><div class="st-ring"><div class="st-in">📸</div></div><div class="cut">+ Status</div></div><div class="story" data-tab="off"><div class="st-ring hot"><div class="st-in">🧪</div></div><div class="cut">Sem Chip</div></div><div class="story" data-act="open-live"><div class="st-ring hot"><div class="st-in">🔴</div></div><div class="cut">Live</div></div>${cards}<div class="story" data-tab="vip"><div class="st-ring"><div class="st-in">📡</div></div><div class="cut">VIP/LoRa</div></div>`;
-    }
+    function renderStories(){const cards=actSt().map(s=>`<div class="story" data-act="v-st" data-id="${esc(s.id)}"><div class="st-ring hot"><div class="st-in"><img src="${s.img}" alt=""></div></div><div class="cut">${esc(s.autor)}</div></div>`).join("");$("stories-row").innerHTML=`<div class="story" data-act="open-st"><div class="st-ring"><div class="st-in">📸</div></div><div class="cut">+ Status</div></div><div class="story" data-tab="off"><div class="st-ring hot"><div class="st-in">🧪</div></div><div class="cut">Sem Chip</div></div><div class="story" data-act="open-live"><div class="st-ring hot"><div class="st-in">🔴</div></div><div class="cut">Live</div></div>${cards}<div class="story" data-tab="vip"><div class="st-ring"><div class="st-in">📡</div></div><div class="cut">VIP/LoRa</div></div>`}
     function renderFeed(){
       const list=state.posts.filter(p=>feedFilter==="all"||(feedFilter==="photo"&&p.img)||(feedFilter==="live"&&p.live));
       $("feed-list").innerHTML=list.map(p=>{
-        const lk=!!state.liked[p.id];
-        const lv=p.live?`<div class="live-card"><div><strong style="font-size:.82rem">${p.live.mode==="link"?"🔗 Live Externa":"🔴 Live Ao Vivo"}</strong><div style="font-size:.74rem;color:var(--sub)">${esc(p.live.title)}</div></div><button type="button" class="btn b-r" data-act="w-live" data-id="${esc(p.id)}">Assistir</button></div>`:"";
-        const cm=arrOf(p.comments).map(c=>`<div class="cmt"><b>@${esc(c.nick)}:</b> ${fmt(c.texto)}</div>`).join("");
+        const lk=!!state.liked[p.id],lv=p.live?`<div class="live-card"><div><strong style="font-size:.82rem">${p.live.mode==="link"?"🔗 Live Externa":"🔴 Live Ao Vivo"}</strong><div style="font-size:.74rem;color:var(--sub)">${esc(p.live.title)}</div></div><button type="button" class="btn b-r" data-act="w-live" data-id="${esc(p.id)}">Assistir</button></div>`:"",cm=arrOf(p.comments).map(c=>`<div class="cmt"><b>@${esc(c.nick)}:</b> ${fmt(c.texto)}</div>`).join("");
         return`<article class="card"><div class="row between"><div class="row"><div class="av">${esc((p.autor||"U")[0].toUpperCase())}</div><div><b>${esc(p.autor)}</b><div style="font-size:.7rem;color:var(--sub)">@${esc(p.nick)} • ${esc(p.tempo||"")}</div></div></div>${p.nick!==state.user.nick?`<button type="button" class="btn b-s" style="padding:5px 8px;font-size:.72rem" data-act="add-q" data-n="${esc(p.nick)}" data-nm="${esc(p.autor)}">Conversar</button>`:""}</div>${p.texto?`<div class="p-body">${fmt(p.texto)}</div>`:""}${lv}${p.img?`<img src="${p.img}" class="m-img" alt="">`:""}<div class="p-acts"><button type="button" class="btn ${lk?"liked":""}" data-act="lk-p" data-id="${esc(p.id)}">👍 (${p.likes||0})</button><button type="button" class="btn" data-act="sh-c" data-id="${esc(p.id)}">↗ Chat</button><button type="button" class="btn" data-act="sh-e" data-id="${esc(p.id)}">📤</button></div>${cm}<form class="row cmt-f" data-id="${esc(p.id)}" style="margin-top:6px"><input class="in" style="padding:6px 9px;font-size:.78rem" placeholder="Comentar..."/><button type="submit" class="btn b-s">Enviar</button></form></article>`;
       }).join("");
     }
-    function lastPreview(rid){
-      const arr=arrOf(state.msgs[rid]);if(!arr.length)return null;
-      const m=arr[arr.length-1];
-      const txt=String(m.texto||"").startsWith("[[PHY:")?"🗝️ Mensagem com cadeado":String(m.texto||"").startsWith("[[PULSE:")?"💓 Pulso cardíaco":(m.texto||(m.img?"📷 Foto":(m.audio?"🎤 Áudio":"")));
-      return{txt:`@${m.nick}: ${txt}`,hora:m.hora||""};
-    }
+    function lastPreview(rid){const arr=arrOf(state.msgs[rid]);if(!arr.length)return null;const m=arr[arr.length-1],txt=String(m.texto||"").startsWith("[[PHY:")?"🗝️ Mensagem com cadeado":String(m.texto||"").startsWith("[[PULSE:")?"💓 Pulso cardíaco":(m.texto||(m.img?"📷 Foto":(m.audio?"🎤 Áudio":"")));return{txt:`@${m.nick}: ${txt}`,hora:m.hora||""}}
     function renderPeople(){
-      const q=($("n-search").value||"").trim().toLowerCase().replace(/^@/,"");
-      const items=[];
+      const q=($("n-search").value||"").trim().toLowerCase().replace(/^@/,""),items=[];
       if(chatFilter==="all"||chatFilter==="chn")state.rooms.forEach(r=>items.push({rid:r.id,kind:"chn",title:`📢 ${r.title}`,sub:r.sub,act:`data-act="o-rm" data-id="${esc(r.id)}"`,q:r.title.toLowerCase()}));
       if(chatFilter==="all"||chatFilter==="grp")state.privateGroups.forEach(g=>items.push({rid:g.id,kind:"grp",title:`🔐 ${g.title}`,sub:`Código: ${g.code}`,act:`data-act="o-g" data-c="${esc(g.code)}"`,del:`data-act="d-g" data-c="${esc(g.code)}"`,q:(g.title+g.code).toLowerCase()}));
       if(chatFilter==="all"||chatFilter==="dm")state.people.forEach(p=>{const rid="dm_"+[state.user.nick,p.nick].sort().join("_");items.push({rid,kind:"dm",nick:p.nick,title:p.nome,sub:`@${p.nick}`,av:p.nome[0].toUpperCase(),act:`data-act="o-dm" data-n="${esc(p.nick)}" data-nm="${esc(p.nome)}"`,del:`data-act="d-c" data-n="${esc(p.nick)}"`,q:(p.nome+p.nick).toLowerCase()})});
-      $("conv-list").innerHTML=items.filter(x=>!q||x.q.includes(q)).map(x=>{
-        const pv=lastPreview(x.rid),unr=Number(state.unread[x.rid])||0,on=x.nick&&isOnlineNick(x.nick);
-        return`<div class="item" ${x.act}><div class="row" style="min-width:0;flex:1"><div class="av" style="width:40px;height:40px;font-size:.9rem">${esc(x.av||(x.kind==="grp"?"🔐":"📢"))}</div><div style="min-width:0;flex:1"><div class="row between"><b class="cut" style="font-size:.88rem">${on?'<span class="dot"></span>':''}${esc(x.title)}</b><small style="font-size:.67rem;color:var(--sub)">${esc(pv?pv.hora:"")}</small></div><div class="row between"><div class="cut" style="font-size:.74rem;color:var(--sub)">${esc(pv?pv.txt:x.sub)}</div>${unr>0?`<span class="badge">${unr}</span>`:""}</div></div></div>${x.del?`<button type="button" class="btn b-r" style="padding:5px 8px" ${x.del}>✕</button>`:""}</div>`;
-      }).join("");
+      $("conv-list").innerHTML=items.filter(x=>!q||x.q.includes(q)).map(x=>{const pv=lastPreview(x.rid),unr=Number(state.unread[x.rid])||0,on=x.nick&&isOnlineNick(x.nick);return`<div class="item" ${x.act}><div class="row" style="min-width:0;flex:1"><div class="av" style="width:40px;height:40px;font-size:.9rem">${esc(x.av||(x.kind==="grp"?"🔐":"📢"))}</div><div style="min-width:0;flex:1"><div class="row between"><b class="cut" style="font-size:.88rem">${on?'<span class="dot"></span>':''}${esc(x.title)}</b><small style="font-size:.67rem;color:var(--sub)">${esc(pv?pv.hora:"")}</small></div><div class="row between"><div class="cut" style="font-size:.74rem;color:var(--sub)">${esc(pv?pv.txt:x.sub)}</div>${unr>0?`<span class="badge">${unr}</span>`:""}</div></div></div>${x.del?`<button type="button" class="btn b-r" style="padding:5px 8px" ${x.del}>✕</button>`:""}</div>`}).join("");
       const on=Object.values(onUsers).filter(u=>u&&u.nick&&u.nick!==state.user.nick&&(!q||u.nick.includes(q)||(u.nome||"").toLowerCase().includes(q)));
       $("on-card").style.display=on.length?"flex":"none";
       $("on-list").innerHTML=on.map(u=>`<div class="item" data-act="add-q" data-n="${esc(u.nick)}" data-nm="${esc(u.nome)}"><div><b style="font-size:.84rem">${isOnlineNick(u.nick)?'<span class="dot"></span>':''}${esc(u.nome)}</b><div style="font-size:.71rem;color:var(--sub)">@${esc(u.nick)}</div></div><span class="code">Conversar</span></div>`).join("");
     }
     function updChatSub(){
-      const isDm=state.room.id.startsWith("dm_");
-      $("b-call-a").style.display=isDm?"inline-flex":"none";
-      $("b-call-v").style.display=isDm?"inline-flex":"none";
-      $("b-gcode").style.display=state.room.id.startsWith("grp_")?"inline-flex":"none";
-      if(isDm){
-        const peer=state.room.id.replace(/^dm_/,"").split("_").find(x=>x!==state.user.nick);
-        const pr=peer?presMap[peer]:null;
-        if(pr&&pr.typingIn===state.room.id&&(Date.now()-(pr.ts||0)<10000)){$("r-sub").textContent="digitando...";return}
-        if(peer&&isOnlineNick(peer)){$("r-sub").textContent="● online agora";return}
-      }
+      const isDm=state.room.id.startsWith("dm_");$("b-call-a").style.display=isDm?"inline-flex":"none";$("b-call-v").style.display=isDm?"inline-flex":"none";$("b-gcode").style.display=state.room.id.startsWith("grp_")?"inline-flex":"none";
+      if(isDm){const peer=state.room.id.replace(/^dm_/,"").split("_").find(x=>x!==state.user.nick),pr=peer?presMap[peer]:null;if(pr&&pr.typingIn===state.room.id&&(Date.now()-(pr.ts||0)<10000)){$("r-sub").textContent="digitando...";return}if(peer&&isOnlineNick(peer)){$("r-sub").textContent="● online agora";return}}
       $("r-sub").textContent=state.room.sub;
     }
     const PHY_LBL={DARK:"🌑 Escuro Total",SHAKE:"📳 Sacudir Celular",BLOW:"💨 Assoprar Mic",NORTH:"🧭 Apontar Norte",BATT:"🪫 Bateria < 25%",TIME:"⏳ Cápsula Tempo"};
@@ -1117,8 +786,7 @@
       const box=$("chat-msgs"),list=arrOf(state.msgs[state.room.id]);
       box.innerHTML=list.length?list.map(m=>{
         const me=m.nick===state.user.nick,r=m.reacoes||{};let bodyHtml="";
-        const pm=String(m.texto||"").match(/^\[\[PULSE:(\d+)\]\]$/);
-        const lm=String(m.texto||"").match(/^\[\[PHY:([A-Z]+):([^\]]*)\]\]([\s\S]*)$/);
+        const pm=String(m.texto||"").match(/^\[\[PULSE:(\d+)\]\]$/),lm=String(m.texto||"").match(/^\[\[PHY:([A-Z]+):([^\]]*)\]\]([\s\S]*)$/);
         if(pm)bodyHtml=`<div class="pulse-msg"><span>💓 Pulso Vivo (${pm[1]} BPM)</span><button type="button" class="btn b-r" style="padding:4px 8px" data-act="feel-bpm" data-bpm="${pm[1]}">Sentir</button></div>`;
         else if(lm)bodyHtml=`<div class="locked-msg"><span>🗝️ ${PHY_LBL[lm[1]]||"Cadeado Físico"}</span><button type="button" class="btn b-y" style="padding:4px 8px" data-act="try-phy" data-id="${esc(m.id)}">Destravar</button></div>`;
         else if(m.texto)bodyHtml=`<div class="m-txt">${fmt(m.texto)}</div>`;
@@ -1128,18 +796,12 @@
       box.scrollTop=box.scrollHeight;
     }
     function renderVip(){
-      const blk=state.kids.on&&state.kids.gps,act=isVip()&&!blk;
-      if(!act&&geoId!==null)return stopGps();
+      const blk=state.kids.on&&state.kids.gps,act=isVip()&&!blk;if(!act&&geoId!==null)return stopGps();
       $("v-badge").textContent=act?`VIP (${Math.max(1,Math.ceil((state.vipUntil-Date.now())/6e4))}m)`:(blk?"Kids":"Bloqueado");
       $("b-gps").textContent=geoId!==null?"⏹ Parar GPS":"📡 Ativar GPS";
       if(state.coords){const{lat,lng,hora}=state.coords,u=`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;$("gps-box").innerHTML=`Lat: <b>${lat.toFixed(6)}</b> | Lng: <b>${lng.toFixed(6)}</b> (${esc(hora)}) <a href="${u}" data-act="ext" data-u="${u}">🗺 Mapa</a>`}
       const ps=Object.values(state.peers||{}).filter(p=>p&&p.nick!==state.user.nick);
-      $("rad-list").innerHTML=act&&ps.length?ps.map(p=>{
-        let d="Online";
-        if(state.coords&&typeof p.lat==="number"){const R=6371,dL=(p.lat-state.coords.lat)*Math.PI/180,dl=(p.lng-state.coords.lng)*Math.PI/180,a=Math.sin(dL/2)**2+Math.cos(state.coords.lat*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.sin(dl/2)**2,km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));d=km<1?`~${Math.round(km*1000)}m`:`~${km.toFixed(1)}km`}
-        const u=`https://www.google.com/maps?q=${p.lat},${p.lng}`;
-        return`<div class="item"><div><b>${esc(p.nome)}</b> (@${esc(p.nick)}) • ${d}</div><div class="row"><button type="button" class="btn b-s" data-act="add-q" data-n="${esc(p.nick)}" data-nm="${esc(p.nome)}">Chat</button><button type="button" class="btn b-b" data-act="ext" data-u="${u}">Mapa</button></div></div>`;
-      }).join(""):""
+      $("rad-list").innerHTML=act&&ps.length?ps.map(p=>{let d="Online";if(state.coords&&typeof p.lat==="number"){const R=6371,dL=(p.lat-state.coords.lat)*Math.PI/180,dl=(p.lng-state.coords.lng)*Math.PI/180,a=Math.sin(dL/2)**2+Math.cos(state.coords.lat*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.sin(dl/2)**2,km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));d=km<1?`~${Math.round(km*1000)}m`:`~${km.toFixed(1)}km`}const u=`https://www.google.com/maps?q=${p.lat},${p.lng}`;return`<div class="item"><div><b>${esc(p.nome)}</b> (@${esc(p.nick)}) • ${d}</div><div class="row"><button type="button" class="btn b-s" data-act="add-q" data-n="${esc(p.nick)}" data-nm="${esc(p.nome)}">Chat</button><button type="button" class="btn b-b" data-act="ext" data-u="${u}">Mapa</button></div></div>`}).join(""):""
     }
 
     function tab(t){
@@ -1147,77 +809,41 @@
       document.querySelectorAll(".btab").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
       document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+t));
       if(t==="chat"){state.unread[state.room.id]=0;save();updUnreadBadge();renderChat()}
-      if(t==="vip")renderVip();
-      if(t==="people")renderPeople();
+      if(t==="vip")renderVip();if(t==="people")renderPeople();
       if(t==="profile"){$("i-name").value=state.user.nome;$("i-nick").value=state.user.nick;$("i-bio").value=state.user.bio;$("i-phone").value=state.user.phone||"";$("i-show-phone").checked=!!state.user.showPhone;$("i-fb").value=state.fbUrl}
     }
     function pushMsg(rid,data){
       if(!Array.isArray(state.msgs[rid]))state.msgs[rid]=[];
       const m={id:"m_"+Date.now()+"_"+Math.floor(Math.random()*999),ts:Date.now(),autor:state.user.nome,nick:state.user.nick,texto:"",img:"",audio:"",reacoes:{},hora:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),...data};
       state.msgs[rid].push(m);seen[rid]=m.id;
-      if(db&&navigator.onLine){db.ref(`messages/${rid}/${m.id}`).set(m).catch(()=>{state.outbox.push({rid,msg:m});save()})}
-      else{state.outbox.push({rid,msg:m})}
+      if(db&&navigator.onLine)db.ref(`messages/${rid}/${m.id}`).set(m).catch(()=>{state.outbox.push({rid,msg:m});save()});else state.outbox.push({rid,msg:m});
       save();if(state.room.id===rid)renderChat();renderPeople();
     }
     function openRoom(id,title,sub){const f=state.rooms.find(r=>r.id===id);state.room=f||{id,title:title||id,sub:sub||"Sem chip"};if(!state.msgs[id])state.msgs[id]=[];state.unread[id]=0;save();updUnreadBadge();listenRoom(id);tab("chat")}
     function stopGps(){if(geoId!==null&&navigator.geolocation){navigator.geolocation.clearWatch(geoId);geoId=null}if(db)db.ref("radar_vip/"+state.user.nick).remove().catch(()=>{});renderVip()}
 
-    /* ===== LIVE P2P ===== */
-    function stopMed(){
-      if(liveRefClean){liveRefClean();liveRefClean=null}
-      Object.values(livePeers).forEach(p=>{try{p.close()}catch(_){}});livePeers={};
-      if(lStream){lStream.getTracks().forEach(t=>t.stop());lStream=null}
-      micOn=camOn=true;
-    }
+    function stopMed(){if(liveRefClean){liveRefClean();liveRefClean=null}Object.values(livePeers).forEach(p=>{try{p.close()}catch(_){}});livePeers={};if(lStream){lStream.getTracks().forEach(t=>t.stop());lStream=null}micOn=camOn=true}
     function yt(u){try{const x=new URL(u);let i=x.hostname.includes("youtu.be")?x.pathname.slice(1):(x.searchParams.get("v")||x.pathname.split("/live/")[1]||x.pathname.split("/shorts/")[1]||"");i=i.split(/[/?&]/)[0];return i?`https://www.youtube.com/embed/${i}?autoplay=1`:""}catch(_){return""}}
     async function attCam(src){stopMed();const b=$("st-vid");if(state.kids.on&&state.kids.cam&&src==="camera"){b.innerHTML="<div>🧒 Câmera bloqueada</div>";return}try{if(src==="screen"&&navigator.mediaDevices?.getDisplayMedia)lStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});else if(src==="camera"&&navigator.mediaDevices?.getUserMedia)lStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:face},audio:true});b.innerHTML=lStream?`<video id="lv" autoplay playsinline muted></video>`:"<div>🎙 Live ativa</div>";if(lStream)$("lv").srcObject=lStream}catch(_){b.innerHTML="<div>🎙 Chat ao vivo ativo</div>"}}
     async function startLive(o={}){
-      const m=o.mode||lMode,host=o.isHost!==false,hn=o.hostNick||state.user.nick,ttl=(o.title??$("l-title").value).trim()||`Live ${state.user.nome}`,eu=(o.url??$("l-url").value).trim();
-      const liveId=o.liveId||("lv_"+Date.now());
+      const m=o.mode||lMode,host=o.isHost!==false,hn=o.hostNick||state.user.nick,ttl=(o.title??$("l-title").value).trim()||`Live ${state.user.nome}`,eu=(o.url??$("l-url").value).trim(),liveId=o.liveId||("lv_"+Date.now());
       if(m==="link"&&state.kids.on&&state.kids.ext)return toast("Bloqueado no Modo Kids.");
       if(m==="link"&&!/^https?:\/\//i.test(eu))return toast("Cole um link válido.");
       $("m-live").classList.remove("active");stopMed();$("st-ttl").textContent="● "+ttl;$("st-chat").innerHTML="";lUrl=m==="link"?eu:"";
-      ["c-mic","c-cam","c-trn"].forEach(i=>$(i).style.display=(m==="app"&&host)?"inline-flex":"none");
-      $("c-ext").style.display=m==="link"?"inline-flex":"none";
-
-      if(m==="link"){
-        const em=yt(lUrl);
-        $("st-vid").innerHTML=em?`<iframe src="${em}" allow="autoplay;fullscreen" allowfullscreen></iframe>`:`<button type="button" class="btn b-b" data-act="o-ext">Abrir Live</button>`;
-      }else if(!host){
+      ["c-mic","c-cam","c-trn"].forEach(i=>$(i).style.display=(m==="app"&&host)?"inline-flex":"none");$("c-ext").style.display=m==="link"?"inline-flex":"none";
+      if(m==="link"){const em=yt(lUrl);$("st-vid").innerHTML=em?`<iframe src="${em}" allow="autoplay;fullscreen" allowfullscreen></iframe>`:`<button type="button" class="btn b-b" data-act="o-ext">Abrir Live</button>`}
+      else if(!host){
         $("st-vid").innerHTML=`<video id="lv-rem" autoplay playsinline></video><div id="lv-wait" style="position:absolute">📺 Conectando ao vivo com @${esc(hn)}...</div>`;
-        if(db){
-          const vRef=db.ref(`webrtc_lives/${liveId}/viewers/${state.user.nick}`);
-          const pc=new RTCPeerConnection(ICE);livePeers[hn]=pc;
-          pc.ontrack=ev=>{$("lv-rem").srcObject=ev.streams[0];if($("lv-wait"))$("lv-wait").style.display="none"};
-          pc.onicecandidate=ev=>{if(ev.candidate)vRef.child("vIce").push(ev.candidate.toJSON()).catch(()=>{})};
-          await vRef.set({req:Date.now()});
-          vRef.child("offer").on("value",async s=>{const off=s.val();if(off&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(off));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await vRef.child("answer").set({type:ans.type,sdp:ans.sdp})}});
-          vRef.child("hIce").on("child_added",async s=>{const c=s.val();if(c)try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(_){}});
-          liveRefClean=()=>{vRef.off();vRef.remove().catch(()=>{})};
-        }
+        if(db){const vRef=db.ref(`webrtc_lives/${liveId}/viewers/${state.user.nick}`),pc=new RTCPeerConnection(ICE);livePeers[hn]=pc;pc.ontrack=ev=>{$("lv-rem").srcObject=ev.streams[0];if($("lv-wait"))$("lv-wait").style.display="none"};pc.onicecandidate=ev=>{if(ev.candidate)vRef.child("vIce").push(ev.candidate.toJSON()).catch(()=>{})};await vRef.set({req:Date.now()});vRef.child("offer").on("value",async s=>{const off=s.val();if(off&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(off));const ans=await pc.createAnswer();await pc.setLocalDescription(ans);await vRef.child("answer").set({type:ans.type,sdp:ans.sdp})}});vRef.child("hIce").on("child_added",async s=>{const c=s.val();if(c)try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(_){}});liveRefClean=()=>{vRef.off();vRef.remove().catch(()=>{})}}
       }else{
         await attCam($("l-src").value);
-        if(db&&lStream){
-          const lRef=db.ref(`webrtc_lives/${liveId}/viewers`);
-          lRef.on("child_added",async snap=>{
-            const vNick=snap.key;if(!vNick||livePeers[vNick])return;
-            const pc=new RTCPeerConnection(ICE);livePeers[vNick]=pc;
-            lStream.getTracks().forEach(t=>pc.addTrack(t,lStream));
-            pc.onicecandidate=ev=>{if(ev.candidate)lRef.child(`${vNick}/hIce`).push(ev.candidate.toJSON()).catch(()=>{})};
-            const off=await pc.createOffer();await pc.setLocalDescription(off);
-            await lRef.child(`${vNick}/offer`).set({type:off.type,sdp:off.sdp});
-            lRef.child(`${vNick}/answer`).on("value",async aSnap=>{const ans=aSnap.val();if(ans&&!pc.currentRemoteDescription)await pc.setRemoteDescription(new RTCSessionDescription(ans))});
-            lRef.child(`${vNick}/vIce`).on("child_added",async iSnap=>{const c=iSnap.val();if(c)try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(_){}});
-          });
-          liveRefClean=()=>{lRef.off();db.ref(`webrtc_lives/${liveId}`).remove().catch(()=>{})};
-        }
+        if(db&&lStream){const lRef=db.ref(`webrtc_lives/${liveId}/viewers`);lRef.on("child_added",async snap=>{const vNick=snap.key;if(!vNick||livePeers[vNick])return;const pc=new RTCPeerConnection(ICE);livePeers[vNick]=pc;lStream.getTracks().forEach(t=>pc.addTrack(t,lStream));pc.onicecandidate=ev=>{if(ev.candidate)lRef.child(`${vNick}/hIce`).push(ev.candidate.toJSON()).catch(()=>{})};const off=await pc.createOffer();await pc.setLocalDescription(off);await lRef.child(`${vNick}/offer`).set({type:off.type,sdp:off.sdp});lRef.child(`${vNick}/answer`).on("value",async aSnap=>{const ans=aSnap.val();if(ans&&!pc.currentRemoteDescription)await pc.setRemoteDescription(new RTCSessionDescription(ans))});lRef.child(`${vNick}/vIce`).on("child_added",async iSnap=>{const c=iSnap.val();if(c)try{await pc.addIceCandidate(new RTCIceCandidate(c))}catch(_){}})});liveRefClean=()=>{lRef.off();db.ref(`webrtc_lives/${liveId}`).remove().catch(()=>{})}}
       }
       if(host&&(o.sf??$("l-feed").checked)){const p={id:liveId,ts:Date.now(),autor:state.user.nome,nick:state.user.nick,tempo:"Ao vivo",texto:m==="link"?`Live: ${lUrl}`:`Ao vivo: ${ttl}`,img:"",likes:0,comments:[],live:{mode:m,title:ttl,url:lUrl,liveId}};state.posts.unshift(p);save();renderFeed();if(db)db.ref("posts/"+p.id).set(p).catch(()=>{})}
       if(host&&(o.sc??$("l-chat").checked))pushMsg("geral",{texto:m==="link"?`🔗 Live (${ttl}): ${lUrl}`:`🔴 Ao vivo: "${ttl}"`});
       $("stage").classList.add("active");
     }
 
-    /* ===== EVENTOS ===== */
     document.addEventListener("click",async e=>{
       const ck=e.target.closest("[data-ck]");
       if(ck){const k=ck.dataset.ck,pin=(state.kids.pin||"777");if(k==="C")calcExpr="0";else if(k==="="){if(calcExpr===pin||calcExpr==="777"){$("calc-mask").classList.remove("active");calcExpr="0";return toast("ZapNick destravado!")}try{calcExpr=/^[0-9+\-*/.() ]+$/.test(calcExpr)?String(Function("return ("+calcExpr+")")()):"Erro"}catch(_){calcExpr="Erro"}}else calcExpr=(calcExpr==="0"||calcExpr==="Erro")?k:calcExpr+k;$("calc-disp").textContent=calcExpr;return}
@@ -1238,12 +864,10 @@
       if(a==="o-ext")openUrl(lUrl);
       if(a==="invite"){const l=`${base()}?add=${encodeURIComponent(state.user.nick)}&nome=${encodeURIComponent(state.user.nome)}`;share("Convite ZapNick",`Converse comigo sem chip no ZapNick: ${l}`,l)}
 
-      /* USB-C OTG */
       if(a==="usb-con"){nat()?.conectarUsbOtg?nat().conectarUsbOtg():toast("Disponível no APK Android com cabo USB-C OTG.")}
       if(a==="usb-dis"){nat()?.desconectarUsbOtg?.()}
-      if(a==="usb-tx"){const t=$("usb-in").value.trim();if(!t)return;if(nat()?.enviarUsbOtg){nat().enviarUsbOtg(`@${state.user.nick}: ${t}\n`);$("usb-in").value="";$("usb-log").textContent="📤 Enviado via rádio: "+t;pushMsg(state.room.id,{texto:`📡 [LoRa] ${t}`})}else toast("Conecte pelo APK Android.")}
+      if(a==="usb-tx"){const t=$("usb-in").value.trim();if(!t)return;if(nat()?.enviarUsbOtg){nat().enviarUsbOtg(`@${state.user.nick}: ${t}\n`);$("usb-in").value="";$("usb-log").textContent="📤 Enviado via rádio: "+t;pushMsg(state.room.id,{texto:`📡 [LoRa] ${t}`})}else toast("Conecte pelo APK Android ou use USB Web/BLE.")}
 
-      /* Chamadas */
       if(a==="call-start")startP2PCall(el.dataset.vid==="1");
       if(a==="call-acc")acceptIncomingCall();
       if(a==="call-rej"){if(incomingCall&&db)db.ref(`webrtc_rooms/${incomingCall.cid}/state`).set("ended").catch(()=>{});incomingCall=null;$("m-ring").classList.remove("active")}
@@ -1251,11 +875,9 @@
       if(a==="call-mic"&&callStream){callMic=!callMic;callStream.getAudioTracks().forEach(t=>t.enabled=callMic);el.textContent=callMic?"🎤 Mic":"🔇 Mudo"}
       if(a==="call-cam"&&callStream){callCam=!callCam;callStream.getVideoTracks().forEach(t=>t.enabled=callCam);el.textContent=callCam?"📷 Câm":"🚫 Câm"}
 
-      /* Backup */
       if(a==="bk-exp"){const payload={v:6,exportedAt:new Date().toISOString(),user:state.user,people:state.people,privateGroups:state.privateGroups,rooms:state.rooms,msgs:state.msgs,kids:state.kids,fbUrl:state.fbUrl};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),dl=document.createElement("a");dl.href=url;dl.download=`zapnick-backup-${state.user.nick}.json`;dl.click();setTimeout(()=>URL.revokeObjectURL(url),1500);toast("Backup exportado!")}
       if(a==="bk-imp")$("bk-file").click();
 
-      /* Lab */
       if(a==="ac-tx")sendAcoustic($("ac-in").value);
       if(a==="ac-rx")toggleAcousticRx();
       if(a==="ch-tx")toggleChamaTx();
@@ -1268,13 +890,11 @@
       if(a==="xr-gen")genXray($("xr-in").value);
       if(a==="xr-chat"&&xrayShareA){pushMsg(state.room.id,{texto:"📺 Tela 1 do Raio-X (aponte a câmera com a Tela 2)",img:xrayShareA});tab("chat")}
 
-      /* Cadeado */
       if(a==="open-lock"){$("lk-txt").value="";$("m-lock").classList.add("active")}
       if(a==="send-lock"){const txt=$("lk-txt").value.trim(),tp=$("lk-type").value;if(!txt)return toast("Escreva a mensagem.");const param=tp==="TIME"?String(Date.now()+30000):"1";pushMsg(state.room.id,{texto:`[[PHY:${tp}:${param}]]${txt}`});$("m-lock").classList.remove("active");toast("Mensagem trancada enviada!")}
       if(a==="feel-bpm")playHeartBeat(Number(el.dataset.bpm||72));
       if(a==="try-phy"){const m=arrOf(state.msgs[state.room.id]).find(x=>x.id===el.dataset.id);if(!m)return;const lm=String(m.texto||"").match(/^\[\[PHY:([A-Z]+):([^\]]*)\]\]([\s\S]*)$/);if(!lm)return;const openTxt=await unlockPhysicalMsg(lm[1],lm[2],lm[3]);if(openTxt!==null){m.texto=`🔓 ${openTxt}`;save();renderChat();toast("Cadeado destravado!")}}
 
-      /* Status, Contatos, Grupos, Feed, Chat, VIP, Live, Kids, Perfil */
       if(a==="open-st"){sImg="";$("st-file").value="";$("st-cap").value="";$("st-prev").style.display="none";$("m-story").classList.add("active")}
       if(a==="pick-st")$("st-file").click();
       if(a==="pub-st"){if(!sImg)return toast("Escolha uma foto.");const st={id:"st_"+Date.now(),ts:Date.now(),autor:state.user.nome,nick:state.user.nick,hora:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),img:sImg,legenda:$("st-cap").value.trim()};state.stories.unshift(st);save();renderStories();if(db)db.ref("stories/"+st.id).set(st).catch(()=>{});$("m-story").classList.remove("active");toast("Status no ar!")}
@@ -1343,35 +963,13 @@
     $("bk-file").onchange=e=>{
       const f=e.target.files[0];if(!f)return;e.target.value="";
       const r=new FileReader();
-      r.onload=ev=>{
-        try{
-          const d=JSON.parse(ev.target.result);
-          if(!d||!d.user?.nick)return toast("Arquivo de backup inválido.");
-          state.user={...state.user,...d.user};
-          if(Array.isArray(d.people))state.people=d.people;
-          if(Array.isArray(d.privateGroups))state.privateGroups=d.privateGroups;
-          if(Array.isArray(d.rooms))state.rooms=d.rooms;
-          if(d.msgs&&typeof d.msgs==="object")state.msgs={...state.msgs,...d.msgs};
-          if(d.kids)state.kids={...state.kids,...d.kids};
-          if(typeof d.fbUrl==="string")state.fbUrl=d.fbUrl;
-          save();updHead();renderPeople();renderChat();
-          if(state.fbUrl)connectFb(state.fbUrl);
-          toast(`Conta @${state.user.nick} restaurada!`);
-        }catch(_){toast("Erro ao ler o arquivo JSON.")}
-      };
+      r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d||!d.user?.nick)return toast("Arquivo de backup inválido.");state.user={...state.user,...d.user};if(Array.isArray(d.people))state.people=d.people;if(Array.isArray(d.privateGroups))state.privateGroups=d.privateGroups;if(Array.isArray(d.rooms))state.rooms=d.rooms;if(d.msgs&&typeof d.msgs==="object")state.msgs={...state.msgs,...d.msgs};if(d.kids)state.kids={...state.kids,...d.kids};if(typeof d.fbUrl==="string")state.fbUrl=d.fbUrl;save();updHead();renderPeople();renderChat();if(state.fbUrl)connectFb(state.fbUrl);toast(`Conta @${state.user.nick} restaurada!`)}catch(_){toast("Erro ao ler o arquivo JSON.")}};
       r.readAsText(f);
     };
 
-    try{
-      const q=new URLSearchParams(location.search);
-      if(q.get("add")){const c=addContact(q.get("nome")||q.get("add"),q.get("add"),"Convite");history.replaceState({},"",location.pathname);if(c)openRoom("dm_"+[state.user.nick,c.nick].sort().join("_"),`${c.nome} (@${c.nick})`,"Conversa direta")}
-      else if(q.get("grp")){const g=saveGrp(q.get("grp"),q.get("gname")||`Grupo ${cClean(q.get("grp"))}`);history.replaceState({},"",location.pathname);if(g)openRoom(g.id,`🔐 ${g.title}`,`Código: ${g.code}`)}
-    }catch(_){}
+    try{const q=new URLSearchParams(location.search);if(q.get("add")){const c=addContact(q.get("nome")||q.get("add"),q.get("add"),"Convite");history.replaceState({},"",location.pathname);if(c)openRoom("dm_"+[state.user.nick,c.nick].sort().join("_"),`${c.nome} (@${c.nick})`,"Conversa direta")}else if(q.get("grp")){const g=saveGrp(q.get("grp"),q.get("gname")||`Grupo ${cClean(q.get("grp"))}`);history.replaceState({},"",location.pathname);if(g)openRoom(g.id,`🔐 ${g.title}`,`Código: ${g.code}`)}}catch(_){}
 
-    fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{
-      if(v&&v.versionName&&$("ver-lbl"))$("ver-lbl").textContent=`ZapNick v${v.versionName} (Build ${v.versionCode||""})`;
-    }).catch(()=>{});
-
+    fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.versionName&&$("ver-lbl"))$("ver-lbl").textContent=`ZapNick v${v.versionName} (Build ${v.versionCode||""})`}).catch(()=>{});
     setInterval(()=>{renderVip();if(db)pubOnline("")},20000);
     updHead();renderStories();renderFeed();renderPeople();renderVip();
     if(state.fbUrl)connectFb(state.fbUrl);
