@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ZapNick Engine (app.js) — E2EE (ECDH P-256 + AES-256) + Android/Web + Admin + VIP
+   ZapNick Engine (app.js) — Sessão Única (1 Celular) + E2EE + Admin + VIP
    ========================================================================== */
 (function () {
   "use strict";
@@ -14,6 +14,12 @@
   const E2E_PEERS_KEY = "zapnick_e2e_peers_v1";
   const E2E_ROOM_PASS_KEY = "zapnick_e2e_room_pass_v1";
   const E2E_AIR_PASS_KEY = "zapnick_e2e_air_pass_v1";
+
+  /* Chaves de Controle de Sessão Única (1 aparelho por conta) */
+  const DEVICE_ID_KEY = "zapnick_device_id_v1";
+  const SESSION_ID_KEY = "zapnick_session_id_v1";
+  const KICKED_NICK_KEY = "zapnick_session_kicked_nick";
+  const KICKED_INFO_KEY = "zapnick_session_kicked_info";
 
   const DEFAULT_ADMIN_PASS = "2026";
   const VIP_SALT = "ZN_VIP_2026_BR";
@@ -93,7 +99,235 @@
   }
 
   /* ========================================================================
-     CAMADA DE CRIPTOGRAFIA DE PONTA A PONTA (WEB CRYPTO: ECDH P-256 + AES-GCM 256)
+     1. SISTEMA DE SESSÃO ÚNICA (IMPEDE 2 CELULARES NA MESMA CONTA)
+     ======================================================================== */
+  function getDeviceId() {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+    if (!id) {
+      const rnd = (window.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)));
+      id = "dev_" + rnd.replace(/[^a-zA-Z0-9_-]/g, "");
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  }
+
+  function getSessionId() {
+    let sid = sessionStorage.getItem(SESSION_ID_KEY) || localStorage.getItem(SESSION_ID_KEY);
+    if (!sid) sid = rotateSessionId();
+    return sid;
+  }
+
+  function rotateSessionId() {
+    const sid = "sess_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    sessionStorage.setItem(SESSION_ID_KEY, sid);
+    localStorage.setItem(SESSION_ID_KEY, sid);
+    return sid;
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const env = isAndroidApk() ? "APK" : isPwaStandalone() ? "PWA" : "Web";
+    if (isAndroid) return `Android (${env})`;
+    if (isIos) return `iPhone/iPad (${env})`;
+    return `Navegador (${env})`;
+  }
+
+  function isSessionLocked() {
+    const st = getLiveState();
+    const myNick = cleanNick(st.user?.nick);
+    const kickedNick = localStorage.getItem(KICKED_NICK_KEY);
+    return !!(kickedNick && kickedNick === myNick);
+  }
+
+  window.__znIsSessionLocked = isSessionLocked;
+
+  function renderKickedOverlay(nick, infoObj) {
+    let screen = $("zn-kicked-screen");
+    if (!screen) {
+      screen = document.createElement("div");
+      screen.id = "zn-kicked-screen";
+      document.body.appendChild(screen);
+    }
+
+    const devName = infoObj?.deviceName || "Outro aparelho";
+    const hora = infoObj?.ts
+      ? new Date(infoObj.ts).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      : "agora";
+
+    screen.innerHTML = `
+      <div class="zn-kick-card">
+        <div style="font-size:2.6rem;line-height:1">📵</div>
+        <h2 style="font-size:1.15rem;font-weight:900">Conta conectada em outro celular</h2>
+        <p style="font-size:.82rem;color:var(--sub);line-height:1.45">
+          O ZapNick permite apenas <b>1 aparelho conectado por vez</b> na conta <b>@${escHtml(nick)}</b>.
+        </p>
+        <div class="log-box" style="text-align:left;width:100%">
+          <div>📱 <b>Aparelho ativo:</b> ${escHtml(devName)}</div>
+          <div>🕒 <b>Horário:</b> ${escHtml(hora)}</div>
+        </div>
+        <button type="button" class="btn b-g" style="width:100%;padding:11px" id="zn-kick-takeover">
+          📲 Usar @${escHtml(nick)} neste celular (Desconectar o outro)
+        </button>
+        <button type="button" class="btn b-s" style="width:100%;padding:10px" id="zn-kick-new-acc">
+          🆕 Entrar com outro @apelido neste celular
+        </button>
+      </div>
+    `;
+    screen.classList.add("active");
+
+    $("zn-kick-takeover").onclick = () => {
+      takeOverSessionHere(nick);
+    };
+
+    $("zn-kick-new-acc").onclick = () => {
+      switchToFreshGuestAccount();
+    };
+  }
+
+  function hideKickedOverlay() {
+    $("zn-kicked-screen")?.classList.remove("active");
+  }
+
+  function enforceSessionKick(nick, remoteInfo) {
+    const clean = cleanNick(nick);
+    localStorage.setItem(KICKED_NICK_KEY, clean);
+    localStorage.setItem(KICKED_INFO_KEY, JSON.stringify(remoteInfo || { deviceName: "Outro celular", ts: Date.now() }));
+
+    // Corta imediatamente todas as conexões de rede e mídia deste aparelho
+    try { window.stopGps?.(); } catch (_) {}
+    try { window.detachFb?.(); } catch (_) {}
+    boundDbRef = null;
+
+    $("call-stage")?.classList.remove("active");
+    $("stage")?.classList.remove("active");
+    $("m-ring")?.classList.remove("active");
+
+    haptic(60);
+    renderKickedOverlay(clean, remoteInfo);
+    refreshSystemCard();
+  }
+
+  function claimSingleDeviceSession(nick, forceRotate = false) {
+    const clean = cleanNick(nick);
+    localStorage.removeItem(KICKED_NICK_KEY);
+    localStorage.removeItem(KICKED_INFO_KEY);
+    hideKickedOverlay();
+
+    const devId = getDeviceId();
+    const sessId = forceRotate ? rotateSessionId() : getSessionId();
+    const st = getLiveState();
+
+    const payload = {
+      deviceId: devId,
+      sessionId: sessId,
+      deviceName: getDeviceLabel(),
+      uid: st.user?.uid || "local",
+      ts: Date.now()
+    };
+
+    // Notifica outras abas do mesmo navegador
+    try {
+      sessionChannel?.postMessage({ type: "TAKEOVER", nick: clean, sessionId: sessId, deviceId: devId });
+    } catch (_) {}
+
+    const liveDb = getLiveDb();
+    if (liveDb) {
+      liveDb.ref("active_sessions/" + clean).set(payload).catch(() => {});
+      liveDb.ref("users/" + clean + "/activeSession").set(payload).catch(() => {});
+    }
+    refreshSystemCard();
+    return payload;
+  }
+
+  function takeOverSessionHere(nick) {
+    const clean = cleanNick(nick || getLiveState().user?.nick);
+    localStorage.removeItem(KICKED_NICK_KEY);
+    localStorage.removeItem(KICKED_INFO_KEY);
+    rotateSessionId();
+    hideKickedOverlay();
+
+    const st = getLiveState();
+    if (st.fbUrl && typeof window.connectFb === "function") {
+      window.connectFb(st.fbUrl);
+    }
+    setTimeout(() => {
+      claimSingleDeviceSession(clean, false);
+      bindFirebaseListeners(true);
+      notify(`📲 Conta @${clean} assumida neste celular! O outro aparelho foi desconectado.`);
+    }, 350);
+  }
+
+  function switchToFreshGuestAccount() {
+    const st = getLiveState();
+    const newNick = "user_" + Math.floor(1000 + Math.random() * 8999);
+    localStorage.removeItem(KICKED_NICK_KEY);
+    localStorage.removeItem(KICKED_INFO_KEY);
+    rotateSessionId();
+
+    st.user = {
+      ...(st.user || {}),
+      nome: "Usuário " + newNick.slice(-4),
+      nick: newNick,
+      bio: "Conectado sem chip no ZapNick",
+      foto: "",
+      phone: "",
+      showPhone: false
+    };
+    st.vipUntil = 0;
+    st.vipPlan = "";
+    persistState(st);
+    hideKickedOverlay();
+
+    if (st.fbUrl && typeof window.connectFb === "function") {
+      window.connectFb(st.fbUrl);
+    }
+    refreshAllViews();
+    notify(`🆕 Nova conta @${newNick} criada neste celular!`);
+  }
+
+  // Bloqueio instantâneo entre duas abas abertas no mesmo dispositivo
+  let sessionChannel = null;
+  try {
+    if ("BroadcastChannel" in window) {
+      sessionChannel = new BroadcastChannel("zapnick_single_session_channel");
+      sessionChannel.onmessage = (ev) => {
+        const d = ev.data;
+        if (!d || d.type !== "TAKEOVER") return;
+        const myNick = cleanNick(getLiveState().user?.nick);
+        if (d.nick === myNick && d.sessionId !== getSessionId()) {
+          enforceSessionKick(myNick, { deviceName: "Outra aba deste aparelho", ts: Date.now() });
+        }
+      };
+    }
+  } catch (_) {}
+
+  window.addEventListener("storage", (ev) => {
+    if (ev.key === SESSION_ID_KEY && ev.newValue && ev.newValue !== sessionStorage.getItem(SESSION_ID_KEY)) {
+      const myNick = cleanNick(getLiveState().user?.nick);
+      enforceSessionKick(myNick, { deviceName: "Outra janela deste aparelho", ts: Date.now() });
+    }
+  });
+
+  // Heartbeat a cada 15s para garantir que este aparelho continua dono da sessão
+  setInterval(() => {
+    if (isSessionLocked()) return;
+    const liveDb = getLiveDb();
+    if (!liveDb || !navigator.onLine) return;
+    const myNick = cleanNick(getLiveState().user?.nick);
+    liveDb.ref("active_sessions/" + myNick).once("value").then((snap) => {
+      const remote = snap.val();
+      if (remote && (remote.deviceId !== getDeviceId() || remote.sessionId !== getSessionId())) {
+        enforceSessionKick(myNick, remote);
+      } else {
+        liveDb.ref("active_sessions/" + myNick + "/ts").set(Date.now()).catch(() => {});
+      }
+    }).catch(() => {});
+  }, 15000);
+
+  /* ========================================================================
+     2. CAMADA DE CRIPTOGRAFIA DE PONTA A PONTA (ECDH P-256 + AES-GCM 256)
      ======================================================================== */
   const hasSubtle = !!(window.crypto && window.crypto.subtle);
   const encUtf8 = new TextEncoder();
@@ -103,7 +337,7 @@
   const pendingDecrypts = new Set();
   const aesKeyCache = new Map();
 
-  let myE2EIdentity = null; // { pubJwk, privJwk, privKey, fingerprint }
+  let myE2EIdentity = null;
 
   function bufToB64(buf) {
     const bytes = new Uint8Array(buf);
@@ -123,11 +357,7 @@
   }
 
   function getPeerKeysMap() {
-    try {
-      return JSON.parse(localStorage.getItem(E2E_PEERS_KEY) || "{}");
-    } catch (_) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(E2E_PEERS_KEY) || "{}"); } catch (_) { return {}; }
   }
 
   function savePeerPublicKey(nick, pubJwk) {
@@ -143,11 +373,7 @@
   }
 
   function getRoomPassMap() {
-    try {
-      return JSON.parse(localStorage.getItem(E2E_ROOM_PASS_KEY) || "{}");
-    } catch (_) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(E2E_ROOM_PASS_KEY) || "{}"); } catch (_) { return {}; }
   }
 
   function setRoomPass(rid, pass) {
@@ -160,10 +386,7 @@
     decryptedCache.clear();
   }
 
-  function getAirPass() {
-    return localStorage.getItem(E2E_AIR_PASS_KEY) || "";
-  }
-
+  function getAirPass() { return localStorage.getItem(E2E_AIR_PASS_KEY) || ""; }
   function setAirPass(pass) {
     const clean = String(pass || "").trim();
     if (clean) localStorage.setItem(E2E_AIR_PASS_KEY, clean);
@@ -208,11 +431,7 @@
       }
     } catch (_) {}
 
-    const kp = await crypto.subtle.generateKey(
-      { name: "ECDH", namedCurve: "P-256" },
-      true,
-      ["deriveBits"]
-    );
+    const kp = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
     const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
     const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
     localStorage.setItem(E2E_ID_KEY, JSON.stringify({ pubJwk, privJwk }));
@@ -233,12 +452,7 @@
       ["deriveKey"]
     );
     const aesKey = await crypto.subtle.deriveKey(
-      {
-        name: "PBKDF2",
-        salt: encUtf8.encode(`zn-salt:${saltStr}`),
-        iterations: 100000,
-        hash: "SHA-256"
-      },
+      { name: "PBKDF2", salt: encUtf8.encode(`zn-salt:${saltStr}`), iterations: 100000, hash: "SHA-256" },
       baseKey,
       { name: "AES-GCM", length: 256 },
       false,
@@ -257,30 +471,14 @@
     const cacheId = `ECDH:${peerNick}:${peerJwk.x}:${rid}`;
     if (aesKeyCache.has(cacheId)) return aesKeyCache.get(cacheId);
 
-    const peerPubKey = await crypto.subtle.importKey(
-      "jwk",
-      peerJwk,
-      { name: "ECDH", namedCurve: "P-256" },
-      false,
-      []
-    );
-    const sharedBits = await crypto.subtle.deriveBits(
-      { name: "ECDH", public: peerPubKey },
-      id.privKey,
-      256
-    );
+    const peerPubKey = await crypto.subtle.importKey("jwk", peerJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const sharedBits = await crypto.subtle.deriveBits({ name: "ECDH", public: peerPubKey }, id.privKey, 256);
     const mixed = new Uint8Array(sharedBits.byteLength + encUtf8.encode(rid).length);
     mixed.set(new Uint8Array(sharedBits), 0);
     mixed.set(encUtf8.encode(rid), sharedBits.byteLength);
     const rawKey = await crypto.subtle.digest("SHA-256", mixed);
 
-    const aesKey = await crypto.subtle.importKey(
-      "raw",
-      rawKey,
-      { name: "AES-GCM" },
-      false,
-      ["encrypt", "decrypt"]
-    );
+    const aesKey = await crypto.subtle.importKey("raw", rawKey, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
     aesKeyCache.set(cacheId, aesKey);
     return aesKey;
   }
@@ -300,7 +498,6 @@
     if ((!forcedMode || forcedMode === "PASS") && customPass) {
       return { mode: "PASS", key: await deriveAesFromPassphrase(customPass, rid) };
     }
-
     if (rid.startsWith("dm_") && (!forcedMode || forcedMode === "ECDH")) {
       const st = getLiveState();
       const myNick = cleanNick(st.user?.nick);
@@ -310,37 +507,24 @@
         if (ecdhKey) return { mode: "ECDH", key: ecdhKey };
       }
     }
-
-    return {
-      mode: "ROOM",
-      key: await deriveAesFromPassphrase(getRoomDefaultSecret(rid), rid)
-    };
+    return { mode: "ROOM", key: await deriveAesFromPassphrase(getRoomDefaultSecret(rid), rid) };
   }
 
   async function encryptStringWithKey(aesKey, plainText) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const cipherBuf = await crypto.subtle.encrypt(
-      { name: "AES-GCM", iv },
-      aesKey,
-      encUtf8.encode(String(plainText))
-    );
+    const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, aesKey, encUtf8.encode(String(plainText)));
     return `${bufToB64(iv)}:${bufToB64(cipherBuf)}`;
   }
 
   async function decryptStringWithKey(aesKey, ivB64, cipherB64) {
     const iv = new Uint8Array(b64ToBuf(ivB64));
     const cipherBuf = b64ToBuf(cipherB64);
-    const plainBuf = await crypto.subtle.decrypt(
-      { name: "AES-GCM", iv },
-      aesKey,
-      cipherBuf
-    );
+    const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, aesKey, cipherBuf);
     return decUtf8.decode(plainBuf);
   }
 
   async function encryptRoomPayload(rid, plainText, isBinaryDataUrl = false) {
-    if (!plainText) return "";
-    if (!hasSubtle) return plainText;
+    if (!plainText || !hasSubtle) return plainText;
     try {
       const { mode, key } = await resolveRoomEncryptionKey(rid);
       const packed = await encryptStringWithKey(key, plainText);
@@ -369,8 +553,8 @@
       return plain;
     } catch (_) {
       return mode === "PASS"
-        ? "🔒 Mensagem protegida por senha secreta (clique no escudo 🔐 para informar)"
-        : "🔒 Mensagem criptografada (aguardando chave do remetente)";
+        ? "🔒 Mensagem protegida por senha secreta (toque no escudo 🔐)"
+        : "🔒 Mensagem criptografada (aguardando chave)";
     }
   }
 
@@ -383,18 +567,20 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     INTERCEPTAÇÃO AUTOMÁTICA DE MENSAGENS, RENDERIZAÇÃO E CADEADO FÍSICO
-     ------------------------------------------------------------------------ */
-  function installE2EEHooks() {
-    // 1. Intercepta envio de mensagens (texto, foto, áudio) para criptografar antes de salvar/enviar
+  /* ========================================================================
+     3. INTERCEPTAÇÃO DE MENSAGENS, PERFIL (TROCA DE @NICK) E BACKUP
+     ======================================================================== */
+  function installCoreHooks() {
+    // 1. Bloqueia envio se a sessão foi encerrada + aplica E2EE
     const origPushMsg = window.pushMsg;
     if (typeof origPushMsg === "function" && !origPushMsg._znE2E) {
       window.pushMsg = async function (rid, data) {
+        if (isSessionLocked()) {
+          notify("📵 Sessão encerrada neste aparelho.");
+          return;
+        }
         const payload = { ...(data || {}) };
         const rawTxt = String(payload.texto || "");
-
-        // Não criptografa marcador de pulso cardíaco nem cadeado físico já empacotado
         if (rawTxt && !rawTxt.startsWith("[[PULSE:") && !rawTxt.startsWith("[[PHY:") && !rawTxt.startsWith("[[E2E:")) {
           payload.texto = await encryptRoomPayload(rid, rawTxt, false);
         }
@@ -409,7 +595,7 @@
       window.pushMsg._znE2E = true;
     }
 
-    // 2. Intercepta renderChat para descriptografar mensagens, fotos e áudios na tela
+    // 2. Descriptografia automática na sala de chat
     const origRenderChat = window.renderChat;
     if (typeof origRenderChat === "function" && !origRenderChat._znE2E) {
       window.renderChat = function () {
@@ -421,18 +607,16 @@
         const clonedList = list.map((m) => {
           const copy = { ...m };
           if (typeof copy.texto === "string" && copy.texto.startsWith("[[E2E:")) {
-            if (decryptedCache.has(copy.texto)) {
-              copy.texto = decryptedCache.get(copy.texto);
-            } else {
+            if (decryptedCache.has(copy.texto)) copy.texto = decryptedCache.get(copy.texto);
+            else {
               needsAsync = true;
               triggerAsyncDecrypt(rid, copy.texto, () => origRenderChat());
-              copy.texto = "🔐 Descriptografando ponta a ponta...";
+              copy.texto = "🔐 Descriptografando...";
             }
           }
           if (typeof copy.img === "string" && copy.img.startsWith("[[E2E_BIN:")) {
-            if (decryptedCache.has(copy.img)) {
-              copy.img = decryptedCache.get(copy.img);
-            } else {
+            if (decryptedCache.has(copy.img)) copy.img = decryptedCache.get(copy.img);
+            else {
               needsAsync = true;
               triggerAsyncDecrypt(rid, copy.img, () => origRenderChat());
               copy.img = "";
@@ -440,9 +624,8 @@
             }
           }
           if (typeof copy.audio === "string" && copy.audio.startsWith("[[E2E_BIN:")) {
-            if (decryptedCache.has(copy.audio)) {
-              copy.audio = decryptedCache.get(copy.audio);
-            } else {
+            if (decryptedCache.has(copy.audio)) copy.audio = decryptedCache.get(copy.audio);
+            else {
               needsAsync = true;
               triggerAsyncDecrypt(rid, copy.audio, () => origRenderChat());
               copy.audio = "";
@@ -454,42 +637,33 @@
 
         const backupOrig = st.msgs[rid];
         st.msgs[rid] = clonedList;
-        try {
-          origRenderChat();
-        } finally {
-          st.msgs[rid] = backupOrig;
-        }
+        try { origRenderChat(); } finally { st.msgs[rid] = backupOrig; }
         if (needsAsync) updateChatShieldBadge();
       };
       window.renderChat._znE2E = true;
     }
 
-    // 3. Intercepta renderPeople para não mostrar texto cifrado bruto na prévia da conversa
+    // 3. Prévia limpa na lista de conversas
     const origRenderPeople = window.renderPeople;
     if (typeof origRenderPeople === "function" && !origRenderPeople._znE2E) {
       window.renderPeople = function () {
         const st = getLiveState();
         const msgs = st.msgs || {};
         const restored = {};
-
         Object.keys(msgs).forEach((rid) => {
           const arr = msgs[rid];
           if (!Array.isArray(arr) || !arr.length) return;
           const last = arr[arr.length - 1];
           if (typeof last?.texto === "string" && last.texto.startsWith("[[E2E:")) {
             restored[rid] = last.texto;
-            if (decryptedCache.has(last.texto)) {
-              last.texto = decryptedCache.get(last.texto);
-            } else {
+            if (decryptedCache.has(last.texto)) last.texto = decryptedCache.get(last.texto);
+            else {
               triggerAsyncDecrypt(rid, last.texto, () => origRenderPeople());
               last.texto = "🔒 Mensagem criptografada";
             }
           }
         });
-
-        try {
-          origRenderPeople();
-        } finally {
+        try { origRenderPeople(); } finally {
           Object.keys(restored).forEach((rid) => {
             const arr = msgs[rid];
             if (Array.isArray(arr) && arr.length) arr[arr.length - 1].texto = restored[rid];
@@ -499,15 +673,59 @@
       window.renderPeople._znE2E = true;
     }
 
-    // 4. Intercepta Cadeado Físico (send-lock e try-phy) para usar AES-GCM 256 real
+    // 4. Intercepta troca de @apelido no Perfil para exigir confirmação e desconectar o outro celular
     document.addEventListener("click", async (e) => {
+      const savePrBtn = e.target.closest('[data-act="save-pr"]');
+      if (savePrBtn) {
+        const st = getLiveState();
+        const oldNick = cleanNick(st.user?.nick);
+        const newNick = cleanNick($("i-nick")?.value || oldNick);
+        const liveDb = getLiveDb();
+
+        if (liveDb && newNick !== oldNick) {
+          e.stopImmediatePropagation();
+          try {
+            const snap = await liveDb.ref("active_sessions/" + newNick).once("value");
+            const active = snap.val();
+            if (active && active.deviceId && active.deviceId !== getDeviceId()) {
+              const ok = confirm(
+                `⚠️ O apelido @${newNick} já está conectado em outro celular (${active.deviceName || "Outro aparelho"}).\n\nSe continuar, o outro celular será desconectado imediatamente. Deseja assumir @${newNick} aqui?`
+              );
+              if (!ok) {
+                if ($("i-nick")) $("i-nick").value = oldNick;
+                return;
+              }
+            }
+          } catch (_) {}
+
+          // Executa salvamento e assume sessão única no novo @nick
+          st.user.nome = ($("i-name")?.value || "").trim() || "Usuário";
+          st.user.nick = newNick;
+          st.user.bio = ($("i-bio")?.value || "").trim();
+          st.user.phone = ($("i-phone")?.value || "").trim();
+          st.user.showPhone = !!$("i-show-phone")?.checked;
+          persistState(st);
+
+          liveDb.ref("active_sessions/" + oldNick).remove().catch(() => {});
+          liveDb.ref("users/" + oldNick).remove().catch(() => {});
+          liveDb.ref("presence/" + oldNick).remove().catch(() => {});
+
+          boundDbRef = null;
+          claimSingleDeviceSession(newNick, true);
+          bindFirebaseListeners(true);
+          refreshAllViews();
+          notify(`✅ Perfil @${newNick} ativo somente neste celular!`);
+          return;
+        }
+      }
+
+      // Cadeado Físico AES-256
       const sendLockBtn = e.target.closest('[data-act="send-lock"]');
       if (sendLockBtn && hasSubtle) {
         e.stopImmediatePropagation();
         const txt = ($("lk-txt")?.value || "").trim();
         const tp = $("lk-type")?.value || "DARK";
         if (!txt) return notify("Escreva a mensagem.");
-
         const st = getLiveState();
         const rid = st.room?.id || "geral";
         const param = tp === "TIME" ? String(Date.now() + 30000) : "1";
@@ -528,7 +746,6 @@
         if (!m) return;
         const lm = String(m.texto || "").match(/^\[\[PHY:([A-Z]+):([^\]]*)\]\]E2E:([A-Za-z0-9+/=]+):([A-Za-z0-9+/=]+)$/);
         if (!lm) return;
-
         e.stopImmediatePropagation();
         if (typeof unlockPhysicalMsg !== "function") return;
         const sensorOk = await unlockPhysicalMsg(lm[1], lm[2], "OK");
@@ -548,13 +765,12 @@
     }, true);
   }
 
-  /* ------------------------------------------------------------------------
-     ESCUDO E2EE NO CABEÇALHO DO CHAT + MODAL DE VERIFICAÇÃO & SENHA DA SALA
-     ------------------------------------------------------------------------ */
+  /* ========================================================================
+     4. ESCUDO E2EE NO CHAT + SEM CHIP E2EE + BACKUP CRIPTOGRAFADO
+     ======================================================================== */
   function injectChatShieldButton() {
     const head = document.querySelector("#view-chat .chat-head");
     if (!head || $("zn-e2e-shield")) return;
-
     const rightRow = head.querySelectorAll(".row")[1];
     if (!rightRow) return;
 
@@ -572,10 +788,8 @@
   function updateChatShieldBadge() {
     const btn = $("zn-e2e-shield");
     if (!btn) return;
-    const st = getLiveState();
-    const rid = st.room?.id || "geral";
-    const hasPass = !!getRoomPassMap()[rid];
-    btn.textContent = hasPass ? "🔐+" : "🔐";
+    const rid = getLiveState().room?.id || "geral";
+    btn.textContent = getRoomPassMap()[rid] ? "🔐+" : "🔐";
   }
 
   async function openE2EModal() {
@@ -622,7 +836,6 @@
         </div>
         <div class="zn-adm-sec">
           <strong style="font-size:.8rem">🔑 Senha Extra desta Conversa (Opcional)</strong>
-          <p style="font-size:.72rem;color:var(--sub)">Combine uma senha só entre vocês para uma camada adicional de criptografia.</p>
           <div class="row">
             <input type="password" id="zn-room-pass-in" class="in" value="${escHtml(curPass)}" placeholder="Deixe vazio para chave automática" />
             <button type="button" class="btn b-g" id="zn-room-pass-save">Salvar</button>
@@ -631,9 +844,7 @@
       </div>
     `;
 
-    $("zn-copy-fp")?.addEventListener("click", () => {
-      copyText(`🔐 Chave ZapNick @${myNick}: ${id.fingerprint}`, "Fingerprint copiada!");
-    });
+    $("zn-copy-fp")?.addEventListener("click", () => copyText(`🔐 ZapNick @${myNick}: ${id.fingerprint}`, "Fingerprint copiada!"));
     $("zn-room-pass-save")?.addEventListener("click", () => {
       const val = $("zn-room-pass-in")?.value || "";
       setRoomPass(rid, val);
@@ -646,9 +857,6 @@
     modal.classList.add("active");
   }
 
-  /* ------------------------------------------------------------------------
-     CRIPTOGRAFIA PONTA A PONTA NOS MODOS SEM CHIP & RÁDIO LORA
-     ------------------------------------------------------------------------ */
   async function encryptAirPayload(plain) {
     const pass = getAirPass();
     if (!pass || !hasSubtle) return plain;
@@ -699,7 +907,6 @@
       notify(v.trim() ? "🔐 Criptografia Sem Chip e LoRa ativada!" : "Chave Sem Chip removida.");
     });
 
-    // Intercepta envio de Sussurro Fantasma e Tela Camaleão para criptografar antes da modulação
     document.addEventListener("click", async (e) => {
       if (e.target.closest('[data-act="ac-tx"]') && getAirPass()) {
         const inp = $("ac-in");
@@ -723,7 +930,6 @@
       }
     }, true);
 
-    // Envolve recepção USB/BLE LoRa para decifrar automaticamente pacotes E2E1:
     const origUsbData = window.onZapNickUsbData;
     if (typeof origUsbData === "function" && !origUsbData._znE2E) {
       window.onZapNickUsbData = async function (chunk) {
@@ -739,9 +945,6 @@
     }
   }
 
-  /* ------------------------------------------------------------------------
-     BACKUP CRIPTOGRAFADO COM SENHA (.JSON AES-256)
-     ------------------------------------------------------------------------ */
   function installEncryptedBackupHooks() {
     document.addEventListener("click", async (e) => {
       const expBtn = e.target.closest('[data-act="bk-exp"]');
@@ -767,7 +970,7 @@
         e2eRoomPass: getRoomPassMap()
       };
 
-      const pass = prompt("Crie uma senha para criptografar seu backup (ou deixe em branco para exportar sem senha):");
+      const pass = prompt("Crie uma senha para criptografar o backup (ou deixe em branco para exportar sem senha).\n\n⚠️ Ao restaurar este backup em outro celular, este aparelho atual será desconectado.");
       if (pass === null) return;
 
       let finalObj = rawPayload;
@@ -800,7 +1003,7 @@
           try {
             let d = JSON.parse(ev.target.result);
             if (d && d.zapnickEncryptedBackup && d.data) {
-              const pass = prompt("Este backup está criptografado. Digite a senha para restaurar:");
+              const pass = prompt("Backup criptografado. Digite a senha:");
               if (!pass) return;
               const parts = String(d.data).split(":");
               const key = await deriveAesFromPassphrase(pass.trim(), "backup-json");
@@ -829,8 +1032,19 @@
             if (d.e2eRoomPass) localStorage.setItem(E2E_ROOM_PASS_KEY, JSON.stringify(d.e2eRoomPass));
 
             persistState(st);
+
+            // Assume a sessão única neste novo aparelho e desconecta o antigo
+            boundDbRef = null;
+            if (st.fbUrl && typeof window.connectFb === "function") {
+              window.connectFb(st.fbUrl);
+            }
+            setTimeout(() => {
+              claimSingleDeviceSession(st.user.nick, true);
+              bindFirebaseListeners(true);
+            }, 350);
+
             refreshAllViews();
-            notify(`🔐 Conta @${st.user.nick} e chaves E2EE restauradas!`);
+            notify(`📲 Conta @${st.user.nick} transferida para este celular!`);
           } catch (_) {
             notify("Senha incorreta ou arquivo de backup inválido.");
           }
@@ -842,21 +1056,11 @@
   }
 
   /* ========================================================================
-     CONFIGURAÇÃO E ASSINATURA DE CÓDIGOS VIP (R$ 9,90 MENSAL / R$ 149,90 VITALÍCIO)
+     5. VIP (R$ 9,90 MENSAL / R$ 149,90 VITALÍCIO) + APROVAÇÃO ADMIN
      ======================================================================== */
   function getVipConfig() {
-    const def = {
-      monthlyPrice: "9,90",
-      lifetimePrice: "149,90",
-      pixKey: "",
-      pixName: "ZapNick VIP"
-    };
-    try {
-      const saved = JSON.parse(localStorage.getItem(VIP_CFG_KEY) || "{}");
-      return { ...def, ...saved };
-    } catch (_) {
-      return def;
-    }
+    const def = { monthlyPrice: "9,90", lifetimePrice: "149,90", pixKey: "", pixName: "ZapNick VIP" };
+    try { return { ...def, ...JSON.parse(localStorage.getItem(VIP_CFG_KEY) || "{}") }; } catch (_) { return def; }
   }
 
   function saveVipConfig(cfg) {
@@ -869,14 +1073,10 @@
     try {
       const arr = JSON.parse(localStorage.getItem(VIP_REQ_KEY) || "[]");
       return Array.isArray(arr) ? arr : [];
-    } catch (_) {
-      return [];
-    }
+    } catch (_) { return []; }
   }
 
-  function saveLocalVipRequests(list) {
-    localStorage.setItem(VIP_REQ_KEY, JSON.stringify(list.slice(0, 50)));
-  }
+  function saveLocalVipRequests(list) { localStorage.setItem(VIP_REQ_KEY, JSON.stringify(list.slice(0, 50))); }
 
   function vipSig(nick, planCode, nonce) {
     const raw = `${cleanNick(nick)}|${planCode}|${nonce}|${VIP_SALT}`;
@@ -892,8 +1092,7 @@
     const pCode = plan === "vitalicio" ? "V" : "M";
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const nonce = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-    const sig = vipSig(nick, pCode, nonce);
-    return `ZN-${pCode}-${nonce}-${sig}`;
+    return `ZN-${pCode}-${nonce}-${vipSig(nick, pCode, nonce)}`;
   }
 
   function redeemVipCode(rawCode) {
@@ -902,16 +1101,12 @@
     if (!match) return { ok: false, msg: "Formato de código inválido (ex.: ZN-V-XXXX-XXXX)." };
 
     const [, pCode, nonce, sig] = match;
-    const st = getLiveState();
-    const myNick = cleanNick(st.user?.nick);
-
-    if (vipSig(myNick, pCode, nonce) !== sig) {
-      return { ok: false, msg: `Código inválido para o apelido @${myNick}.` };
-    }
+    const myNick = cleanNick(getLiveState().user?.nick);
+    if (vipSig(myNick, pCode, nonce) !== sig) return { ok: false, msg: `Código inválido para @${myNick}.` };
 
     let used = [];
     try { used = JSON.parse(localStorage.getItem(VIP_USED_KEY) || "[]"); } catch (_) {}
-    if (used.includes(code)) return { ok: false, msg: "Este código VIP já foi utilizado neste aparelho." };
+    if (used.includes(code)) return { ok: false, msg: "Este código VIP já foi utilizado." };
 
     const isLife = pCode === "V";
     applyVipToCurrentUser(isLife ? "vitalicio" : "mensal");
@@ -929,10 +1124,7 @@
       }).catch(() => {});
     }
 
-    return {
-      ok: true,
-      msg: isLife ? "👑 VIP Vitalício ativado para sempre!" : "⭐ VIP Mensal (30 dias) ativado!"
-    };
+    return { ok: true, msg: isLife ? "👑 VIP Vitalício ativado para sempre!" : "⭐ VIP Mensal (30 dias) ativado!" };
   }
 
   function applyVipToCurrentUser(plan, customUntil) {
@@ -943,8 +1135,7 @@
       st.vipUntil = customUntil || (now + LIFE_MS);
     } else {
       st.vipPlan = "mensal";
-      const baseTime = Math.max(now, Number(st.vipUntil || 0));
-      st.vipUntil = customUntil || (baseTime + MONTH_MS);
+      st.vipUntil = customUntil || (Math.max(now, Number(st.vipUntil || 0)) + MONTH_MS);
     }
     persistState(st);
     refreshAllViews();
@@ -955,17 +1146,14 @@
     if (!badge) return;
     const st = getLiveState();
     const blk = st.kids?.on && st.kids?.gps;
-    const until = Number(st.vipUntil || 0);
-    const rem = until - Date.now();
+    const rem = Number(st.vipUntil || 0) - Date.now();
     if (blk || rem <= 0) return;
-
     if (st.vipPlan === "vitalicio" || rem > 10 * 365 * DAY_MS) {
       badge.textContent = "👑 VIP Vitalício";
       badge.style.background = "rgba(245,158,11,.22)";
       badge.style.color = "#b45309";
     } else if (rem > DAY_MS) {
-      const days = Math.ceil(rem / DAY_MS);
-      badge.textContent = `⭐ VIP (${days}d)`;
+      badge.textContent = `⭐ VIP (${Math.ceil(rem / DAY_MS)}d)`;
       badge.style.background = "rgba(37,211,102,.2)";
       badge.style.color = "#15803d";
     }
@@ -985,10 +1173,22 @@
   }
 
   /* ------------------------------------------------------------------------
-     ESTILOS EXTRAS
+     6. ESTILOS EXTRAS (Tela de Bloqueio de Sessão, Planos VIP e Admin)
      ------------------------------------------------------------------------ */
   const style = document.createElement("style");
   style.textContent = `
+    #zn-kicked-screen{
+      position:fixed;inset:0;z-index:99998;max-width:560px;margin:0 auto;
+      background:rgba(2,6,23,.94);backdrop-filter:blur(8px);
+      display:none;align-items:center;justify-content:center;padding:18px;
+    }
+    #zn-kicked-screen.active{display:flex}
+    .zn-kick-card{
+      background:var(--card);color:var(--text);border:2px solid var(--red);
+      border-radius:20px;padding:20px 16px;width:100%;max-width:380px;
+      display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px;
+      box-shadow:0 20px 48px rgba(0,0,0,.5);
+    }
     #zn-net-bar{
       display:none;align-items:center;justify-content:center;gap:6px;
       background:#f59e0b;color:#111827;font-size:.73rem;font-weight:800;
@@ -1008,7 +1208,6 @@
     .zn-plan{
       background:var(--soft);border:2px solid var(--border);border-radius:14px;
       padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:4px;position:relative;
-      transition:border-color .2s,transform .15s;
     }
     .zn-plan.sel{border-color:var(--top);background:rgba(13,148,136,.08)}
     .zn-plan.life{border-color:#f59e0b}
@@ -1023,15 +1222,13 @@
     body.zn-admin header{box-shadow:0 2px 14px rgba(245,158,11,.35)}
     .zn-adm-badge{
       display:inline-flex;align-items:center;gap:3px;background:#f59e0b;color:#111827;
-      font-size:.6rem;font-weight:900;padding:1px 6px;border-radius:99px;margin-left:5px;
-      vertical-align:middle;
+      font-size:.6rem;font-weight:900;padding:1px 6px;border-radius:99px;margin-left:5px;vertical-align:middle;
     }
     #zn-adm-btn{background:#f59e0b!important;color:#111827!important;border-color:#fde68a!important;font-weight:900}
     .zn-adm-list{display:flex;flex-direction:column;gap:6px;max-height:185px;overflow-y:auto}
     .zn-adm-row{
       display:flex;align-items:center;justify-content:space-between;gap:8px;
-      background:var(--card);border:1px solid var(--border);border-radius:10px;
-      padding:7px 9px;font-size:.76rem;
+      background:var(--card);border:1px solid var(--border);border-radius:10px;padding:7px 9px;font-size:.76rem;
     }
     .zn-adm-row-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
     .zn-adm-row-info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1043,7 +1240,7 @@
   document.head.appendChild(style);
 
   /* ------------------------------------------------------------------------
-     REDE, TECLADO, BOTÃO VOLTAR, SWIPE, WAKE LOCK, PWA E RÁDIO LORA
+     7. REDE, TECLADO, VOLTAR, SWIPE, WAKE LOCK, PWA E RÁDIO LORA
      ------------------------------------------------------------------------ */
   const netBar = document.createElement("div");
   netBar.id = "zn-net-bar";
@@ -1056,7 +1253,7 @@
       netBar.textContent = "📵 Sem internet — Modo Offline e recursos Sem Chip ativos";
     } else if (showOnlineToast) {
       netBar.className = "online";
-      netBar.textContent = "🌐 Conexão restaurada! Sincronizando...";
+      netBar.textContent = "🌐 Conexão restaurada! Verificando sessão...";
       setTimeout(() => { if (navigator.onLine) netBar.className = ""; }, 2600);
     } else {
       netBar.className = "";
@@ -1093,6 +1290,7 @@
   }
 
   function handleBackAction() {
+    if (isSessionLocked()) return true;
     if ($("calc-mask")?.classList.contains("active")) return true;
     const openModal = document.querySelector(".modal.active");
     if (openModal) { openModal.classList.remove("active"); return true; }
@@ -1126,7 +1324,7 @@
   const mainEl = document.querySelector("main");
   if (mainEl) {
     mainEl.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1 || document.body.classList.contains("in-chat")) { swipeAllowed = false; return; }
+      if (e.touches.length !== 1 || document.body.classList.contains("in-chat") || isSessionLocked()) { swipeAllowed = false; return; }
       if (e.target.closest(".stories, .seg, input, textarea, select, canvas")) { swipeAllowed = false; return; }
       swipeAllowed = true;
       touchX = e.touches[0].clientX;
@@ -1267,7 +1465,7 @@
   }
 
   async function connectWebSerial() {
-    if (!("serial" in navigator)) return notify("Web Serial disponível no Chrome/Edge (PC). No celular use APK USB-C OTG ou BLE.");
+    if (!("serial" in navigator)) return notify("Web Serial disponível no Chrome/Edge (PC).");
     try {
       webSerialPort = await navigator.serial.requestPort();
       await webSerialPort.open({ baudRate: 115200 });
@@ -1286,18 +1484,13 @@
           window.onZapNickUsbStatus?.("disconnected", "USB Web Serial desconectado.");
         }
       })();
-    } catch (_) {
-      notify("USB Web cancelado.");
-    }
+    } catch (_) { notify("USB Web cancelado."); }
   }
 
   async function connectWebBle() {
     if (!navigator.bluetooth) return notify("Bluetooth Web não suportado neste navegador.");
     try {
-      bleDevice = await navigator.bluetooth.requestDevice({
-        acceptAllDevices: true,
-        optionalServices: [BLE_NUS_SERVICE]
-      });
+      bleDevice = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: [BLE_NUS_SERVICE] });
       const server = await bleDevice.gatt.connect();
       const service = await server.getPrimaryService(BLE_NUS_SERVICE);
       bleTxChar = await service.getCharacteristic(BLE_NUS_RX);
@@ -1311,20 +1504,17 @@
         window.onZapNickUsbStatus?.("disconnected", "Bluetooth LoRa desconectado.");
       });
       window.onZapNickUsbStatus?.("connected", "Conectado via Bluetooth BLE: " + (bleDevice.name || "LoRa"));
-    } catch (_) {
-      notify("Pareamento Bluetooth cancelado.");
-    }
+    } catch (_) { notify("Pareamento Bluetooth cancelado."); }
   }
 
   /* ------------------------------------------------------------------------
-     PLANOS VIP & ATIVAÇÃO (MENSAL R$ 9,90 | VITALÍCIO R$ 149,90)
+     8. PLANOS VIP (R$ 9,90 MENSAL / R$ 149,90 VITALÍCIO)
      ------------------------------------------------------------------------ */
   let selectedPlan = "vitalicio";
 
   function injectVipPlansCard() {
     const pad = document.querySelector("#view-vip .pad");
     if (!pad || $("zn-vip-plans-card")) return;
-
     const card = document.createElement("div");
     card.id = "zn-vip-plans-card";
     card.className = "card col";
@@ -1335,7 +1525,6 @@
   function renderVipPlansCard() {
     const card = $("zn-vip-plans-card");
     if (!card) return;
-
     const cfg = getVipConfig();
     const st = getLiveState();
     const myNick = cleanNick(st.user?.nick);
@@ -1360,7 +1549,6 @@
         <span class="code">@${escHtml(myNick)}</span>
       </div>
       <p style="font-size:.76rem;color:var(--sub)">${escHtml(activeTxt)}</p>
-
       <div class="zn-plans">
         <div class="zn-plan ${selectedPlan === "mensal" ? "sel" : ""}" data-pick-plan="mensal">
           <strong style="font-size:.82rem">⭐ VIP Mensal</strong>
@@ -1374,14 +1562,11 @@
           <div class="zn-plan-sub">Pagamento único • Acesso VIP para sempre</div>
         </div>
       </div>
-
       ${pixBlock}
-
       <div class="row">
         <input type="text" id="zn-vip-proof" class="in" placeholder="Nº do comprovante ou nome do pagador (opcional)" />
         <button type="button" class="btn b-y" id="zn-req-vip">📩 Pedir Aprovação</button>
       </div>
-
       <div style="border-top:1px solid var(--border);padding-top:8px" class="col">
         <strong style="font-size:.79rem">🔑 Já recebeu seu Código VIP?</strong>
         <div class="row">
@@ -1392,22 +1577,14 @@
     `;
 
     card.querySelectorAll("[data-pick-plan]").forEach((el) => {
-      el.addEventListener("click", () => {
-        selectedPlan = el.dataset.pickPlan;
-        renderVipPlansCard();
-      });
+      el.addEventListener("click", () => { selectedPlan = el.dataset.pickPlan; renderVipPlansCard(); });
     });
-
     $("zn-copy-pix")?.addEventListener("click", () => copyText(cfg.pixKey, "Chave Pix copiada!"));
     $("zn-req-vip")?.addEventListener("click", submitVipRequest);
     $("zn-vip-code-go")?.addEventListener("click", () => {
-      const code = $("zn-vip-code-in")?.value || "";
-      const res = redeemVipCode(code);
+      const res = redeemVipCode($("zn-vip-code-in")?.value || "");
       notify(res.msg);
-      if (res.ok) {
-        haptic(30);
-        if ($("zn-vip-code-in")) $("zn-vip-code-in").value = "";
-      }
+      if (res.ok) { haptic(30); if ($("zn-vip-code-in")) $("zn-vip-code-in").value = ""; }
     });
   }
 
@@ -1437,7 +1614,6 @@
 
     const liveDb = getLiveDb();
     if (liveDb) liveDb.ref("vip_requests/" + myNick).set(reqObj).catch(() => {});
-
     if ($("zn-vip-proof")) $("zn-vip-proof").value = "";
     renderAdminVipRequests();
 
@@ -1447,37 +1623,65 @@
   }
 
   /* ------------------------------------------------------------------------
-     SINCRONIZAÇÃO FIREBASE: CHAVES PÚBLICAS ECDH + APROVAÇÃO VIP
+     9. SINCRONIZAÇÃO FIREBASE: SESSÃO ÚNICA + CHAVES E2EE + VIP
      ------------------------------------------------------------------------ */
   let boundDbRef = null;
   let onlineVipRequests = {};
 
-  async function bindFirebaseListeners() {
+  async function bindFirebaseListeners(forceClaim = false) {
+    if (isSessionLocked()) return;
     const liveDb = getLiveDb();
     if (!liveDb || liveDb === boundDbRef) return;
     boundDbRef = liveDb;
 
     const st = getLiveState();
     const myNick = cleanNick(st.user?.nick);
-    const id = await ensureE2EIdentity();
+    const myDevId = getDeviceId();
+    const mySessId = getSessionId();
 
-    // Publica a chave pública ECDH P-256 deste usuário para troca ponta a ponta
+    // 1. Verifica antes de registrar se outro celular está usando esta conta agora
+    try {
+      const snap = await liveDb.ref("active_sessions/" + myNick).once("value");
+      const existing = snap.val();
+      if (
+        !forceClaim &&
+        existing &&
+        existing.deviceId &&
+        existing.deviceId !== myDevId &&
+        (Date.now() - Number(existing.ts || 0) < 180000)
+      ) {
+        enforceSessionKick(myNick, existing);
+        return;
+      }
+    } catch (_) {}
+
+    // 2. Registra este celular como dono único da sessão
+    claimSingleDeviceSession(myNick, false);
+
+    // 3. Escuta em tempo real se outro celular assumir esta conta — e expulsa este imediatamente
+    liveDb.ref("active_sessions/" + myNick).on("value", (snap) => {
+      const remote = snap.val();
+      if (!remote || !remote.deviceId) return;
+      if (remote.deviceId !== getDeviceId() || (remote.sessionId && remote.sessionId !== getSessionId())) {
+        enforceSessionKick(myNick, remote);
+      }
+    });
+
+    // 4. Troca de chaves públicas ECDH P-256
+    const id = await ensureE2EIdentity();
     if (id?.pubJwk) {
       liveDb.ref("users/" + myNick + "/e2ePub").set(id.pubJwk).catch(() => {});
       liveDb.ref("users/" + myNick + "/e2eFp").set(id.fingerprint).catch(() => {});
     }
 
-    // Baixa chaves públicas ECDH de todos os contatos online
     liveDb.ref("users").on("value", (snap) => {
       const all = snap.val() || {};
-      Object.keys(all).forEach((k) => {
-        if (all[k]?.e2ePub) savePeerPublicKey(k, all[k].e2ePub);
-      });
+      Object.keys(all).forEach((k) => { if (all[k]?.e2ePub) savePeerPublicKey(k, all[k].e2ePub); });
       window.renderChat?.();
       window.renderPeople?.();
     });
 
-    // Escuta aprovação VIP do próprio usuário
+    // 5. Escuta aprovação VIP
     liveDb.ref("vip_users/" + myNick).on("value", (snap) => {
       const v = snap.val();
       if (!v || !v.until) return;
@@ -1503,10 +1707,10 @@
     });
   }
 
-  setInterval(bindFirebaseListeners, 3000);
+  setInterval(() => bindFirebaseListeners(false), 3000);
 
   /* ------------------------------------------------------------------------
-     MODO ADMINISTRADOR EMBUTIDO (5 TOQUES NO LOGO Z OU BOTÃO 👑)
+     10. MODO ADMINISTRADOR EMBUTIDO (5 TOQUES NO LOGO Z OU BOTÃO 👑)
      ------------------------------------------------------------------------ */
   let logoTaps = 0, logoTapTimer = null;
   function isAdminOn() { return localStorage.getItem(ADMIN_FLAG_KEY) === "1"; }
@@ -1677,7 +1881,6 @@
     const box = $("adm-vip-reqs");
     if (cnt) cnt.textContent = String(list.length);
     if (!box) return;
-
     box.innerHTML = list.length
       ? list.map((r) => {
           const pl = r.plan === "vitalicio" ? "👑 Vitalício" : "⭐ Mensal";
@@ -1705,20 +1908,12 @@
 
     const liveDb = getLiveDb();
     if (liveDb) {
-      liveDb.ref("vip_users/" + nick).set({
-        nick,
-        plan: isLife ? "vitalicio" : "mensal",
-        until,
-        code,
-        approvedAt: Date.now()
-      }).catch(() => {});
+      liveDb.ref("vip_users/" + nick).set({ nick, plan: isLife ? "vitalicio" : "mensal", until, code, approvedAt: Date.now() }).catch(() => {});
       liveDb.ref("vip_requests/" + nick + "/status").set("approved").catch(() => {});
     }
-
     saveLocalVipRequests(getLocalVipRequests().map((r) => (r.nick === nick ? { ...r, status: "approved", code } : r)));
 
-    const st = getLiveState();
-    if (cleanNick(st.user?.nick) === nick) applyVipToCurrentUser(isLife ? "vitalicio" : "mensal", until);
+    if (cleanNick(getLiveState().user?.nick) === nick) applyVipToCurrentUser(isLife ? "vitalicio" : "mensal", until);
 
     const out = $("adm-vip-code-out");
     if (out) {
@@ -1731,10 +1926,9 @@
         </div>
       `;
       $("adm-copy-vip-code")?.addEventListener("click", () => {
-        copyText(`👑 Seu ${label} no ZapNick foi aprovado!\nApelido: @${nick}\nCódigo de ativação: ${code}`, "Mensagem com Código VIP copiada!");
+        copyText(`👑 Seu ${label} no ZapNick foi aprovado!\nApelido: @${nick}\nCódigo: ${code}`, "Mensagem com Código VIP copiada!");
       });
     }
-
     if ($("adm-vip-nick")) $("adm-vip-nick").value = "";
     renderAdminVipRequests();
     haptic(25);
@@ -1903,6 +2097,8 @@
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(ADMIN_FLAG_KEY);
     localStorage.removeItem(VIP_REQ_KEY);
+    localStorage.removeItem(KICKED_NICK_KEY);
+    localStorage.removeItem(KICKED_INFO_KEY);
     notify("Resetando ZapNick...");
     setTimeout(() => location.reload(), 400);
   }
@@ -1928,7 +2124,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     CENTRAL DE SISTEMA & SEGURANÇA E2EE (ABA PERFIL)
+     11. CENTRAL DE SISTEMA, SESSÃO ÚNICA & SEGURANÇA E2EE (ABA PERFIL)
      ------------------------------------------------------------------------ */
   function calcStorageKB() {
     try {
@@ -1938,9 +2134,7 @@
         bytes += ((k?.length || 0) + (localStorage.getItem(k)?.length || 0)) * 2;
       }
       return (bytes / 1024).toFixed(1) + " KB";
-    } catch (_) {
-      return "--";
-    }
+    } catch (_) { return "--"; }
   }
 
   function injectSystemCard() {
@@ -1952,17 +2146,18 @@
     card.className = "card col";
     card.innerHTML = `
       <div class="row between">
-        <strong style="font-size:.88rem">🔐 Segurança E2EE &amp; Sistema</strong>
+        <strong style="font-size:.88rem">🔐 Sessão Única, E2EE &amp; Sistema</strong>
         <span id="zn-env-badge" class="code">Web</span>
       </div>
       <div class="zn-pill-grid">
-        <div class="zn-stat"><span>Criptografia</span><b id="zn-st-e2e">AES-256 Ativa</b></div>
+        <div class="zn-stat"><span>Sessão Ativa</span><b id="zn-st-sess">📱 1 Celular (Este)</b></div>
+        <div class="zn-stat"><span>Criptografia</span><b id="zn-st-e2e">🔐 ECDH + AES-256</b></div>
         <div class="zn-stat"><span>Chave Pública (ID)</span><b id="zn-st-fp">--</b></div>
-        <div class="zn-stat"><span>Conexão</span><b id="zn-st-net">Online</b></div>
-        <div class="zn-stat"><span>Armazenamento</span><b id="zn-st-mem">--</b></div>
+        <div class="zn-stat"><span>Conexão / Memória</span><b id="zn-st-net">--</b></div>
       </div>
       <div class="row wrap">
-        <button type="button" id="zn-btn-fp" class="btn b-g">🔑 Copiar Chave E2EE</button>
+        <button type="button" id="zn-btn-kick-others" class="btn b-g">📲 Garantir Só Este Celular</button>
+        <button type="button" id="zn-btn-fp" class="btn b-s">🔑 Copiar Chave E2EE</button>
         <button type="button" id="zn-btn-install" class="btn b-g" style="display:none">📲 Instalar App</button>
         <button type="button" id="zn-btn-noti" class="btn b-b">🔔 Notificações</button>
         <button type="button" id="zn-btn-upd" class="btn b-s">🔄 Atualização</button>
@@ -1971,6 +2166,12 @@
       </div>
     `;
     pad.appendChild(card);
+
+    $("zn-btn-kick-others").addEventListener("click", () => {
+      const nick = cleanNick(getLiveState().user?.nick);
+      claimSingleDeviceSession(nick, true);
+      notify(`📲 Sessão única renovada! Qualquer outro celular com @${nick} foi desconectado.`);
+    });
 
     $("zn-btn-fp").addEventListener("click", async () => {
       const id = await ensureE2EIdentity();
@@ -1988,28 +2189,30 @@
   async function refreshSystemCard() {
     const env = $("zn-env-badge");
     if (env) env.textContent = isAndroidApk() ? "APK Android" : isPwaStandalone() ? "App Web (PWA)" : "Navegador Web";
+    if ($("zn-st-sess")) {
+      $("zn-st-sess").textContent = isSessionLocked() ? "⛔ Bloqueado (Outro celular)" : `📱 1 Celular (${getDeviceId().slice(-5)})`;
+    }
     if ($("zn-st-e2e")) $("zn-st-e2e").textContent = hasSubtle ? "🔐 ECDH + AES-256" : "🔒 Protegido";
     if ($("zn-st-fp")) {
       const id = await ensureE2EIdentity();
       $("zn-st-fp").textContent = id.fingerprint;
     }
-    if ($("zn-st-net")) $("zn-st-net").textContent = navigator.onLine ? "🟢 Online" : "🟡 Offline";
-    if ($("zn-st-mem")) $("zn-st-mem").textContent = calcStorageKB();
+    if ($("zn-st-net")) {
+      $("zn-st-net").textContent = `${navigator.onLine ? "🟢 Online" : "🟡 Offline"} • ${calcStorageKB()}`;
+    }
     const instBtn = $("zn-btn-install");
     if (instBtn && !isAndroidApk() && !isPwaStandalone()) instBtn.style.display = "inline-flex";
   }
 
   async function requestNotifications() {
-    if (typeof Notification === "undefined") return notify("Notificações Web indisponíveis neste aparelho.");
+    if (typeof Notification === "undefined") return notify("Notificações Web indisponíveis.");
     try {
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
         notify("Notificações ativadas!");
-        new Notification("ZapNick", { body: "Notificações e criptografia E2EE ativas!", icon: "icon.png" });
-      } else notify("Permissão de notificação recusada.");
-    } catch (_) {
-      notify("Não foi possível ativar notificações.");
-    }
+        new Notification("ZapNick", { body: "Notificações e sessão única ativas!", icon: "icon.png" });
+      } else notify("Permissão recusada.");
+    } catch (_) { notify("Não foi possível ativar notificações."); }
   }
 
   async function checkForUpdate() {
@@ -2028,9 +2231,7 @@
         reg.waiting.postMessage({ type: "SKIP_WAITING" });
         setTimeout(() => location.reload(), 900);
       }
-    } catch (_) {
-      notify("Versão local atualizada.");
-    }
+    } catch (_) { notify("Versão local atualizada."); }
   }
 
   async function clearAppCache() {
@@ -2039,11 +2240,9 @@
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
-      notify("Cache limpo! Suas chaves E2EE, contatos e mensagens foram mantidos.");
+      notify("Cache limpo! Suas chaves E2EE e mensagens foram mantidas.");
       refreshSystemCard();
-    } catch (_) {
-      notify("Erro ao limpar cache.");
-    }
+    } catch (_) { notify("Erro ao limpar cache."); }
   }
 
   /* ------------------------------------------------------------------------
@@ -2053,8 +2252,11 @@
   window.addEventListener("unhandledrejection", (ev) => console.warn("[ZapNick Promise]", ev.reason));
 
   async function boot() {
+    getDeviceId();
+    getSessionId();
     await ensureE2EIdentity();
-    installE2EEHooks();
+
+    installCoreHooks();
     injectChatShieldButton();
     updateChatShieldBadge();
     injectSemChipE2ECard();
@@ -2067,8 +2269,17 @@
     applyAdminHeaderBadge();
     injectSystemCard();
     formatVipBadgeText();
-    bindFirebaseListeners();
     syncViewportHeight();
+
+    // Se este aparelho já havia sido desconectado anteriormente, trava imediatamente
+    if (isSessionLocked()) {
+      let info = null;
+      try { info = JSON.parse(localStorage.getItem(KICKED_INFO_KEY) || "null"); } catch (_) {}
+      enforceSessionKick(cleanNick(getLiveState().user?.nick), info);
+      return;
+    }
+
+    bindFirebaseListeners(false);
     window.renderChat?.();
     window.renderPeople?.();
   }
