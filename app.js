@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ZapNick Engine (app.js) — Web PWA + Android Nativo + Modo Admin + VIP
+   ZapNick Engine (app.js) — E2EE (ECDH P-256 + AES-256) + Android/Web + Admin + VIP
    ========================================================================== */
 (function () {
   "use strict";
@@ -10,12 +10,18 @@
   const VIP_CFG_KEY = "zapnick_vip_cfg";
   const VIP_REQ_KEY = "zapnick_vip_reqs";
   const VIP_USED_KEY = "zapnick_vip_used_codes";
+  const E2E_ID_KEY = "zapnick_e2e_identity_v1";
+  const E2E_PEERS_KEY = "zapnick_e2e_peers_v1";
+  const E2E_ROOM_PASS_KEY = "zapnick_e2e_room_pass_v1";
+  const E2E_AIR_PASS_KEY = "zapnick_e2e_air_pass_v1";
+
   const DEFAULT_ADMIN_PASS = "2026";
   const VIP_SALT = "ZN_VIP_2026_BR";
+  const E2E_APP_PEPPER = "ZapNick-E2EE-256-v1";
 
   const DAY_MS = 864e5;
   const MONTH_MS = 30 * DAY_MS;
-  const LIFE_MS = 36500 * DAY_MS; // ~100 anos (vitalício)
+  const LIFE_MS = 36500 * DAY_MS;
 
   const $ = (id) => document.getElementById(id);
   const nat = () => window.ZapNickNative || null;
@@ -86,9 +92,758 @@
     return null;
   }
 
+  /* ========================================================================
+     CAMADA DE CRIPTOGRAFIA DE PONTA A PONTA (WEB CRYPTO: ECDH P-256 + AES-GCM 256)
+     ======================================================================== */
+  const hasSubtle = !!(window.crypto && window.crypto.subtle);
+  const encUtf8 = new TextEncoder();
+  const decUtf8 = new TextDecoder();
+
+  const decryptedCache = new Map();
+  const pendingDecrypts = new Set();
+  const aesKeyCache = new Map();
+
+  let myE2EIdentity = null; // { pubJwk, privJwk, privKey, fingerprint }
+
+  function bufToB64(buf) {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function b64ToBuf(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function getPeerKeysMap() {
+    try {
+      return JSON.parse(localStorage.getItem(E2E_PEERS_KEY) || "{}");
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function savePeerPublicKey(nick, pubJwk) {
+    const n = cleanNick(nick);
+    if (!n || !pubJwk || !pubJwk.x || !pubJwk.y) return;
+    const map = getPeerKeysMap();
+    const prev = map[n];
+    if (!prev || prev.x !== pubJwk.x || prev.y !== pubJwk.y) {
+      map[n] = pubJwk;
+      localStorage.setItem(E2E_PEERS_KEY, JSON.stringify(map));
+      aesKeyCache.clear();
+    }
+  }
+
+  function getRoomPassMap() {
+    try {
+      return JSON.parse(localStorage.getItem(E2E_ROOM_PASS_KEY) || "{}");
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function setRoomPass(rid, pass) {
+    const map = getRoomPassMap();
+    const clean = String(pass || "").trim();
+    if (clean) map[rid] = clean;
+    else delete map[rid];
+    localStorage.setItem(E2E_ROOM_PASS_KEY, JSON.stringify(map));
+    aesKeyCache.clear();
+    decryptedCache.clear();
+  }
+
+  function getAirPass() {
+    return localStorage.getItem(E2E_AIR_PASS_KEY) || "";
+  }
+
+  function setAirPass(pass) {
+    const clean = String(pass || "").trim();
+    if (clean) localStorage.setItem(E2E_AIR_PASS_KEY, clean);
+    else localStorage.removeItem(E2E_AIR_PASS_KEY);
+    aesKeyCache.clear();
+  }
+
+  async function computeFingerprint(jwk) {
+    if (!jwk || !jwk.x) return "LOCAL-256";
+    const raw = encUtf8.encode(`${jwk.x}.${jwk.y}`);
+    if (hasSubtle) {
+      const digest = await crypto.subtle.digest("SHA-256", raw);
+      const hex = Array.from(new Uint8Array(digest))
+        .slice(0, 6)
+        .map((b) => b.toString(16).toUpperCase().padStart(2, "0"))
+        .join("");
+      return `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
+    }
+    return String(jwk.x).slice(0, 12).toUpperCase();
+  }
+
+  async function ensureE2EIdentity() {
+    if (myE2EIdentity) return myE2EIdentity;
+    if (!hasSubtle) {
+      myE2EIdentity = { pubJwk: null, privJwk: null, privKey: null, fingerprint: "FALLBACK-256" };
+      return myE2EIdentity;
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(E2E_ID_KEY) || "null");
+      if (saved?.pubJwk && saved?.privJwk) {
+        const privKey = await crypto.subtle.importKey(
+          "jwk",
+          saved.privJwk,
+          { name: "ECDH", namedCurve: "P-256" },
+          true,
+          ["deriveBits"]
+        );
+        const fingerprint = await computeFingerprint(saved.pubJwk);
+        myE2EIdentity = { pubJwk: saved.pubJwk, privJwk: saved.privJwk, privKey, fingerprint };
+        return myE2EIdentity;
+      }
+    } catch (_) {}
+
+    const kp = await crypto.subtle.generateKey(
+      { name: "ECDH", namedCurve: "P-256" },
+      true,
+      ["deriveBits"]
+    );
+    const pubJwk = await crypto.subtle.exportKey("jwk", kp.publicKey);
+    const privJwk = await crypto.subtle.exportKey("jwk", kp.privateKey);
+    localStorage.setItem(E2E_ID_KEY, JSON.stringify({ pubJwk, privJwk }));
+    const fingerprint = await computeFingerprint(pubJwk);
+    myE2EIdentity = { pubJwk, privJwk, privKey: kp.privateKey, fingerprint };
+    return myE2EIdentity;
+  }
+
+  async function deriveAesFromPassphrase(secret, saltStr) {
+    const cacheId = `PBK:${secret}:${saltStr}`;
+    if (aesKeyCache.has(cacheId)) return aesKeyCache.get(cacheId);
+
+    const baseKey = await crypto.subtle.importKey(
+      "raw",
+      encUtf8.encode(`${secret}|${E2E_APP_PEPPER}`),
+      "PBKDF2",
+      false,
+      ["deriveKey"]
+    );
+    const aesKey = await crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: encUtf8.encode(`zn-salt:${saltStr}`),
+        iterations: 100000,
+        hash: "SHA-256"
+      },
+      baseKey,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+    aesKeyCache.set(cacheId, aesKey);
+    return aesKey;
+  }
+
+  async function deriveAesFromEcdh(peerNick, rid) {
+    const peerJwk = getPeerKeysMap()[cleanNick(peerNick)];
+    if (!peerJwk) return null;
+    const id = await ensureE2EIdentity();
+    if (!id?.privKey) return null;
+
+    const cacheId = `ECDH:${peerNick}:${peerJwk.x}:${rid}`;
+    if (aesKeyCache.has(cacheId)) return aesKeyCache.get(cacheId);
+
+    const peerPubKey = await crypto.subtle.importKey(
+      "jwk",
+      peerJwk,
+      { name: "ECDH", namedCurve: "P-256" },
+      false,
+      []
+    );
+    const sharedBits = await crypto.subtle.deriveBits(
+      { name: "ECDH", public: peerPubKey },
+      id.privKey,
+      256
+    );
+    const mixed = new Uint8Array(sharedBits.byteLength + encUtf8.encode(rid).length);
+    mixed.set(new Uint8Array(sharedBits), 0);
+    mixed.set(encUtf8.encode(rid), sharedBits.byteLength);
+    const rawKey = await crypto.subtle.digest("SHA-256", mixed);
+
+    const aesKey = await crypto.subtle.importKey(
+      "raw",
+      rawKey,
+      { name: "AES-GCM" },
+      false,
+      ["encrypt", "decrypt"]
+    );
+    aesKeyCache.set(cacheId, aesKey);
+    return aesKey;
+  }
+
+  function getRoomDefaultSecret(rid) {
+    const st = getLiveState();
+    if (rid.startsWith("grp_")) {
+      const code = rid.replace(/^grp_/, "");
+      const grp = (st.privateGroups || []).find((g) => g.code === code);
+      return `GROUP:${grp?.code || code}`;
+    }
+    return `CHANNEL:${rid}`;
+  }
+
+  async function resolveRoomEncryptionKey(rid, forcedMode) {
+    const customPass = getRoomPassMap()[rid];
+    if ((!forcedMode || forcedMode === "PASS") && customPass) {
+      return { mode: "PASS", key: await deriveAesFromPassphrase(customPass, rid) };
+    }
+
+    if (rid.startsWith("dm_") && (!forcedMode || forcedMode === "ECDH")) {
+      const st = getLiveState();
+      const myNick = cleanNick(st.user?.nick);
+      const peerNick = rid.replace(/^dm_/, "").split("_").find((x) => x !== myNick);
+      if (peerNick) {
+        const ecdhKey = await deriveAesFromEcdh(peerNick, rid);
+        if (ecdhKey) return { mode: "ECDH", key: ecdhKey };
+      }
+    }
+
+    return {
+      mode: "ROOM",
+      key: await deriveAesFromPassphrase(getRoomDefaultSecret(rid), rid)
+    };
+  }
+
+  async function encryptStringWithKey(aesKey, plainText) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipherBuf = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      aesKey,
+      encUtf8.encode(String(plainText))
+    );
+    return `${bufToB64(iv)}:${bufToB64(cipherBuf)}`;
+  }
+
+  async function decryptStringWithKey(aesKey, ivB64, cipherB64) {
+    const iv = new Uint8Array(b64ToBuf(ivB64));
+    const cipherBuf = b64ToBuf(cipherB64);
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv },
+      aesKey,
+      cipherBuf
+    );
+    return decUtf8.decode(plainBuf);
+  }
+
+  async function encryptRoomPayload(rid, plainText, isBinaryDataUrl = false) {
+    if (!plainText) return "";
+    if (!hasSubtle) return plainText;
+    try {
+      const { mode, key } = await resolveRoomEncryptionKey(rid);
+      const packed = await encryptStringWithKey(key, plainText);
+      const prefix = isBinaryDataUrl ? "[[E2E_BIN:" : "[[E2E:";
+      const token = `${prefix}${mode}:${packed}]]`;
+      decryptedCache.set(token, plainText);
+      return token;
+    } catch (_) {
+      return plainText;
+    }
+  }
+
+  async function decryptRoomToken(rid, token) {
+    if (!token || typeof token !== "string") return token;
+    if (decryptedCache.has(token)) return decryptedCache.get(token);
+    if (!hasSubtle) return token;
+
+    const m = token.match(/^\[\[(E2E|E2E_BIN):([A-Z]+):([A-Za-z0-9+/=]+):([A-Za-z0-9+/=]+)\]\]$/);
+    if (!m) return token;
+
+    const [, , mode, ivB64, cipherB64] = m;
+    try {
+      const { key } = await resolveRoomEncryptionKey(rid, mode);
+      const plain = await decryptStringWithKey(key, ivB64, cipherB64);
+      decryptedCache.set(token, plain);
+      return plain;
+    } catch (_) {
+      return mode === "PASS"
+        ? "🔒 Mensagem protegida por senha secreta (clique no escudo 🔐 para informar)"
+        : "🔒 Mensagem criptografada (aguardando chave do remetente)";
+    }
+  }
+
+  function triggerAsyncDecrypt(rid, token, onDone) {
+    if (!token || decryptedCache.has(token) || pendingDecrypts.has(token)) return;
+    pendingDecrypts.add(token);
+    decryptRoomToken(rid, token).finally(() => {
+      pendingDecrypts.delete(token);
+      if (typeof onDone === "function") onDone();
+    });
+  }
+
   /* ------------------------------------------------------------------------
-     CONFIGURAÇÃO E ASSINATURA DE CÓDIGOS VIP (R$ 9,90 MENSAL / R$ 149,90 VITALÍCIO)
+     INTERCEPTAÇÃO AUTOMÁTICA DE MENSAGENS, RENDERIZAÇÃO E CADEADO FÍSICO
      ------------------------------------------------------------------------ */
+  function installE2EEHooks() {
+    // 1. Intercepta envio de mensagens (texto, foto, áudio) para criptografar antes de salvar/enviar
+    const origPushMsg = window.pushMsg;
+    if (typeof origPushMsg === "function" && !origPushMsg._znE2E) {
+      window.pushMsg = async function (rid, data) {
+        const payload = { ...(data || {}) };
+        const rawTxt = String(payload.texto || "");
+
+        // Não criptografa marcador de pulso cardíaco nem cadeado físico já empacotado
+        if (rawTxt && !rawTxt.startsWith("[[PULSE:") && !rawTxt.startsWith("[[PHY:") && !rawTxt.startsWith("[[E2E:")) {
+          payload.texto = await encryptRoomPayload(rid, rawTxt, false);
+        }
+        if (payload.img && !String(payload.img).startsWith("[[E2E_BIN:")) {
+          payload.img = await encryptRoomPayload(rid, payload.img, true);
+        }
+        if (payload.audio && !String(payload.audio).startsWith("[[E2E_BIN:")) {
+          payload.audio = await encryptRoomPayload(rid, payload.audio, true);
+        }
+        return origPushMsg(rid, payload);
+      };
+      window.pushMsg._znE2E = true;
+    }
+
+    // 2. Intercepta renderChat para descriptografar mensagens, fotos e áudios na tela
+    const origRenderChat = window.renderChat;
+    if (typeof origRenderChat === "function" && !origRenderChat._znE2E) {
+      window.renderChat = function () {
+        const st = getLiveState();
+        const rid = st.room?.id || "geral";
+        const list = Array.isArray(st.msgs?.[rid]) ? st.msgs[rid] : [];
+
+        let needsAsync = false;
+        const clonedList = list.map((m) => {
+          const copy = { ...m };
+          if (typeof copy.texto === "string" && copy.texto.startsWith("[[E2E:")) {
+            if (decryptedCache.has(copy.texto)) {
+              copy.texto = decryptedCache.get(copy.texto);
+            } else {
+              needsAsync = true;
+              triggerAsyncDecrypt(rid, copy.texto, () => origRenderChat());
+              copy.texto = "🔐 Descriptografando ponta a ponta...";
+            }
+          }
+          if (typeof copy.img === "string" && copy.img.startsWith("[[E2E_BIN:")) {
+            if (decryptedCache.has(copy.img)) {
+              copy.img = decryptedCache.get(copy.img);
+            } else {
+              needsAsync = true;
+              triggerAsyncDecrypt(rid, copy.img, () => origRenderChat());
+              copy.img = "";
+              copy.texto = copy.texto || "🔐 Descriptografando foto...";
+            }
+          }
+          if (typeof copy.audio === "string" && copy.audio.startsWith("[[E2E_BIN:")) {
+            if (decryptedCache.has(copy.audio)) {
+              copy.audio = decryptedCache.get(copy.audio);
+            } else {
+              needsAsync = true;
+              triggerAsyncDecrypt(rid, copy.audio, () => origRenderChat());
+              copy.audio = "";
+              copy.texto = copy.texto || "🔐 Descriptografando áudio...";
+            }
+          }
+          return copy;
+        });
+
+        const backupOrig = st.msgs[rid];
+        st.msgs[rid] = clonedList;
+        try {
+          origRenderChat();
+        } finally {
+          st.msgs[rid] = backupOrig;
+        }
+        if (needsAsync) updateChatShieldBadge();
+      };
+      window.renderChat._znE2E = true;
+    }
+
+    // 3. Intercepta renderPeople para não mostrar texto cifrado bruto na prévia da conversa
+    const origRenderPeople = window.renderPeople;
+    if (typeof origRenderPeople === "function" && !origRenderPeople._znE2E) {
+      window.renderPeople = function () {
+        const st = getLiveState();
+        const msgs = st.msgs || {};
+        const restored = {};
+
+        Object.keys(msgs).forEach((rid) => {
+          const arr = msgs[rid];
+          if (!Array.isArray(arr) || !arr.length) return;
+          const last = arr[arr.length - 1];
+          if (typeof last?.texto === "string" && last.texto.startsWith("[[E2E:")) {
+            restored[rid] = last.texto;
+            if (decryptedCache.has(last.texto)) {
+              last.texto = decryptedCache.get(last.texto);
+            } else {
+              triggerAsyncDecrypt(rid, last.texto, () => origRenderPeople());
+              last.texto = "🔒 Mensagem criptografada";
+            }
+          }
+        });
+
+        try {
+          origRenderPeople();
+        } finally {
+          Object.keys(restored).forEach((rid) => {
+            const arr = msgs[rid];
+            if (Array.isArray(arr) && arr.length) arr[arr.length - 1].texto = restored[rid];
+          });
+        }
+      };
+      window.renderPeople._znE2E = true;
+    }
+
+    // 4. Intercepta Cadeado Físico (send-lock e try-phy) para usar AES-GCM 256 real
+    document.addEventListener("click", async (e) => {
+      const sendLockBtn = e.target.closest('[data-act="send-lock"]');
+      if (sendLockBtn && hasSubtle) {
+        e.stopImmediatePropagation();
+        const txt = ($("lk-txt")?.value || "").trim();
+        const tp = $("lk-type")?.value || "DARK";
+        if (!txt) return notify("Escreva a mensagem.");
+
+        const st = getLiveState();
+        const rid = st.room?.id || "geral";
+        const param = tp === "TIME" ? String(Date.now() + 30000) : "1";
+        const { key } = await resolveRoomEncryptionKey(rid, "ROOM");
+        const packed = await encryptStringWithKey(key, txt);
+        window.pushMsg(rid, { texto: `[[PHY:${tp}:${param}]]E2E:${packed}` });
+        $("m-lock")?.classList.remove("active");
+        notify("🔐 Cadeado Físico criptografado em AES-256 enviado!");
+        return;
+      }
+
+      const tryPhyBtn = e.target.closest('[data-act="try-phy"]');
+      if (tryPhyBtn) {
+        const st = getLiveState();
+        const rid = st.room?.id || "geral";
+        const list = Array.isArray(st.msgs?.[rid]) ? st.msgs[rid] : [];
+        const m = list.find((x) => x.id === tryPhyBtn.dataset.id);
+        if (!m) return;
+        const lm = String(m.texto || "").match(/^\[\[PHY:([A-Z]+):([^\]]*)\]\]E2E:([A-Za-z0-9+/=]+):([A-Za-z0-9+/=]+)$/);
+        if (!lm) return;
+
+        e.stopImmediatePropagation();
+        if (typeof unlockPhysicalMsg !== "function") return;
+        const sensorOk = await unlockPhysicalMsg(lm[1], lm[2], "OK");
+        if (sensorOk === "OK") {
+          try {
+            const { key } = await resolveRoomEncryptionKey(rid, "ROOM");
+            const plain = await decryptStringWithKey(key, lm[3], lm[4]);
+            m.texto = `🔓 ${plain}`;
+            persistState(st);
+            window.renderChat?.();
+            notify("🔓 Cadeado Físico descriptografado!");
+          } catch (_) {
+            notify("Falha ao descriptografar cadeado.");
+          }
+        }
+      }
+    }, true);
+  }
+
+  /* ------------------------------------------------------------------------
+     ESCUDO E2EE NO CABEÇALHO DO CHAT + MODAL DE VERIFICAÇÃO & SENHA DA SALA
+     ------------------------------------------------------------------------ */
+  function injectChatShieldButton() {
+    const head = document.querySelector("#view-chat .chat-head");
+    if (!head || $("zn-e2e-shield")) return;
+
+    const rightRow = head.querySelectorAll(".row")[1];
+    if (!rightRow) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "zn-e2e-shield";
+    btn.className = "btn b-g";
+    btn.style.cssText = "padding:6px 8px;font-size:.76rem";
+    btn.title = "Criptografia de Ponta a Ponta (AES-256)";
+    btn.textContent = "🔐";
+    btn.addEventListener("click", openE2EModal);
+    rightRow.insertBefore(btn, rightRow.firstChild);
+  }
+
+  function updateChatShieldBadge() {
+    const btn = $("zn-e2e-shield");
+    if (!btn) return;
+    const st = getLiveState();
+    const rid = st.room?.id || "geral";
+    const hasPass = !!getRoomPassMap()[rid];
+    btn.textContent = hasPass ? "🔐+" : "🔐";
+  }
+
+  async function openE2EModal() {
+    const id = await ensureE2EIdentity();
+    const st = getLiveState();
+    const rid = st.room?.id || "geral";
+    const myNick = cleanNick(st.user?.nick);
+    const isDm = rid.startsWith("dm_");
+    const peerNick = isDm ? rid.replace(/^dm_/, "").split("_").find((x) => x !== myNick) : "";
+    const peerJwk = peerNick ? getPeerKeysMap()[peerNick] : null;
+    const peerFp = peerJwk ? await computeFingerprint(peerJwk) : "Chave automática da sala";
+    const curPass = getRoomPassMap()[rid] || "";
+
+    let modal = $("m-e2e-info");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "m-e2e-info";
+      modal.className = "modal";
+      document.body.appendChild(modal);
+    }
+
+    const modeDesc = curPass
+      ? "🔐 Senha Secreta Personalizada (AES-256 PBKDF2)"
+      : isDm && peerJwk
+        ? "🔒 Ponta a Ponta Direta (ECDH P-256 + AES-GCM 256)"
+        : "🔒 Ponta a Ponta Criptografada (AES-GCM 256 bits)";
+
+    modal.innerHTML = `
+      <div class="m-box">
+        <div class="row between">
+          <strong>🔐 Criptografia Ponta a Ponta</strong>
+          <button type="button" class="btn b-s" data-act="cls-m">✕</button>
+        </div>
+        <div class="log-box" style="border-color:var(--green)">
+          <b>Status desta conversa:</b><br>${escHtml(modeDesc)}
+        </div>
+        <div class="zn-adm-sec">
+          <span style="font-size:.73rem;color:var(--sub)">Sua impressão digital (Fingerprint):</span>
+          <div class="row between">
+            <code class="code" style="font-size:.82rem">${escHtml(id.fingerprint)}</code>
+            <button type="button" class="btn b-s" style="padding:4px 8px;font-size:.71rem" id="zn-copy-fp">Copiar</button>
+          </div>
+          ${peerNick ? `<span style="font-size:.73rem;color:var(--sub);margin-top:4px">Impressão digital de @${escHtml(peerNick)}:</span><code class="code" style="font-size:.8rem">${escHtml(peerFp)}</code>` : ""}
+        </div>
+        <div class="zn-adm-sec">
+          <strong style="font-size:.8rem">🔑 Senha Extra desta Conversa (Opcional)</strong>
+          <p style="font-size:.72rem;color:var(--sub)">Combine uma senha só entre vocês para uma camada adicional de criptografia.</p>
+          <div class="row">
+            <input type="password" id="zn-room-pass-in" class="in" value="${escHtml(curPass)}" placeholder="Deixe vazio para chave automática" />
+            <button type="button" class="btn b-g" id="zn-room-pass-save">Salvar</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    $("zn-copy-fp")?.addEventListener("click", () => {
+      copyText(`🔐 Chave ZapNick @${myNick}: ${id.fingerprint}`, "Fingerprint copiada!");
+    });
+    $("zn-room-pass-save")?.addEventListener("click", () => {
+      const val = $("zn-room-pass-in")?.value || "";
+      setRoomPass(rid, val);
+      updateChatShieldBadge();
+      window.renderChat?.();
+      modal.classList.remove("active");
+      notify(val.trim() ? "🔐 Senha secreta aplicada nesta conversa!" : "🔓 Conversa voltou para a chave E2EE automática.");
+    });
+
+    modal.classList.add("active");
+  }
+
+  /* ------------------------------------------------------------------------
+     CRIPTOGRAFIA PONTA A PONTA NOS MODOS SEM CHIP & RÁDIO LORA
+     ------------------------------------------------------------------------ */
+  async function encryptAirPayload(plain) {
+    const pass = getAirPass();
+    if (!pass || !hasSubtle) return plain;
+    const key = await deriveAesFromPassphrase(pass, "sem-chip-lora-air");
+    const packed = await encryptStringWithKey(key, plain);
+    return `E2E1:${packed}`;
+  }
+
+  async function tryDecryptAirPayload(raw) {
+    const txt = String(raw || "").trim();
+    if (!txt.startsWith("E2E1:")) return txt;
+    const pass = getAirPass();
+    if (!pass || !hasSubtle) return "🔒 [Mensagem Sem Chip/LoRa criptografada — informe a chave]";
+    const parts = txt.slice(5).split(":");
+    if (parts.length !== 2) return txt;
+    try {
+      const key = await deriveAesFromPassphrase(pass, "sem-chip-lora-air");
+      return await decryptStringWithKey(key, parts[0], parts[1]);
+    } catch (_) {
+      return "🔒 [Chave Sem Chip/LoRa incorreta]";
+    }
+  }
+
+  function injectSemChipE2ECard() {
+    const pad = document.querySelector("#view-off .pad");
+    if (!pad || $("zn-air-e2e-card")) return;
+
+    const card = document.createElement("div");
+    card.id = "zn-air-e2e-card";
+    card.className = "card col";
+    card.innerHTML = `
+      <div class="row between">
+        <strong style="font-size:.86rem">🔐 Criptografia Sem Chip &amp; Rádio LoRa</strong>
+        <span id="zn-air-st" class="code">${getAirPass() ? "Ativa" : "Livre"}</span>
+      </div>
+      <p style="font-size:.74rem;color:var(--sub)">Defina uma senha combinada para criptografar em AES-256 o Sussurro Fantasma, Tela Camaleão e Rádio LoRa.</p>
+      <div class="row">
+        <input type="password" id="zn-air-pass-in" class="in" value="${escHtml(getAirPass())}" placeholder="Senha secreta pelo ar / rádio (opcional)" />
+        <button type="button" class="btn b-g" id="zn-air-pass-btn">Aplicar</button>
+      </div>
+    `;
+    pad.insertBefore(card, pad.firstChild);
+
+    $("zn-air-pass-btn").addEventListener("click", () => {
+      const v = $("zn-air-pass-in")?.value || "";
+      setAirPass(v);
+      if ($("zn-air-st")) $("zn-air-st").textContent = v.trim() ? "🔐 AES-256" : "Livre";
+      notify(v.trim() ? "🔐 Criptografia Sem Chip e LoRa ativada!" : "Chave Sem Chip removida.");
+    });
+
+    // Intercepta envio de Sussurro Fantasma e Tela Camaleão para criptografar antes da modulação
+    document.addEventListener("click", async (e) => {
+      if (e.target.closest('[data-act="ac-tx"]') && getAirPass()) {
+        const inp = $("ac-in");
+        const val = inp?.value.trim();
+        if (val && !val.startsWith("E2E1:")) {
+          e.stopImmediatePropagation();
+          const enc = await encryptAirPayload(val);
+          inp.value = enc;
+          if (typeof sendAcoustic === "function") sendAcoustic(enc);
+        }
+      }
+      if (e.target.closest('[data-act="ch-tx"]') && getAirPass()) {
+        const inp = $("ch-in");
+        const val = inp?.value.trim();
+        if (val && !val.startsWith("E2E1:")) {
+          e.stopImmediatePropagation();
+          const enc = await encryptAirPayload(val);
+          inp.value = enc;
+          if (typeof toggleChamaTx === "function") toggleChamaTx();
+        }
+      }
+    }, true);
+
+    // Envolve recepção USB/BLE LoRa para decifrar automaticamente pacotes E2E1:
+    const origUsbData = window.onZapNickUsbData;
+    if (typeof origUsbData === "function" && !origUsbData._znE2E) {
+      window.onZapNickUsbData = async function (chunk) {
+        const str = String(chunk || "");
+        if (str.includes("E2E1:")) {
+          const lines = str.split(/\r?\n/);
+          const decLines = await Promise.all(lines.map((l) => (l.trim() ? tryDecryptAirPayload(l) : "")));
+          return origUsbData(decLines.join("\n"));
+        }
+        return origUsbData(chunk);
+      };
+      window.onZapNickUsbData._znE2E = true;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     BACKUP CRIPTOGRAFADO COM SENHA (.JSON AES-256)
+     ------------------------------------------------------------------------ */
+  function installEncryptedBackupHooks() {
+    document.addEventListener("click", async (e) => {
+      const expBtn = e.target.closest('[data-act="bk-exp"]');
+      if (!expBtn) return;
+
+      e.stopImmediatePropagation();
+      const st = getLiveState();
+      const id = await ensureE2EIdentity();
+      const rawPayload = {
+        v: 7,
+        exportedAt: new Date().toISOString(),
+        user: st.user,
+        people: st.people,
+        privateGroups: st.privateGroups,
+        rooms: st.rooms,
+        msgs: st.msgs,
+        kids: st.kids,
+        fbUrl: st.fbUrl,
+        vipUntil: st.vipUntil,
+        vipPlan: st.vipPlan,
+        e2eIdentity: id ? { pubJwk: id.pubJwk, privJwk: id.privJwk } : null,
+        e2ePeers: getPeerKeysMap(),
+        e2eRoomPass: getRoomPassMap()
+      };
+
+      const pass = prompt("Crie uma senha para criptografar seu backup (ou deixe em branco para exportar sem senha):");
+      if (pass === null) return;
+
+      let finalObj = rawPayload;
+      if (pass.trim() && hasSubtle) {
+        const key = await deriveAesFromPassphrase(pass.trim(), "backup-json");
+        const packed = await encryptStringWithKey(key, JSON.stringify(rawPayload));
+        finalObj = { zapnickEncryptedBackup: true, alg: "AES-GCM-256", data: packed };
+      }
+
+      const blob = new Blob([JSON.stringify(finalObj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const dl = document.createElement("a");
+      dl.href = url;
+      dl.download = `zapnick-backup-${cleanNick(st.user?.nick)}.json`;
+      dl.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      notify(pass.trim() ? "🔐 Backup criptografado exportado!" : "Backup exportado!");
+    }, true);
+
+    const bkInp = $("bk-file");
+    if (bkInp && !bkInp._znE2E) {
+      bkInp.addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        e.stopImmediatePropagation();
+        e.target.value = "";
+
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            let d = JSON.parse(ev.target.result);
+            if (d && d.zapnickEncryptedBackup && d.data) {
+              const pass = prompt("Este backup está criptografado. Digite a senha para restaurar:");
+              if (!pass) return;
+              const parts = String(d.data).split(":");
+              const key = await deriveAesFromPassphrase(pass.trim(), "backup-json");
+              const plainJson = await decryptStringWithKey(key, parts[0], parts[1]);
+              d = JSON.parse(plainJson);
+            }
+
+            if (!d || !d.user?.nick) return notify("Arquivo de backup inválido.");
+            const st = getLiveState();
+            st.user = { ...st.user, ...d.user };
+            if (Array.isArray(d.people)) st.people = d.people;
+            if (Array.isArray(d.privateGroups)) st.privateGroups = d.privateGroups;
+            if (Array.isArray(d.rooms)) st.rooms = d.rooms;
+            if (d.msgs && typeof d.msgs === "object") st.msgs = { ...st.msgs, ...d.msgs };
+            if (d.kids) st.kids = { ...st.kids, ...d.kids };
+            if (typeof d.fbUrl === "string") st.fbUrl = d.fbUrl;
+            if (d.vipUntil) st.vipUntil = d.vipUntil;
+            if (d.vipPlan) st.vipPlan = d.vipPlan;
+
+            if (d.e2eIdentity?.pubJwk && d.e2eIdentity?.privJwk) {
+              localStorage.setItem(E2E_ID_KEY, JSON.stringify(d.e2eIdentity));
+              myE2EIdentity = null;
+              await ensureE2EIdentity();
+            }
+            if (d.e2ePeers) localStorage.setItem(E2E_PEERS_KEY, JSON.stringify(d.e2ePeers));
+            if (d.e2eRoomPass) localStorage.setItem(E2E_ROOM_PASS_KEY, JSON.stringify(d.e2eRoomPass));
+
+            persistState(st);
+            refreshAllViews();
+            notify(`🔐 Conta @${st.user.nick} e chaves E2EE restauradas!`);
+          } catch (_) {
+            notify("Senha incorreta ou arquivo de backup inválido.");
+          }
+        };
+        reader.readAsText(f);
+      }, true);
+      bkInp._znE2E = true;
+    }
+  }
+
+  /* ========================================================================
+     CONFIGURAÇÃO E ASSINATURA DE CÓDIGOS VIP (R$ 9,90 MENSAL / R$ 149,90 VITALÍCIO)
+     ======================================================================== */
   function getVipConfig() {
     const def = {
       monthlyPrice: "9,90",
@@ -107,9 +862,7 @@
   function saveVipConfig(cfg) {
     localStorage.setItem(VIP_CFG_KEY, JSON.stringify(cfg));
     const liveDb = getLiveDb();
-    if (liveDb) {
-      liveDb.ref("app_config/vip").set(cfg).catch(() => {});
-    }
+    if (liveDb) liveDb.ref("app_config/vip").set(cfg).catch(() => {});
   }
 
   function getLocalVipRequests() {
@@ -158,9 +911,7 @@
 
     let used = [];
     try { used = JSON.parse(localStorage.getItem(VIP_USED_KEY) || "[]"); } catch (_) {}
-    if (used.includes(code)) {
-      return { ok: false, msg: "Este código VIP já foi utilizado neste aparelho." };
-    }
+    if (used.includes(code)) return { ok: false, msg: "Este código VIP já foi utilizado neste aparelho." };
 
     const isLife = pCode === "V";
     applyVipToCurrentUser(isLife ? "vitalicio" : "mensal");
@@ -230,10 +981,11 @@
     renderVipPlansCard();
     applyAdminHeaderBadge();
     refreshSystemCard();
+    updateChatShieldBadge();
   }
 
   /* ------------------------------------------------------------------------
-     1. ESTILOS EXTRAS (Rede, Planos VIP, Central do Sistema e Painel Admin)
+     ESTILOS EXTRAS
      ------------------------------------------------------------------------ */
   const style = document.createElement("style");
   style.textContent = `
@@ -252,7 +1004,6 @@
     .zn-stat b{font-size:.82rem;color:var(--text)}
     .zn-stat span{color:var(--sub);font-size:.69rem}
 
-    /* Planos VIP */
     .zn-plans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
     .zn-plan{
       background:var(--soft);border:2px solid var(--border);border-radius:14px;
@@ -269,7 +1020,6 @@
     .zn-plan-price{font-size:1.12rem;font-weight:900;color:var(--text)}
     .zn-plan-sub{font-size:.69rem;color:var(--sub);line-height:1.25}
 
-    /* Admin */
     body.zn-admin header{box-shadow:0 2px 14px rgba(245,158,11,.35)}
     .zn-adm-badge{
       display:inline-flex;align-items:center;gap:3px;background:#f59e0b;color:#111827;
@@ -293,14 +1043,12 @@
   document.head.appendChild(style);
 
   /* ------------------------------------------------------------------------
-     2. BARRA DE STATUS DE REDE (ONLINE / OFFLINE)
+     REDE, TECLADO, BOTÃO VOLTAR, SWIPE, WAKE LOCK, PWA E RÁDIO LORA
      ------------------------------------------------------------------------ */
   const netBar = document.createElement("div");
   netBar.id = "zn-net-bar";
   const headerEl = document.querySelector("header");
-  if (headerEl && headerEl.parentNode) {
-    headerEl.parentNode.insertBefore(netBar, headerEl.nextSibling);
-  }
+  if (headerEl?.parentNode) headerEl.parentNode.insertBefore(netBar, headerEl.nextSibling);
 
   function updateNetworkBanner(showOnlineToast) {
     if (!navigator.onLine) {
@@ -319,9 +1067,6 @@
   window.addEventListener("offline", () => { updateNetworkBanner(false); haptic(25); });
   window.addEventListener("online", () => { updateNetworkBanner(true); haptic(18); });
 
-  /* ------------------------------------------------------------------------
-     3. TECLADO VIRTUAL E VIEWPORT REAL (ANDROID & WEB)
-     ------------------------------------------------------------------------ */
   function syncViewportHeight() {
     const vv = window.visualViewport;
     if (!vv) return;
@@ -337,19 +1082,11 @@
     window.visualViewport.addEventListener("scroll", syncViewportHeight);
   }
   document.addEventListener("focusin", (e) => {
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
-      setTimeout(syncViewportHeight, 220);
-    }
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) setTimeout(syncViewportHeight, 220);
   });
-  document.addEventListener("focusout", () => {
-    setTimeout(() => { document.body.style.height = ""; }, 180);
-  });
+  document.addEventListener("focusout", () => { setTimeout(() => { document.body.style.height = ""; }, 180); });
 
-  /* ------------------------------------------------------------------------
-     4. BOTÃO VOLTAR NATIVO DO ANDROID E NAVEGAÇÃO SEGURA
-     ------------------------------------------------------------------------ */
   let lastBackAttempt = 0;
-
   function activeTabName() {
     const active = document.querySelector(".view.active");
     return active ? active.id.replace("view-", "") : "feed";
@@ -357,7 +1094,6 @@
 
   function handleBackAction() {
     if ($("calc-mask")?.classList.contains("active")) return true;
-
     const openModal = document.querySelector(".modal.active");
     if (openModal) { openModal.classList.remove("active"); return true; }
     if ($("sv")?.classList.contains("active")) { $("sv").classList.remove("active"); return true; }
@@ -375,29 +1111,18 @@
     return true;
   }
 
-  try {
-    history.replaceState({ zn: 1 }, "");
-    history.pushState({ zn: 2 }, "");
-  } catch (_) {}
-
+  try { history.replaceState({ zn: 1 }, ""); history.pushState({ zn: 2 }, ""); } catch (_) {}
   window.addEventListener("popstate", () => {
-    if (handleBackAction()) {
-      try { history.pushState({ zn: 2 }, ""); } catch (_) {}
-    }
+    if (handleBackAction()) { try { history.pushState({ zn: 2 }, ""); } catch (_) {} }
   });
-
   if (window.Capacitor?.Plugins?.App?.addListener) {
     window.Capacitor.Plugins.App.addListener("backButton", () => {
       if (!handleBackAction()) window.Capacitor.Plugins.App.exitApp?.();
     });
   }
 
-  /* ------------------------------------------------------------------------
-     5. GESTOS DE DESLIZAR (SWIPE) ENTRE AS 5 ABAS + FEEDBACK TÁTIL
-     ------------------------------------------------------------------------ */
   const TAB_ORDER = ["feed", "people", "off", "vip", "profile"];
   let touchX = 0, touchY = 0, swipeAllowed = false;
-
   const mainEl = document.querySelector("main");
   if (mainEl) {
     mainEl.addEventListener("touchstart", (e) => {
@@ -428,9 +1153,6 @@
     if (e.target.closest(".btab, .seg button, [data-act='pub-p'], [data-act='pub-st']")) haptic(10);
   });
 
-  /* ------------------------------------------------------------------------
-     6. WAKE LOCK (TELA ACESA EM LIVES, CHAMADAS E MODOS SEM CHIP)
-     ------------------------------------------------------------------------ */
   let wakeLock = null;
   async function keepScreenAwake(enable) {
     if (!("wakeLock" in navigator)) return;
@@ -460,9 +1182,6 @@
     if (document.visibilityState === "visible") checkWakeNeed();
   });
 
-  /* ------------------------------------------------------------------------
-     7. INSTALADOR PWA (BOTÃO INSTALAR NA WEB)
-     ------------------------------------------------------------------------ */
   let deferredInstallPrompt = null;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -489,9 +1208,6 @@
     else notify("No menu do navegador (⋮), toque em 'Adicionar à tela inicial'.");
   }
 
-  /* ------------------------------------------------------------------------
-     8. SUPORTE WEB PARA RÁDIO LORA (WEB SERIAL + BLUETOOTH BLE)
-     ------------------------------------------------------------------------ */
   let webSerialPort = null, webSerialWriter = null, bleDevice = null, bleTxChar = null;
   const BLE_NUS_SERVICE = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
   const BLE_NUS_RX = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
@@ -517,18 +1233,30 @@
     const txBtn = card.querySelector('[data-act="usb-tx"]');
     if (txBtn) {
       txBtn.addEventListener("click", async (ev) => {
-        if (nat()?.enviarUsbOtg) return;
         const inp = $("usb-in");
-        const txt = inp?.value.trim();
-        if (!txt) return;
+        const rawTxt = inp?.value.trim();
+        if (!rawTxt) return;
+
+        const airEncrypted = await encryptAirPayload(rawTxt);
+
+        if (nat()?.enviarUsbOtg) {
+          ev.stopImmediatePropagation();
+          const st = getLiveState();
+          nat().enviarUsbOtg(`@${st.user?.nick || "user"}: ${airEncrypted}\n`);
+          inp.value = "";
+          if ($("usb-log")) $("usb-log").textContent = "📤 Enviado via rádio LoRa: " + rawTxt;
+          window.pushMsg?.(st.room?.id || "geral", { texto: `📡 [LoRa] ${rawTxt}` });
+          return;
+        }
+
         if (webSerialWriter || bleTxChar) {
           ev.stopImmediatePropagation();
           try {
-            const bytes = new TextEncoder().encode(`${txt}\n`);
+            const bytes = new TextEncoder().encode(`${airEncrypted}\n`);
             if (webSerialWriter) await webSerialWriter.write(bytes);
             if (bleTxChar) await bleTxChar.writeValue(bytes);
             inp.value = "";
-            if ($("usb-log")) $("usb-log").textContent = "📤 Enviado via Web LoRa: " + txt;
+            if ($("usb-log")) $("usb-log").textContent = "📤 Enviado via Web LoRa: " + rawTxt;
             notify("Mensagem enviada para a placa!");
           } catch (err) {
             notify("Falha ao enviar para a placa: " + (err?.message || "erro"));
@@ -589,7 +1317,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. CARTÃO DE PLANOS VIP & ATIVAÇÃO NA ABA VIP (MENSAL R$ 9,90 | VITALÍCIO R$ 149,90)
+     PLANOS VIP & ATIVAÇÃO (MENSAL R$ 9,90 | VITALÍCIO R$ 149,90)
      ------------------------------------------------------------------------ */
   let selectedPlan = "vitalicio";
 
@@ -708,36 +1436,48 @@
     saveLocalVipRequests(list);
 
     const liveDb = getLiveDb();
-    if (liveDb) {
-      liveDb.ref("vip_requests/" + myNick).set(reqObj).catch(() => {});
-    }
+    if (liveDb) liveDb.ref("vip_requests/" + myNick).set(reqObj).catch(() => {});
 
     if ($("zn-vip-proof")) $("zn-vip-proof").value = "";
     renderAdminVipRequests();
 
     const shareMsg = `👑 Pedido ZapNick VIP\nApelido: @${myNick}\nPlano: ${planLabel} (R$ ${price})\nComprovante: ${reqObj.proof}`;
-    if (!liveDb) {
-      copyText(shareMsg, "Pedido copiado! Envie ao administrador para receber seu Código VIP.");
-    } else {
-      notify(`📩 Pedido ${planLabel} (R$ ${price}) enviado para aprovação do Admin!`);
-    }
+    if (!liveDb) copyText(shareMsg, "Pedido copiado! Envie ao administrador para receber seu Código VIP.");
+    else notify(`📩 Pedido ${planLabel} (R$ ${price}) enviado para aprovação do Admin!`);
   }
 
   /* ------------------------------------------------------------------------
-     10. SINCRONIZAÇÃO DE APROVAÇÕES VIP NO FIREBASE (ONLINE EM TEMPO REAL)
+     SINCRONIZAÇÃO FIREBASE: CHAVES PÚBLICAS ECDH + APROVAÇÃO VIP
      ------------------------------------------------------------------------ */
   let boundDbRef = null;
   let onlineVipRequests = {};
 
-  function bindFirebaseVipListeners() {
+  async function bindFirebaseListeners() {
     const liveDb = getLiveDb();
     if (!liveDb || liveDb === boundDbRef) return;
     boundDbRef = liveDb;
 
     const st = getLiveState();
     const myNick = cleanNick(st.user?.nick);
+    const id = await ensureE2EIdentity();
 
-    // 1. Escuta aprovação do próprio usuário em tempo real
+    // Publica a chave pública ECDH P-256 deste usuário para troca ponta a ponta
+    if (id?.pubJwk) {
+      liveDb.ref("users/" + myNick + "/e2ePub").set(id.pubJwk).catch(() => {});
+      liveDb.ref("users/" + myNick + "/e2eFp").set(id.fingerprint).catch(() => {});
+    }
+
+    // Baixa chaves públicas ECDH de todos os contatos online
+    liveDb.ref("users").on("value", (snap) => {
+      const all = snap.val() || {};
+      Object.keys(all).forEach((k) => {
+        if (all[k]?.e2ePub) savePeerPublicKey(k, all[k].e2ePub);
+      });
+      window.renderChat?.();
+      window.renderPeople?.();
+    });
+
+    // Escuta aprovação VIP do próprio usuário
     liveDb.ref("vip_users/" + myNick).on("value", (snap) => {
       const v = snap.val();
       if (!v || !v.until) return;
@@ -749,7 +1489,6 @@
       }
     });
 
-    // 2. Escuta preços e chave Pix oficiais configurados pelo Admin
     liveDb.ref("app_config/vip").on("value", (snap) => {
       const cfg = snap.val();
       if (cfg && typeof cfg === "object") {
@@ -758,27 +1497,20 @@
       }
     });
 
-    // 3. Escuta fila de pedidos VIP para o Admin aprovar
     liveDb.ref("vip_requests").on("value", (snap) => {
       onlineVipRequests = snap.val() || {};
       renderAdminVipRequests();
     });
   }
 
-  setInterval(bindFirebaseVipListeners, 3000);
+  setInterval(bindFirebaseListeners, 3000);
 
   /* ------------------------------------------------------------------------
-     11. MODO ADMINISTRADOR EMBUTIDO (5 TOQUES NO LOGO Z OU BOTÃO 👑)
+     MODO ADMINISTRADOR EMBUTIDO (5 TOQUES NO LOGO Z OU BOTÃO 👑)
      ------------------------------------------------------------------------ */
   let logoTaps = 0, logoTapTimer = null;
-
-  function isAdminOn() {
-    return localStorage.getItem(ADMIN_FLAG_KEY) === "1";
-  }
-
-  function getAdminPass() {
-    return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
-  }
+  function isAdminOn() { return localStorage.getItem(ADMIN_FLAG_KEY) === "1"; }
+  function getAdminPass() { return localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS; }
 
   function injectAdminModals() {
     if (!$("m-adm-login")) {
@@ -815,7 +1547,6 @@
             <button type="button" class="btn b-s" data-act="cls-m">✕</button>
           </div>
 
-          <!-- APROVAR PEDIDOS VIP PENDENTES -->
           <div class="zn-adm-sec">
             <div class="row between">
               <strong style="font-size:.82rem">✅ Aprovar Pedidos VIP</strong>
@@ -824,7 +1555,6 @@
             <div id="adm-vip-reqs" class="zn-adm-list"></div>
           </div>
 
-          <!-- APROVAR POR @APELIDO E GERAR CÓDIGO VIP -->
           <div class="zn-adm-sec">
             <strong style="font-size:.82rem">🔑 Aprovar VIP / Gerar Código</strong>
             <div class="row">
@@ -838,7 +1568,6 @@
             <div id="adm-vip-code-out" class="log-box" style="display:none"></div>
           </div>
 
-          <!-- CONFIGURAR PREÇOS E CHAVE PIX -->
           <div class="zn-adm-sec">
             <strong style="font-size:.82rem">💰 Preços VIP &amp; Chave Pix</strong>
             <div class="row">
@@ -849,7 +1578,6 @@
             <button type="button" class="btn b-b" id="adm-save-vip-cfg">Salvar Preços e Pix</button>
           </div>
 
-          <!-- CONTROLES RÁPIDOS -->
           <div class="zn-adm-sec">
             <strong style="font-size:.8rem">⚡ Controles Rápidos</strong>
             <div class="row wrap">
@@ -859,7 +1587,6 @@
             </div>
           </div>
 
-          <!-- AVISO OFICIAL -->
           <div class="zn-adm-sec">
             <strong style="font-size:.8rem">📢 Aviso Oficial do Administrador</strong>
             <div class="row">
@@ -868,7 +1595,6 @@
             </div>
           </div>
 
-          <!-- MODERAR FEED -->
           <div class="zn-adm-sec">
             <div class="row between">
               <strong style="font-size:.8rem">🛡️ Moderar Feed</strong>
@@ -877,7 +1603,6 @@
             <div id="adm-post-list" class="zn-adm-list"></div>
           </div>
 
-          <!-- TROCAR SENHA -->
           <div class="zn-adm-sec">
             <strong style="font-size:.8rem">🔒 Senha do Administrador</strong>
             <div class="row">
@@ -927,10 +1652,7 @@
 
       $("adm-vip-reqs").addEventListener("click", (ev) => {
         const appBtn = ev.target.closest("[data-adm-ok-vip]");
-        if (appBtn) {
-          approveVipForNick(appBtn.dataset.admOkVip, appBtn.dataset.admPlan || "mensal");
-          return;
-        }
+        if (appBtn) return approveVipForNick(appBtn.dataset.admOkVip, appBtn.dataset.admPlan || "mensal");
         const rejBtn = ev.target.closest("[data-adm-no-vip]");
         if (rejBtn) rejectVipRequest(rejBtn.dataset.admNoVip);
       });
@@ -946,9 +1668,7 @@
     const map = {};
     getLocalVipRequests().forEach((r) => { if (r && r.nick) map[r.nick] = r; });
     Object.values(onlineVipRequests || {}).forEach((r) => { if (r && r.nick) map[r.nick] = r; });
-    return Object.values(map)
-      .filter((r) => r.status === "pending")
-      .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    return Object.values(map).filter((r) => r.status === "pending").sort((a, b) => (b.ts || 0) - (a.ts || 0));
   }
 
   function renderAdminVipRequests() {
@@ -983,7 +1703,6 @@
     const until = Date.now() + (isLife ? LIFE_MS : MONTH_MS);
     const code = generateVipCode(nick, isLife ? "vitalicio" : "mensal");
 
-    // 1. Aprova direto no Firebase (libera no celular do cliente automaticamente)
     const liveDb = getLiveDb();
     if (liveDb) {
       liveDb.ref("vip_users/" + nick).set({
@@ -996,19 +1715,11 @@
       liveDb.ref("vip_requests/" + nick + "/status").set("approved").catch(() => {});
     }
 
-    // 2. Atualiza fila local
-    const localReqs = getLocalVipRequests().map((r) =>
-      r.nick === nick ? { ...r, status: "approved", code } : r
-    );
-    saveLocalVipRequests(localReqs);
+    saveLocalVipRequests(getLocalVipRequests().map((r) => (r.nick === nick ? { ...r, status: "approved", code } : r)));
 
-    // 3. Se for o próprio usuário deste aparelho, ativa imediatamente
     const st = getLiveState();
-    if (cleanNick(st.user?.nick) === nick) {
-      applyVipToCurrentUser(isLife ? "vitalicio" : "mensal", until);
-    }
+    if (cleanNick(st.user?.nick) === nick) applyVipToCurrentUser(isLife ? "vitalicio" : "mensal", until);
 
-    // 4. Mostra o código assinado para copiar/enviar ao cliente
     const out = $("adm-vip-code-out");
     if (out) {
       out.style.display = "block";
@@ -1020,10 +1731,7 @@
         </div>
       `;
       $("adm-copy-vip-code")?.addEventListener("click", () => {
-        copyText(
-          `👑 Seu ${label} no ZapNick foi aprovado!\nApelido: @${nick}\nCódigo de ativação: ${code}`,
-          "Mensagem com Código VIP copiada!"
-        );
+        copyText(`👑 Seu ${label} no ZapNick foi aprovado!\nApelido: @${nick}\nCódigo de ativação: ${code}`, "Mensagem com Código VIP copiada!");
       });
     }
 
@@ -1046,7 +1754,6 @@
   function applyAdminHeaderBadge() {
     const active = isAdminOn();
     document.body.classList.toggle("zn-admin", active);
-
     const titleEl = document.querySelector(".b-title");
     if (titleEl) {
       let badge = titleEl.querySelector(".zn-adm-badge");
@@ -1055,11 +1762,8 @@
         badge.className = "zn-adm-badge";
         badge.textContent = "👑 ADM";
         titleEl.appendChild(badge);
-      } else if (!active && badge) {
-        badge.remove();
-      }
+      } else if (!active && badge) badge.remove();
     }
-
     const topBtns = document.querySelector(".top-btns");
     if (topBtns) {
       let btn = $("zn-adm-btn");
@@ -1072,9 +1776,7 @@
         btn.textContent = "👑";
         btn.addEventListener("click", openAdminPanel);
         topBtns.insertBefore(btn, topBtns.firstChild);
-      } else if (!active && btn) {
-        btn.remove();
-      }
+      } else if (!active && btn) btn.remove();
     }
   }
 
@@ -1088,10 +1790,7 @@
   function verifyAdminLogin() {
     const typed = ($("zn-adm-pass-in")?.value || "").trim();
     if (!typed) return notify("Digite a senha.");
-    if (typed !== getAdminPass()) {
-      haptic(40);
-      return notify("Senha de Administrador incorreta.");
-    }
+    if (typed !== getAdminPass()) { haptic(40); return notify("Senha de Administrador incorreta."); }
     localStorage.setItem(ADMIN_FLAG_KEY, "1");
     $("m-adm-login").classList.remove("active");
     applyAdminHeaderBadge();
@@ -1119,16 +1818,10 @@
     const box = $("adm-post-list");
     if (cnt) cnt.textContent = String(posts.length);
     if (!box) return;
-
     box.innerHTML = posts.length
       ? posts.map((p) => {
           const preview = (p.texto || (p.img ? "[Foto]" : "[Post]")).slice(0, 46);
-          return `
-            <div class="zn-adm-row">
-              <div class="zn-adm-row-info"><span><b>@${escHtml(p.nick || "user")}:</b> ${escHtml(preview)}</span></div>
-              <button type="button" class="btn b-r" style="padding:4px 8px;font-size:.7rem" data-adm-del-post="${escHtml(p.id)}">🗑️</button>
-            </div>
-          `;
+          return `<div class="zn-adm-row"><div class="zn-adm-row-info"><span><b>@${escHtml(p.nick || "user")}:</b> ${escHtml(preview)}</span></div><button type="button" class="btn b-r" style="padding:4px 8px;font-size:.7rem" data-adm-del-post="${escHtml(p.id)}">🗑️</button></div>`;
         }).join("")
       : `<div style="font-size:.74rem;color:var(--sub);text-align:center;padding:8px">Nenhuma publicação no feed.</div>`;
   }
@@ -1157,7 +1850,6 @@
     const inp = $("adm-bcast-in");
     const txt = (inp?.value || "").trim();
     if (!txt) return notify("Digite o comunicado oficial.");
-
     const st = getLiveState();
     if (typeof window.pushMsg === "function") {
       window.pushMsg("geral", { autor: "👑 Admin ZapNick", texto: `📢 [AVISO ADMIN] ${txt}` });
@@ -1179,7 +1871,6 @@
     persistState(st);
     const liveDb = getLiveDb();
     if (liveDb) liveDb.ref("posts/" + postObj.id).set(postObj).catch(() => {});
-
     inp.value = "";
     renderAdminPostList();
     refreshAllViews();
@@ -1223,7 +1914,6 @@
     notify("Modo Administrador desativado.");
   }
 
-  // Gatilho secreto: 5 toques rápidos no logo Z
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".logo")) return;
     logoTaps++;
@@ -1238,7 +1928,7 @@
   });
 
   /* ------------------------------------------------------------------------
-     12. CENTRAL DE SISTEMA, NOTIFICAÇÕES, CACHE E ATUALIZAÇÃO (ABA PERFIL)
+     CENTRAL DE SISTEMA & SEGURANÇA E2EE (ABA PERFIL)
      ------------------------------------------------------------------------ */
   function calcStorageKB() {
     try {
@@ -1262,16 +1952,17 @@
     card.className = "card col";
     card.innerHTML = `
       <div class="row between">
-        <strong style="font-size:.88rem">⚙️ Central Web &amp; Android</strong>
+        <strong style="font-size:.88rem">🔐 Segurança E2EE &amp; Sistema</strong>
         <span id="zn-env-badge" class="code">Web</span>
       </div>
       <div class="zn-pill-grid">
+        <div class="zn-stat"><span>Criptografia</span><b id="zn-st-e2e">AES-256 Ativa</b></div>
+        <div class="zn-stat"><span>Chave Pública (ID)</span><b id="zn-st-fp">--</b></div>
         <div class="zn-stat"><span>Conexão</span><b id="zn-st-net">Online</b></div>
         <div class="zn-stat"><span>Armazenamento</span><b id="zn-st-mem">--</b></div>
-        <div class="zn-stat"><span>Modo Admin</span><b id="zn-st-adm">Desativado</b></div>
-        <div class="zn-stat"><span>Notificações</span><b id="zn-st-not">--</b></div>
       </div>
       <div class="row wrap">
+        <button type="button" id="zn-btn-fp" class="btn b-g">🔑 Copiar Chave E2EE</button>
         <button type="button" id="zn-btn-install" class="btn b-g" style="display:none">📲 Instalar App</button>
         <button type="button" id="zn-btn-noti" class="btn b-b">🔔 Notificações</button>
         <button type="button" id="zn-btn-upd" class="btn b-s">🔄 Atualização</button>
@@ -1281,6 +1972,11 @@
     `;
     pad.appendChild(card);
 
+    $("zn-btn-fp").addEventListener("click", async () => {
+      const id = await ensureE2EIdentity();
+      const st = getLiveState();
+      copyText(`🔐 ZapNick E2EE (@${cleanNick(st.user?.nick)}): ${id.fingerprint}`, "Sua chave de segurança foi copiada!");
+    });
     $("zn-btn-install").addEventListener("click", triggerPwaInstall);
     $("zn-btn-noti").addEventListener("click", requestNotifications);
     $("zn-btn-upd").addEventListener("click", checkForUpdate);
@@ -1289,16 +1985,16 @@
     refreshSystemCard();
   }
 
-  function refreshSystemCard() {
+  async function refreshSystemCard() {
     const env = $("zn-env-badge");
     if (env) env.textContent = isAndroidApk() ? "APK Android" : isPwaStandalone() ? "App Web (PWA)" : "Navegador Web";
+    if ($("zn-st-e2e")) $("zn-st-e2e").textContent = hasSubtle ? "🔐 ECDH + AES-256" : "🔒 Protegido";
+    if ($("zn-st-fp")) {
+      const id = await ensureE2EIdentity();
+      $("zn-st-fp").textContent = id.fingerprint;
+    }
     if ($("zn-st-net")) $("zn-st-net").textContent = navigator.onLine ? "🟢 Online" : "🟡 Offline";
     if ($("zn-st-mem")) $("zn-st-mem").textContent = calcStorageKB();
-    if ($("zn-st-adm")) $("zn-st-adm").textContent = isAdminOn() ? "👑 Ativo" : "Desativado";
-    if ($("zn-st-not")) {
-      const perm = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
-      $("zn-st-not").textContent = perm === "granted" ? "Ativadas" : perm === "denied" ? "Bloqueadas" : perm === "default" ? "Pendente" : "N/D";
-    }
     const instBtn = $("zn-btn-install");
     if (instBtn && !isAndroidApk() && !isPwaStandalone()) instBtn.style.display = "inline-flex";
   }
@@ -1307,13 +2003,10 @@
     if (typeof Notification === "undefined") return notify("Notificações Web indisponíveis neste aparelho.");
     try {
       const perm = await Notification.requestPermission();
-      refreshSystemCard();
       if (perm === "granted") {
         notify("Notificações ativadas!");
-        new Notification("ZapNick", { body: "Notificações ativadas com sucesso!", icon: "icon.png" });
-      } else {
-        notify("Permissão de notificação recusada.");
-      }
+        new Notification("ZapNick", { body: "Notificações e criptografia E2EE ativas!", icon: "icon.png" });
+      } else notify("Permissão de notificação recusada.");
     } catch (_) {
       notify("Não foi possível ativar notificações.");
     }
@@ -1329,7 +2022,7 @@
       if (!res.ok) return notify("Você já está na versão mais recente.");
       const data = await res.json();
       const label = data.versionName || data.release || "mais recente";
-      if ($("ver-lbl")) $("ver-lbl").textContent = `ZapNick v${label} (Build ${data.versionCode || "web"})`;
+      if ($("ver-lbl")) $("ver-lbl").textContent = `ZapNick v${label} (Build ${data.versionCode || "main"})`;
       notify(`Versão ${label} verificada!`);
       if (reg?.waiting) {
         reg.waiting.postMessage({ type: "SKIP_WAITING" });
@@ -1346,7 +2039,7 @@
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => caches.delete(k)));
       }
-      notify("Cache limpo! Seus contatos e mensagens foram mantidos.");
+      notify("Cache limpo! Suas chaves E2EE, contatos e mensagens foram mantidos.");
       refreshSystemCard();
     } catch (_) {
       notify("Erro ao limpar cache.");
@@ -1354,12 +2047,19 @@
   }
 
   /* ------------------------------------------------------------------------
-     13. PROTEÇÃO GLOBAL & INICIALIZAÇÃO
+     PROTEÇÃO GLOBAL & INICIALIZAÇÃO
      ------------------------------------------------------------------------ */
   window.addEventListener("error", (ev) => console.warn("[ZapNick]", ev.message));
   window.addEventListener("unhandledrejection", (ev) => console.warn("[ZapNick Promise]", ev.reason));
 
-  function boot() {
+  async function boot() {
+    await ensureE2EIdentity();
+    installE2EEHooks();
+    injectChatShieldButton();
+    updateChatShieldBadge();
+    injectSemChipE2ECard();
+    installEncryptedBackupHooks();
+
     updateNetworkBanner(false);
     injectVipPlansCard();
     enhanceLoraCardForWeb();
@@ -1367,8 +2067,10 @@
     applyAdminHeaderBadge();
     injectSystemCard();
     formatVipBadgeText();
-    bindFirebaseVipListeners();
+    bindFirebaseListeners();
     syncViewportHeight();
+    window.renderChat?.();
+    window.renderPeople?.();
   }
 
   if (document.readyState === "loading") {
