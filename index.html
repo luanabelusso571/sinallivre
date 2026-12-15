@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-app-version="6.2.0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" />
@@ -34,6 +34,10 @@
     @keyframes znLoad{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
     @media (prefers-reduced-motion:reduce){.zn-ring,.zn-logo,.zn-title,.zn-sub,.zn-bar,.zn-bar i{animation:none}}
 
+    /* Faixa de Nova Versão Disponível */
+    #upd-bar{display:none;align-items:center;justify-content:space-between;gap:8px;background:#16a34a;color:#fff;padding:7px 12px;font-size:.76rem;font-weight:800;flex-shrink:0;z-index:16}
+    #upd-bar.show{display:flex}
+
     .toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(15,23,42,.95);color:#fff;padding:9px 16px;border-radius:99px;font-size:.8rem;font-weight:700;z-index:260;display:none;max-width:90%;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.3)}
     .toast.show{display:block}
     .kids-bar{background:#ede9fe;color:#4c1d95;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;font-size:.74rem;font-weight:700;display:none;justify-content:space-between;align-items:center;flex-shrink:0}
@@ -43,7 +47,7 @@
     .kids-bar.active+header{padding-top:10px}
     .top-row{display:flex;justify-content:space-between;align-items:center;gap:6px}
     .brand{display:flex;align-items:center;gap:9px;min-width:0}
-    .logo{width:34px;height:34px;border-radius:11px;background:var(--green);color:#052e16;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+    .logo{width:34px;height:34px;border-radius:11px;background:var(--green);color:#052e16;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;user-select:none}
     .b-title{font-size:1.05rem;font-weight:800;letter-spacing:-.2px;line-height:1.1}
     .b-sub{font-size:.66rem;opacity:.9;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
     .top-btns{display:flex;align-items:center;gap:5px;flex-shrink:0}
@@ -201,7 +205,7 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <div class="logo">Z</div>
+        <div class="logo" title="ZapNick">Z</div>
         <div style="min-width:0">
           <div class="b-title">ZapNick</div>
           <span class="b-sub" id="st-sub">Sem Chip • @luanabelusso</span>
@@ -217,6 +221,12 @@
       </div>
     </div>
   </header>
+
+  <!-- FAIXA DE ATUALIZAÇÃO AUTOMÁTICA -->
+  <div id="upd-bar">
+    <span id="upd-txt">🚀 Nova versão do ZapNick disponível!</span>
+    <button type="button" class="btn" style="background:#fff;color:#052e16;padding:4px 10px;font-size:.72rem" data-act="apply-upd">Atualizar</button>
+  </div>
 
   <main>
     <!-- 1. INÍCIO -->
@@ -363,8 +373,8 @@
       <div class="pad">
         <div class="card col">
           <div class="row between"><strong>📍 Radar VIP &amp; GPS ao Vivo</strong><span id="v-badge" class="code">Bloqueado</span></div>
-          <p style="font-size:.78rem;color:var(--sub)">Libere 30 min gratuitos para compartilhar localização ao vivo e encontrar pessoas próximas.</p>
-          <div class="row wrap"><button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Liberar VIP (30m)</button><button type="button" id="b-gps" class="btn b-g" data-act="gps-tog">📡 Ativar GPS</button><button type="button" class="btn b-s" data-act="send-gps">💬 No Chat</button></div>
+          <p style="font-size:.78rem;color:var(--sub)">Libere 30 min grátis para testar ou ative um plano VIP acima (Mensal ou Vitalício).</p>
+          <div class="row wrap"><button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Teste VIP (30m)</button><button type="button" id="b-gps" class="btn b-g" data-act="gps-tog">📡 Ativar GPS</button><button type="button" class="btn b-s" data-act="send-gps">💬 No Chat</button></div>
           <div id="gps-box" class="log-box">Localização: aguardando.</div>
           <div id="rad-list" class="col"></div>
         </div>
@@ -416,10 +426,10 @@
 
         <div class="card col">
           <strong style="font-size:.88rem">🔥 Servidor Online (Opcional)</strong>
-          <p style="font-size:.76rem;color:var(--sub)">Cole a URL do Realtime Database para chat online, chamadas P2P e lives.</p>
+          <p style="font-size:.76rem;color:var(--sub)">Cole a URL do Realtime Database para chat online, chamadas P2P, lives e aprovação VIP em tempo real.</p>
           <input type="url" id="i-fb" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div class="row wrap"><button type="button" class="btn b-b" data-act="save-fb">Conectar</button><button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button><a href="privacidade.html" target="_blank" class="btn b-s">🔒 Privacidade</a></div>
-          <small id="ver-lbl" style="color:var(--sub);font-size:.71rem">ZapNick 6.1 • Pronto</small>
+          <small id="ver-lbl" style="color:var(--sub);font-size:.71rem">ZapNick v6.2.0 • Atualizado</small>
         </div>
       </div>
     </section>
@@ -429,7 +439,7 @@
     <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Início</span></button>
     <button type="button" class="btab" data-tab="people"><span class="ic">💬</span><span>Conversas</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
     <button type="button" class="btab" data-tab="off"><span class="ic">🧪</span><span>Sem Chip</span></button>
-    <button type="button" class="btab" data-tab="vip"><span class="ic">📡</span><span>VIP/LoRa</span></button>
+    <button type="button" class="btab" data-tab="vip"><span class="ic">👑</span><span>VIP/LoRa</span></button>
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span>Perfil</span></button>
   </nav>
 
@@ -514,9 +524,9 @@
   </div>
 
   <script>
-    const KEY="zapnick_v8",TTL=864e5,$=i=>document.getElementById(i);
+    const APP_VERSION="6.2.0",KEY="zapnick_v8",TTL=864e5,$=i=>document.getElementById(i);
 
-    /* Controle da Tela de Abertura Animada */
+    /* Tela de Abertura Animada */
     (()=>{
       const sp=$("zapnick-splash");if(!sp)return;
       const close=()=>{if(sp.classList.contains("zn-hide"))return;sp.classList.add("zn-hide");setTimeout(()=>sp.remove(),600)};
@@ -526,13 +536,14 @@
     })();
 
     const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]};
-    const DEF={dark:false,sound:true,fbUrl:"",liked:{},unread:{},outbox:[],user:{nome:"Luana",nick:"luanabelusso",bio:"Conectada sem chip no ZapNick",foto:"",phone:"",showPhone:false,uid:""},kids:{on:false,pin:"",gps:true,ext:true,cam:true,words:true},vipUntil:0,coords:null,room:{id:"geral",title:"Canal Geral ZapNick",sub:"Aberto • Sem chip"},rooms:[{id:"geral",title:"Canal Geral ZapNick",sub:"Canal aberto"},{id:"lives",title:"Canal das Lives 🔴",sub:"Transmissões"}],privateGroups:[],stories:[],posts:[{id:"p1",ts:Date.now(),autor:"ZapNick",nick:"zapnick",tempo:"Agora",texto:"ZapNick 6.1 pronto! Abertura animada, visual Android, chamadas P2P, rádio LoRa (USB-C OTG / Web / BLE) e modos offline na aba 🧪 Sem Chip.",img:"",likes:1,comments:[],live:null}],msgs:{geral:[],lives:[]},people:[{nome:"ZapNick Oficial",nick:"zapnick",bio:"Suporte"}],peers:{},magVault:null};
-    const state=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}return{...DEF,...s,sound:s.sound!==false,liked:{...DEF.liked,...(s.liked||{})},unread:s.unread||{},outbox:Array.isArray(s.outbox)?s.outbox:[],user:{...DEF.user,...(s.user||{})},kids:{...DEF.kids,...(s.kids||{})},room:{...DEF.room,...(s.room||{})},rooms:Array.isArray(s.rooms)&&s.rooms.length?s.rooms:DEF.rooms,privateGroups:Array.isArray(s.privateGroups)?s.privateGroups:[],stories:Array.isArray(s.stories)?s.stories:[],posts:Array.isArray(s.posts)?s.posts:DEF.posts,people:Array.isArray(s.people)?s.people:DEF.people,msgs:{...DEF.msgs,...(s.msgs||{})},peers:s.peers||{}}})();
+    const DEF={dark:false,sound:true,fbUrl:"",liked:{},unread:{},outbox:[],user:{nome:"Luana",nick:"luanabelusso",bio:"Conectada sem chip no ZapNick",foto:"",phone:"",showPhone:false,uid:""},kids:{on:false,pin:"",gps:true,ext:true,cam:true,words:true},vipUntil:0,vipPlan:"",coords:null,room:{id:"geral",title:"Canal Geral ZapNick",sub:"Aberto • Sem chip"},rooms:[{id:"geral",title:"Canal Geral ZapNick",sub:"Canal aberto"},{id:"lives",title:"Canal das Lives 🔴",sub:"Transmissões"}],privateGroups:[],stories:[],posts:[{id:"p1",ts:Date.now(),autor:"ZapNick",nick:"zapnick",tempo:"Agora",texto:"ZapNick v6.2 atualizado! Abertura animada, planos VIP com aprovação do Admin, rádio LoRa (USB-C OTG / Web / BLE) e modos offline na aba 🧪 Sem Chip.",img:"",likes:1,comments:[],live:null}],msgs:{geral:[],lives:[]},people:[{nome:"ZapNick Oficial",nick:"zapnick",bio:"Suporte"}],peers:{},magVault:null};
+    var state=(()=>{let s={};try{s=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(_){}return{...DEF,...s,sound:s.sound!==false,liked:{...DEF.liked,...(s.liked||{})},unread:s.unread||{},outbox:Array.isArray(s.outbox)?s.outbox:[],user:{...DEF.user,...(s.user||{})},kids:{...DEF.kids,...(s.kids||{})},room:{...DEF.room,...(s.room||{})},rooms:Array.isArray(s.rooms)&&s.rooms.length?s.rooms:DEF.rooms,privateGroups:Array.isArray(s.privateGroups)?s.privateGroups:[],stories:Array.isArray(s.stories)?s.stories:[],posts:Array.isArray(s.posts)?s.posts:DEF.posts,people:Array.isArray(s.people)?s.people:DEF.people,msgs:{...DEF.msgs,...(s.msgs||{})},peers:s.peers||{}}})();
 
-    let db=null,fbApp=null,refs={},onUsers={},presMap={},pImg="",sImg="",vStory=null,lMode="app",lStream=null,lUrl="",face="user",micOn=true,camOn=true,geoId=null,lastSync=0,rec=null,calcExpr="0";
+    var db=null;
+    let fbApp=null,refs={},onUsers={},presMap={},pImg="",sImg="",vStory=null,lMode="app",lStream=null,lUrl="",face="user",micOn=true,camOn=true,geoId=null,lastSync=0,rec=null,calcExpr="0";
     let feedFilter="all",chatFilter="all",lastBpm=0,xrayShareA="",xrayShareB="",compassNow=null,magVec=[0,0,0];
     let acRxCtx=null,acRxStream=null,acRxTimer=null,chamaTimer=null,camStream=null,camTimer=null,camMode="",dopCtx=null,dopStream=null,dopTimer=null;
-    let pcCall=null,callStream=null,callRoomRef=null,incomingCall=null,callMic=true,callCam=true,typingTimer=null,livePeers={},liveRefClean=null,usbBuf="";
+    let pcCall=null,callStream=null,callRoomRef=null,incomingCall=null,callMic=true,callCam=true,typingTimer=null,livePeers={},liveRefClean=null,usbBuf="",swWaiting=null;
     const ready={},seen={};
 
     const nClean=s=>String(s||"").trim().replace(/^@/,"").toLowerCase().replace(/[^a-z0-9_]/g,"")||"usuario";
@@ -707,7 +718,7 @@
       if(type==="BLOW"){if(!navigator.mediaDevices?.getUserMedia)return toast("Microfone indisponível.");toast("Assopre no microfone (2s)...");const st=await navigator.mediaDevices.getUserMedia({audio:true}),C=window.AudioContext||window.webkitAudioContext,ctx=new C(),an=ctx.createAnalyser();ctx.createMediaStreamSource(st).connect(an);const arr=new Uint8Array(an.frequencyBinCount);let peak=0;const t0=Date.now();while(Date.now()-t0<2000){an.getByteTimeDomainData(arr);for(const v of arr)peak=Math.max(peak,Math.abs(v-128));await new Promise(r=>setTimeout(r,50))}st.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});return peak>42?cipher:(toast("Assopre mais perto!"),null)}
       if(type==="SHAKE"){toast("Sacuda o celular (2s)...");let maxG=0;const h=e=>{const a=e.accelerationIncludingGravity||e.acceleration;if(a)maxG=Math.max(maxG,Math.hypot(a.x||0,a.y||0,a.z||0))};window.addEventListener("devicemotion",h);await new Promise(r=>setTimeout(r,2000));window.removeEventListener("devicemotion",h);return maxG>17?cipher:(toast("Sacuda com mais força!"),null)}
       if(type==="NORTH"){if(compassNow===null)return toast("Mova o celular em 8 para calibrar.");return angDiff(compassNow,0)<=32?cipher:(toast(`Aponte para o Norte (atual ${compassNow}°).`),null)}
-      if(type==="BATT"){if(!navigator.getBattery)return toast("Leitura indisponível.");const b=await navigator.getBattery(),pct=Math.round(b.level*100);return pct<=25?cipher:(toast(`Bateria em ${pct}% (abre < 25%).`),null)}
+      if(type==="BATT"){if(!navigator.getBattery)return toast("Leitura indisponível.");const b=await navigator.getBattery(),pct=Math.round(b.level*100);return pct<=25?cipher:(toast(`Bateria em ${pct}% (abre abaixo de 25%).`),null)}
       return cipher;
     }
 
@@ -756,7 +767,7 @@
       ["c-av","pr-av"].forEach(i=>$(i).innerHTML=state.user.foto?`<img src="${state.user.foto}" alt="">`:esc((state.user.nome||"U")[0].toUpperCase()));
       updUnreadBadge();
     }
-    function renderStories(){const cards=actSt().map(s=>`<div class="story" data-act="v-st" data-id="${esc(s.id)}"><div class="st-ring hot"><div class="st-in"><img src="${s.img}" alt=""></div></div><div class="cut">${esc(s.autor)}</div></div>`).join("");$("stories-row").innerHTML=`<div class="story" data-act="open-st"><div class="st-ring"><div class="st-in">📸</div></div><div class="cut">+ Status</div></div><div class="story" data-tab="off"><div class="st-ring hot"><div class="st-in">🧪</div></div><div class="cut">Sem Chip</div></div><div class="story" data-act="open-live"><div class="st-ring hot"><div class="st-in">🔴</div></div><div class="cut">Live</div></div>${cards}<div class="story" data-tab="vip"><div class="st-ring"><div class="st-in">📡</div></div><div class="cut">VIP/LoRa</div></div>`}
+    function renderStories(){const cards=actSt().map(s=>`<div class="story" data-act="v-st" data-id="${esc(s.id)}"><div class="st-ring hot"><div class="st-in"><img src="${s.img}" alt=""></div></div><div class="cut">${esc(s.autor)}</div></div>`).join("");$("stories-row").innerHTML=`<div class="story" data-act="open-st"><div class="st-ring"><div class="st-in">📸</div></div><div class="cut">+ Status</div></div><div class="story" data-tab="off"><div class="st-ring hot"><div class="st-in">🧪</div></div><div class="cut">Sem Chip</div></div><div class="story" data-act="open-live"><div class="st-ring hot"><div class="st-in">🔴</div></div><div class="cut">Live</div></div>${cards}<div class="story" data-tab="vip"><div class="st-ring"><div class="st-in">👑</div></div><div class="cut">VIP/LoRa</div></div>`}
     function renderFeed(){
       const list=state.posts.filter(p=>feedFilter==="all"||(feedFilter==="photo"&&p.img)||(feedFilter==="live"&&p.live));
       $("feed-list").innerHTML=list.map(p=>{
@@ -797,7 +808,9 @@
     }
     function renderVip(){
       const blk=state.kids.on&&state.kids.gps,act=isVip()&&!blk;if(!act&&geoId!==null)return stopGps();
-      $("v-badge").textContent=act?`VIP (${Math.max(1,Math.ceil((state.vipUntil-Date.now())/6e4))}m)`:(blk?"Kids":"Bloqueado");
+      const rem=Number(state.vipUntil||0)-Date.now();
+      const label=!act?(blk?"Kids":"Bloqueado"):(state.vipPlan==="vitalicio"||rem>10*365*864e5?"👑 VIP Vitalício":(rem>864e5?`⭐ VIP (${Math.ceil(rem/864e5)}d)`:`VIP (${Math.max(1,Math.ceil(rem/6e4))}m)`));
+      $("v-badge").textContent=label;
       $("b-gps").textContent=geoId!==null?"⏹ Parar GPS":"📡 Ativar GPS";
       if(state.coords){const{lat,lng,hora}=state.coords,u=`https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;$("gps-box").innerHTML=`Lat: <b>${lat.toFixed(6)}</b> | Lng: <b>${lng.toFixed(6)}</b> (${esc(hora)}) <a href="${u}" data-act="ext" data-u="${u}">🗺 Mapa</a>`}
       const ps=Object.values(state.peers||{}).filter(p=>p&&p.nick!==state.user.nick);
@@ -844,6 +857,14 @@
       $("stage").classList.add("active");
     }
 
+    async function applyAppUpdate(){
+      try{
+        if(swWaiting){swWaiting.postMessage({type:"SKIP_WAITING"})}
+        if("caches"in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+      }catch(_){}
+      location.reload();
+    }
+
     document.addEventListener("click",async e=>{
       const ck=e.target.closest("[data-ck]");
       if(ck){const k=ck.dataset.ck,pin=(state.kids.pin||"777");if(k==="C")calcExpr="0";else if(k==="="){if(calcExpr===pin||calcExpr==="777"){$("calc-mask").classList.remove("active");calcExpr="0";return toast("ZapNick destravado!")}try{calcExpr=/^[0-9+\-*/.() ]+$/.test(calcExpr)?String(Function("return ("+calcExpr+")")()):"Erro"}catch(_){calcExpr="Erro"}}else calcExpr=(calcExpr==="0"||calcExpr==="Erro")?k:calcExpr+k;$("calc-disp").textContent=calcExpr;return}
@@ -855,6 +876,7 @@
       const tb=e.target.closest("[data-tab]");if(tb)return tab(tb.dataset.tab);
       const el=e.target.closest("[data-act]");if(!el)return;const a=el.dataset.act;
 
+      if(a==="apply-upd")return applyAppUpdate();
       if(a==="doppler")toggleDoppler();
       if(a==="stealth"){$("calc-mask").classList.add("active");calcExpr="0";$("calc-disp").textContent="0";return toast(`Calculadora ativa! Digite ${state.kids.pin||"777"}= para voltar.`)}
       if(a==="toggle-snd"){state.sound=!state.sound;save();updHead();if(state.sound)beep()}
@@ -924,7 +946,7 @@
       if(a==="pick-c")$("c-file").click();
       if(a==="rec-aud"){if(rec?.state==="recording"){rec.stop();$("b-mic").textContent="🎤";return}nat()?.pedirPermissoes?.();if(!navigator.mediaDevices?.getUserMedia||typeof MediaRecorder==="undefined")return toast("Microfone indisponível.");try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],r=new MediaRecorder(st);rec=r;r.ondataavailable=ev=>ev.data.size&&ch.push(ev.data);r.onstop=()=>{st.getTracks().forEach(t=>t.stop());rec=null;const fr=new FileReader();fr.onload=()=>pushMsg(state.room.id,{audio:fr.result});fr.readAsDataURL(new Blob(ch,{type:r.mimeType||"audio/webm"}))};r.start();$("b-mic").textContent="⏹";toast("Gravando voz...")}catch(_){toast("Permissão negada.")}}
 
-      if(a==="vip-ad"){if(state.kids.on&&state.kids.gps)return toast("Bloqueado no Modo Kids.");const b=$("b-vad");b.disabled=true;let s=3;const iv=setInterval(()=>{b.textContent=`Liberando (${s--}s)...`;if(s<0){clearInterval(iv);state.vipUntil=Date.now()+18e5;save();b.disabled=false;b.textContent="▶ Liberar VIP (30m)";renderVip();toast("VIP liberado!")}},1000)}
+      if(a==="vip-ad"){if(state.kids.on&&state.kids.gps)return toast("Bloqueado no Modo Kids.");const b=$("b-vad");b.disabled=true;let s=3;const iv=setInterval(()=>{b.textContent=`Liberando (${s--}s)...`;if(s<0){clearInterval(iv);state.vipUntil=Math.max(Number(state.vipUntil||0),Date.now()+18e5);save();b.disabled=false;b.textContent="▶ Teste VIP (30m)";renderVip();toast("Teste VIP liberado por 30m!")}},1000)}
       if(a==="gps-tog"){if(state.kids.on&&state.kids.gps)return toast("Modo Kids.");if(!isVip())return toast("Libere o VIP.");if(geoId!==null)return stopGps();nat()?.pedirPermissoes?.();geoId=navigator.geolocation?.watchPosition(pos=>{if(!isVip()||(state.kids.on&&state.kids.gps))return stopGps();state.coords={lat:pos.coords.latitude,lng:pos.coords.longitude,hora:new Date().toLocaleTimeString("pt-BR")};save();renderVip();if(db&&Date.now()-lastSync>12000){lastSync=Date.now();db.ref("radar_vip/"+state.user.nick).set({nick:state.user.nick,nome:state.user.nome,lat:state.coords.lat,lng:state.coords.lng}).catch(()=>{})}},()=>{stopGps();toast("GPS negado.")},{enableHighAccuracy:true});renderVip()}
       if(a==="send-gps"){if(state.kids.on&&state.kids.gps)return toast("Modo Kids.");if(!isVip()||!state.coords){tab("vip");return toast("Ative VIP e GPS primeiro.")}pushMsg(state.room.id,{texto:`📍 GPS VIP: https://www.google.com/maps?q=${state.coords.lat.toFixed(6)},${state.coords.lng.toFixed(6)}`});tab("chat")}
 
@@ -969,11 +991,40 @@
 
     try{const q=new URLSearchParams(location.search);if(q.get("add")){const c=addContact(q.get("nome")||q.get("add"),q.get("add"),"Convite");history.replaceState({},"",location.pathname);if(c)openRoom("dm_"+[state.user.nick,c.nick].sort().join("_"),`${c.nome} (@${c.nick})`,"Conversa direta")}else if(q.get("grp")){const g=saveGrp(q.get("grp"),q.get("gname")||`Grupo ${cClean(q.get("grp"))}`);history.replaceState({},"",location.pathname);if(g)openRoom(g.id,`🔐 ${g.title}`,`Código: ${g.code}`)}}catch(_){}
 
-    fetch("version.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{if(v&&v.versionName&&$("ver-lbl"))$("ver-lbl").textContent=`ZapNick v${v.versionName} (Build ${v.versionCode||""})`}).catch(()=>{});
+    /* Checagem automática de nova versão (version.json + Service Worker) */
+    fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(v=>{
+      if(!v)return;
+      const remoteVer=String(v.versionName||v.release||"");
+      if(remoteVer&&$("ver-lbl"))$("ver-lbl").textContent=`ZapNick v${remoteVer} (Build ${v.versionCode||"main"})`;
+      const seenVer=localStorage.getItem("zapnick_seen_ver");
+      if(remoteVer&&seenVer&&seenVer!==remoteVer){
+        $("upd-txt").textContent=`🚀 Nova versão v${remoteVer} disponível!`;
+        $("upd-bar").classList.add("show");
+      }
+      if(remoteVer)localStorage.setItem("zapnick_seen_ver",remoteVer);
+    }).catch(()=>{});
+
+    if("serviceWorker"in navigator){
+      navigator.serviceWorker.register("sw.js").then(reg=>{
+        if(reg.waiting){swWaiting=reg.waiting;$("upd-bar").classList.add("show")}
+        reg.addEventListener("updatefound",()=>{
+          const nw=reg.installing;if(!nw)return;
+          nw.addEventListener("statechange",()=>{
+            if(nw.state==="installed"&&navigator.serviceWorker.controller){
+              swWaiting=nw;$("upd-bar").classList.add("show");
+            }
+          });
+        });
+      }).catch(()=>{});
+    }
+
+    /* Expõe funções principais para integração com app.js */
+    window.toast=toast;window.tab=tab;window.pushMsg=pushMsg;window.save=save;
+    window.updHead=updHead;window.renderFeed=renderFeed;window.renderPeople=renderPeople;window.renderChat=renderChat;window.renderVip=renderVip;
+
     setInterval(()=>{renderVip();if(db)pubOnline("")},20000);
     updHead();renderStories();renderFeed();renderPeople();renderVip();
     if(state.fbUrl)connectFb(state.fbUrl);
-    if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   </script>
   <script src="app.js" defer></script>
 </body>
