@@ -1,8 +1,20 @@
-const CACHE = "zapnick-offline-v5";
-const FILES = ["./", "./index.html", "./app.js", "./manifest.json", "./icon.svg", "./privacidade.html"];
+const CACHE = "zapnick-v620";
+const FILES = [
+  "./",
+  "./index.html",
+  "./app.js",
+  "./style.css",
+  "./ads-manager.js",
+  "./manifest.json",
+  "./privacidade.html",
+  "./zapnick-live.html",
+  "./icon.svg"
+];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).catch(() => {}));
+  e.waitUntil(
+    caches.open(CACHE).then((c) => Promise.allSettled(FILES.map((f) => c.add(f))))
+  );
   self.skipWaiting();
 });
 
@@ -15,10 +27,17 @@ self.addEventListener("activate", (e) => {
   self.clients.claim();
 });
 
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("version.json")) return;
 
   e.respondWith(
     fetch(e.request)
