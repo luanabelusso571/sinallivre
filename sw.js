@@ -1,4 +1,4 @@
-const CACHE = "zapnick-ghpages-v640";
+const CACHE = "zapnick-ghpages-v650";
 const FILES = [
   "./",
   "./index.html",
@@ -49,7 +49,9 @@ self.addEventListener("fetch", (e) => {
         return res;
       })
       .catch(() =>
-        caches.match(e.request).then((hit) => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined))
+        caches.match(e.request, { ignoreSearch: true }).then((hit) =>
+          hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined)
+        )
       )
   );
 });
