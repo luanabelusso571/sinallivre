@@ -9,33 +9,21 @@
   <meta name="apple-mobile-web-app-title" content="ZapNick" />
   <meta name="google-adsense-account" content="ca-pub-6062926380660566" />
   <meta name="description" content="ZapNick v6.5.0 — Mensageiro e rede social sem chip com criptografia E2EE AES-256, sessão única, planos VIP e rádio LoRa." />
-  <meta property="og:title" content="ZapNick v6.5.0 — Sem Chip e Criptografado" />
-  <meta property="og:description" content="Converse sem chip com criptografia de ponta a ponta (AES-256), sessão única e modos offline." />
-  <meta property="og:type" content="website" />
-  <title>ZapNick v6.5.0</title>
+  <title>ZapNick</title>
   <link rel="manifest" href="./manifest.json?v=6.5.0" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
   <link rel="stylesheet" href="./style.css?v=6.5.0" />
 </head>
 <body>
-  <noscript>
-    <div style="padding:24px;text-align:center;color:#fff;background:#075e54;font-family:system-ui,sans-serif">
-      Ative o JavaScript no navegador para usar o ZapNick v6.5.0.
-    </div>
-  </noscript>
-
-  <!-- Tela de Abertura -->
   <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick">
     <div class="zn-logo-big">Z</div>
     <strong style="font-size:1.75rem">ZapNick</strong>
     <span style="font-size:.82rem;opacity:.9">v6.5.0 • Sem Chip • E2EE AES-256 • Sessão Única</span>
   </div>
 
-  <!-- Notificações rápidas -->
   <div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
-  <!-- Camuflagem Calculadora (777= ou PIN Kids) -->
   <div id="calc-mask" aria-label="Calculadora">
     <div id="calc-disp">0</div>
     <div class="calc-grid">
@@ -61,20 +49,18 @@
     </div>
   </div>
 
-  <!-- Faixa Modo Kids -->
   <div id="kids-bar" class="kids-bar">
     <span>🧒 Modo Kids ativo — anúncios e GPS bloqueados</span>
     <button type="button" class="btn b-g" style="padding:4px 9px;font-size:.7rem" data-act="open-kids">PIN</button>
   </div>
 
-  <!-- Cabeçalho -->
   <header>
     <div class="top-row">
       <div class="brand">
-        <div class="logo" id="zn-logo" title="ZapNick v6.5.0 (5 toques para Admin)">Z</div>
+        <div class="logo" id="zn-logo" title="ZapNick (5 toques para Admin)">Z</div>
         <div style="min-width:0">
-          <div class="b-title" id="b-title">ZapNick <span class="ver-pill">v6.5.0</span></div>
-          <span class="b-sub" id="st-sub">v6.5.0 • Sem Chip • @usuario</span>
+          <div class="b-title" id="b-title">ZapNick</div>
+          <span class="b-sub" id="st-sub">v6.5.0 • @usuario</span>
         </div>
       </div>
       <div class="top-btns" id="top-btns">
@@ -85,7 +71,6 @@
     </div>
   </header>
 
-  <!-- Faixas de Conexão e Atualização Automática -->
   <div id="zn-net-bar">📵 Sem internet — Modo Offline e Sem Chip ativos</div>
   <div id="upd-bar">
     <span id="upd-txt">🚀 Nova versão disponível!</span>
@@ -93,7 +78,6 @@
   </div>
 
   <main>
-    <!-- 1. INÍCIO (FEED) -->
     <section id="view-feed" class="view active">
       <div class="pad">
         <div class="card col">
@@ -111,17 +95,10 @@
             <button type="button" class="btn b-b" data-act="pub-p">Publicar</button>
           </div>
         </div>
-
-        <!-- Espaço AdSense / AdMob (oculto automaticamente no Modo Kids e VIP) -->
-        <div class="zn-ad-slot card" style="padding:8px;text-align:center;font-size:.7rem;color:var(--sub)">
-          <span>Publicidade • Remova com ZapNick VIP</span>
-        </div>
-
         <div id="feed-list" class="col"></div>
       </div>
     </section>
 
-    <!-- 2. CONVERSAS -->
     <section id="view-people" class="view">
       <div class="pad">
         <div class="row">
@@ -154,14 +131,13 @@
       </div>
     </section>
 
-    <!-- SALA DE CHAT -->
     <section id="view-chat" class="view">
       <div class="chat-head">
         <div class="row" style="min-width:0">
           <button type="button" class="btn b-s" style="padding:6px 9px" data-tab="people">←</button>
           <div style="min-width:0">
             <strong id="r-title" class="cut" style="font-size:.9rem;display:block">Canal Geral</strong>
-            <small id="r-sub" style="color:var(--sub);font-size:.7rem">Criptografia E2EE AES-256</small>
+            <small id="r-sub" style="color:var(--sub);font-size:.7rem">Criptografia E2EE</small>
           </div>
         </div>
         <div class="row">
@@ -180,7 +156,6 @@
       </div>
     </section>
 
-    <!-- 3. SEM CHIP & RÁDIO LORA -->
     <section id="view-off" class="view">
       <div class="pad">
         <div class="card col">
@@ -230,7 +205,6 @@
       </div>
     </section>
 
-    <!-- 4. VIP & RADAR -->
     <section id="view-vip" class="view">
       <div class="pad">
         <div id="zn-vip-plans-card" class="card col"></div>
@@ -251,7 +225,6 @@
       </div>
     </section>
 
-    <!-- 5. PERFIL, SEGURANÇA & SERVIDOR -->
     <section id="view-profile" class="view">
       <div class="pad">
         <div class="card col">
@@ -259,7 +232,7 @@
             <div class="av" id="pr-av" style="width:54px;height:54px;font-size:1.3rem">U</div>
             <div style="min-width:0;flex:1">
               <strong id="pr-name">Usuário</strong>
-              <div id="pr-nick" style="font-size:.8rem;color:var(--sub)">@usuario • v6.5.0</div>
+              <div id="pr-nick" style="font-size:.8rem;color:var(--sub)">@usuario</div>
             </div>
           </div>
           <input type="text" id="i-name" class="in" placeholder="Seu nome" />
@@ -301,7 +274,6 @@
     </section>
   </main>
 
-  <!-- Navegação Inferior -->
   <nav class="bnav" aria-label="Menu principal">
     <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Início</span></button>
     <button type="button" class="btab" data-tab="people"><span class="ic">💬</span><span>Conversas</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
@@ -310,7 +282,6 @@
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span>Perfil</span></button>
   </nav>
 
-  <!-- Modais -->
   <div id="m-kids" class="modal">
     <div class="m-box">
       <strong>🧒 Modo Kids &amp; PIN</strong>
