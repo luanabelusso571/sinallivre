@@ -2,26 +2,43 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#075e54" />
   <title>Política de Privacidade — ZapNick</title>
   <style>
-    body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;line-height:1.6;padding:20px;margin:0}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+    body{background:#f1f5f9;color:#0f172a;line-height:1.6;padding:20px}
     main{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px}
-    h1{color:#075e54} h2{color:#0b8473;margin-top:16px}
-    a.back{display:inline-block;margin-top:16px;background:#075e54;color:#fff;padding:9px 14px;border-radius:10px;text-decoration:none;font-weight:700}
+    h1{color:#075e54;font-size:1.4rem;margin-bottom:8px}
+    h2{color:#0b8473;font-size:1.02rem;margin:16px 0 6px}
+    p,li{font-size:.92rem;color:#334155}
+    ul{padding-left:20px;margin-top:6px}
+    .back{display:inline-block;margin-top:18px;background:#075e54;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:.86rem}
   </style>
 </head>
 <body>
   <main>
     <h1>Política de Privacidade — ZapNick</h1>
+    <p><strong>Última atualização:</strong> Dezembro de 2026</p>
     <p>O <strong>ZapNick</strong> funciona sem exigir chip telefônico e protege conversas privadas com criptografia de ponta a ponta (ECDH P-256 + AES-GCM 256 bits).</p>
+
     <h2>1. Sessão Única e Armazenamento Local</h2>
-    <p>Seus contatos, chaves privadas e histórico ficam salvos no seu dispositivo. No modo online, apenas 1 celular permanece ativo por conta simultaneamente.</p>
-    <h2>2. Anúncios (Google AdMob e AdSense)</h2>
-    <p>A versão gratuita pode exibir anúncios do Google AdMob (Android) e Google AdSense (Web). Assinantes VIP e usuários com Modo Kids ativo não recebem anúncios.</p>
+    <p>Seu nome, <code>@apelido</code>, chaves privadas de criptografia, contatos e histórico ficam salvos localmente no seu aparelho. No modo online, apenas 1 dispositivo permanece ativo por conta simultaneamente.</p>
+
+    <h2>2. Anúncios (Google AdSense e Google AdMob)</h2>
+    <p>A versão gratuita pode exibir anúncios do <strong>Google AdSense</strong> (Web) e <strong>Google AdMob</strong> (Android). Assinantes <strong>VIP</strong> e usuários com o <strong>Modo Kids</strong> ativado não visualizam anúncios.</p>
+
     <h2>3. Permissões</h2>
-    <p>Câmera, microfone, GPS e USB OTG/Bluetooth são usados somente quando acionados pelo usuário.</p>
-    <a class="back" href="index.html">← Voltar para o ZapNick</a>
+    <ul>
+      <li><strong>Câmera e Microfone:</strong> usados apenas quando acionados para fotos, áudios ou modos Sem Chip.</li>
+      <li><strong>Localização (GPS):</strong> usada somente quando você ativa voluntariamente o Radar VIP.</li>
+      <li><strong>USB Serial / Bluetooth BLE:</strong> usados apenas ao conectar placas externas ESP32 LoRa.</li>
+    </ul>
+
+    <h2>4. Exclusão de Dados</h2>
+    <p>Você pode limpar todos os dados locais nas configurações do navegador ou usando o reset no aplicativo.</p>
+
+    <a class="back" href="./index.html">← Voltar para o ZapNick</a>
   </main>
 </body>
 </html>
