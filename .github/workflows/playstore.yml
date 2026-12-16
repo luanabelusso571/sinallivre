@@ -87,8 +87,8 @@ jobs:
 
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
-          echo "### ✅ ZapNick v${VER_NAME} publicado na branch \`gh-pages\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "🌐 **Web App:** $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ZapNick v${VER_NAME} publicado na branch \`gh-pages\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Web App:** $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
 
   build-android:
     name: Compilar APK + AAB v6.5 (Capacitor 6 + AdMob)
