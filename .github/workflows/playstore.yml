@@ -1,4 +1,4 @@
-name: Build ZapNick (GH Pages + APK + Play Store)
+name: ZapNick v6.5 (GH Pages + APK + Play Store)
 
 on:
   push:
@@ -18,7 +18,7 @@ env:
 
 jobs:
   deploy-gh-pages:
-    name: Atualizar Branch gh-pages (Web PWA)
+    name: Publicar v6.5 na branch gh-pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -28,13 +28,13 @@ jobs:
       - name: 1. Baixar repositorio (main)
         uses: actions/checkout@v4
 
-      - name: 2. Montar pasta limpa para gh-pages
+      - name: 2. Preparar arquivos Web v6.5
         run: |
           rm -rf _web
           mkdir -p _web
 
-          VER_CODE=$((100 + GITHUB_RUN_NUMBER))
-          VER_NAME="6.4.${GITHUB_RUN_NUMBER}"
+          VER_CODE=$((650 + GITHUB_RUN_NUMBER))
+          VER_NAME="6.5.${GITHUB_RUN_NUMBER}"
           echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
           echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
 
@@ -75,18 +75,23 @@ jobs:
             }
           '
 
-      - name: 3. Publicar na branch gh-pages
+      - name: 3. Enviar para a branch gh-pages
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           cd _web
           git init -b gh-pages
           git add -A
-          git commit -m "Deploy gh-pages ZapNick v${VER_NAME}"
+          git commit -m "release: ZapNick v${VER_NAME} (gh-pages)"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
+          echo "### ✅ ZapNick v${VER_NAME} publicado na branch \`gh-pages\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "🌐 **Web App:** $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+
   build-android:
-    name: Compilar APK + AAB (Capacitor 6 + AdMob)
+    name: Compilar APK + AAB v6.5 (Capacitor 6 + AdMob)
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -105,10 +110,10 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: 4. Ativar Cache do Gradle e Espelho Maven (corrige erro 429)
+      - name: 4. Ativar Cache do Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: 5. Configurar espelho do Google para o Maven Central
+      - name: 5. Configurar espelho Maven do Google (evita erro 429)
         run: |
           mkdir -p ~/.gradle/init.d
           cat <<'EOF' > ~/.gradle/init.d/mirror.gradle
@@ -130,8 +135,8 @@ jobs:
         run: |
           rm -rf _build
           mkdir -p _build/www
-          VER_CODE=$((100 + GITHUB_RUN_NUMBER))
-          VER_NAME="6.4.${GITHUB_RUN_NUMBER}"
+          VER_CODE=$((650 + GITHUB_RUN_NUMBER))
+          VER_NAME="6.5.${GITHUB_RUN_NUMBER}"
           echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
           echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
 
@@ -213,7 +218,6 @@ jobs:
             ./gradlew assembleDebug --no-daemon --max-workers=1
           }
           if ! run_build; then
-            echo "⚠️ Primeira tentativa falhou, aguardando 15s e tentando novamente..."
             sleep 15
             if ! run_build; then
               printf 'package com.zapnick.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {}\n' > app/src/main/java/com/zapnick/app/MainActivity.java
@@ -242,7 +246,7 @@ jobs:
             gh release upload apk-latest $FILES --clobber
             gh release edit apk-latest --title "ZapNick v${VER_NAME}" || true
           else
-            gh release create apk-latest $FILES --title "ZapNick v${VER_NAME}" --notes "APK e AAB compilados automaticamente."
+            gh release create apk-latest $FILES --title "ZapNick v${VER_NAME}" --notes "APK e AAB ZapNick v${VER_NAME}."
           fi
 
       - name: 11. Salvar Artifacts
