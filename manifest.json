@@ -1,7 +1,7 @@
 {
   "name": "ZapNick",
   "short_name": "ZapNick",
-  "description": "Mensageiro e rede social sem chip com modos offline, P2P, VIP e rádio LoRa",
+  "description": "Mensageiro e rede social sem chip com criptografia E2EE, sessao unica, VIP e radio LoRa",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
