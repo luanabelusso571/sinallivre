@@ -1,5 +1,9 @@
+/* ==========================================================================
+   ZapNick Service Worker (sw.js) — v6.5.0 (GitHub Pages PWA + Offline)
+   ========================================================================== */
 const CACHE = "zapnick-ghpages-v650";
-const FILES = [
+
+const PRECACHE_FILES = [
   "./",
   "./index.html",
   "./style.css",
@@ -11,47 +15,60 @@ const FILES = [
   "./icon.svg"
 ];
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE).then((c) => Promise.allSettled(FILES.map((f) => c.add(f))))
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => Promise.allSettled(PRECACHE_FILES.map((file) => cache.add(file))))
   );
   self.skipWaiting();
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE)
+          .map((oldKey) => caches.delete(oldKey))
+      )
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener("message", (e) => {
-  if (e.data && e.data.type === "SKIP_WAITING") {
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
   }
 });
 
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
+  const url = new URL(event.request.url);
+
+  // Ignora domínios externos (Firebase, AdSense, etc.) e checagem de versão
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("version.json")) return;
 
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(e.request, copy));
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === "basic") {
+          const responseClone = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, responseClone));
         }
-        return res;
+        return response;
       })
       .catch(() =>
-        caches.match(e.request, { ignoreSearch: true }).then((hit) =>
-          hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined)
-        )
+        caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === "navigate") {
+            return caches.match("./index.html");
+          }
+          return undefined;
+        })
       )
   );
 });
