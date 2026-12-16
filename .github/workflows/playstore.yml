@@ -1,4 +1,4 @@
-name: Build ZapNick (APK + Play Store + Web)
+name: Build ZapNick (GH Pages + APK + Play Store)
 
 on:
   push:
@@ -17,8 +17,76 @@ env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8"
 
 jobs:
-  build:
-    name: Compilar ZapNick v6.3 (AdMob + E2EE)
+  deploy-gh-pages:
+    name: Atualizar Branch gh-pages (Web PWA)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: 1. Baixar repositorio (main)
+        uses: actions/checkout@v4
+
+      - name: 2. Montar pasta limpa para gh-pages
+        run: |
+          rm -rf _web
+          mkdir -p _web
+
+          VER_CODE=$((100 + GITHUB_RUN_NUMBER))
+          VER_NAME="6.4.${GITHUB_RUN_NUMBER}"
+          echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
+          echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
+
+          for f in index.html style.css app.js ads-manager.js manifest.json sw.js icon.svg icon.png banner.png privacidade.html zapnick-live.html 404.html app-ads.txt; do
+            if [ -f "$f" ]; then cp "$f" _web/; fi
+          done
+
+          touch _web/.nojekyll
+
+          if [ ! -f "_web/404.html" ]; then
+            cat <<'EOF' > _web/404.html
+          <!DOCTYPE html>
+          <html lang="pt-BR"><head><meta charset="UTF-8"><title>ZapNick</title></head>
+          <body><script>
+            var p = location.pathname.split("/").filter(Boolean);
+            var base = location.hostname.endsWith("github.io") && p.length ? "/" + p[0] + "/" : "/";
+            location.replace(base + "index.html" + location.search + location.hash);
+          </script></body></html>
+          EOF
+          fi
+
+          node -e '
+            const fs = require("fs");
+            const vc = Number(process.env.VER_CODE);
+            const vn = process.env.VER_NAME;
+            fs.writeFileSync("_web/version.json", JSON.stringify({
+              app: "ZapNick",
+              versionName: vn,
+              versionCode: vc,
+              channel: "gh-pages",
+              updatedAt: new Date().toISOString()
+            }, null, 2));
+
+            if (fs.existsSync("_web/sw.js")) {
+              let sw = fs.readFileSync("_web/sw.js", "utf8");
+              sw = sw.replace(/const CACHE\s*=\s*[^;\n]+/, `const CACHE = "zapnick-ghpages-v${vc}"`);
+              fs.writeFileSync("_web/sw.js", sw);
+            }
+          '
+
+      - name: 3. Publicar na branch gh-pages
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          cd _web
+          git init -b gh-pages
+          git add -A
+          git commit -m "Deploy gh-pages ZapNick v${VER_NAME}"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+  build-android:
+    name: Compilar APK + AAB (Capacitor 6 + AdMob)
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -42,12 +110,11 @@ jobs:
           rm -rf _build
           mkdir -p _build/www
           VER_CODE=$((100 + GITHUB_RUN_NUMBER))
-          VER_NAME="6.3.${GITHUB_RUN_NUMBER}"
+          VER_NAME="6.4.${GITHUB_RUN_NUMBER}"
           echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
           echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
 
-          if [ -f "index.html" ]; then cp index.html _build/www/index.html; else echo "<h1>ZapNick</h1>" > _build/www/index.html; fi
-          for f in app.js ads-manager.js style.css sw.js manifest.json privacidade.html zapnick-live.html icon.svg icon.png banner.png netlify.toml app-ads.txt; do
+          for f in index.html style.css app.js ads-manager.js manifest.json sw.js icon.svg icon.png banner.png privacidade.html zapnick-live.html app-ads.txt; do
             if [ -f "$f" ]; then cp "$f" _build/www/; fi
           done
 
@@ -55,12 +122,13 @@ jobs:
             const fs = require("fs");
             const vc = Number(process.env.VER_CODE);
             const vn = process.env.VER_NAME;
-            fs.writeFileSync("_build/www/version.json", JSON.stringify({ app: "ZapNick", versionName: vn, versionCode: vc, updatedAt: new Date().toISOString() }, null, 2));
-            if (fs.existsSync("_build/www/sw.js")) {
-              let sw = fs.readFileSync("_build/www/sw.js", "utf8");
-              sw = sw.replace(/const CACHE\s*=\s*[^;\n]+/, `const CACHE = "zapnick-v${vc}"`);
-              fs.writeFileSync("_build/www/sw.js", sw);
-            }
+            fs.writeFileSync("_build/www/version.json", JSON.stringify({
+              app: "ZapNick",
+              versionName: vn,
+              versionCode: vc,
+              channel: "android",
+              updatedAt: new Date().toISOString()
+            }, null, 2));
           '
 
           cd _build
@@ -71,7 +139,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 5. Configurar AndroidManifest (AdMob App ID, USB-C OTG e Permissoes)
+      - name: 5. Configurar AndroidManifest (AdMob App ID + Permissoes + OTG)
         continue-on-error: true
         env:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
@@ -82,8 +150,6 @@ jobs:
 
           if [ -f "android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
             cp "android/app/src/main/java/com/zapnick/app/MainActivity.java" "$PKG_DIR/MainActivity.java"
-          elif [ -f "MainActivity.java" ]; then
-            cp "MainActivity.java" "$PKG_DIR/MainActivity.java"
           fi
 
           node -e '
@@ -108,46 +174,15 @@ jobs:
             for (const f of feats) if (!xml.includes(`android.hardware.${f}`)) add += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
             xml = xml.replace("<application", `${add}    <application`);
 
-            const admobId = (process.env.ADMOB_APP_ID || "").trim() || "ca-app-pub-6062926380660566~4363856493";
+            const admobId = ((process.env.ADMOB_APP_ID || "").trim() || "ca-app-pub-6062926380660566~4363856493").replace(/^Ca-app-pub-/i, "ca-app-pub-");
             if (!xml.includes("com.google.android.gms.ads.APPLICATION_ID")) {
-              xml = xml.replace(
-                "</application>",
-                `        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobId}" />\n    </application>`
-              );
-            }
-
-            if (xml.includes("android:windowSoftInputMode")) {
-              xml = xml.replace(/android:windowSoftInputMode="[^"]*"/, "android:windowSoftInputMode=\"adjustResize\"");
-            } else {
-              xml = xml.replace(/<activity\b/, "<activity android:windowSoftInputMode=\"adjustResize\"");
+              xml = xml.replace("</application>", `        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobId}" />\n    </application>`);
             }
             if (!xml.includes("USB_DEVICE_ATTACHED")) {
               xml = xml.replace("</activity>", "        <intent-filter>\n                <action android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" />\n            </intent-filter>\n            <meta-data android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" android:resource=\"@xml/usb_device_filter\" />\n        </activity>");
             }
             fs.writeFileSync(mPath, xml);
           '
-
-          if [ -f "icon.png" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null 2>&1 || true
-            if command -v convert >/dev/null 2>&1; then
-              for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-                DENS="${pair%%:*}"; SIZE="${pair##*:}"
-                mkdir -p "$RES_DIR/mipmap-$DENS"
-                convert icon.png -resize "${SIZE}x${SIZE}!" "$RES_DIR/mipmap-$DENS/ic_launcher.png" || true
-                cp "$RES_DIR/mipmap-$DENS/ic_launcher.png" "$RES_DIR/mipmap-$DENS/ic_launcher_round.png" 2>/dev/null || true
-              done
-            fi
-          elif [ -f "icon.svg" ]; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin >/dev/null 2>&1 || true
-            if command -v rsvg-convert >/dev/null 2>&1; then
-              for pair in "mdpi:48" "hdpi:72" "xhdpi:96" "xxhdpi:144" "xxxhdpi:192"; do
-                DENS="${pair%%:*}"; SIZE="${pair##*:}"
-                mkdir -p "$RES_DIR/mipmap-$DENS"
-                rsvg-convert -w "$SIZE" -h "$SIZE" icon.svg -o "$RES_DIR/mipmap-$DENS/ic_launcher.png" || true
-                cp "$RES_DIR/mipmap-$DENS/ic_launcher.png" "$RES_DIR/mipmap-$DENS/ic_launcher_round.png" 2>/dev/null || true
-              done
-            fi
-          fi
 
       - name: 6. Compilar APK (com auto-recuperacao)
         run: |
@@ -168,18 +203,11 @@ jobs:
             cp app/build/outputs/bundle/release/app-release.aab ../../ZapNick-PlayStore.aab
           fi
 
-      - name: 8. Publicar Web (gh-pages) e Links Diretos
+      - name: 8. Publicar Release APK/AAB
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          rm -rf _web && mkdir -p _web
-          cp -r _build/www/. _web/
-          touch _web/.nojekyll
-          (cd _web && git init -b gh-pages && git add -A && git commit -m "Deploy Web ZapNick v${VER_NAME}" && git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages) || true
-
           FILES="ZapNick.apk"
           [ -f "ZapNick-PlayStore.aab" ] && FILES="$FILES ZapNick-PlayStore.aab"
           if gh release view apk-latest >/dev/null 2>&1; then
@@ -189,20 +217,11 @@ jobs:
             gh release create apk-latest $FILES --title "ZapNick v${VER_NAME}" --notes "APK e AAB compilados automaticamente."
           fi
 
-          LINK="${{ github.server_url }}/${{ github.repository }}/releases/download/apk-latest/ZapNick.apk"
-          echo "### ✅ ZapNick v${VER_NAME} Pronto" >> "$GITHUB_STEP_SUMMARY"
-          echo "👉 **[Baixar ZapNick.apk]($LINK)**" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: 9. Salvar APK nos Artifacts
+      - name: 9. Salvar Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-APK-v${{ env.VER_NAME }}
-          path: ZapNick.apk
-          if-no-files-found: error
-
-      - name: 10. Salvar AAB Play Store nos Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZapNick-PlayStore-AAB-v${{ env.VER_NAME }}
-          path: ZapNick-PlayStore.aab
+          name: ZapNick-v${{ env.VER_NAME }}
+          path: |
+            ZapNick.apk
+            ZapNick-PlayStore.aab
           if-no-files-found: ignore
