@@ -297,18 +297,6 @@ body.dark .btab.active {
   color: var(--green);
 }
 
-.nbadge {
-  position: absolute;
-  top: 0;
-  right: calc(50% - 18px);
-  background: var(--green);
-  color: #052e16;
-  font-size: 0.58rem;
-  font-weight: 900;
-  padding: 1px 5px;
-  border-radius: 99px;
-}
-
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -351,12 +339,6 @@ body.dark .btab.active {
   overflow: hidden;
 }
 
-.av img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .in, .sel, .txt {
   width: 100%;
   background: var(--soft);
@@ -385,6 +367,7 @@ body.dark .btab.active {
   justify-content: center;
   gap: 5px;
   white-space: nowrap;
+  text-decoration: none;
 }
 
 .b-g { background: var(--top); color: #fff; }
