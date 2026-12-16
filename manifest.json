@@ -1,7 +1,7 @@
 {
   "name": "ZapNick",
   "short_name": "ZapNick",
-  "description": "Mensageiro e rede social sem chip com criptografia E2EE, sessao unica, VIP e radio LoRa",
+  "description": "Mensageiro e rede social sem chip com criptografia E2EE, sessão única, VIP e rádio LoRa",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,15 +11,10 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
-    },
-    {
-      "src": "banner.png",
-      "sizes": "512x512",
-      "type": "image/png"
     }
   ]
 }
