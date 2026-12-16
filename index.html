@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" />
   <meta name="theme-color" content="#075e54" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ZapNick" />
   <meta name="google-adsense-account" content="ca-pub-6062926380660566" />
   <meta name="description" content="ZapNick v6.5.0 — Mensageiro e rede social sem chip com criptografia E2EE AES-256, sessão única, planos VIP e rádio LoRa." />
+  <meta property="og:title" content="ZapNick v6.5.0 — Sem Chip e Criptografado" />
+  <meta property="og:description" content="Converse sem chip com criptografia de ponta a ponta (AES-256), trava de sessão única e modos offline." />
+  <meta property="og:type" content="website" />
   <title>ZapNick</title>
   <link rel="manifest" href="./manifest.json?v=6.5.0" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -16,14 +20,23 @@
   <link rel="stylesheet" href="./style.css?v=6.5.0" />
 </head>
 <body>
+  <noscript>
+    <div style="padding:24px;text-align:center;color:#fff;background:#075e54;font-family:system-ui,sans-serif">
+      Ative o JavaScript no navegador para usar o ZapNick.
+    </div>
+  </noscript>
+
+  <!-- Tela de Abertura -->
   <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick">
     <div class="zn-logo-big">Z</div>
     <strong style="font-size:1.75rem">ZapNick</strong>
     <span style="font-size:.82rem;opacity:.9">v6.5.0 • Sem Chip • E2EE AES-256 • Sessão Única</span>
   </div>
 
+  <!-- Notificações rápidas -->
   <div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
+  <!-- Camuflagem Calculadora (777= ou PIN Kids) -->
   <div id="calc-mask" aria-label="Calculadora">
     <div id="calc-disp">0</div>
     <div class="calc-grid">
@@ -49,11 +62,13 @@
     </div>
   </div>
 
+  <!-- Faixa Modo Kids -->
   <div id="kids-bar" class="kids-bar">
     <span>🧒 Modo Kids ativo — anúncios e GPS bloqueados</span>
     <button type="button" class="btn b-g" style="padding:4px 9px;font-size:.7rem" data-act="open-kids">PIN</button>
   </div>
 
+  <!-- Cabeçalho -->
   <header>
     <div class="top-row">
       <div class="brand">
@@ -71,6 +86,7 @@
     </div>
   </header>
 
+  <!-- Faixas de Conexão e Atualização Automática -->
   <div id="zn-net-bar">📵 Sem internet — Modo Offline e Sem Chip ativos</div>
   <div id="upd-bar">
     <span id="upd-txt">🚀 Nova versão disponível!</span>
@@ -78,7 +94,8 @@
   </div>
 
   <main>
-    <section id="view-feed" class="view active">
+    <!-- 1. INÍCIO (FEED) -->
+    <section id="view-feed" class="view active" aria-label="Feed inicial">
       <div class="pad">
         <div class="card col">
           <div class="row">
@@ -87,7 +104,7 @@
           </div>
           <div id="p-prev-w" style="display:none;position:relative">
             <img id="p-prev" class="m-img" alt="Prévia da foto" />
-            <button type="button" class="btn b-r" style="position:absolute;top:8px;right:8px" data-act="clr-p">✕</button>
+            <button type="button" class="btn b-r" style="position:absolute;top:8px;right:8px" data-act="clr-p" aria-label="Remover foto">✕</button>
           </div>
           <div class="row between wrap">
             <button type="button" class="btn b-s" data-act="pick-p">📷 Foto</button>
@@ -99,7 +116,8 @@
       </div>
     </section>
 
-    <section id="view-people" class="view">
+    <!-- 2. CONVERSAS -->
+    <section id="view-people" class="view" aria-label="Conversas e grupos">
       <div class="pad">
         <div class="row">
           <input type="text" id="n-search" class="in" placeholder="🔎 Buscar @apelido, grupo ou canal..." />
@@ -131,10 +149,11 @@
       </div>
     </section>
 
-    <section id="view-chat" class="view">
+    <!-- SALA DE CHAT -->
+    <section id="view-chat" class="view" aria-label="Sala de chat">
       <div class="chat-head">
         <div class="row" style="min-width:0">
-          <button type="button" class="btn b-s" style="padding:6px 9px" data-tab="people">←</button>
+          <button type="button" class="btn b-s" style="padding:6px 9px" data-tab="people" aria-label="Voltar">←</button>
           <div style="min-width:0">
             <strong id="r-title" class="cut" style="font-size:.9rem;display:block">Canal Geral</strong>
             <small id="r-sub" style="color:var(--sub);font-size:.7rem">Criptografia E2EE</small>
@@ -156,7 +175,8 @@
       </div>
     </section>
 
-    <section id="view-off" class="view">
+    <!-- 3. SEM CHIP & RÁDIO LORA -->
+    <section id="view-off" class="view" aria-label="Modos sem chip e LoRa">
       <div class="pad">
         <div class="card col">
           <div class="row between">
@@ -173,7 +193,7 @@
         <div class="card col">
           <div class="row between">
             <strong style="font-size:.88rem">👻 Sussurro Fantasma (Pelo Ar)</strong>
-            <select id="ac-mode" class="sel" style="width:auto;padding:5px 8px;font-size:.73rem">
+            <select id="ac-mode" class="sel" style="width:auto;padding:5px 8px;font-size:.73rem" aria-label="Frequência">
               <option value="aud">Audível</option>
               <option value="ultra">Ultrassom</option>
             </select>
@@ -205,7 +225,8 @@
       </div>
     </section>
 
-    <section id="view-vip" class="view">
+    <!-- 4. VIP & RADAR -->
+    <section id="view-vip" class="view" aria-label="Planos VIP e Radar">
       <div class="pad">
         <div id="zn-vip-plans-card" class="card col"></div>
         <div class="card col">
@@ -225,7 +246,8 @@
       </div>
     </section>
 
-    <section id="view-profile" class="view">
+    <!-- 5. PERFIL, SEGURANÇA & SERVIDOR -->
+    <section id="view-profile" class="view" aria-label="Perfil e configurações">
       <div class="pad">
         <div class="card col">
           <div class="row">
@@ -274,6 +296,7 @@
     </section>
   </main>
 
+  <!-- Navegação Inferior -->
   <nav class="bnav" aria-label="Menu principal">
     <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Início</span></button>
     <button type="button" class="btab" data-tab="people"><span class="ic">💬</span><span>Conversas</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
@@ -282,7 +305,8 @@
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span>Perfil</span></button>
   </nav>
 
-  <div id="m-kids" class="modal">
+  <!-- Modais -->
+  <div id="m-kids" class="modal" role="dialog" aria-modal="true" aria-label="Modo Kids">
     <div class="m-box">
       <strong>🧒 Modo Kids &amp; PIN</strong>
       <label class="chk"><span>Ativar Modo Kids</span><input type="checkbox" id="k-on" /></label>
@@ -295,11 +319,12 @@
     </div>
   </div>
 
-  <div id="m-e2e-info" class="modal"></div>
-  <div id="m-adm-login" class="modal"></div>
-  <div id="m-adm-panel" class="modal"></div>
-  <div id="zn-kicked-screen"></div>
+  <div id="m-e2e-info" class="modal" role="dialog" aria-modal="true"></div>
+  <div id="m-adm-login" class="modal" role="dialog" aria-modal="true"></div>
+  <div id="m-adm-panel" class="modal" role="dialog" aria-modal="true"></div>
+  <div id="zn-kicked-screen" role="alertdialog" aria-modal="true"></div>
 
+  <!-- Fail-safe da tela de abertura -->
   <script>
     setTimeout(function () {
       var sp = document.getElementById("zapnick-splash");
