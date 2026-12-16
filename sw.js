@@ -1,10 +1,10 @@
-const CACHE = "zapnick-v640";
+const CACHE = "zapnick-ghpages-v640";
 const FILES = [
   "./",
   "./index.html",
+  "./style.css",
   "./app.js",
   "./ads-manager.js",
-  "./style.css",
   "./manifest.json",
   "./privacidade.html",
   "./app-ads.txt",
