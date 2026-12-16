@@ -1,13 +1,13 @@
-const CACHE = "zapnick-v620";
+const CACHE = "zapnick-v640";
 const FILES = [
   "./",
   "./index.html",
   "./app.js",
-  "./style.css",
   "./ads-manager.js",
+  "./style.css",
   "./manifest.json",
   "./privacidade.html",
-  "./zapnick-live.html",
+  "./app-ads.txt",
   "./icon.svg"
 ];
 
