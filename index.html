@@ -8,11 +8,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ZapNick" />
   <meta name="google-adsense-account" content="ca-pub-6062926380660566" />
-  <meta name="description" content="ZapNick v6.5 — Mensageiro e rede social sem chip com criptografia E2EE AES-256, sessão única, planos VIP e rádio LoRa." />
-  <meta property="og:title" content="ZapNick v6.5 — Sem Chip e Criptografado" />
+  <meta name="description" content="ZapNick v6.5.0 — Mensageiro e rede social sem chip com criptografia E2EE AES-256, sessão única, planos VIP e rádio LoRa." />
+  <meta property="og:title" content="ZapNick v6.5.0 — Sem Chip e Criptografado" />
   <meta property="og:description" content="Converse sem chip com criptografia de ponta a ponta (AES-256), sessão única e modos offline." />
   <meta property="og:type" content="website" />
-  <title>ZapNick</title>
+  <title>ZapNick v6.5.0</title>
   <link rel="manifest" href="./manifest.json?v=6.5.0" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -21,7 +21,7 @@
 <body>
   <noscript>
     <div style="padding:24px;text-align:center;color:#fff;background:#075e54;font-family:system-ui,sans-serif">
-      Ative o JavaScript no navegador para usar o ZapNick.
+      Ative o JavaScript no navegador para usar o ZapNick v6.5.0.
     </div>
   </noscript>
 
@@ -29,7 +29,7 @@
   <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick">
     <div class="zn-logo-big">Z</div>
     <strong style="font-size:1.75rem">ZapNick</strong>
-    <span style="font-size:.82rem;opacity:.9">v6.5 • Sem Chip • E2EE AES-256 • Sessão Única</span>
+    <span style="font-size:.82rem;opacity:.9">v6.5.0 • Sem Chip • E2EE AES-256 • Sessão Única</span>
   </div>
 
   <!-- Notificações rápidas -->
@@ -71,10 +71,10 @@
   <header>
     <div class="top-row">
       <div class="brand">
-        <div class="logo" id="zn-logo" title="ZapNick (5 toques para Admin)">Z</div>
+        <div class="logo" id="zn-logo" title="ZapNick v6.5.0 (5 toques para Admin)">Z</div>
         <div style="min-width:0">
-          <div class="b-title" id="b-title">ZapNick</div>
-          <span class="b-sub" id="st-sub">Sem Chip • @usuario</span>
+          <div class="b-title" id="b-title">ZapNick <span class="ver-pill">v6.5.0</span></div>
+          <span class="b-sub" id="st-sub">v6.5.0 • Sem Chip • @usuario</span>
         </div>
       </div>
       <div class="top-btns" id="top-btns">
@@ -111,6 +111,12 @@
             <button type="button" class="btn b-b" data-act="pub-p">Publicar</button>
           </div>
         </div>
+
+        <!-- Espaço AdSense / AdMob (oculto automaticamente no Modo Kids e VIP) -->
+        <div class="zn-ad-slot card" style="padding:8px;text-align:center;font-size:.7rem;color:var(--sub)">
+          <span>Publicidade • Remova com ZapNick VIP</span>
+        </div>
+
         <div id="feed-list" class="col"></div>
       </div>
     </section>
@@ -155,7 +161,7 @@
           <button type="button" class="btn b-s" style="padding:6px 9px" data-tab="people">←</button>
           <div style="min-width:0">
             <strong id="r-title" class="cut" style="font-size:.9rem;display:block">Canal Geral</strong>
-            <small id="r-sub" style="color:var(--sub);font-size:.7rem">Criptografia E2EE</small>
+            <small id="r-sub" style="color:var(--sub);font-size:.7rem">Criptografia E2EE AES-256</small>
           </div>
         </div>
         <div class="row">
@@ -253,7 +259,7 @@
             <div class="av" id="pr-av" style="width:54px;height:54px;font-size:1.3rem">U</div>
             <div style="min-width:0;flex:1">
               <strong id="pr-name">Usuário</strong>
-              <div id="pr-nick" style="font-size:.8rem;color:var(--sub)">@usuario</div>
+              <div id="pr-nick" style="font-size:.8rem;color:var(--sub)">@usuario • v6.5.0</div>
             </div>
           </div>
           <input type="text" id="i-name" class="in" placeholder="Seu nome" />
