@@ -297,6 +297,20 @@ body.dark .btab.active {
   color: var(--green);
 }
 
+.nbadge {
+  position: absolute;
+  top: 0;
+  right: calc(50% - 18px);
+  background: var(--green);
+  color: #052e16;
+  font-size: 0.58rem;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 99px;
+  min-width: 16px;
+  text-align: center;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -459,15 +473,8 @@ body.dark .btab.active {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-.bub.me {
-  align-self: flex-end;
-  background: var(--me);
-}
-
-.bub.other {
-  align-self: flex-start;
-  background: var(--other);
-}
+.bub.me { align-self: flex-end; background: var(--me); }
+.bub.other { align-self: flex-start; background: var(--other); }
 
 .m-meta {
   font-size: 0.66rem;
@@ -510,13 +517,8 @@ body.dark .btab.active {
   background: rgba(13, 148, 136, 0.08);
 }
 
-.zn-plan.life {
-  border-color: var(--amber);
-}
-
-.zn-plan.life.sel {
-  background: rgba(245, 158, 11, 0.14);
-}
+.zn-plan.life { border-color: var(--amber); }
+.zn-plan.life.sel { background: rgba(245, 158, 11, 0.14); }
 
 .zn-plan-tag {
   position: absolute;
@@ -587,6 +589,11 @@ body.dark .btab.active {
   font-size: 0.76rem;
 }
 
+.zn-web-ad-box {
+  margin: 4px 0;
+  border-style: dashed;
+}
+
 .modal {
   position: fixed;
   inset: 0;
@@ -598,9 +605,7 @@ body.dark .btab.active {
   padding: 14px;
 }
 
-.modal.active {
-  display: flex;
-}
+.modal.active { display: flex; }
 
 .m-box {
   background: var(--card);
@@ -646,9 +651,7 @@ body.dark .btab.active {
   text-align: center;
 }
 
-.toast.show {
-  display: block;
-}
+.toast.show { display: block; }
 
 #calc-mask {
   position: fixed;
@@ -665,9 +668,7 @@ body.dark .btab.active {
   gap: 12px;
 }
 
-#calc-mask.active {
-  display: flex;
-}
+#calc-mask.active { display: flex; }
 
 #calc-disp {
   font-size: 3rem;
@@ -709,9 +710,7 @@ body.dark .btab.active {
   padding: 18px;
 }
 
-#zn-kicked-screen.active {
-  display: flex;
-}
+#zn-kicked-screen.active { display: flex; }
 
 .zn-kick-card {
   background: var(--card);
@@ -726,4 +725,4 @@ body.dark .btab.active {
   align-items: center;
   text-align: center;
   gap: 11px;
-}
+    }
