@@ -1,32 +1,42 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-app-version="6.4.0">
+<html lang="pt-BR" data-app-version="6.5.0">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content" />
   <meta name="theme-color" content="#075e54" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ZapNick" />
   <meta name="google-adsense-account" content="ca-pub-6062926380660566" />
-  <meta name="description" content="ZapNick - Mensageiro e rede social sem chip com criptografia E2EE AES-256, sessão única, VIP e rádio LoRa." />
+  <meta name="description" content="ZapNick v6.5 — Mensageiro e rede social sem chip com criptografia E2EE AES-256, sessão única, planos VIP e rádio LoRa." />
+  <meta property="og:title" content="ZapNick v6.5 — Sem Chip e Criptografado" />
+  <meta property="og:description" content="Converse sem chip com criptografia de ponta a ponta (AES-256), sessão única e modos offline." />
+  <meta property="og:type" content="website" />
   <title>ZapNick</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=6.5.0" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=6.5.0" />
 </head>
 <body>
+  <noscript>
+    <div style="padding:24px;text-align:center;color:#fff;background:#075e54;font-family:system-ui,sans-serif">
+      Ative o JavaScript no navegador para usar o ZapNick.
+    </div>
+  </noscript>
+
   <!-- Tela de Abertura -->
   <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick">
     <div class="zn-logo-big">Z</div>
     <strong style="font-size:1.75rem">ZapNick</strong>
-    <span style="font-size:.82rem;opacity:.9">Sem Chip • E2EE AES-256 • Sessão Única</span>
+    <span style="font-size:.82rem;opacity:.9">v6.5 • Sem Chip • E2EE AES-256 • Sessão Única</span>
   </div>
 
   <!-- Notificações rápidas -->
   <div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
   <!-- Camuflagem Calculadora (777= ou PIN Kids) -->
-  <div id="calc-mask">
+  <div id="calc-mask" aria-label="Calculadora">
     <div id="calc-disp">0</div>
     <div class="calc-grid">
       <button type="button" class="ck fn" data-ck="C">C</button>
@@ -75,7 +85,7 @@
     </div>
   </header>
 
-  <!-- Faixas de Rede e Nova Versão -->
+  <!-- Faixas de Conexão e Atualização Automática -->
   <div id="zn-net-bar">📵 Sem internet — Modo Offline e Sem Chip ativos</div>
   <div id="upd-bar">
     <span id="upd-txt">🚀 Nova versão disponível!</span>
@@ -196,13 +206,13 @@
 
         <div class="card col" id="usb-otg-card">
           <div class="row between">
-            <strong>🔌 Rádio LoRa (USB-C OTG / Web / BLE)</strong>
+            <strong>🔌 Rádio LoRa (Web Serial / BLE / USB-C)</strong>
             <span id="usb-st" class="code">Desconectado</span>
           </div>
           <div class="row wrap">
-            <button type="button" class="btn b-g" data-act="usb-con">🔌 USB-C (APK)</button>
             <button type="button" class="btn b-s" data-act="usb-serial">💻 USB Web</button>
             <button type="button" class="btn b-s" data-act="usb-ble">📶 BLE LoRa</button>
+            <button type="button" class="btn b-g" data-act="usb-con">🔌 USB-C (APK)</button>
             <button type="button" class="btn b-r" data-act="usb-dis">Desconectar</button>
           </div>
           <div class="row">
@@ -223,7 +233,7 @@
             <strong>📍 Radar VIP &amp; GPS ao Vivo</strong>
             <span id="v-badge" class="code">Bloqueado</span>
           </div>
-          <p style="font-size:.78rem;color:var(--sub)">Assista um vídeo rápido para liberar 30 min grátis ou ative um plano VIP acima.</p>
+          <p style="font-size:.78rem;color:var(--sub)">Libere 30 min grátis para testar ou ative um plano VIP acima (Mensal ou Vitalício).</p>
           <div class="row wrap">
             <button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Teste VIP (30m)</button>
             <button type="button" id="b-gps" class="btn b-g" data-act="gps-tog">📡 Ativar GPS</button>
@@ -279,18 +289,18 @@
             <button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button>
             <a href="./privacidade.html" target="_blank" rel="noopener noreferrer" class="btn b-s">🔒 Privacidade</a>
           </div>
-          <small id="ver-lbl" style="color:var(--sub);font-size:.72rem">ZapNick v6.4.0 • AdMob + E2EE + Sessão Única</small>
+          <small id="ver-lbl" style="color:var(--sub);font-size:.72rem">ZapNick v6.5.0 • GitHub Pages PWA</small>
         </div>
       </div>
     </section>
   </main>
 
   <!-- Navegação Inferior -->
-  <nav class="bnav">
+  <nav class="bnav" aria-label="Menu principal">
     <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Início</span></button>
     <button type="button" class="btab" data-tab="people"><span class="ic">💬</span><span>Conversas</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
     <button type="button" class="btab" data-tab="off"><span class="ic">🧪</span><span>Sem Chip</span></button>
-    <button type="button" class="btab" data-tab="vip"><span class="ic">👑</span><span>VIP/LoRa</span></button>
+    <button type="button" class="btab" data-tab="vip"><span class="ic">👑</span><span>VIP</span></button>
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span>Perfil</span></button>
   </nav>
 
@@ -313,7 +323,16 @@
   <div id="m-adm-panel" class="modal"></div>
   <div id="zn-kicked-screen"></div>
 
-  <script src="./app.js" defer></script>
-  <script src="./ads-manager.js" defer></script>
+  <script>
+    setTimeout(function () {
+      var sp = document.getElementById("zapnick-splash");
+      if (sp && !sp.classList.contains("zn-hide")) {
+        sp.classList.add("zn-hide");
+        setTimeout(function () { sp.remove(); }, 500);
+      }
+    }, 3000);
+  </script>
+  <script src="./app.js?v=6.5.0" defer></script>
+  <script src="./ads-manager.js?v=6.5.0" defer></script>
 </body>
 </html>
