@@ -105,7 +105,28 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: 4. Montar Web e Capacitor 6 (com AdMob)
+      - name: 4. Ativar Cache do Gradle e Espelho Maven (corrige erro 429)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 5. Configurar espelho do Google para o Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/mirror.gradle
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                      google()
+                  }
+              }
+              repositories {
+                  maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
+                  google()
+              }
+          }
+          EOF
+
+      - name: 6. Montar Web e Capacitor 6 (com AdMob)
         run: |
           rm -rf _build
           mkdir -p _build/www
@@ -139,7 +160,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 5. Configurar AndroidManifest (AdMob App ID + Permissoes + OTG)
+      - name: 7. Configurar AndroidManifest (AdMob App ID + Permissoes + OTG)
         continue-on-error: true
         env:
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
@@ -184,26 +205,33 @@ jobs:
             fs.writeFileSync(mPath, xml);
           '
 
-      - name: 6. Compilar APK (com auto-recuperacao)
+      - name: 8. Compilar APK (com retry e auto-recuperacao)
         run: |
           cd _build/android
           chmod +x gradlew
-          if ! ./gradlew assembleDebug --no-daemon --max-workers=2; then
-            printf 'package com.zapnick.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {}\n' > app/src/main/java/com/zapnick/app/MainActivity.java
-            ./gradlew assembleDebug --no-daemon --max-workers=2
+          run_build() {
+            ./gradlew assembleDebug --no-daemon --max-workers=1
+          }
+          if ! run_build; then
+            echo "⚠️ Primeira tentativa falhou, aguardando 15s e tentando novamente..."
+            sleep 15
+            if ! run_build; then
+              printf 'package com.zapnick.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {}\n' > app/src/main/java/com/zapnick/app/MainActivity.java
+              run_build
+            fi
           fi
           cp app/build/outputs/apk/debug/app-debug.apk ../../ZapNick.apk
 
-      - name: 7. Compilar AAB (Play Store)
+      - name: 9. Compilar AAB (Play Store)
         continue-on-error: true
         run: |
           cd _build/android
-          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=2
+          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=1
           if [ -f "app/build/outputs/bundle/release/app-release.aab" ]; then
             cp app/build/outputs/bundle/release/app-release.aab ../../ZapNick-PlayStore.aab
           fi
 
-      - name: 8. Publicar Release APK/AAB
+      - name: 10. Publicar Release APK/AAB
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -217,7 +245,7 @@ jobs:
             gh release create apk-latest $FILES --title "ZapNick v${VER_NAME}" --notes "APK e AAB compilados automaticamente."
           fi
 
-      - name: 9. Salvar Artifacts
+      - name: 11. Salvar Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: ZapNick-v${{ env.VER_NAME }}
