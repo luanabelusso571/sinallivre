@@ -1,7 +1,7 @@
 {
   "name": "zapnick",
-  "version": "6.4.0",
-  "description": "ZapNick - Mensageiro sem chip com E2EE, sessao unica, VIP, AdMob e radio LoRa",
+  "version": "6.5.0",
+  "description": "ZapNick v6.5 - Mensageiro sem chip com E2EE, sessao unica, VIP, AdMob e radio LoRa",
   "private": true,
   "scripts": {
     "cap:sync": "npx cap sync android",
