@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ZapNick ADM" />
+  <title>👑 ZapNick Master ADM</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+    :root{--bg:#090d14;--card:#111827;--soft:#1a2333;--gold:#f59e0b;--gold2:#fbbf24;--green:#22c55e;--red:#ef4444;--blue:#3b82f6;--text:#f8fafc;--sub:#94a3b8;--border:#263247}
+    body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:40px}
+    .wrap{max-width:760px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+    header{background:linear-gradient(135deg,#111827,#1e1b0e);border-bottom:1px solid rgba(245,158,11,.35);padding:14px;position:sticky;top:0;z-index:20}
+    .head-in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .crown{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111827;font-size:1.3rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px rgba(245,158,11,.35)}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .card.gold{border-color:rgba(245,158,11,.45)}
+    .row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}.wrap-row{flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:8px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+    .stat{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px}
+    .stat span{font-size:.7rem;color:var(--sub);display:block}.stat b{font-size:1.15rem;color:var(--gold2)}
+    .in,.sel,.txt{width:100%;background:var(--soft);border:1px solid var(--border);color:var(--text);border-radius:11px;padding:9px 11px;font-size:.86rem;outline:none}
+    .in:focus,.txt:focus{border-color:var(--gold)}
+    .txt{min-height:76px;resize:vertical}
+    .btn{border:0;border-radius:11px;padding:9px 13px;font-size:.78rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;text-decoration:none}
+    .b-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111827}
+    .b-g{background:var(--green);color:#052e16}.b-b{background:var(--blue);color:#fff}
+    .b-r{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+    .b-s{background:var(--soft);color:var(--text);border:1px solid var(--border)}
+    .chk{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--border);padding:10px;border-radius:11px;font-size:.82rem}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--border);padding:9px 11px;border-radius:11px;font-size:.8rem}
+    .pill{font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(245,158,11,.15);color:var(--gold2)}
+    .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;border:1px solid var(--gold);color:#fff;padding:10px 16px;border-radius:99px;font-size:.82rem;font-weight:700;display:none;z-index:999}
+    .toast.show{display:block}
+    #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+    #panel-screen{display:none}
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- TELA DE LOGIN EXCLUSIVA -->
+  <section id="login-screen">
+    <div class="card gold" style="width:100%;max-width:380px;text-align:center">
+      <div class="crown" style="margin:0 auto;width:58px;height:58px;font-size:1.9rem">👑</div>
+      <h1 style="font-size:1.25rem">ZapNick Master ADM</h1>
+      <p style="font-size:.8rem;color:var(--sub)">Painel exclusivo da Administradora — Controle total do app.</p>
+      <input type="password" id="adm-pass" class="in" inputmode="numeric" placeholder="Digite sua senha Admin (padrão: 2026)" />
+      <button type="button" class="btn b-gold" id="btn-login">🔓 Entrar no Painel Master</button>
+      <a href="./index.html" class="btn b-s">← Voltar para o ZapNick</a>
+    </div>
+  </section>
+
+  <!-- PAINEL MASTER -->
+  <div id="panel-screen">
+    <header>
+      <div class="head-in">
+        <div class="brand">
+          <div class="crown">👑</div>
+          <div>
+            <strong style="font-size:1rem">ZapNick Master ADM</strong>
+            <div id="fb-st" style="font-size:.7rem;color:var(--sub)">Modo Local (conecte o Firebase abaixo)</div>
+          </div>
+        </div>
+        <div class="row">
+          <a href="./index.html" class="btn b-s">Abrir App</a>
+          <button type="button" class="btn b-r" id="btn-logout">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Resumo Rápido -->
+      <div class="grid4">
+        <div class="stat"><span>Usuários</span><b id="st-users">0</b></div>
+        <div class="stat"><span>Pedidos VIP</span><b id="st-vips">0</b></div>
+        <div class="stat"><span>Banidos/Silenciados</span><b id="st-bans">0</b></div>
+        <div class="stat"><span>Manutenção</span><b id="st-maint">OFF</b></div>
+      </div>
+
+      <!-- Conexão Firebase -->
+      <div class="card">
+        <div class="row between"><strong>🔥 Servidor Firebase (Sincronia em Tempo Real)</strong><span class="pill">Obrigatório p/ Online</span></div>
+        <div class="row">
+          <input type="url" id="fb-url" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
+          <button type="button" class="btn b-b" id="btn-fb">Conectar</button>
+        </div>
+      </div>
+
+      <!-- Aviso Global + Modo Manutenção -->
+      <div class="card gold">
+        <strong>📢 Controle Global do Aplicativo</strong>
+        <input type="text" id="bc-msg" class="in" placeholder="Aviso global no topo para todos os usuários..." />
+        <div class="row wrap-row">
+          <button type="button" class="btn b-gold" id="btn-bc-send">📢 Enviar Aviso Global</button>
+          <button type="button" class="btn b-s" id="btn-bc-clr">Limpar Aviso</button>
+        </div>
+        <label class="chk">
+          <span>🛠️ <b>Modo Manutenção</b> (trava o app para usuários comuns; só você entra)</span>
+          <input type="checkbox" id="maint-on" />
+        </label>
+        <input type="text" id="maint-msg" class="in" placeholder="Mensagem da tela de manutenção (ex.: Voltamos em 10 minutos!)" />
+        <button type="button" class="btn b-r" id="btn-maint-save">Salvar Modo Manutenção</button>
+      </div>
+
+      <!-- Moderação: Banir / Silenciar -->
+      <div class="card">
+        <strong>🛡️ Moderação de Usuários (Banir ou Silenciar)</strong>
+        <div class="row wrap-row">
+          <input type="text" id="mod-nick" class="in" style="flex:1;min-width:150px" placeholder="@apelido do usuário" />
+          <button type="button" class="btn b-r" id="btn-ban">🚫 Banir</button>
+          <button type="button" class="btn b-gold" id="btn-mute">🔇 Silenciar</button>
+        </div>
+        <div id="mod-list" class="col"></div>
+      </div>
+
+      <!-- Controle de Grupos & Regras -->
+      <div class="card">
+        <strong>📜 Regras e Comando dos Grupos Públicos</strong>
+        <select id="grp-sel" class="sel">
+          <option value="geral">📢 Grupo Geral</option>
+          <option value="pub_namoro">💘 Namoro</option>
+          <option value="pub_amizade">🤝 Amizade</option>
+          <option value="pub_alienigenas">👽 Alienígenas</option>
+          <option value="pub_natureza">🌿 Natureza</option>
+        </select>
+        <textarea id="grp-rules" class="txt" placeholder="Digite as regras oficiais deste grupo..."></textarea>
+        <label class="chk">
+          <span>🔒 Apenas Admin pode enviar mensagens neste grupo</span>
+          <input type="checkbox" id="grp-lock" />
+        </label>
+        <div class="row between wrap-row">
+          <button type="button" class="btn b-r" id="btn-grp-clr">🧹 Limpar Mensagens do Grupo</button>
+          <button type="button" class="btn b-g" id="btn-grp-save">💾 Salvar Regras</button>
+        </div>
+      </div>
+
+      <!-- VIP & Financeiro -->
+      <div class="card">
+        <strong>👑 Aprovação VIP &amp; Preços</strong>
+        <div class="row wrap-row">
+          <input type="text" id="vip-nick" class="in" style="flex:1;min-width:140px" placeholder="@apelido" />
+          <select id="vip-plan" class="sel" style="width:auto">
+            <option value="vitalicio">Vitalício</option>
+            <option value="mensal">Mensal</option>
+          </select>
+          <button type="button" class="btn b-g" id="btn-vip-ok">✅ Aprovar + Gerar Código</button>
+        </div>
+        <div id="vip-code-out" class="item" style="display:none"></div>
+        <div id="vip-reqs-list" class="col"></div>
+        <div class="grid2">
+          <input type="text" id="cfg-pm" class="in" placeholder="Preço Mensal (9,90)" />
+          <input type="text" id="cfg-pv" class="in" placeholder="Preço Vitalício (149,90)" />
+        </div>
+        <input type="text" id="cfg-pix" class="in" placeholder="Sua Chave Pix" />
+        <button type="button" class="btn b-b" id="btn-cfg-save">Salvar Preços e Pix</button>
+      </div>
+
+      <!-- Segurança do Painel -->
+      <div class="card">
+        <strong>🔑 Senha do Painel Master</strong>
+        <div class="row">
+          <input type="password" id="new-pass" class="in" inputmode="numeric" placeholder="Nova senha Admin" />
+          <button type="button" class="btn b-s" id="btn-pass-save">Alterar Senha</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const cleanNick = (s) => String(s || "").trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const toast = (m) => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2600); };
+
+      const ADMIN_PASS_KEY = "zapnick_admin_pass";
+      const ADMIN_FLAG_KEY = "zapnick_admin_on";
+      const STORAGE_KEY = "zapnick_v8";
+      const VIP_CFG_KEY = "zapnick_vip_cfg";
+      const RULES_CFG_KEY = "zapnick_group_rules_v1";
+      const CTRL_KEY = "zapnick_admin_control_v1";
+      const VIP_SALT = "ZN_VIP_2026_BR";
+      const DAY_MS = 864e5;
+
+      let db = null, fbApp = null;
+      let ctrl = (() => { try { return JSON.parse(localStorage.getItem(CTRL_KEY) || "{}"); } catch (_) { return {}; } })();
+      if (!ctrl.banned) ctrl.banned = {};
+      if (!ctrl.muted) ctrl.muted = {};
+
+      function saveCtrl() {
+        localStorage.setItem(CTRL_KEY, JSON.stringify(ctrl));
+        if (db) db.ref("admin_control").set(ctrl).catch(() => {});
+        renderCtrl();
+      }
+
+      function getRules() { try { return JSON.parse(localStorage.getItem(RULES_CFG_KEY) || "{}"); } catch (_) { return {}; } }
+      function loadSelectedGroup() {
+        const rid = $("grp-sel").value, r = getRules()[rid] || { text: "", locked: false };
+        $("grp-rules").value = r.text || "";
+        $("grp-lock").checked = !!r.locked;
+      }
+
+      function renderCtrl() {
+        $("bc-msg").value = ctrl.broadcast || "";
+        $("maint-on").checked = !!ctrl.maintenance;
+        $("maint-msg").value = ctrl.maintenanceMsg || "ZapNick em manutenção. Voltamos em breve!";
+        $("st-maint").textContent = ctrl.maintenance ? "ON" : "OFF";
+        $("st-maint").style.color = ctrl.maintenance ? "#ef4444" : "#22c55e";
+
+        const entries = [
+          ...Object.keys(ctrl.banned || {}).map((n) => ({ n, type: "banned" })),
+          ...Object.keys(ctrl.muted || {}).map((n) => ({ n, type: "muted" }))
+        ];
+        $("st-bans").textContent = entries.length;
+        $("mod-list").innerHTML = entries.length
+          ? entries.map((e) => `<div class="item"><span><b>@${e.n}</b> — ${e.type === "banned" ? "🚫 Banido" : "🔇 Silenciado"}</span><button type="button" class="btn b-s" data-un="${e.type}:${e.n}">Remover</button></div>`).join("")
+          : `<small style="color:var(--sub)">Nenhum usuário banido ou silenciado.</small>`;
+      }
+
+      function vipSig(nick, pCode, nonce) {
+        const raw = `${cleanNick(nick)}|${pCode}|${nonce}|${VIP_SALT}`;
+        let h = 2166136261;
+        for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return ((h >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, "0");
+      }
+
+      function approveVip(rawNick, plan) {
+        const nick = cleanNick(rawNick); if (!nick) return toast("Digite um @apelido.");
+        const isLife = plan === "vitalicio", pCode = isLife ? "V" : "M";
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const nonce = Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+        const code = `ZN-${pCode}-${nonce}-${vipSig(nick, pCode, nonce)}`;
+        const until = Date.now() + (isLife ? 36500 * DAY_MS : 30 * DAY_MS);
+        if (db) {
+          db.ref("vip_users/" + nick).set({ nick, plan, until, code, approvedAt: Date.now() }).catch(() => {});
+          db.ref("vip_requests/" + nick + "/status").set("approved").catch(() => {});
+        }
+        $("vip-code-out").style.display = "flex";
+        $("vip-code-out").innerHTML = `<span>✅ <b>@${nick}</b> • Código: <b>${code}</b></span><button type="button" class="btn b-b" onclick="navigator.clipboard?.writeText('${code}')">Copiar</button>`;
+        toast(`👑 VIP aprovado para @${nick}!`);
+      }
+
+      function connectFb(url) {
+        const cl = String(url || "").trim().replace(/\/+$/, ""); if (!cl) return;
+        const start = () => {
+          try {
+            if (fbApp) fbApp.delete().catch(() => {});
+            fbApp = firebase.initializeApp({ databaseURL: cl }, "adm_" + Date.now());
+            db = fbApp.database();
+            $("fb-st").textContent = "🟢 Conectado ao Firebase em tempo real";
+            db.ref("users").on("value", (s) => { $("st-users").textContent = s.val() ? Object.keys(s.val()).length : 0; });
+            db.ref("admin_control").on("value", (s) => { if (s.val()) { ctrl = { banned: {}, muted: {}, ...s.val() }; localStorage.setItem(CTRL_KEY, JSON.stringify(ctrl)); renderCtrl(); } });
+            db.ref("group_rules").on("value", (s) => { if (s.val()) { localStorage.setItem(RULES_CFG_KEY, JSON.stringify({ ...getRules(), ...s.val() })); loadSelectedGroup(); } });
+            db.ref("vip_requests").on("value", (s) => {
+              const all = Object.values(s.val() || {}).filter((r) => r && r.status === "pending");
+              $("st-vips").textContent = all.length;
+              $("vip-reqs-list").innerHTML = all.map((r) => `<div class="item"><span><b>@${r.nick}</b> • ${r.plan} (${r.proof || "-"})</span><button type="button" class="btn b-g" data-ok="${r.nick}:${r.plan}">✅ Aprovar</button></div>`).join("");
+            });
+            toast("🔥 Firebase conectado!");
+          } catch (_) { toast("URL Firebase inválida."); }
+        };
+        if (window.firebase?.database) return start();
+        const load = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+        load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+          .then(() => load("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"))
+          .then(start).catch(() => toast("Sem internet para carregar Firebase."));
+      }
+
+      function openPanel() {
+        $("login-screen").style.display = "none";
+        $("panel-screen").style.display = "block";
+        localStorage.setItem(ADMIN_FLAG_KEY, "1");
+        const st = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        const vcfg = JSON.parse(localStorage.getItem(VIP_CFG_KEY) || '{"monthlyPrice":"9,90","lifetimePrice":"149,90","pixKey":""}');
+        $("fb-url").value = st.fbUrl || "";
+        $("cfg-pm").value = vcfg.monthlyPrice || "9,90";
+        $("cfg-pv").value = vcfg.lifetimePrice || "149,90";
+        $("cfg-pix").value = vcfg.pixKey || "";
+        renderCtrl(); loadSelectedGroup();
+        if (st.fbUrl) connectFb(st.fbUrl);
+      }
+
+      $("btn-login").onclick = () => {
+        const pass = localStorage.getItem(ADMIN_PASS_KEY) || "2026";
+        if (($("adm-pass").value || "").trim() !== pass) return toast("Senha incorreta.");
+        openPanel();
+      };
+      $("btn-logout").onclick = () => { localStorage.removeItem(ADMIN_FLAG_KEY); location.reload(); };
+      $("btn-fb").onclick = () => {
+        const url = $("fb-url").value.trim();
+        const st = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        st.fbUrl = url; localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+        connectFb(url);
+      };
+      $("btn-bc-send").onclick = () => { ctrl.broadcast = $("bc-msg").value.trim(); saveCtrl(); toast("📢 Aviso global publicado!"); };
+      $("btn-bc-clr").onclick = () => { ctrl.broadcast = ""; saveCtrl(); toast("Aviso removido."); };
+      $("btn-maint-save").onclick = () => { ctrl.maintenance = $("maint-on").checked; ctrl.maintenanceMsg = $("maint-msg").value.trim(); saveCtrl(); toast(ctrl.maintenance ? "🛠️ Modo Manutenção ATIVADO!" : "✅ App liberado!"); };
+      $("btn-ban").onclick = () => { const n = cleanNick($("mod-nick").value); if (!n) return; ctrl.banned[n] = Date.now(); $("mod-nick").value = ""; saveCtrl(); toast(`🚫 @${n} banido!`); };
+      $("btn-mute").onclick = () => { const n = cleanNick($("mod-nick").value); if (!n) return; ctrl.muted[n] = Date.now(); $("mod-nick").value = ""; saveCtrl(); toast(`🔇 @${n} silenciado!`); };
+      $("mod-list").onclick = (e) => { const b = e.target.closest("[data-un]"); if (!b) return; const [t, n] = b.dataset.un.split(":"); delete ctrl[t][n]; saveCtrl(); toast(`✅ @${n} liberado.`); };
+      $("grp-sel").onchange = loadSelectedGroup;
+      $("btn-grp-save").onclick = () => {
+        const rid = $("grp-sel").value, all = getRules();
+        all[rid] = { text: $("grp-rules").value.trim(), locked: $("grp-lock").checked, updatedAt: Date.now() };
+        localStorage.setItem(RULES_CFG_KEY, JSON.stringify(all));
+        if (db) db.ref("group_rules/" + rid).set(all[rid]).catch(() => {});
+        toast("👑 Regras salvas!");
+      };
+      $("btn-grp-clr").onclick = () => {
+        const rid = $("grp-sel").value;
+        if (!confirm("Apagar todas as mensagens deste grupo?")) return;
+        if (db) db.ref("messages/" + rid).remove().catch(() => {});
+        toast("🧹 Mensagens apagadas!");
+      };
+      $("btn-vip-ok").onclick = () => approveVip($("vip-nick").value, $("vip-plan").value);
+      $("vip-reqs-list").onclick = (e) => { const b = e.target.closest("[data-ok]"); if (!b) return; const [n, p] = b.dataset.ok.split(":"); approveVip(n, p); };
+      $("btn-cfg-save").onclick = () => {
+        const cfg = { monthlyPrice: $("cfg-pm").value.trim() || "9,90", lifetimePrice: $("cfg-pv").value.trim() || "149,90", pixKey: $("cfg-pix").value.trim(), pixName: "ZapNick VIP" };
+        localStorage.setItem(VIP_CFG_KEY, JSON.stringify(cfg));
+        if (db) db.ref("app_config/vip").set(cfg).catch(() => {});
+        toast("💰 Preços e Pix atualizados!");
+      };
+      $("btn-pass-save").onclick = () => { const p = $("new-pass").value.trim(); if (p.length < 4) return toast("Use pelo menos 4 dígitos."); localStorage.setItem(ADMIN_PASS_KEY, p); $("new-pass").value = ""; toast("🔑 Senha alterada!"); };
+
+      if (localStorage.getItem(ADMIN_FLAG_KEY) === "1") openPanel();
+    })();
+  </script>
+</body>
+</html>
