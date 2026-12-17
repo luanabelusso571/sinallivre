@@ -1,259 +1,238 @@
-name: ZapNick v6.5 (GH Pages + APK + Play Store)
+name: ZapNick v6.5 — Sincronizar main e Publicar gh-pages
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch:
+    inputs:
+      versao_base:
+        description: "Prefixo da versão (ex.: 6.5)"
+        required: false
+        default: "6.5"
+      limpar_cache_sw:
+        description: "Forçar novo nome de cache no Service Worker (sw.js)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: zapnick-${{ github.ref }}
+  group: zapnick-gh-pages-deploy
   cancel-in-progress: true
 
 env:
-  CI: true
-  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4096m -Dfile.encoding=UTF-8"
+  TZ: "America/Sao_Paulo"
+  ADSENSE_PUB: "pub-6062926380660566"
 
 jobs:
-  deploy-gh-pages:
-    name: Publicar v6.5 na branch gh-pages
+  validar-e-publicar:
+    name: Validar main e Atualizar gh-pages (Web PWA)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
-      - name: 1. Baixar repositorio (main)
+      - name: 1. Baixar código da branch main
         uses: actions/checkout@v4
-
-      - name: 2. Preparar arquivos Web v6.5
-        run: |
-          rm -rf _web
-          mkdir -p _web
-
-          VER_CODE=$((650 + GITHUB_RUN_NUMBER))
-          VER_NAME="6.5.${GITHUB_RUN_NUMBER}"
-          echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
-          echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
-
-          for f in index.html style.css app.js ads-manager.js manifest.json sw.js icon.svg icon.png banner.png privacidade.html zapnick-live.html 404.html app-ads.txt; do
-            if [ -f "$f" ]; then cp "$f" _web/; fi
-          done
-
-          touch _web/.nojekyll
-
-          if [ ! -f "_web/404.html" ]; then
-            cat <<'EOF' > _web/404.html
-          <!DOCTYPE html>
-          <html lang="pt-BR"><head><meta charset="UTF-8"><title>ZapNick</title></head>
-          <body><script>
-            var p = location.pathname.split("/").filter(Boolean);
-            var base = location.hostname.endsWith("github.io") && p.length ? "/" + p[0] + "/" : "/";
-            location.replace(base + "index.html" + location.search + location.hash);
-          </script></body></html>
-          EOF
-          fi
-
-          node -e '
-            const fs = require("fs");
-            const vc = Number(process.env.VER_CODE);
-            const vn = process.env.VER_NAME;
-            fs.writeFileSync("_web/version.json", JSON.stringify({
-              app: "ZapNick",
-              versionName: vn,
-              versionCode: vc,
-              channel: "gh-pages",
-              updatedAt: new Date().toISOString()
-            }, null, 2));
-
-            if (fs.existsSync("_web/sw.js")) {
-              let sw = fs.readFileSync("_web/sw.js", "utf8");
-              sw = sw.replace(/const CACHE\s*=\s*[^;\n]+/, `const CACHE = "zapnick-ghpages-v${vc}"`);
-              fs.writeFileSync("_web/sw.js", sw);
-            }
-          '
-
-      - name: 3. Enviar para a branch gh-pages
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          cd _web
-          git init -b gh-pages
-          git add -A
-          git commit -m "release: ZapNick v${VER_NAME} (gh-pages)"
-          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
-
-          REPO_NAME="${GITHUB_REPOSITORY#*/}"
-          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
-          echo "### ZapNick v${VER_NAME} publicado na branch \`gh-pages\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Web App:** $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
-
-  build-android:
-    name: Compilar APK + AAB v6.5 (Capacitor 6 + AdMob)
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: 1. Baixar repositorio
-        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: 2. Configurar Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: 3. Configurar Java 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
-      - name: 4. Ativar Cache do Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: 5. Configurar espelho Maven do Google (evita erro 429)
+      - name: 3. Definir versão, URL do site e metadados do build
         run: |
-          mkdir -p ~/.gradle/init.d
-          cat <<'EOF' > ~/.gradle/init.d/mirror.gradle
-          allprojects {
-              buildscript {
-                  repositories {
-                      maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
-                      google()
-                  }
-              }
-              repositories {
-                  maven { url "https://maven-central.storage-download.googleapis.com/maven2/" }
-                  google()
-              }
-          }
-          EOF
-
-      - name: 6. Montar Web e Capacitor 6 (com AdMob)
-        run: |
-          rm -rf _build
-          mkdir -p _build/www
+          BASE_VER="${{ github.event.inputs.versao_base || '6.5' }}"
           VER_CODE=$((650 + GITHUB_RUN_NUMBER))
-          VER_NAME="6.5.${GITHUB_RUN_NUMBER}"
-          echo "VER_CODE=${VER_CODE}" >> "$GITHUB_ENV"
-          echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
+          VER_NAME="${BASE_VER}.${GITHUB_RUN_NUMBER}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
+          BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          BUILD_BR="$(date +"%d/%m/%Y %H:%M:%S")"
+          SHORT_SHA="${GITHUB_SHA::7}"
 
-          for f in index.html style.css app.js ads-manager.js manifest.json sw.js icon.svg icon.png banner.png privacidade.html zapnick-live.html app-ads.txt; do
-            if [ -f "$f" ]; then cp "$f" _build/www/; fi
+          {
+            echo "VER_CODE=${VER_CODE}"
+            echo "VER_NAME=${VER_NAME}"
+            echo "REPO_NAME=${REPO_NAME}"
+            echo "SITE_URL=${SITE_URL}"
+            echo "BUILD_DATE=${BUILD_DATE}"
+            echo "BUILD_BR=${BUILD_BR}"
+            echo "SHORT_SHA=${SHORT_SHA}"
+          } >> "$GITHUB_ENV"
+
+          echo "Versão: v${VER_NAME} (code ${VER_CODE}) \vert{} Commit:${SHORT_SHA}"
+          echo "Destino: ${SITE_URL}"
+
+      - name: 4. Validar integridade dos arquivos principais na main
+        run: |
+          echo "🔎 Verificando arquivos essenciais..."
+          REQUIRED=("index.html" "style.css" "app.js" "ads-manager.js")
+          MISSING=0
+
+          for f in "${REQUIRED[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "❌ Arquivo obrigatório ausente na main: $f"
+              MISSING=1
+            else
+              SIZE=$(wc -c < "$f")
+              echo "✅ $f (${SIZE} bytes)"
+            fi
           done
 
-          node -e '
-            const fs = require("fs");
-            const vc = Number(process.env.VER_CODE);
-            const vn = process.env.VER_NAME;
-            fs.writeFileSync("_build/www/version.json", JSON.stringify({
-              app: "ZapNick",
-              versionName: vn,
-              versionCode: vc,
-              channel: "android",
-              updatedAt: new Date().toISOString()
-            }, null, 2));
-          '
-
-          cd _build
-          npm init -y >/dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor-community/admob@6
-          printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
-          npx cap telemetry off >/dev/null 2>&1 || true
-          npx cap add android
-          npx cap sync android
-
-      - name: 7. Configurar AndroidManifest (AdMob App ID + Permissoes + OTG)
-        continue-on-error: true
-        env:
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
-        run: |
-          PKG_DIR="_build/android/app/src/main/java/com/zapnick/app"
-          RES_DIR="_build/android/app/src/main/res"
-          mkdir -p "$PKG_DIR" "$RES_DIR/xml"
-
-          if [ -f "android/app/src/main/java/com/zapnick/app/MainActivity.java" ]; then
-            cp "android/app/src/main/java/com/zapnick/app/MainActivity.java" "$PKG_DIR/MainActivity.java"
+          if [ "$MISSING" -eq 1 ]; then
+            echo "::error::Faltam arquivos obrigatórios na branch main."
+            exit 1
           fi
 
-          node -e '
-            const fs = require("fs");
-            const gPath = "_build/android/app/build.gradle";
-            let g = fs.readFileSync(gPath, "utf8");
-            g = g.replace(/versionCode\s+\d+/, `versionCode ${process.env.VER_CODE}`);
-            g = g.replace(/versionName\s+"[^"]*"/, `versionName "${process.env.VER_NAME}"`);
-            fs.writeFileSync(gPath, g);
+          # Valida sintaxe JavaScript antes de publicar
+          node --check app.js
+          node --check ads-manager.js
+          [ -f sw.js ] && node --check sw.js
+          echo "✅ Sintaxe JS validada sem erros."
 
-            fs.writeFileSync(
-              "_build/android/app/src/main/res/xml/usb_device_filter.xml",
-              "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n    <usb-device vendor-id=\"4292\" />\n    <usb-device vendor-id=\"6790\" />\n    <usb-device vendor-id=\"1027\" />\n    <usb-device vendor-id=\"12346\" />\n    <usb-device vendor-id=\"1659\" />\n</resources>\n"
-            );
-
-            const mPath = "_build/android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(mPath, "utf8");
-            const perms = ["INTERNET","ACCESS_NETWORK_STATE","CAMERA","RECORD_AUDIO","ACCESS_FINE_LOCATION","ACCESS_COARSE_LOCATION","VIBRATE","MODIFY_AUDIO_SETTINGS"];
-            const feats = ["camera","microphone","location.gps","usb.host"];
-            let add = "";
-            for (const p of perms) if (!xml.includes(`android.permission.${p}`)) add += `    <uses-permission android:name="android.permission.${p}" />\n`;
-            for (const f of feats) if (!xml.includes(`android.hardware.${f}`)) add += `    <uses-feature android:name="android.hardware.${f}" android:required="false" />\n`;
-            xml = xml.replace("<application", `${add}    <application`);
-
-            const admobId = ((process.env.ADMOB_APP_ID || "").trim() || "ca-app-pub-6062926380660566~4363856493").replace(/^Ca-app-pub-/i, "ca-app-pub-");
-            if (!xml.includes("com.google.android.gms.ads.APPLICATION_ID")) {
-              xml = xml.replace("</application>", `        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${admobId}" />\n    </application>`);
-            }
-            if (!xml.includes("USB_DEVICE_ATTACHED")) {
-              xml = xml.replace("</activity>", "        <intent-filter>\n                <action android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" />\n            </intent-filter>\n            <meta-data android:name=\"android.hardware.usb.action.USB_DEVICE_ATTACHED\" android:resource=\"@xml/usb_device_filter\" />\n        </activity>");
-            }
-            fs.writeFileSync(mPath, xml);
-          '
-
-      - name: 8. Compilar APK (com retry e auto-recuperacao)
+      - name: 5. Montar pasta limpa _web para a branch gh-pages
         run: |
-          cd _build/android
-          chmod +x gradlew
-          run_build() {
-            ./gradlew assembleDebug --no-daemon --max-workers=1
-          }
-          if ! run_build; then
-            sleep 15
-            if ! run_build; then
-              printf 'package com.zapnick.app;\nimport com.getcapacitor.BridgeActivity;\npublic class MainActivity extends BridgeActivity {}\n' > app/src/main/java/com/zapnick/app/MainActivity.java
-              run_build
+          rm -rf _web
+          mkdir -p _web
+
+          FILES=(
+            "index.html"
+            "style.css"
+            "app.js"
+            "ads-manager.js"
+            "manifest.json"
+            "sw.js"
+            "icon.svg"
+            "icon.png"
+            "banner.png"
+            "privacidade.html"
+            "zapnick-live.html"
+            "404.html"
+            "app-ads.txt"
+            "CNAME"
+          )
+
+          COPIED=0
+          for f in "${FILES[@]}"; do
+            if [ -f "$f" ]; then
+              cp "$f" "_web/$f"
+              COPIED=$((COPIED + 1))
             fi
-          fi
-          cp app/build/outputs/apk/debug/app-debug.apk ../../ZapNick.apk
+          done
 
-      - name: 9. Compilar AAB (Play Store)
-        continue-on-error: true
+          echo "📦 Total de arquivos copiados da main: ${COPIED}"
+
+          # Impede o Jekyll do GitHub Pages de ignorar arquivos
+          touch _web/.nojekyll
+
+      - name: 6. Gerar arquivos automáticos (version.json, 404.html, app-ads.txt, robots.txt, sitemap.xml)
         run: |
-          cd _build/android
-          ./gradlew bundleRelease -x lintVitalRelease --no-daemon --max-workers=1
-          if [ -f "app/build/outputs/bundle/release/app-release.aab" ]; then
-            cp app/build/outputs/bundle/release/app-release.aab ../../ZapNick-PlayStore.aab
-          fi
+          node -e '
+            const fs = require("fs");
 
-      - name: 10. Publicar Release APK/AAB
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            const verCode = Number(process.env.VER_CODE);
+            const verName = process.env.VER_NAME;
+            const siteUrl = process.env.SITE_URL;
+            const buildDate = process.env.BUILD_DATE;
+            const shortSha = process.env.SHORT_SHA;
+            const adsPub = process.env.ADSENSE_PUB;
+            const forceSwCache = "${{ github.event.inputs.limpar_cache_sw }}" !== "false";
+
+            // 1) version.json sempre atualizado (garante commit novo na gh-pages)
+            const versionObj = {
+              app: "ZapNick",
+              versionName: verName,
+              versionCode: verCode,
+              commit: shortSha,
+              channel: "gh-pages",
+              url: siteUrl,
+              updatedAt: buildDate
+            };
+            fs.writeFileSync("_web/version.json", JSON.stringify(versionObj, null, 2) + "\n");
+
+            // 2) app-ads.txt garantido
+            if (!fs.existsSync("_web/app-ads.txt")) {
+              fs.writeFileSync("_web/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
+            }
+
+            // 3) 404.html com redirecionamento seguro para subdiretório github.io
+            if (!fs.existsSync("_web/404.html")) {
+              fs.writeFileSync("_web/404.html", `<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZapNick</title></head>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#075e54;color:#fff;font-family:system-ui,sans-serif">
+  <a id="go" href="./index.html" style="color:#25d366;font-weight:700">Abrindo ZapNick...</a>
+  <script>
+    var p = location.pathname.split("/").filter(Boolean);
+    var b = location.hostname.endsWith("github.io") && p.length ? "/" + p[0] + "/" : "/";
+    var u = b + "index.html" + location.search + location.hash;
+    document.getElementById("go").href = u;
+    location.replace(u);
+  </script>
+</body></html>\n`);
+            }
+
+            // 4) Atualiza versão de cache no sw.js para forçar atualização nos celulares
+            if (forceSwCache && fs.existsSync("_web/sw.js")) {
+              let sw = fs.readFileSync("_web/sw.js", "utf8");
+              sw = sw.replace(/const\s+CACHE\s*=\s*["\x27][^"\x27]+["\x27]/, `const CACHE = "zapnick-ghpages-v${verCode}"`);
+              fs.writeFileSync("_web/sw.js", sw);
+            }
+
+            // 5) Atualiza query ?v=... no index.html para evitar cache preso
+            if (fs.existsSync("_web/index.html")) {
+              let html = fs.readFileSync("_web/index.html", "utf8");
+              html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
+              html = html.replace(/\?v=[0-9.]+/g, `?v=${verName}`);
+              fs.writeFileSync("_web/index.html", html);
+            }
+
+            // 6) robots.txt e sitemap.xml para indexação e verificação do AdSense
+            fs.writeFileSync("_web/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
+            fs.writeFileSync("_web/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>${siteUrl}</loc><lastmod>${buildDate}</lastmod><priority>1.0</priority></url>
+  <url><loc>${siteUrl}privacidade.html</loc><lastmod>${buildDate}</lastmod><priority>0.5</priority></url>
+</urlset>\n`);
+
+            console.log("✅ Arquivos auxiliares e cache-busting aplicados para v" + verName);
+          '
+
+      - name: 7. Publicar pasta _web na branch gh-pages
         run: |
-          FILES="ZapNick.apk"
-          [ -f "ZapNick-PlayStore.aab" ] && FILES="$FILES ZapNick-PlayStore.aab"
-          if gh release view apk-latest >/dev/null 2>&1; then
-            gh release upload apk-latest $FILES --clobber
-            gh release edit apk-latest --title "ZapNick v${VER_NAME}" || true
-          else
-            gh release create apk-latest $FILES --title "ZapNick v${VER_NAME}" --notes "APK e AAB ZapNick v${VER_NAME}."
-          fi
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
-      - name: 11. Salvar Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZapNick-v${{ env.VER_NAME }}
-          path: |
-            ZapNick.apk
-            ZapNick-PlayStore.aab
-          if-no-files-found: ignore
+          cd _web
+          git init -b gh-pages
+          git add -A
+          git commit -m "deploy(gh-pages): ZapNick v${VER_NAME} (${SHORT_SHA})"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      - name: 8. Gerar relatório visual no GitHub Actions
+        run: |
+          {
+            echo "## ✅ ZapNick v${VER_NAME} publicado na branch \`gh-pages\`"
+            echo ""
+            echo "| Campo | Valor |"
+            echo "| :--- | :--- |"
+            echo "| **Versão** | \`v${VER_NAME}\` (Code \`${VER_CODE}\`) |"
+            echo "| **Branch origem** | \`main\` (\`${SHORT_SHA}\`) |"
+            echo "| **Branch destino** | \`gh-pages\` |"
+            echo "| **Data/Hora (BR)** | ${BUILD_BR} |"
+            echo "| **Link Web App** | ${SITE_URL} |"
+            echo "| **app-ads.txt** | ${SITE_URL}app-ads.txt |"
+            echo ""
+            echo "### Arquivos publicados na \`gh-pages\`"
+            echo '```text'
+            ls -lh _web
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
