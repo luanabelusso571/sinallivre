@@ -1,4 +1,4 @@
-name: ZapNick v6.5 — Sincronizar main e Publicar gh-pages
+name: ZapNick v7.0 — Sincronizar main e Publicar gh-pages
 
 on:
   push:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       versao_base:
-        description: "Prefixo da versão (ex.: 6.5)"
+        description: "Prefixo da versão (ex.: 7.0)"
         required: false
-        default: "6.5"
+        default: "7.0"
       limpar_cache_sw:
         description: "Forçar novo nome de cache no Service Worker (sw.js)"
         type: boolean
@@ -30,7 +30,7 @@ env:
 
 jobs:
   validar-e-publicar:
-    name: Validar main e Atualizar gh-pages (Web PWA)
+    name: Validar main e Atualizar gh-pages (Web PWA v7.0)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -48,10 +48,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 3. Definir versão, URL do site e metadados do build
+      - name: 3. Definir versão v7.0 e metadados do build
         run: |
-          BASE_VER="${{ github.event.inputs.versao_base || '6.5' }}"
-          VER_CODE=$((650 + GITHUB_RUN_NUMBER))
+          BASE_VER="${{ github.event.inputs.versao_base || '7.0' }}"
+          VER_CODE=$((700 + GITHUB_RUN_NUMBER))
           VER_NAME="${BASE_VER}.${GITHUB_RUN_NUMBER}"
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
@@ -69,35 +69,19 @@ jobs:
             echo "SHORT_SHA=${SHORT_SHA}"
           } >> "$GITHUB_ENV"
 
-          echo "Versão: v${VER_NAME} (code ${VER_CODE}) \vert{} Commit:${SHORT_SHA}"
-          echo "Destino: ${SITE_URL}"
-
-      - name: 4. Validar integridade dos arquivos principais na main
+      - name: 4. Validar arquivos principais e sintaxe JS
         run: |
-          echo "🔎 Verificando arquivos essenciais..."
           REQUIRED=("index.html" "style.css" "app.js" "ads-manager.js")
-          MISSING=0
-
           for f in "${REQUIRED[@]}"; do
             if [ ! -f "$f" ]; then
-              echo "❌ Arquivo obrigatório ausente na main: $f"
-              MISSING=1
-            else
-              SIZE=$(wc -c < "$f")
-              echo "✅ $f (${SIZE} bytes)"
+              echo "::error::Arquivo obrigatório ausente na main: $f"
+              exit 1
             fi
           done
 
-          if [ "$MISSING" -eq 1 ]; then
-            echo "::error::Faltam arquivos obrigatórios na branch main."
-            exit 1
-          fi
-
-          # Valida sintaxe JavaScript antes de publicar
           node --check app.js
           node --check ads-manager.js
           [ -f sw.js ] && node --check sw.js
-          echo "✅ Sintaxe JS validada sem erros."
 
       - name: 5. Montar pasta limpa _web para a branch gh-pages
         run: |
@@ -121,20 +105,13 @@ jobs:
             "CNAME"
           )
 
-          COPIED=0
           for f in "${FILES[@]}"; do
-            if [ -f "$f" ]; then
-              cp "$f" "_web/$f"
-              COPIED=$((COPIED + 1))
-            fi
+            [ -f "$f" ] && cp "$f" "_web/$f"
           done
 
-          echo "📦 Total de arquivos copiados da main: ${COPIED}"
-
-          # Impede o Jekyll do GitHub Pages de ignorar arquivos
           touch _web/.nojekyll
 
-      - name: 6. Gerar arquivos automáticos (version.json, 404.html, app-ads.txt, robots.txt, sitemap.xml)
+      - name: 6. Atualizar version.json, cache do sw.js e arquivos SEO/AdSense
         run: |
           node -e '
             const fs = require("fs");
@@ -147,8 +124,7 @@ jobs:
             const adsPub = process.env.ADSENSE_PUB;
             const forceSwCache = "${{ github.event.inputs.limpar_cache_sw }}" !== "false";
 
-            // 1) version.json sempre atualizado (garante commit novo na gh-pages)
-            const versionObj = {
+            fs.writeFileSync("_web/version.json", JSON.stringify({
               app: "ZapNick",
               versionName: verName,
               versionCode: verCode,
@@ -156,15 +132,12 @@ jobs:
               channel: "gh-pages",
               url: siteUrl,
               updatedAt: buildDate
-            };
-            fs.writeFileSync("_web/version.json", JSON.stringify(versionObj, null, 2) + "\n");
+            }, null, 2) + "\n");
 
-            // 2) app-ads.txt garantido
             if (!fs.existsSync("_web/app-ads.txt")) {
               fs.writeFileSync("_web/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
             }
 
-            // 3) 404.html com redirecionamento seguro para subdiretório github.io
             if (!fs.existsSync("_web/404.html")) {
               fs.writeFileSync("_web/404.html", `<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZapNick</title></head>
@@ -180,14 +153,12 @@ jobs:
 </body></html>\n`);
             }
 
-            // 4) Atualiza versão de cache no sw.js para forçar atualização nos celulares
             if (forceSwCache && fs.existsSync("_web/sw.js")) {
               let sw = fs.readFileSync("_web/sw.js", "utf8");
               sw = sw.replace(/const\s+CACHE\s*=\s*["\x27][^"\x27]+["\x27]/, `const CACHE = "zapnick-ghpages-v${verCode}"`);
               fs.writeFileSync("_web/sw.js", sw);
             }
 
-            // 5) Atualiza query ?v=... no index.html para evitar cache preso
             if (fs.existsSync("_web/index.html")) {
               let html = fs.readFileSync("_web/index.html", "utf8");
               html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
@@ -195,18 +166,15 @@ jobs:
               fs.writeFileSync("_web/index.html", html);
             }
 
-            // 6) robots.txt e sitemap.xml para indexação e verificação do AdSense
             fs.writeFileSync("_web/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
             fs.writeFileSync("_web/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${siteUrl}</loc><lastmod>${buildDate}</lastmod><priority>1.0</priority></url>
   <url><loc>${siteUrl}privacidade.html</loc><lastmod>${buildDate}</lastmod><priority>0.5</priority></url>
 </urlset>\n`);
-
-            console.log("✅ Arquivos auxiliares e cache-busting aplicados para v" + verName);
           '
 
-      - name: 7. Publicar pasta _web na branch gh-pages
+      - name: 7. Publicar na branch gh-pages
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -217,7 +185,7 @@ jobs:
           git commit -m "deploy(gh-pages): ZapNick v${VER_NAME} (${SHORT_SHA})"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
-      - name: 8. Gerar relatório visual no GitHub Actions
+      - name: 8. Resumo do deploy no GitHub Actions
         run: |
           {
             echo "## ✅ ZapNick v${VER_NAME} publicado na branch \`gh-pages\`"
@@ -225,14 +193,8 @@ jobs:
             echo "| Campo | Valor |"
             echo "| :--- | :--- |"
             echo "| **Versão** | \`v${VER_NAME}\` (Code \`${VER_CODE}\`) |"
-            echo "| **Branch origem** | \`main\` (\`${SHORT_SHA}\`) |"
-            echo "| **Branch destino** | \`gh-pages\` |"
+            echo "| **Commit** | \`${SHORT_SHA}\` |"
             echo "| **Data/Hora (BR)** | ${BUILD_BR} |"
             echo "| **Link Web App** | ${SITE_URL} |"
             echo "| **app-ads.txt** | ${SITE_URL}app-ads.txt |"
-            echo ""
-            echo "### Arquivos publicados na \`gh-pages\`"
-            echo '```text'
-            ls -lh _web
-            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
