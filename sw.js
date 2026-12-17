@@ -1,7 +1,7 @@
 /* ==========================================================================
-   ZapNick Service Worker (sw.js) — v7.0.0 (GitHub Pages PWA + Offline)
+   ZapNick Service Worker (sw.js) — v7.1.0 (GitHub Pages PWA + Offline)
    ========================================================================== */
-const CACHE = "zapnick-ghpages-v700";
+const CACHE = "zapnick-ghpages-v710";
 
 const PRECACHE_FILES = [
   "./",
