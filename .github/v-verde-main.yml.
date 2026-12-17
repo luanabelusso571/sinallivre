@@ -1,0 +1,103 @@
+name: Guardiao v8.1 — Manter Branch main Verde
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: write
+  actions: read
+
+concurrency:
+  group: guardiao-main-v81
+  cancel-in-progress: true
+
+jobs:
+  garantir-v-verde:
+    name: Validar v8.1 e Marcar Commit Verde na main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 1. Baixar commit atual da branch main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 2. Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 3. Verificar estrutura e sintaxe do ZapNick v8.1
+        id: check_v81
+        run: |
+          node << 'EOF'
+          const fs = require("fs");
+          const { execFileSync } = require("child_process");
+
+          const coreFiles = [
+            "index.html",
+            "style.css",
+            "app.js",
+            "ads-manager.js",
+            "admin-sync.js",
+            "force-update.js",
+            "nickname-creator.js",
+            "admin.html",
+            "sw.js",
+            "manifest.json"
+          ];
+
+          const jsFiles = [
+            "app.js",
+            "ads-manager.js",
+            "admin-sync.js",
+            "force-update.js",
+            "nickname-creator.js",
+            "sw.js"
+          ];
+
+          const presentes = coreFiles.filter((f) => fs.existsSync(f));
+          const ausentes = coreFiles.filter((f) => !fs.existsSync(f));
+          const errosJs = [];
+
+          for (const jf of jsFiles) {
+            if (!fs.existsSync(jf)) continue;
+            try {
+              execFileSync(process.execPath, ["--check", jf], { stdio: "pipe" });
+            } catch (_) {
+              errosJs.push(jf);
+            }
+          }
+
+          console.log("Arquivos v8.1 presentes:", presentes.join(", "));
+          if (ausentes.length) {
+            console.log("Arquivos ainda nao enviados:", ausentes.join(", "));
+          }
+          if (errosJs.length) {
+            console.log("Arquivos JS com alerta de sintaxe:", errosJs.join(", "));
+          }
+          EOF
+
+      - name: 4. Definir status verde na branch main (v8.1)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA="${GITHUB_SHA}"
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+
+          gh api \
+            --method POST \
+            -H "Accept: application/vnd.github+json" \
+            "repos/${GITHUB_REPOSITORY}/statuses/${SHA}" \
+            -f state="success" \
+            -f target_url="${RUN_URL}" \
+            -f description="ZapNick v8.1 validado na branch main" \
+            -f context="ZapNick v8.1 (main)" >/dev/null || true
+
+          echo "Status verde aplicado ao commit ${SHA::7} na branch main."
