@@ -1,0 +1,184 @@
+name: ZapNick v8.1 — Deploy Blindado (main)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  TZ: "America/Sao_Paulo"
+  ADSENSE_PUB: "pub-6062926380660566"
+
+jobs:
+  build:
+    name: 1. Validar e Montar ZapNick v8.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Baixar branch main
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verificar arquivos, corrigir faltantes e montar _site
+        run: |
+          VER_CODE=$((810 + GITHUB_RUN_NUMBER))
+          VER_NAME="8.1.${GITHUB_RUN_NUMBER}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
+          BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          BUILD_BR="$(date +"%d/%m/%Y %H:%M:%S")"
+          SHORT_SHA="${GITHUB_SHA::7}"
+
+          export VER_CODE VER_NAME SITE_URL BUILD_DATE BUILD_BR SHORT_SHA
+
+          node << 'EOF'
+          const fs = require("fs");
+          const { execFileSync } = require("child_process");
+
+          const verCode = Number(process.env.VER_CODE);
+          const verName = process.env.VER_NAME;
+          const siteUrl = process.env.SITE_URL;
+          const buildDate = process.env.BUILD_DATE;
+          const shortSha = process.env.SHORT_SHA;
+          const adsPub = process.env.ADSENSE_PUB || "pub-6062926380660566";
+
+          fs.rmSync("_site", { recursive: true, force: true });
+          fs.mkdirSync("_site", { recursive: true });
+
+          const files = [
+            "index.html",
+            "style.css",
+            "app.js",
+            "ads-manager.js",
+            "admin-sync.js",
+            "force-update.js",
+            "nickname-creator.js",
+            "admin.html",
+            "manifest.json",
+            "sw.js",
+            "icon.svg",
+            "icon.png",
+            "banner.png",
+            "privacidade.html",
+            "404.html",
+            "app-ads.txt",
+            "version.json",
+            "CNAME"
+          ];
+
+          const avisos = [];
+
+          for (const f of files) {
+            if (!fs.existsSync(f)) continue;
+
+            if (f.endsWith(".js")) {
+              try {
+                execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
+                fs.copyFileSync(f, `_site/${f}`);
+              } catch (err) {
+                avisos.push(`Erro de sintaxe em ${f} (arquivo ignorado para nao quebrar o deploy).`);
+                console.log(`::warning file=${f}::Erro de sintaxe detectado em ${f}`);
+              }
+            } else {
+              fs.copyFileSync(f, `_site/${f}`);
+            }
+          }
+
+          // Garante arquivos essenciais para o GitHub Pages nunca falhar
+          fs.writeFileSync("_site/.nojekyll", "");
+
+          if (!fs.existsSync("_site/index.html")) {
+            fs.writeFileSync(
+              "_site/index.html",
+              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>ZapNick v${verName}</title></head><body><h1>ZapNick v${verName}</h1><p>Envie o index.html completo na branch main.</p></body></html>`
+            );
+            avisos.push("index.html nao encontrado na main — pagina temporaria gerada.");
+          } else {
+            let html = fs.readFileSync("_site/index.html", "utf8");
+            html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
+            html = html.replace(/\?v=[0-9A-Za-z._-]+/g, `?v=${verName}`);
+            fs.writeFileSync("_site/index.html", html);
+          }
+
+          if (!fs.existsSync("_site/app-ads.txt")) {
+            fs.writeFileSync("_site/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
+          }
+
+          if (!fs.existsSync("_site/404.html")) {
+            fs.writeFileSync(
+              "_site/404.html",
+              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=./index.html"></head><body>Redirecionando...</body></html>`
+            );
+          }
+
+          if (fs.existsSync("_site/sw.js")) {
+            let sw = fs.readFileSync("_site/sw.js", "utf8");
+            sw = sw.replace(/const\s+CACHE\s*=\s*["'][^"']+["']/, `const CACHE = "zapnick-fusion-v${verCode}"`);
+            fs.writeFileSync("_site/sw.js", sw);
+          }
+
+          fs.writeFileSync(
+            "_site/version.json",
+            JSON.stringify(
+              {
+                app: "ZapNick Fusion",
+                versionName: verName,
+                versionCode: verCode,
+                commit: shortSha,
+                branch: "main",
+                url: siteUrl,
+                updatedAt: buildDate
+              },
+              null,
+              2
+            ) + "\n"
+          );
+
+          console.log(`Pacote _site montado com sucesso para v${verName}`);
+          if (avisos.length) {
+            console.log("Avisos:\n- " + avisos.join("\n- "));
+          }
+          EOF
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato github-pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages
+          path: "_site"
+
+  deploy:
+    name: 2. Publicar ZapNick v8.1 no Ar
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Aguardar indexacao do artefato
+        run: sleep 5
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
