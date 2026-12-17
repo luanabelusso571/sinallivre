@@ -2,15 +2,22 @@
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG_NAME="v${VER_NAME}"
+          TAG_NAME="v${VER_NAME:-8.2.${GITHUB_RUN_NUMBER}}"
+          APK_PATH="${APK_FILE:-$(find . -maxdepth 4 -name '*.apk' | head -n 1)}"
+
+          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
+            echo "::error::Arquivo APK nao encontrado para subir na Release."
+            exit 1
+          fi
+
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            echo "Release ${TAG_NAME} ja existe. A atualizar o APK..."
-            gh release upload "$TAG_NAME" "${APK_FILE}" --clobber
+            echo "Release ${TAG_NAME} ja existe. Atualizando APK..."
+            gh release upload "$TAG_NAME" "$APK_PATH" --clobber
             gh release edit "$TAG_NAME" --latest
           else
-            gh release create "$TAG_NAME" "${APK_FILE}" \
+            gh release create "$TAG_NAME" "$APK_PATH" \
               --target "${GITHUB_REF_NAME}" \
-              --title "ZapNick v${VER_NAME}" \
-              --notes "ZapNick v${VER_NAME} Fusion compilado automaticamente." \
+              --title "ZapNick ${TAG_NAME}" \
+              --notes "ZapNick ${TAG_NAME} compilado automaticamente." \
               --latest
           fi
