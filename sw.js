@@ -1,5 +1,5 @@
-/* ZapNick Service Worker (sw.js) — v8.1.0 Fusion (Offline + 5 Jogos + Admin) */
-const CACHE = "zapnick-fusion-v810";
+/* ZapNick Service Worker (sw.js) — v8.1.0 Fusion (Offline + 5 Jogos + Admin + Nickname) */
+const CACHE = "zapnick-fusion-v811";
 
 const PRECACHE_FILES = [
   "./",
@@ -8,6 +8,8 @@ const PRECACHE_FILES = [
   "./app.js",
   "./ads-manager.js",
   "./admin-sync.js",
+  "./force-update.js",
+  "./nickname-creator.js",
   "./admin.html",
   "./manifest.json",
   "./privacidade.html",
