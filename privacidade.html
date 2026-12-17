@@ -4,39 +4,81 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#075e54" />
-  <title>Política de Privacidade — ZapNick</title>
+  <title>Política de Privacidade — ZapNick v6.5.0</title>
   <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-    body{background:#f1f5f9;color:#0f172a;line-height:1.6;padding:20px}
-    main{max-width:720px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px}
-    h1{color:#075e54;font-size:1.4rem;margin-bottom:8px}
-    h2{color:#0b8473;font-size:1.02rem;margin:16px 0 6px}
-    p,li{font-size:.92rem;color:#334155}
-    ul{padding-left:20px;margin-top:6px}
-    .back{display:inline-block;margin-top:18px;background:#075e54;color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:700;font-size:.86rem}
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; line-height: 1.65; padding: 20px; }
+    main {
+      max-width: 740px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    h1 { color: #075e54; font-size: 1.45rem; margin-bottom: 6px; }
+    .meta { font-size: 0.82rem; color: #64748b; margin-bottom: 16px; }
+    h2 { color: #0b8473; font-size: 1.04rem; margin: 18px 0 6px; }
+    p, li { font-size: 0.92rem; color: #334155; }
+    ul { padding-left: 20px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px; }
+    code { background: #f1f5f9; padding: 2px 5px; border-radius: 5px; font-size: 0.84rem; color: #0f172a; }
+    .back {
+      display: inline-block;
+      margin-top: 22px;
+      background: #075e54;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Política de Privacidade — ZapNick</h1>
-    <p><strong>Última atualização:</strong> Dezembro de 2026</p>
-    <p>O <strong>ZapNick</strong> funciona sem exigir chip telefônico e protege conversas privadas com criptografia de ponta a ponta (ECDH P-256 + AES-GCM 256 bits).</p>
+    <p class="meta">Versão 6.5.0 • Última atualização: Dezembro de 2026</p>
 
-    <h2>1. Sessão Única e Armazenamento Local</h2>
-    <p>Seu nome, <code>@apelido</code>, chaves privadas de criptografia, contatos e histórico ficam salvos localmente no seu aparelho. No modo online, apenas 1 dispositivo permanece ativo por conta simultaneamente.</p>
+    <p>
+      O <strong>ZapNick</strong> é um mensageiro e rede social sem chip que protege suas conversas com
+      criptografia de ponta a ponta (<code>ECDH P-256</code> + <code>AES-GCM 256 bits</code>).
+    </p>
 
-    <h2>2. Anúncios (Google AdSense e Google AdMob)</h2>
-    <p>A versão gratuita pode exibir anúncios do <strong>Google AdSense</strong> (Web) e <strong>Google AdMob</strong> (Android). Assinantes <strong>VIP</strong> e usuários com o <strong>Modo Kids</strong> ativado não visualizam anúncios.</p>
+    <h2>1. Armazenamento Local e Sessão Única</h2>
+    <p>
+      Seu nome, <code>@apelido</code>, contatos, chaves privadas de criptografia e histórico ficam salvos
+      localmente no seu aparelho. Quando conectado a um servidor Firebase Realtime Database, o sistema de
+      <strong>Sessão Única</strong> garante que apenas 1 dispositivo permaneça ativo por conta simultaneamente.
+    </p>
 
-    <h2>3. Permissões</h2>
+    <h2>2. Anúncios (Google AdMob e Google AdSense)</h2>
+    <p>
+      A versão gratuita pode exibir anúncios fornecidos pelo <strong>Google AdMob</strong> (no aplicativo Android)
+      e pelo <strong>Google AdSense</strong> (na versão Web/PWA). Assinantes <strong>VIP</strong> e usuários com
+      o <strong>Modo Kids</strong> ativado não visualizam anúncios.
+    </p>
+
+    <h2>3. Permissões do Dispositivo</h2>
     <ul>
-      <li><strong>Câmera e Microfone:</strong> usados apenas quando acionados para fotos, áudios ou modos Sem Chip.</li>
-      <li><strong>Localização (GPS):</strong> usada somente quando você ativa voluntariamente o Radar VIP.</li>
-      <li><strong>USB OTG / Web Serial / Bluetooth BLE:</strong> usados apenas ao conectar placas externas ESP32 LoRa.</li>
+      <li><strong>Câmera e Galeria:</strong> acessadas somente quando você escolhe anexar uma foto no feed ou no chat.</li>
+      <li><strong>Microfone e Alto-falante:</strong> utilizados apenas ao acionar os modos Sem Chip (Sussurro Fantasma).</li>
+      <li><strong>Localização (GPS):</strong> ativada exclusivamente sob demanda no Radar VIP, podendo ser desligada a qualquer momento.</li>
+      <li><strong>USB-C OTG / Web Serial / Bluetooth BLE:</strong> usados apenas para comunicação direta com placas externas ESP32 LoRa.</li>
     </ul>
 
-    <h2>4. Exclusão de Dados</h2>
-    <p>Você pode limpar todos os dados locais nas configurações do navegador ou usando o reset no aplicativo.</p>
+    <h2>4. Modo Kids</h2>
+    <p>
+      Quando o <strong>Modo Kids</strong> está ativo com PIN, anúncios e recursos de localização/Radar VIP são
+      bloqueados automaticamente até que o responsável desbloqueie com o PIN configurado.
+    </p>
+
+    <h2>5. Exclusão de Dados e Backup</h2>
+    <p>
+      Você tem controle total sobre seus dados: pode exportar um backup criptografado em JSON a qualquer momento
+      ou apagar todos os registros locais limpando os dados do navegador/aplicativo.
+    </p>
 
     <a class="back" href="./index.html">← Voltar para o ZapNick</a>
   </main>
