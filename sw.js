@@ -1,7 +1,5 @@
-/* ==========================================================================
-   ZapNick Service Worker (sw.js) — v7.1.0 (GitHub Pages PWA + Offline)
-   ========================================================================== */
-const CACHE = "zapnick-ghpages-v710";
+/* ZapNick Service Worker (sw.js) — v8.1.0 Fusion (Offline + 5 Jogos + Admin) */
+const CACHE = "zapnick-fusion-v810";
 
 const PRECACHE_FILES = [
   "./",
@@ -9,6 +7,8 @@ const PRECACHE_FILES = [
   "./style.css",
   "./app.js",
   "./ads-manager.js",
+  "./admin-sync.js",
+  "./admin.html",
   "./manifest.json",
   "./privacidade.html",
   "./app-ads.txt",
@@ -27,11 +27,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE)
-          .map((oldKey) => caches.delete(oldKey))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE).map((oldKey) => caches.delete(oldKey)))
     )
   );
   self.clients.claim();
@@ -45,7 +41,6 @@ self.addEventListener("message", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("version.json")) return;
@@ -54,17 +49,15 @@ self.addEventListener("fetch", (event) => {
     fetch(event.request)
       .then((response) => {
         if (response && response.status === 200 && response.type === "basic") {
-          const responseClone = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, responseClone));
+          const clone = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, clone));
         }
         return response;
       })
       .catch(() =>
         caches.match(event.request, { ignoreSearch: true }).then((cached) => {
           if (cached) return cached;
-          if (event.request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
+          if (event.request.mode === "navigate") return caches.match("./index.html");
           return undefined;
         })
       )
