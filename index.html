@@ -1,56 +1,32 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-app-version="7.1.0" data-platform="web-pwa">
+<html lang="pt-BR" data-app-version="8.1.0" data-platform="web-pwa">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#075e54" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="color-scheme" content="light dark" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ZapNick Web" />
-  <meta name="application-name" content="ZapNick Web" />
+  <meta name="apple-mobile-web-app-title" content="ZapNick" />
   <meta name="google-adsense-account" content="ca-pub-6062926380660566" />
-  <meta name="robots" content="index,follow" />
-  <meta name="description" content="ZapNick Web v7.1.0 — Mensageiro sem chip adaptável a qualquer tela com E2EE AES-256, papéis de parede da galeria, grupos públicos, controle de regras pelo Admin, áudios, stories e jogos Kids." />
-
-  <!-- Open Graph / Redes Sociais -->
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="ZapNick Web" />
-  <meta property="og:title" content="ZapNick Web v7.1.0 — Sem Chip, E2EE e Grupos Públicos" />
-  <meta property="og:description" content="Converse sem chip com criptografia E2EE AES-256, grupos de Namoro, Amizade, Alienígenas e Natureza, papéis de parede da galeria e jogos Kids offline." />
-  <meta property="og:locale" content="pt_BR" />
-
-  <title>ZapNick Web v7.1 — Sem Chip &amp; E2EE</title>
-
-  <link rel="manifest" href="./manifest.json?v=7.1.0" />
+  <meta name="description" content="ZapNick v8.1 Fusion — Rede social e mensageiro com @apelido e número opcional, E2EE AES-256, 5 jogos offline, grupos públicos, anúncios, VIP e rádio LoRa." />
+  <title>ZapNick v8.1 — Fusion Social &amp; E2EE</title>
+  <link rel="manifest" href="./manifest.json?v=8.1.0" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./style.css?v=7.1.0" />
+  <link rel="stylesheet" href="./style.css?v=8.1.0" />
 </head>
-<body class="zn-density-normal">
-  <noscript>
-    <div style="padding:24px;text-align:center;color:#fff;background:#075e54;font-family:system-ui,sans-serif">
-      <strong>ZapNick Web v7.1.0</strong><br />
-      Ative o JavaScript no navegador para usar o ZapNick.
-    </div>
-  </noscript>
-
-  <!-- =====================================================================
-       TELA DE ABERTURA (SPLASH SCREEN)
-       ===================================================================== -->
-  <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick Web">
+<body class="zn-layout-auto">
+  <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick">
     <div class="zn-logo-big">Z</div>
-    <strong class="zn-splash-title">ZapNick Web</strong>
-    <span class="zn-splash-sub">v7.1.0 • Tela Adaptável • E2EE AES-256 • Grupos &amp; Jogos</span>
+    <strong class="zn-splash-title">ZapNick</strong>
+    <span class="zn-splash-sub">v8.1.0 Fusion • Apelido ou Número • E2EE • 5 Jogos</span>
   </div>
 
-  <!-- Notificação Flutuante (Toast) -->
   <div id="toast" class="toast" role="alert" aria-live="polite"></div>
 
-  <!-- =====================================================================
-       MODO CAMUFLAGEM (CALCULADORA) — Destrava com 777= ou PIN Kids=
-       ===================================================================== -->
+  <!-- Camuflagem Calculadora (777= ou PIN Kids) -->
   <div id="calc-mask" aria-label="Calculadora">
     <div id="calc-disp">0</div>
     <div class="calc-grid">
@@ -76,90 +52,69 @@
     </div>
   </div>
 
-  <!-- Faixa do Modo Kids -->
   <div id="kids-bar" class="kids-bar">
     <span>🧒 Modo Kids ativo — anúncios, GPS e grupos adultos bloqueados</span>
     <button type="button" class="btn b-g btn-xs" data-act="open-kids">PIN</button>
   </div>
 
-  <!-- =====================================================================
-       CABEÇALHO PRINCIPAL
-       ===================================================================== -->
   <header>
     <div class="top-row">
       <div class="brand">
-        <div class="logo" id="zn-logo" title="ZapNick Web (5 toques para Admin)">Z</div>
+        <div class="logo" id="zn-logo" title="ZapNick (5x para Admin)">Z</div>
         <div class="min0">
           <div class="b-title" id="b-title">
-            ZapNick <span class="web-pill">WEB</span>
+            ZapNick <span class="web-pill">v8.1</span>
           </div>
-          <span class="b-sub" id="st-sub">v7.1.0 • @usuario</span>
+          <span class="b-sub" id="st-sub">v8.1.0 • @usuario</span>
         </div>
       </div>
       <div class="top-btns" id="top-btns">
-        <button type="button" class="icon-btn" data-act="open-display" title="Ajustar tela e resolução" aria-label="Ajustar tela">🖥️</button>
-        <button type="button" class="icon-btn" data-act="stealth" title="Calculadora (777=)" aria-label="Calculadora">🧮</button>
-        <button type="button" class="icon-btn" id="btn-thm" data-act="toggle-thm" title="Alternar tema" aria-label="Alternar tema">🌙</button>
-        <button type="button" class="icon-btn" data-act="open-kids" title="Modo Kids" aria-label="Modo Kids">🧒</button>
+        <button type="button" class="icon-btn" data-act="open-display" title="Ajustar tela">🖥️</button>
+        <button type="button" class="icon-btn" data-act="stealth" title="Calculadora (777=)">🧮</button>
+        <button type="button" class="icon-btn" id="btn-thm" data-act="toggle-thm" title="Alternar tema">🌙</button>
+        <button type="button" class="icon-btn" data-act="open-kids" title="Modo Kids">🧒</button>
       </div>
     </div>
   </header>
 
-  <!-- Faixas de Rede e Atualização Automática -->
-  <div id="zn-net-bar">📵 Sem internet — Modo Offline, Jogos Kids e Sem Chip ativos</div>
+  <div id="zn-net-bar">📵 Sem internet — Modo Offline, 5 Jogos e Sem Chip ativos</div>
   <div id="upd-bar">
-    <span id="upd-txt">🚀 Nova versão do ZapNick Web disponível!</span>
+    <span id="upd-txt">🚀 Nova versão disponível!</span>
     <button type="button" class="btn btn-upd" data-act="apply-upd">Atualizar</button>
   </div>
 
-  <!-- =====================================================================
-       ÁREA PRINCIPAL DE CONTEÚDO
-       ===================================================================== -->
   <main>
-    <!-- 1. INÍCIO (VERSÃO WEB + STORIES + FEED) -->
+    <!-- 1. FEED (INSTAGRAM + FACEBOOK + X) -->
     <section id="view-feed" class="view active" aria-label="Feed inicial">
       <div class="pad">
-        <!-- Cartão da Versão Web -->
-        <div class="card col" id="zn-web-card">
-          <div class="row between wrap">
-            <div class="row">
-              <span style="font-size:1.25rem">🌐</span>
-              <div>
-                <strong class="card-title">ZapNick Web v7.1.0</strong>
-                <div class="hint" id="zn-screen-info">Ajuste automático para celular, tablet e PC.</div>
-              </div>
-            </div>
-            <div class="row">
-              <button type="button" class="btn b-g btn-xs" data-act="pwa-inst" id="zn-web-inst-top" style="display:none">📲 Instalar</button>
-              <button type="button" class="btn b-s btn-xs" data-act="open-display">🖥️ Tela</button>
-              <button type="button" class="btn b-s btn-xs" data-act="invite">🔗 Link</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Stories / Status 24h -->
         <div class="card col">
           <div class="row between">
-            <strong class="card-title">✨ Status / Stories (24h)</strong>
-            <button type="button" class="btn b-s btn-xs" data-act="add-story">+ Novo Status</button>
+            <strong class="card-title">✨ Stories (24h)</strong>
+            <div class="row">
+              <button type="button" class="btn b-g btn-xs" data-act="pwa-inst" id="zn-web-inst-top" style="display:none">📲 Instalar</button>
+              <button type="button" class="btn b-s btn-xs" data-act="add-story">+ Seu Story</button>
+            </div>
           </div>
-          <div id="stories-bar" class="stories-bar"></div>
+          <div id="stories-bar" class="ig-stories"></div>
         </div>
 
-        <!-- Criar Publicação -->
-        <div class="card col">
+        <div class="card col fb-composer">
           <div class="row">
             <div class="av" id="c-av">U</div>
-            <input type="text" id="p-in" class="in" placeholder="Compartilhe uma ideia ou foto no feed..." />
+            <input type="text" id="p-in" class="in fb-in" placeholder="No que você está pensando? Compartilhe no feed..." />
           </div>
           <div id="p-prev-w" class="prev-wrap" style="display:none">
             <img id="p-prev" class="m-img" alt="Prévia da foto" />
-            <button type="button" class="btn b-r prev-rm" data-act="clr-p" aria-label="Remover foto">✕</button>
+            <button type="button" class="btn b-r prev-rm" data-act="clr-p">✕</button>
           </div>
-          <div class="row between wrap">
-            <button type="button" class="btn b-s" data-act="pick-p">📷 Foto</button>
+          <div class="row between wrap fb-actions">
+            <div class="row">
+              <button type="button" class="btn b-s btn-sm" data-act="pick-p">📷 Foto</button>
+              <button type="button" class="btn b-s btn-sm" data-act="add-story">✨ Story</button>
+              <button type="button" class="btn b-s btn-sm" data-act="invite">🔗 Link</button>
+            </div>
             <input type="file" id="p-file" accept="image/*" hidden />
-            <button type="button" class="btn b-b" data-act="pub-p">Publicar</button>
+            <button type="button" class="btn b-x" data-act="pub-p">Postar</button>
           </div>
         </div>
 
@@ -167,106 +122,99 @@
       </div>
     </section>
 
-    <!-- 2. CONVERSAS, GRUPOS PÚBLICOS E GRUPOS FECHADOS -->
+    <!-- 2. CHATS & GRUPOS (TELEGRAM) -->
     <section id="view-people" class="view" aria-label="Conversas e grupos">
       <div class="pad">
         <div class="row">
-          <input type="text" id="n-search" class="in" placeholder="🔎 Buscar @apelido, grupo público ou fechado..." />
-          <button type="button" class="btn b-b" data-act="invite">🔗 Convite</button>
+          <input type="text" id="n-search" class="in tg-search" placeholder="🔎 Buscar @apelido, número ou grupo..." />
+          <button type="button" class="btn b-tg" data-act="invite">🔗</button>
         </div>
 
-        <!-- Grupos Públicos Temáticos -->
         <div class="card col">
           <div class="row between wrap">
-            <strong class="card-title">🌍 Grupos Públicos Oficiais</strong>
-            <button type="button" class="btn b-y btn-xs" data-act="new-pub-g" title="Criar novo grupo público (Admin)">+ Criar Público</button>
+            <strong class="card-title">🌍 Canais &amp; Grupos Públicos</strong>
+            <button type="button" class="btn b-y btn-xs" data-act="new-pub-g">+ Criar Público</button>
           </div>
-          <div id="pub-groups-bar" class="pub-groups-grid">
-            <button type="button" class="pub-chip" data-act="o-rm" data-id="geral">📢 Grupo Geral</button>
-            <button type="button" class="pub-chip" data-act="o-rm" data-id="pub_namoro">💘 Namoro</button>
-            <button type="button" class="pub-chip" data-act="o-rm" data-id="pub_amizade">🤝 Amizade</button>
-            <button type="button" class="pub-chip" data-act="o-rm" data-id="pub_alienigenas">👽 Alienígenas</button>
-            <button type="button" class="pub-chip" data-act="o-rm" data-id="pub_natureza">🌿 Natureza</button>
-          </div>
+          <div id="pub-groups-bar" class="pub-groups-grid"></div>
         </div>
 
-        <!-- Nova Conversa Direta -->
         <div class="card col">
-          <strong class="card-title">➕ Nova Conversa Direta (E2EE AES-256)</strong>
+          <strong class="card-title">✈️ Nova Conversa Secreta (E2EE)</strong>
           <div class="row">
             <input type="text" id="a-name" class="in" placeholder="Nome" />
             <input type="text" id="a-nick" class="in" placeholder="@apelido" />
-            <button type="button" class="btn b-g" data-act="add-c">Abrir</button>
+          </div>
+          <div class="row">
+            <input type="tel" id="a-phone" class="in" inputmode="tel" maxlength="20" placeholder="📱 Número de telefone (opcional)" />
+            <button type="button" class="btn b-tg" data-act="add-c">Abrir</button>
           </div>
         </div>
 
-        <!-- Lista de Conversas e Grupos -->
         <div id="conv-list" class="col"></div>
 
-        <!-- Grupos Fechados por Código -->
         <div class="card col">
-          <strong class="card-title">🔐 Grupos Fechados (Código Secreto)</strong>
+          <strong class="card-title">🔐 Grupos Fechados (Código)</strong>
           <div class="row">
             <input type="text" id="g-name" class="in" placeholder="Nome do grupo fechado..." />
-            <button type="button" class="btn b-g" data-act="new-g">+ Grupo</button>
+            <button type="button" class="btn b-tg" data-act="new-g">+ Grupo</button>
           </div>
           <div class="row">
             <input type="text" id="g-code" class="in upper" maxlength="10" placeholder="Código (ex.: A7K9P2)" />
-            <button type="button" class="btn b-b" data-act="join-g">Entrar</button>
+            <button type="button" class="btn b-s" data-act="join-g">Entrar</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SALA DE CHAT (COM REGRAS DO ADMIN, WALLPAPER E ÁUDIO E2EE) -->
+    <!-- SALA DE CHAT -->
     <section id="view-chat" class="view" aria-label="Sala de chat">
       <div class="chat-head">
         <div class="row min0">
-          <button type="button" class="btn b-s btn-sm" data-tab="people" aria-label="Voltar">←</button>
+          <button type="button" class="btn b-s btn-sm" data-tab="people">←</button>
           <div class="min0">
             <strong id="r-title" class="cut chat-title">Grupo Geral</strong>
             <small id="r-sub" class="chat-sub">Criptografia E2EE AES-256</small>
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn b-s btn-sm" data-act="open-rules" title="Regras do Grupo (Admin edita)">📜</button>
-          <button type="button" class="btn b-s btn-sm" data-act="open-wall" title="Mudar papel de parede do chat">🖼️</button>
-          <button type="button" id="zn-e2e-shield" class="btn b-g btn-sm" data-act="open-e2e" title="Configurar E2EE">🔐</button>
-          <button type="button" id="b-gcode" class="btn b-b btn-sm" style="display:none" data-act="share-cur-g" title="Copiar código do grupo">🔑</button>
+          <button type="button" class="btn b-s btn-sm" data-act="open-rules" title="Regras do Grupo">📜</button>
+          <button type="button" class="btn b-s btn-sm" data-act="open-wall" title="Papel de parede">🖼️</button>
+          <button type="button" id="zn-e2e-shield" class="btn b-tg btn-sm" data-act="open-e2e" title="E2EE">🔐</button>
+          <button type="button" id="b-gcode" class="btn b-s btn-sm" style="display:none" data-act="share-cur-g" title="Código">🔑</button>
         </div>
       </div>
 
-      <!-- Faixa fixa de Regras do Grupo (ditadas pelo Admin) -->
-      <div id="chat-rules-bar" class="rules-bar" data-act="open-rules" title="Toque para ler ou editar as regras">
-        <span>📜 <strong>Regras:</strong> <span id="chat-rules-preview">Respeito mútuo, sem spam e sem conteúdo ilegal.</span></span>
+      <div id="chat-rules-bar" class="rules-bar" data-act="open-rules">
+        <span>📜 <strong>Regras:</strong> <span id="chat-rules-preview">Respeito mútuo.</span></span>
         <span class="code">Ver</span>
       </div>
 
       <div id="chat-area" class="chat-area">
         <div id="chat-msgs" class="msgs"></div>
         <form id="chat-form" class="c-form">
-          <button type="button" class="btn b-s" data-act="pick-c" title="Enviar foto">📷</button>
-          <button type="button" id="btn-mic" class="btn b-s" data-act="rec-audio" title="Gravar áudio E2EE">🎤</button>
+          <button type="button" class="btn b-s" data-act="pick-c" title="Foto">📷</button>
+          <button type="button" id="btn-mic" class="btn b-s" data-act="rec-audio" title="Áudio E2EE">🎤</button>
           <input type="file" id="c-file" accept="image/*" hidden />
           <input type="text" id="c-in" class="in" placeholder="Mensagem criptografada..." autocomplete="off" />
-          <button type="submit" class="btn b-g" title="Enviar">➤</button>
+          <button type="submit" class="btn b-tg" title="Enviar">➤</button>
         </form>
       </div>
     </section>
 
-    <!-- 3. JOGUINHOS KIDS (OFFLINE E SEGUROS) -->
-    <section id="view-games" class="view" aria-label="Jogos Kids">
+    <!-- 3. CENTRAL DE JOGOS OFFLINE (5 JOGOS) -->
+    <section id="view-games" class="view" aria-label="Jogos Offline">
       <div class="pad">
         <div class="card col">
           <div class="row between">
-            <strong class="card-title">🎮 Joguinhos Kids (100% Offline)</strong>
-            <span class="code">Sem Anúncios</span>
+            <strong class="card-title">🎮 5 Jogos Offline (Sem Anúncios)</strong>
+            <span class="code">100% Offline</span>
           </div>
-          <p class="hint">Jogos leves que funcionam direto na Versão Web e no APK mesmo sem internet:</p>
           <div class="row wrap">
-            <button type="button" class="btn b-g" data-game="mem">🧠 Memória</button>
-            <button type="button" class="btn b-b" data-game="velha">❌⭕ Velha</button>
-            <button type="button" class="btn b-y" data-game="draw">🎨 Lousa Mágica</button>
+            <button type="button" class="btn b-tg btn-sm" data-game="mem">🧠 Memória</button>
+            <button type="button" class="btn b-x btn-sm" data-game="velha">❌⭕ Velha</button>
+            <button type="button" class="btn b-g btn-sm" data-game="snake">🐍 Cobrinha</button>
+            <button type="button" class="btn b-y btn-sm" data-game="quiz">❓ Quiz</button>
+            <button type="button" class="btn b-s btn-sm" data-game="draw">🎨 Lousa</button>
           </div>
         </div>
 
@@ -288,11 +236,36 @@
           <button type="button" class="btn b-s" data-act="velha-reset">🔄 Reiniciar</button>
         </div>
 
+        <div id="game-snake" class="card col game-box" style="display:none">
+          <div class="row between">
+            <strong>🐍 Cobrinha Clássica</strong>
+            <span id="snake-score" class="code">Pontos: 0</span>
+          </div>
+          <canvas id="snake-canvas" class="snake-canvas" width="280" height="280"></canvas>
+          <div class="snake-pad">
+            <div></div><button type="button" class="btn b-s" data-sdir="U">⬆️</button><div></div>
+            <button type="button" class="btn b-s" data-sdir="L">⬅️</button>
+            <button type="button" class="btn b-g" data-act="snake-start">▶</button>
+            <button type="button" class="btn b-s" data-sdir="R">➡️</button>
+            <div></div><button type="button" class="btn b-s" data-sdir="D">⬇️</button><div></div>
+          </div>
+        </div>
+
+        <div id="game-quiz" class="card col game-box" style="display:none">
+          <div class="row between">
+            <strong>❓ Quiz de Conhecimentos</strong>
+            <span id="quiz-score" class="code">Acertos: 0</span>
+          </div>
+          <div id="quiz-q" class="log-box" style="font-weight:700">Carregando pergunta...</div>
+          <div id="quiz-opts" class="col"></div>
+          <button type="button" class="btn b-s" data-act="quiz-next">⏭ Próxima Pergunta</button>
+        </div>
+
         <div id="game-draw" class="card col game-box" style="display:none">
           <div class="row between">
             <strong>🎨 Lousa Mágica</strong>
             <div class="row">
-              <input type="color" id="draw-color" value="#075e54" aria-label="Cor do pincel" style="width:32px;height:28px;border:0;background:none;cursor:pointer" />
+              <input type="color" id="draw-color" value="#2aabee" style="width:32px;height:28px;border:0;background:none;cursor:pointer" />
               <button type="button" class="btn b-r btn-xs" data-act="draw-clear">Limpar</button>
             </div>
           </div>
@@ -301,8 +274,8 @@
       </div>
     </section>
 
-    <!-- 4. VIP, RADAR GPS, SEM CHIP & RÁDIO LORA -->
-    <section id="view-vip" class="view" aria-label="VIP, Radar e Rádio LoRa">
+    <!-- 4. VIP, GPS, SEM CHIP & LORA -->
+    <section id="view-vip" class="view" aria-label="VIP e LoRa">
       <div class="pad">
         <div id="zn-vip-plans-card" class="card col"></div>
 
@@ -311,10 +284,9 @@
             <strong class="card-title">📍 Radar VIP &amp; GPS ao Vivo</strong>
             <span id="v-badge" class="code">Bloqueado</span>
           </div>
-          <p class="hint">Ative um plano VIP ou libere 30 minutos grátis para usar o GPS ao vivo.</p>
           <div class="row wrap">
             <button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Teste VIP (30m)</button>
-            <button type="button" id="b-gps" class="btn b-g" data-act="gps-tog">📡 Ativar GPS</button>
+            <button type="button" id="b-gps" class="btn b-tg" data-act="gps-tog">📡 Ativar GPS</button>
             <button type="button" class="btn b-s" data-act="send-gps">💬 Enviar no Chat</button>
           </div>
           <div id="gps-box" class="log-box">Localização: aguardando.</div>
@@ -323,16 +295,16 @@
 
         <div class="card col">
           <div class="row between">
-            <strong class="card-title">🔐 Chave E2EE Sem Chip &amp; Rádio LoRa</strong>
+            <strong class="card-title">🔐 Sem Chip &amp; Rádio LoRa (E2EE)</strong>
             <span id="zn-air-st" class="code">Livre</span>
           </div>
           <div class="row">
-            <input type="password" id="zn-air-pass-in" class="in" placeholder="Senha secreta AES-256 (opcional)" />
-            <button type="button" class="btn b-g" data-act="save-air-pass">Aplicar</button>
+            <input type="password" id="zn-air-pass-in" class="in" placeholder="Senha AES-256 (opcional)" />
+            <button type="button" class="btn b-tg" data-act="save-air-pass">Aplicar</button>
           </div>
           <div class="row">
             <input type="text" id="ac-in" class="in" maxlength="55" placeholder="👻 Sussurro Fantasma pelo alto-falante..." />
-            <button type="button" class="btn b-g" data-act="ac-tx" title="Transmitir som">🔊</button>
+            <button type="button" class="btn b-tg" data-act="ac-tx">🔊</button>
           </div>
           <div id="ac-log" class="log-box">Transmite sinal sonoro sem chip e sem Wi-Fi.</div>
           <div class="row between">
@@ -342,33 +314,38 @@
           <div class="row wrap">
             <button type="button" class="btn b-s" data-act="usb-serial">💻 USB Web</button>
             <button type="button" class="btn b-s" data-act="usb-ble">📶 BLE</button>
-            <button type="button" class="btn b-g" data-act="usb-con">🔌 USB-C (APK)</button>
+            <button type="button" class="btn b-tg" data-act="usb-con">🔌 USB-C</button>
             <button type="button" class="btn b-r" data-act="usb-dis">Sair</button>
           </div>
           <div class="row">
             <input type="text" id="usb-in" class="in" placeholder="Mensagem via rádio LoRa..." />
-            <button type="button" class="btn b-b" data-act="usb-tx">Enviar</button>
+            <button type="button" class="btn b-x" data-act="usb-tx">Enviar</button>
           </div>
           <div id="usb-log" class="log-box">Aguardando placa ESP32 LoRa.</div>
         </div>
       </div>
     </section>
 
-    <!-- 5. PERFIL, TELA/RESOLUÇÃO, SEGURANÇA & SERVIDOR -->
-    <section id="view-profile" class="view" aria-label="Perfil e configurações">
+    <!-- 5. PERFIL (APELIDO + NÚMERO OPCIONAL) -->
+    <section id="view-profile" class="view" aria-label="Perfil">
       <div class="pad">
         <div class="card col">
           <div class="row">
-            <div class="av av-lg" id="pr-av">U</div>
+            <div class="av av-lg ig-ring" id="pr-av">U</div>
             <div class="min0 flex1">
               <strong id="pr-name">Usuário</strong>
               <div id="pr-nick" class="sub-text">@usuario</div>
             </div>
           </div>
           <input type="text" id="i-name" class="in" placeholder="Seu nome" />
-          <input type="text" id="i-nick" class="in" placeholder="seu_apelido" />
+          <input type="text" id="i-nick" class="in" placeholder="@seu_apelido (obrigatório)" />
+          <input type="tel" id="i-phone" class="in" inputmode="tel" maxlength="20" placeholder="📱 Número de telefone (opcional)" />
+          <label class="chk">
+            <span>Mostrar meu número no perfil (se preenchido)</span>
+            <input type="checkbox" id="i-show-phone" />
+          </label>
           <textarea id="i-bio" class="txt" placeholder="Sua bio..."></textarea>
-          <button type="button" class="btn b-g" data-act="save-pr">Salvar Perfil</button>
+          <button type="button" class="btn b-tg" data-act="save-pr">Salvar Perfil</button>
         </div>
 
         <div class="card col">
@@ -376,50 +353,46 @@
           <div class="zn-pill-grid">
             <div class="zn-stat"><span>Sessão Ativa</span><b id="zn-st-sess">📱 1 Celular</b></div>
             <div class="zn-stat"><span>Criptografia</span><b id="zn-st-e2e">🔐 AES-256</b></div>
-            <div class="zn-stat"><span>Chave Pública (ID)</span><b id="zn-st-fp">--</b></div>
+            <div class="zn-stat"><span>Chave Pública</span><b id="zn-st-fp">--</b></div>
             <div class="zn-stat"><span>Status</span><b id="zn-st-net">🟢 Online</b></div>
           </div>
           <div class="row wrap">
-            <button type="button" id="zn-btn-install" class="btn b-g" style="display:none" data-act="pwa-inst">📲 Instalar App</button>
-            <button type="button" class="btn b-s" data-act="open-display">🖥️ Tela / Zoom</button>
-            <button type="button" class="btn b-s" data-act="open-wall">🖼️ Papel de Parede</button>
-            <button type="button" class="btn b-g" data-act="kick-others">📲 Só Este Aparelho</button>
+            <button type="button" id="zn-btn-install" class="btn b-tg" style="display:none" data-act="pwa-inst">📲 Instalar App</button>
+            <button type="button" class="btn b-s" data-act="open-display">🖥️ Tela</button>
+            <button type="button" class="btn b-s" data-act="open-wall">🖼️ Wallpaper</button>
+            <button type="button" class="btn b-tg" data-act="kick-others">📲 Só Este Aparelho</button>
             <button type="button" class="btn b-s" data-act="copy-fp">🔑 Chave E2EE</button>
-            <button type="button" class="btn b-y" data-act="open-adm">👑 Modo Admin</button>
-            <button type="button" class="btn b-s" data-act="bk-exp">⬇ Backup E2EE</button>
+            <a href="./admin.html" class="btn b-y">👑 App ADM</a>
+            <button type="button" class="btn b-s" data-act="bk-exp">⬇ Backup</button>
             <button type="button" class="btn b-s" data-act="bk-imp">⬆ Restaurar</button>
             <input type="file" id="bk-file" accept="application/json,.json" hidden />
           </div>
         </div>
 
         <div class="card col">
-          <strong class="card-title">🔥 Servidor Firebase (Online / Sessão Única / VIP)</strong>
+          <strong class="card-title">🔥 Servidor Firebase</strong>
           <input type="url" id="i-fb" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div class="row wrap">
-            <button type="button" class="btn b-b" data-act="save-fb">Conectar</button>
+            <button type="button" class="btn b-x" data-act="save-fb">Conectar</button>
             <button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button>
             <a href="./privacidade.html" target="_blank" rel="noopener noreferrer" class="btn b-s">🔒 Privacidade</a>
           </div>
-          <small id="ver-lbl" class="ver-lbl">ZapNick Web v7.1.0 • GitHub Pages PWA</small>
+          <small id="ver-lbl" class="ver-lbl">ZapNick v8.1.0 Fusion • GitHub Pages PWA</small>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Navegação Inferior -->
   <nav class="bnav" aria-label="Menu principal">
-    <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Início</span></button>
-    <button type="button" class="btab" data-tab="people"><span class="ic">💬</span><span>Conversas</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
+    <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Feed</span></button>
+    <button type="button" class="btab" data-tab="people"><span class="ic">✈️</span><span>Chats</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
     <button type="button" class="btab" data-tab="games"><span class="ic">🎮</span><span>Jogos</span></button>
     <button type="button" class="btab" data-tab="vip"><span class="ic">👑</span><span>VIP/LoRa</span></button>
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span>Perfil</span></button>
   </nav>
 
-  <!-- =====================================================================
-       MODAIS (KIDS, TELA/RESOLUÇÃO, PAPEL DE PAREDE, REGRAS ADMIN, E2EE, ADMIN)
-       ===================================================================== -->
-  <!-- Modal Modo Kids -->
-  <div id="m-kids" class="modal" role="dialog" aria-modal="true" aria-label="Modo Kids">
+  <!-- Modais -->
+  <div id="m-kids" class="modal" role="dialog" aria-modal="true">
     <div class="m-box">
       <strong>🧒 Modo Kids &amp; PIN</strong>
       <label class="chk"><span>Ativar Modo Kids</span><input type="checkbox" id="k-on" /></label>
@@ -427,112 +400,78 @@
       <input type="password" id="k-pin" class="in" inputmode="numeric" maxlength="6" placeholder="PIN (4 a 6 números)" />
       <div class="row end">
         <button type="button" class="btn b-s" data-act="cls-m">Fechar</button>
-        <button type="button" class="btn b-g" data-act="save-kids">Salvar</button>
+        <button type="button" class="btn b-tg" data-act="save-kids">Salvar</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Ajuste de Tela & Resolução -->
-  <div id="m-display" class="modal" role="dialog" aria-modal="true" aria-label="Ajuste de tela e resolução">
+  <div id="m-display" class="modal" role="dialog" aria-modal="true">
     <div class="m-box">
-      <div class="row between">
-        <strong>🖥️ Ajuste de Tela &amp; Resolução</strong>
-        <button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button>
-      </div>
-      <div class="log-box" id="disp-res-box">Resolução detectada: --</div>
-      <label class="col">
-        <small class="hint">Largura da interface</small>
-        <select id="disp-layout" class="sel">
-          <option value="auto">Automático (Adapta ao aparelho)</option>
-          <option value="mobile">Compacto (Celular)</option>
-          <option value="wide">Tela Cheia (Tablet / PC)</option>
-        </select>
-      </label>
-      <label class="col">
-        <small class="hint">Tamanho da fonte</small>
-        <select id="disp-font" class="sel">
-          <option value="small">Pequena (90%)</option>
-          <option value="normal" selected>Padrão (100%)</option>
-          <option value="large">Grande (115%)</option>
-        </select>
-      </label>
-      <div class="row end">
-        <button type="button" class="btn b-s" data-act="cls-m">Fechar</button>
-        <button type="button" class="btn b-g" data-act="save-display">Aplicar na Tela</button>
-      </div>
+      <div class="row between"><strong>🖥️ Tela &amp; Resolução</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
+      <div class="log-box" id="disp-res-box">Resolução: --</div>
+      <select id="disp-layout" class="sel">
+        <option value="auto">Automático (Celular / Tablet / PC)</option>
+        <option value="mobile">Compacto (Celular)</option>
+        <option value="wide">Tela Cheia (PC)</option>
+      </select>
+      <select id="disp-font" class="sel">
+        <option value="small">Fonte Pequena</option>
+        <option value="normal" selected>Fonte Padrão</option>
+        <option value="large">Fonte Grande</option>
+      </select>
+      <button type="button" class="btn b-tg" data-act="save-display">Aplicar</button>
     </div>
   </div>
 
-  <!-- Modal Papel de Parede do Chat (Modelos + Galeria) -->
-  <div id="m-wall" class="modal" role="dialog" aria-modal="true" aria-label="Papel de parede do chat">
+  <div id="m-wall" class="modal" role="dialog" aria-modal="true">
     <div class="m-box">
-      <div class="row between">
-        <strong>🖼️ Papel de Parede das Conversas</strong>
-        <button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button>
-      </div>
-      <p class="hint">Escolha um tema pronto ou adicione qualquer foto da sua galeria:</p>
+      <div class="row between"><strong>🖼️ Papel de Parede</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
       <div class="wall-grid">
-        <button type="button" class="wall-opt" data-wall="default" style="background:#ebe5dc;color:#111">Padrão</button>
-        <button type="button" class="wall-opt" data-wall="dark" style="background:#0b141a;color:#fff">Noturno</button>
+        <button type="button" class="wall-opt" data-wall="default" style="background:#e4ecf2;color:#111">Telegram</button>
+        <button type="button" class="wall-opt" data-wall="dark" style="background:#000;color:#fff">X Dark</button>
+        <button type="button" class="wall-opt" data-wall="insta" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram</button>
         <button type="button" class="wall-opt" data-wall="nature" style="background:linear-gradient(135deg,#064e3b,#10b981);color:#fff">🌿 Natureza</button>
-        <button type="button" class="wall-opt" data-wall="galaxy" style="background:linear-gradient(135deg,#1e1b4b,#6d28d9,#0f172a);color:#fff">👽 Galáxia</button>
+        <button type="button" class="wall-opt" data-wall="galaxy" style="background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff">👽 Galáxia</button>
         <button type="button" class="wall-opt" data-wall="love" style="background:linear-gradient(135deg,#831843,#ec4899);color:#fff">💘 Namoro</button>
-        <button type="button" class="wall-opt" data-wall="ocean" style="background:linear-gradient(135deg,#0c4a6e,#0284c7);color:#fff">🌊 Oceano</button>
       </div>
       <div class="row wrap">
-        <button type="button" class="btn b-b flex1" data-act="pick-wall">📷 Escolher da Galeria</button>
+        <button type="button" class="btn b-tg flex1" data-act="pick-wall">📷 Escolher da Galeria</button>
         <button type="button" class="btn b-r" data-act="clr-wall">Remover</button>
         <input type="file" id="wall-file" accept="image/*" hidden />
       </div>
     </div>
   </div>
 
-  <!-- Modal Regras do Grupo (Leitura para todos | Edição exclusiva do Admin) -->
-  <div id="m-rules" class="modal" role="dialog" aria-modal="true" aria-label="Regras do grupo">
+  <div id="m-rules" class="modal" role="dialog" aria-modal="true">
     <div class="m-box">
-      <div class="row between">
-        <strong id="rules-modal-title">📜 Regras do Grupo</strong>
-        <button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button>
-      </div>
+      <div class="row between"><strong id="rules-modal-title">📜 Regras</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
       <div id="rules-view-box" class="log-box" style="white-space:pre-wrap"></div>
       <div id="rules-admin-box" class="col" style="display:none">
-        <strong style="font-size:.8rem;color:var(--amber)">👑 Controle do Administrador (Você manda neste grupo)</strong>
-        <textarea id="rules-edit-in" class="txt" placeholder="Digite as regras oficiais deste grupo..."></textarea>
-        <label class="chk">
-          <span>🔒 Apenas Admin pode enviar mensagens (Silenciar grupo)</span>
-          <input type="checkbox" id="rules-lock-chat" />
-        </label>
+        <strong style="font-size:.8rem;color:var(--amber)">👑 Controle do Admin</strong>
+        <textarea id="rules-edit-in" class="txt" placeholder="Digite as regras..."></textarea>
+        <label class="chk"><span>🔒 Apenas Admin pode falar</span><input type="checkbox" id="rules-lock-chat" /></label>
         <div class="row between wrap">
-          <button type="button" class="btn b-r btn-xs" data-act="adm-clr-cur-room">🧹 Limpar Mensagens</button>
-          <button type="button" class="btn b-y" data-act="save-rules">👑 Salvar Regras</button>
+          <button type="button" class="btn b-r btn-xs" data-act="adm-clr-cur-room">🧹 Limpar</button>
+          <button type="button" class="btn b-y" data-act="save-rules">👑 Salvar</button>
         </div>
       </div>
     </div>
   </div>
 
   <div id="m-e2e-info" class="modal" role="dialog" aria-modal="true"></div>
-  <div id="m-adm-login" class="modal" role="dialog" aria-modal="true"></div>
-  <div id="m-adm-panel" class="modal" role="dialog" aria-modal="true"></div>
   <div id="zn-kicked-screen" role="alertdialog" aria-modal="true"></div>
 
-  <!-- Fail-safe da tela de abertura + detecção automática de resolução -->
   <script>
     setTimeout(function () {
       var sp = document.getElementById("zapnick-splash");
-      if (sp && !sp.classList.contains("zn-hide")) {
-        sp.classList.add("zn-hide");
-        setTimeout(function () { sp.remove(); }, 500);
-      }
+      if (sp && !sp.classList.contains("zn-hide")) { sp.classList.add("zn-hide"); setTimeout(function () { sp.remove(); }, 500); }
     }, 3000);
-
     window.addEventListener("beforeinstallprompt", function () {
-      var topBtn = document.getElementById("zn-web-inst-top");
-      if (topBtn) topBtn.style.display = "inline-flex";
+      var b = document.getElementById("zn-web-inst-top"); if (b) b.style.display = "inline-flex";
     });
   </script>
-  <script src="./app.js?v=7.1.0" defer></script>
-  <script src="./ads-manager.js?v=7.1.0" 
-<script src="./admin-sync.js?v=7.1.0" defer></script>
-defer></script>
+  <script src="./app.js?v=8.1.0" defer></script>
+  <script src="./ads-manager.js?v=8.1.0" defer></script>
+  <script src="./admin-sync.js?v=8.1.0" defer></script>
 </body>
 </html>
