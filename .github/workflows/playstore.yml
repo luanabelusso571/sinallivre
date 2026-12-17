@@ -10,26 +10,24 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   TZ: "America/Sao_Paulo"
   ADSENSE_PUB: "pub-6062926380660566"
 
 jobs:
-  build-e-deploy:
-    name: Validar e Publicar ZapNick v8.1 (main)
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    name: Preparar ZapNick v8.1 (main)
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
-      - name: 1. Baixar branch main
+      - name: 1. Transferir branch main
         uses: actions/checkout@v4
 
       - name: 2. Configurar Node.js 22
@@ -37,30 +35,18 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 3. Definir metadados da v8.1
+      - name: 3. Validar ficheiros e montar pasta _site
         run: |
           VER_CODE=$((810 + GITHUB_RUN_NUMBER))
           VER_NAME="8.1.${GITHUB_RUN_NUMBER}"
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
           BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-          BUILD_BR="$(date +"%d/%m/%Y %H:%M:%S")"
           SHORT_SHA="${GITHUB_SHA::7}"
 
-          {
-            echo "VER_CODE=${VER_CODE}"
-            echo "VER_NAME=${VER_NAME}"
-            echo "SITE_URL=${SITE_URL}"
-            echo "BUILD_DATE=${BUILD_DATE}"
-            echo "BUILD_BR=${BUILD_BR}"
-            echo "SHORT_SHA=${SHORT_SHA}"
-          } >> "$GITHUB_ENV"
-
-      - name: 4. Validar arquivos principais da v8.1
-        run: |
           for f in index.html style.css app.js; do
             if [ ! -f "$f" ]; then
-              echo "::error::Arquivo obrigatorio ausente na main: $f"
+              echo "::error::Ficheiro obrigatorio ausente na main: $f"
               exit 1
             fi
           done
@@ -70,8 +56,6 @@ jobs:
           if [ -f admin-sync.js ]; then node --check admin-sync.js; fi
           if [ -f sw.js ]; then node --check sw.js; fi
 
-      - name: 5. Montar pacote limpo _site
-        run: |
           rm -rf _site
           mkdir -p _site
 
@@ -102,11 +86,9 @@ jobs:
 
           touch _site/.nojekyll
 
-      - name: 6. Atualizar version.json, cache do sw.js e robots.txt
-        run: |
+          export VER_CODE VER_NAME SITE_URL BUILD_DATE SHORT_SHA
           node -e '
             const fs = require("fs");
-
             const verCode = Number(process.env.VER_CODE);
             const verName = process.env.VER_NAME;
             const siteUrl = process.env.SITE_URL;
@@ -140,32 +122,31 @@ jobs:
               html = html.replace(/\?v=[0-9.]+/g, `?v=${verName}`);
               fs.writeFileSync("_site/index.html", html);
             }
-
-            fs.writeFileSync("_site/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
           '
 
-      - name: 7. Configurar GitHub Pages
+      - name: 4. Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: 8. Enviar pacote _site para o Pages
+      - name: 5. Enviar artefacto github-pages
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages
           path: "_site"
 
-      - name: 9. Publicar ZapNick v8.1 no ar
+  deploy:
+    name: Publicar ZapNick v8.1 no ar
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: 1. Aguardar indexacao do artefacto
+        run: sleep 10
+
+      - name: 2. Publicar no GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: 10. Resumo do deploy
-        run: |
-          {
-            echo "## ZapNick Fusion v${VER_NAME} publicado da branch \`main\`"
-            echo ""
-            echo "| Campo | Valor |"
-            echo "| :--- | :--- |"
-            echo "| **Versao** | \`v${VER_NAME}\` (Code \`${VER_CODE}\`) |"
-            echo "| **Commit** | \`${SHORT_SHA}\` |"
-            echo "| **Data/Hora (BR)** | ${BUILD_BR} |"
-            echo "| **App Principal** | ${SITE_URL} |"
-            echo "| **Painel Master ADM** | ${SITE_URL}admin.html |"
-          } >> "$GITHUB_STEP_SUMMARY"
+        with:
+          artifact_name: github-pages
