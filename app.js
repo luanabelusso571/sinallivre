@@ -1,12 +1,12 @@
 /* ==========================================================================
-   ZapNick v7.0.0 — Engine Completa
+   ZapNick Web v7.1.0 — Engine Completa
+   Tela Adaptável • Wallpapers (Galeria) • Grupos Públicos • Regras do Admin
    E2EE Total (Texto, Foto, Áudio, LoRa, Backup) • Sessão Única • Jogos Kids
-   Stories 24h • VIP • Admin • Radar GPS • Sem Chip
    ========================================================================== */
 (function () {
   "use strict";
 
-  const APP_VERSION = "7.0.0";
+  const APP_VERSION = "7.1.0";
   const STORAGE_KEY = "zapnick_v8";
   const ADMIN_FLAG_KEY = "zapnick_admin_on";
   const ADMIN_PASS_KEY = "zapnick_admin_pass";
@@ -21,14 +21,42 @@
   const SESSION_ID_KEY = "zapnick_session_id_v1";
   const KICKED_NICK_KEY = "zapnick_session_kicked_nick";
   const KICKED_INFO_KEY = "zapnick_session_kicked_info";
+  const DISPLAY_CFG_KEY = "zapnick_display_cfg_v1";
+  const WALL_CFG_KEY = "zapnick_wall_cfg_v1";
+  const RULES_CFG_KEY = "zapnick_group_rules_v1";
 
   const DEFAULT_ADMIN_PASS = "2026";
   const VIP_SALT = "ZN_VIP_2026_BR";
   const E2E_PEPPER = "ZapNick-E2EE-256-v1";
   const DAY_MS = 864e5, MONTH_MS = 30 * DAY_MS, LIFE_MS = 36500 * DAY_MS;
 
+  const PUBLIC_GROUPS_DEF = [
+    { id: "geral", title: "📢 Grupo Geral", sub: "Conversa livre para todos", adult: false },
+    { id: "pub_namoro", title: "💘 Namoro", sub: "Paquera e encontros com respeito", adult: true },
+    { id: "pub_amizade", title: "🤝 Amizade", sub: "Faça novos amigos sem chip", adult: false },
+    { id: "pub_alienigenas", title: "👽 Alienígenas", sub: "OVNIs, espaço e mistérios", adult: false },
+    { id: "pub_natureza", title: "🌿 Natureza", sub: "Animais, trilhas e meio ambiente", adult: false }
+  ];
+
+  const DEFAULT_RULES = {
+    geral: { text: "1. Respeito acima de tudo.\n2. Proibido spam ou golpes.\n3. O Admin tem palavra final no grupo.", locked: false },
+    pub_namoro: { text: "1. Apenas maiores de 18 anos.\n2. Respeite o 'não' e a privacidade.\n3. Proibido assédio ou conteúdo impróprio.", locked: false },
+    pub_amizade: { text: "1. Seja gentil e faça amizades saudáveis.\n2. Sem ofensas ou brigas.", locked: false },
+    pub_alienigenas: { text: "1. Compartilhe relatos, teorias e fotos do céu.\n2. Respeite a opinião dos outros.", locked: false },
+    pub_natureza: { text: "1. Fotos de plantas, animais e paisagens são bem-vindas.\n2. Cuide do planeta!", locked: false }
+  };
+
+  const WALL_PRESETS = {
+    default: "",
+    dark: "linear-gradient(180deg,#0b141a,#080f14)",
+    nature: "linear-gradient(135deg,#064e3b,#047857,#10b981)",
+    galaxy: "linear-gradient(135deg,#0f172a,#312e81,#6d28d9)",
+    love: "linear-gradient(135deg,#831843,#be185d,#ec4899)",
+    ocean: "linear-gradient(135deg,#0c4a6e,#0369a1,#0284c7)"
+  };
+
   const WELCOME_POST =
-    "🚀 ZapNick v7.0.0 no ar! Criptografia E2EE AES-256 em textos, fotos e áudios de voz, Stories 24h, 3 Joguinhos Kids offline (Memória, Velha e Lousa Mágica), Sessão Única, VIP e Rádio LoRa.";
+    "🚀 ZapNick Web v7.1.0 no ar! Agora com ajuste automático de tela/resolução, papéis de parede da galeria, grupos públicos (Geral, Namoro, Amizade, Alienígenas e Natureza), controle total das regras pelo Admin, áudios E2EE e 3 joguinhos Kids offline.";
 
   const $ = (id) => document.getElementById(id);
   const nat = () => window.ZapNickNative || null;
@@ -49,10 +77,10 @@
     vipUntil: 0,
     vipPlan: "",
     coords: null,
-    room: { id: "geral", title: "Canal Geral ZapNick", sub: "Aberto • E2EE" },
-    rooms: [{ id: "geral", title: "Canal Geral ZapNick", sub: "Canal aberto" }],
+    room: { id: "geral", title: "📢 Grupo Geral", sub: "Conversa livre • E2EE" },
+    rooms: PUBLIC_GROUPS_DEF,
     privateGroups: [],
-    stories: [{ id: "s1", autor: "ZapNick", nick: "zapnick", texto: "Bem-vindo à v7.0 com Jogos Kids e Áudios E2EE! 🎉", ts: Date.now() }],
+    stories: [{ id: "s1", autor: "ZapNick", nick: "zapnick", texto: "v7.1: Wallpapers da galeria + Grupos Públicos + Regras do Admin! 🎉", ts: Date.now() }],
     posts: [{ id: "p1", ts: Date.now(), autor: "ZapNick", nick: "zapnick", tempo: `v${APP_VERSION}`, texto: WELCOME_POST, img: "", likes: 1 }],
     msgs: { geral: [] },
     people: [{ nome: "ZapNick Oficial", nick: "zapnick", bio: "Suporte" }],
@@ -65,13 +93,21 @@
     const posts = Array.isArray(saved.posts) && saved.posts.length ? saved.posts : DEF.posts;
     const wIdx = posts.findIndex((p) => p && p.id === "p1" && p.nick === "zapnick");
     if (wIdx >= 0 && saved.version !== APP_VERSION) posts[wIdx] = { ...posts[wIdx], tempo: `v${APP_VERSION}`, texto: WELCOME_POST };
+
+    // Garante que todos os grupos públicos oficiais existam na lista
+    const savedRooms = Array.isArray(saved.rooms) ? saved.rooms : [];
+    const mergedRooms = [...PUBLIC_GROUPS_DEF];
+    savedRooms.forEach((r) => {
+      if (r && r.id && !mergedRooms.some((x) => x.id === r.id)) mergedRooms.push(r);
+    });
+
     return {
       ...DEF, ...saved, version: APP_VERSION,
       unread: saved.unread || {},
       user: { ...DEF.user, ...(saved.user || {}) },
       kids: { ...DEF.kids, ...(saved.kids || {}) },
       room: { ...DEF.room, ...(saved.room || {}) },
-      rooms: Array.isArray(saved.rooms) && saved.rooms.length ? saved.rooms : DEF.rooms,
+      rooms: mergedRooms,
       privateGroups: Array.isArray(saved.privateGroups) ? saved.privateGroups : [],
       stories: Array.isArray(saved.stories) && saved.stories.length ? saved.stories : DEF.stories,
       posts,
@@ -82,7 +118,7 @@
   })();
 
   window.db = null;
-  let fbApp = null, fbRefs = {}, onlineVipReqs = {}, pImg = "", geoId = null, lastGpsSync = 0, calcExpr = "0", selectedPlan = "vitalicio", swWaiting = null, deferredInstall = null, webSerialWriter = null, bleTxChar = null, usbBuf = "";
+  let fbApp = null, fbRefs = {}, onlineVipReqs = {}, pImg = "", geoId = null, calcExpr = "0", selectedPlan = "vitalicio", swWaiting = null, deferredInstall = null, webSerialWriter = null, bleTxChar = null, usbBuf = "";
   let mediaRec = null, audioChunks = [];
 
   function save() { window.state.version = APP_VERSION; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.state)); } catch (_) {} }
@@ -98,7 +134,7 @@
   function haptic(ms = 14) { try { nat()?.vibrar ? nat().vibrar(ms) : navigator.vibrate?.(ms); } catch (_) {} }
   function copyText(txt, ok = "Copiado!") { navigator.clipboard?.writeText ? navigator.clipboard.writeText(txt).then(() => toast(ok)).catch(() => toast(txt)) : toast(txt); }
 
-  function compImg(file, max = 640) {
+  function compImg(file, max = 720, quality = 0.78) {
     return new Promise((res, rej) => {
       const r = new FileReader(); r.onerror = rej;
       r.onload = (e) => {
@@ -107,7 +143,7 @@
           const sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
           c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          res(c.toDataURL("image/jpeg", 0.75));
+          res(c.toDataURL("image/jpeg", quality));
         };
         img.src = e.target.result;
       };
@@ -116,7 +152,111 @@
   }
 
   /* ========================================================================
-     SESSÃO ÚNICA (1 APARELHO POR CONTA)
+     1. AJUSTE DE TELA E RESOLUÇÃO (CELULAR / TABLET / PC)
+     ======================================================================== */
+  function getDisplayCfg() {
+    const def = { layout: "auto", font: "normal" };
+    try { return { ...def, ...JSON.parse(localStorage.getItem(DISPLAY_CFG_KEY) || "{}") }; } catch (_) { return def; }
+  }
+
+  function applyDisplayCfg() {
+    const cfg = getDisplayCfg();
+    document.body.classList.remove("zn-layout-auto", "zn-layout-mobile", "zn-layout-wide");
+    document.body.classList.add("zn-layout-" + (cfg.layout || "auto"));
+
+    document.documentElement.classList.remove("zn-font-small", "zn-font-normal", "zn-font-large");
+    document.documentElement.classList.add("zn-font-" + (cfg.font || "normal"));
+
+    const w = window.innerWidth, h = window.innerHeight;
+    const tipo = w >= 1024 ? "Computador" : w >= 640 ? "Tablet" : "Celular";
+    if ($("zn-screen-info")) $("zn-screen-info").textContent = `Tela: ${tipo} (${w}×${h}px) • Ajuste ${cfg.layout}`;
+    if ($("disp-res-box")) $("disp-res-box").textContent = `Resolução detectada: ${w} × ${h} px (${tipo})`;
+  }
+  window.addEventListener("resize", applyDisplayCfg);
+
+  /* ========================================================================
+     2. PAPÉIS DE PAREDE DO CHAT (PRONTOS + GALERIA)
+     ======================================================================== */
+  function getWallCfg() {
+    try { return JSON.parse(localStorage.getItem(WALL_CFG_KEY) || '{"type":"preset","value":"default"}'); } catch (_) { return { type: "preset", value: "default" }; }
+  }
+
+  function applyWallpaper() {
+    const area = $("chat-area"); if (!area) return;
+    const cfg = getWallCfg();
+    area.style.backgroundImage = "";
+    area.classList.remove("has-wall");
+
+    if (cfg.type === "custom" && cfg.value) {
+      area.style.backgroundImage = `url("${cfg.value}")`;
+      area.classList.add("has-wall");
+    } else if (cfg.type === "preset" && WALL_PRESETS[cfg.value]) {
+      area.style.backgroundImage = WALL_PRESETS[cfg.value];
+      area.classList.add("has-wall");
+    }
+  }
+
+  /* ========================================================================
+     3. REGRAS DOS GRUPOS (DITADAS EXCLUSIVAMENTE PELO ADMIN)
+     ======================================================================== */
+  const isAdminOn = () => localStorage.getItem(ADMIN_FLAG_KEY) === "1";
+  const getAdminPass = () => localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
+
+  function getAllRules() {
+    try { return { ...DEFAULT_RULES, ...JSON.parse(localStorage.getItem(RULES_CFG_KEY) || "{}") }; } catch (_) { return { ...DEFAULT_RULES }; }
+  }
+
+  function getRoomRule(rid) {
+    const all = getAllRules();
+    return all[rid] || { text: "1. Respeito mútuo entre todos.\n2. O Administrador define as regras deste grupo.", locked: false };
+  }
+
+  function saveRoomRule(rid, ruleObj) {
+    const all = getAllRules();
+    all[rid] = { text: String(ruleObj.text || "").trim(), locked: !!ruleObj.locked, updatedAt: Date.now() };
+    localStorage.setItem(RULES_CFG_KEY, JSON.stringify(all));
+    if (window.db) window.db.ref("group_rules/" + rid).set(all[rid]).catch(() => {});
+    updateChatRulesBar();
+  }
+
+  function updateChatRulesBar() {
+    const rid = window.state.room.id;
+    const rule = getRoomRule(rid);
+    const bar = $("chat-rules-bar");
+    const prev = $("chat-rules-preview");
+    if (bar && prev) {
+      const firstLine = (rule.text || "Sem regras definidas.").split("\n")[0];
+      prev.textContent = (rule.locked ? "🔒 [Só Admin fala] " : "") + firstLine;
+    }
+    const cIn = $("c-in");
+    if (cIn) {
+      const blocked = rule.locked && !isAdminOn();
+      cIn.disabled = blocked;
+      cIn.placeholder = blocked ? "🔒 Apenas o Admin pode enviar mensagens aqui" : "Mensagem criptografada...";
+    }
+  }
+
+  function openRulesModal() {
+    const rid = window.state.room.id;
+    const rule = getRoomRule(rid);
+    $("rules-modal-title").textContent = `📜 Regras — ${window.state.room.title}`;
+    $("rules-view-box").textContent = (rule.locked ? "🔒 GRUPO SILENCIADO (Apenas o Admin pode enviar mensagens)\n\n" : "") + (rule.text || "Nenhuma regra cadastrada.");
+
+    const admBox = $("rules-admin-box");
+    if (admBox) {
+      if (isAdminOn()) {
+        admBox.style.display = "flex";
+        $("rules-edit-in").value = rule.text || "";
+        $("rules-lock-chat").checked = !!rule.locked;
+      } else {
+        admBox.style.display = "none";
+      }
+    }
+    $("m-rules").classList.add("active");
+  }
+
+  /* ========================================================================
+     4. SESSÃO ÚNICA (1 APARELHO POR CONTA)
      ======================================================================== */
   function getDeviceId() { let id = localStorage.getItem(DEVICE_ID_KEY); if (!id) { id = "dev_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); localStorage.setItem(DEVICE_ID_KEY, id); } return id; }
   function rotateSessionId() { const sid = "sess_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8); sessionStorage.setItem(SESSION_ID_KEY, sid); localStorage.setItem(SESSION_ID_KEY, sid); return sid; }
@@ -145,7 +285,7 @@
   try { if ("BroadcastChannel" in window) { sessionCh = new BroadcastChannel("zapnick_single_session"); sessionCh.onmessage = (ev) => { if (ev.data?.type === "TAKEOVER" && ev.data.nick === cleanNick(window.state.user.nick) && ev.data.sessionId !== getSessionId()) enforceKick(window.state.user.nick, { deviceName: "Outra aba", ts: Date.now() }); }; } } catch (_) {}
 
   /* ========================================================================
-     CRIPTOGRAFIA DE PONTA A PONTA (ECDH P-256 + AES-GCM 256)
+     5. CRIPTOGRAFIA DE PONTA A PONTA (ECDH P-256 + AES-GCM 256)
      ======================================================================== */
   const hasSubtle = !!(window.crypto && window.crypto.subtle);
   const encUtf8 = new TextEncoder(), decUtf8 = new TextDecoder(), decryptedCache = new Map(), keyCache = new Map();
@@ -214,59 +354,34 @@
   async function decryptField(rid, tok) { if (!tok || typeof tok !== "string") return tok; if (decryptedCache.has(tok)) return decryptedCache.get(tok); const m = tok.match(/^\[\[(E2E|E2E_BIN):([A-Z]+):([A-Za-z0-9+/=]+):([A-Za-z0-9+/=]+)\]\]$/); if (!m || !hasSubtle) return tok; try { const { key } = await resolveRoomKey(rid, m[2]); const p = await decryptText(key, m[3], m[4]); decryptedCache.set(tok, p); return p; } catch (_) { return "🔒 Conteúdo criptografado (verifique 🔐)"; } }
 
   /* ========================================================================
-     JOGUINHOS KIDS (MEMÓRIA, VELHA vs ROBÔ E LOUSA MÁGICA)
+     6. JOGUINHOS KIDS (MEMÓRIA, VELHA vs ROBÔ E LOUSA MÁGICA)
      ======================================================================== */
   const MEM_EMOJIS = ["🐶", "🐱", "🐼", "🦊", "🦁", "🐸", "🦄", "🐙"];
   let memCards = [], memFlipped = [], memMoves = 0, memLock = false;
 
-  function initMemory() {
-    memCards = [...MEM_EMOJIS, ...MEM_EMOJIS].sort(() => Math.random() - 0.5).map((e, i) => ({ id: i, e, open: false, done: false }));
-    memFlipped = []; memMoves = 0; memLock = false;
-    renderMemory();
-  }
-
-  function renderMemory() {
-    const g = $("mem-grid"); if (!g) return;
-    $("mem-score").textContent = `Jogadas: ${memMoves}`;
-    g.innerHTML = memCards.map((c) => `<button type="button" class="mem-card ${c.open || c.done ? "open" : ""}" data-mem="${c.id}">${c.open || c.done ? c.e : "❓"}</button>`).join("");
-  }
-
+  function initMemory() { memCards = [...MEM_EMOJIS, ...MEM_EMOJIS].sort(() => Math.random() - 0.5).map((e, i) => ({ id: i, e, open: false, done: false })); memFlipped = []; memMoves = 0; memLock = false; renderMemory(); }
+  function renderMemory() { const g = $("mem-grid"); if (!g) return; $("mem-score").textContent = `Jogadas: ${memMoves}`; g.innerHTML = memCards.map((c) => `<button type="button" class="mem-card ${c.open || c.done ? "open" : ""}" data-mem="${c.id}">${c.open || c.done ? c.e : "❓"}</button>`).join(""); }
   function clickMemory(idx) {
-    const c = memCards[idx];
-    if (memLock || !c || c.open || c.done) return;
+    const c = memCards[idx]; if (memLock || !c || c.open || c.done) return;
     c.open = true; memFlipped.push(c); renderMemory();
     if (memFlipped.length === 2) {
-      memMoves++; memLock = true;
-      const [a, b] = memFlipped;
-      if (a.e === b.e) {
-        a.done = b.done = true; memFlipped = []; memLock = false; renderMemory();
-        if (memCards.every((x) => x.done)) toast(`🎉 Parabéns! Você venceu em ${memMoves} jogadas!`);
-      } else {
-        setTimeout(() => { a.open = b.open = false; memFlipped = []; memLock = false; renderMemory(); }, 700);
-      }
+      memMoves++; memLock = true; const [a, b] = memFlipped;
+      if (a.e === b.e) { a.done = b.done = true; memFlipped = []; memLock = false; renderMemory(); if (memCards.every((x) => x.done)) toast(`🎉 Você venceu em ${memMoves} jogadas!`); }
+      else setTimeout(() => { a.open = b.open = false; memFlipped = []; memLock = false; renderMemory(); }, 700);
     }
   }
 
   let velhaBoard = Array(9).fill(""), velhaOver = false;
   const VELHA_WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-
   function initVelha() { velhaBoard = Array(9).fill(""); velhaOver = false; if ($("velha-st")) $("velha-st").textContent = "Sua vez (X)"; renderVelha(); }
   function renderVelha() { const g = $("velha-grid"); if (g) g.innerHTML = velhaBoard.map((v, i) => `<button type="button" class="velha-cell" data-velha="${i}">${v}</button>`).join(""); }
-  function checkVelha() {
-    for (const [a, b, c] of VELHA_WINS) if (velhaBoard[a] && velhaBoard[a] === velhaBoard[b] && velhaBoard[a] === velhaBoard[c]) return velhaBoard[a];
-    return velhaBoard.every(Boolean) ? "E" : null;
-  }
+  function checkVelha() { for (const [a, b, c] of VELHA_WINS) if (velhaBoard[a] && velhaBoard[a] === velhaBoard[b] && velhaBoard[a] === velhaBoard[c]) return velhaBoard[a]; return velhaBoard.every(Boolean) ? "E" : null; }
   function clickVelha(idx) {
     if (velhaOver || velhaBoard[idx]) return;
     velhaBoard[idx] = "X"; renderVelha();
-    let w = checkVelha();
-    if (w) { velhaOver = true; $("velha-st").textContent = w === "X" ? "🎉 Você venceu!" : "🤝 Empate!"; return; }
+    let w = checkVelha(); if (w) { velhaOver = true; $("velha-st").textContent = w === "X" ? "🎉 Você venceu!" : "🤝 Empate!"; return; }
     const empty = velhaBoard.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
-    if (empty.length) {
-      velhaBoard[empty[Math.floor(Math.random() * empty.length)]] = "O"; renderVelha();
-      w = checkVelha();
-      if (w) { velhaOver = true; $("velha-st").textContent = w === "O" ? "🤖 Robô venceu!" : "🤝 Empate!"; }
-    }
+    if (empty.length) { velhaBoard[empty[Math.floor(Math.random() * empty.length)]] = "O"; renderVelha(); w = checkVelha(); if (w) { velhaOver = true; $("velha-st").textContent = w === "O" ? "🤖 Robô venceu!" : "🤝 Empate!"; } }
   }
 
   function initDraw() {
@@ -281,7 +396,7 @@
   }
 
   /* ========================================================================
-     VIP, ADMIN, CHAT (COM ÁUDIO E2EE), STORIES E FIREBASE
+     7. VIP, ADMIN, CHAT, STORIES E FIREBASE
      ======================================================================== */
   function getVipCfg() { const def = { monthlyPrice: "9,90", lifetimePrice: "149,90", pixKey: "", pixName: "ZapNick VIP" }; try { return { ...def, ...JSON.parse(localStorage.getItem(VIP_CFG_KEY) || "{}") }; } catch (_) { return def; } }
   function saveVipCfg(cfg) { localStorage.setItem(VIP_CFG_KEY, JSON.stringify(cfg)); if (window.db) window.db.ref("app_config/vip").set(cfg).catch(() => {}); }
@@ -312,9 +427,6 @@
   }
   window.renderVip = renderVip;
 
-  const isAdminOn = () => localStorage.getItem(ADMIN_FLAG_KEY) === "1";
-  const getAdminPass = () => localStorage.getItem(ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
-
   function applyAdminBadge() {
     const on = isAdminOn(); document.body.classList.toggle("zn-admin", on);
     const title = $("b-title");
@@ -327,7 +439,7 @@
     const m = $("m-adm-login");
     m.innerHTML = `<div class="m-box"><div class="row between"><strong>👑 Acesso Administrador</strong><button type="button" class="btn b-s" data-act="cls-m">✕</button></div><input type="password" id="zn-adm-pass-in" class="in" inputmode="numeric" placeholder="Senha Admin (2026)" /><div class="row end"><button type="button" class="btn b-s" data-act="cls-m">Cancelar</button><button type="button" class="btn b-y" id="zn-adm-go">🔓 Entrar</button></div></div>`;
     m.classList.add("active");
-    $("zn-adm-go").onclick = () => { if (($("zn-adm-pass-in").value || "").trim() !== getAdminPass()) return toast("Senha incorreta."); localStorage.setItem(ADMIN_FLAG_KEY, "1"); m.classList.remove("active"); applyAdminBadge(); openAdminPanel(); };
+    $("zn-adm-go").onclick = () => { if (($("zn-adm-pass-in").value || "").trim() !== getAdminPass()) return toast("Senha incorreta."); localStorage.setItem(ADMIN_FLAG_KEY, "1"); m.classList.remove("active"); applyAdminBadge(); updateChatRulesBar(); openAdminPanel(); };
   }
 
   function approveVipForNick(rawNick, plan) {
@@ -352,7 +464,7 @@
     $("adm-vip-gen").onclick = () => { if ($("adm-vip-nick").value.trim()) approveVipForNick($("adm-vip-nick").value, $("adm-vip-plan").value); };
     $("adm-save-cfg").onclick = () => { saveVipCfg({ monthlyPrice: $("adm-pm").value.trim() || "9,90", lifetimePrice: $("adm-pv").value.trim() || "149,90", pixKey: $("adm-pix").value.trim(), pixName: "ZapNick VIP" }); renderVip(); toast("💰 Salvo!"); };
     $("adm-reset").onclick = () => { if (confirm("Apagar dados locais?")) { localStorage.clear(); location.reload(); } };
-    $("adm-out").onclick = () => { localStorage.removeItem(ADMIN_FLAG_KEY); m.classList.remove("active"); applyAdminBadge(); };
+    $("adm-out").onclick = () => { localStorage.removeItem(ADMIN_FLAG_KEY); m.classList.remove("active"); applyAdminBadge(); updateChatRulesBar(); };
     $("adm-vip-reqs").onclick = (ev) => { const b = ev.target.closest("[data-adm-ok]"); if (b) { approveVipForNick(b.dataset.admOk, b.dataset.admPl); openAdminPanel(); } };
   }
 
@@ -364,11 +476,13 @@
 
   async function pushMsg(rid, data) {
     if (isSessionLocked()) return toast("📵 Sessão encerrada neste aparelho.");
+    const rule = getRoomRule(rid);
+    if (rule.locked && !isAdminOn()) return toast("🔒 Apenas o Administrador pode enviar mensagens neste grupo.");
     if (!Array.isArray(window.state.msgs[rid])) window.state.msgs[rid] = [];
     const msg = {
       id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999),
       ts: Date.now(),
-      autor: data.autor || window.state.user.nome,
+      autor: (isAdminOn() ? "👑 " : "") + (data.autor || window.state.user.nome),
       nick: data.nick || cleanNick(window.state.user.nick),
       texto: data.texto ? await encryptField(rid, data.texto, false) : "",
       img: data.img ? await encryptField(rid, data.img, true) : "",
@@ -383,8 +497,13 @@
   window.pushMsg = pushMsg;
 
   async function renderChat() {
-    const rid = window.state.room.id; $("r-title").textContent = window.state.room.title; $("r-sub").textContent = getRoomPasses()[rid] ? "🔐 E2EE + Senha" : "🔒 E2EE AES-256";
+    const rid = window.state.room.id;
+    $("r-title").textContent = window.state.room.title;
+    $("r-sub").textContent = getRoomPasses()[rid] ? "🔐 E2EE + Senha" : "🔒 E2EE AES-256";
     $("b-gcode").style.display = rid.startsWith("grp_") ? "inline-flex" : "none";
+    applyWallpaper();
+    updateChatRulesBar();
+
     const box = $("chat-msgs"), list = Array.isArray(window.state.msgs[rid]) ? window.state.msgs[rid] : [];
     const htmls = await Promise.all(list.map(async (m) => {
       const me = cleanNick(m.nick) === cleanNick(window.state.user.nick);
@@ -393,7 +512,7 @@
       const aud = m.audio ? await decryptField(rid, m.audio) : "";
       return `<div class="bub ${me ? "me" : "other"}"><div class="m-meta"><b>${esc(m.autor)} (@${esc(m.nick)})</b><span>${esc(m.hora || "")}</span></div>${txt ? `<div>${esc(txt)}</div>` : ""}${img && img.startsWith("data:") ? `<img src="${img}" class="m-img" alt="">` : ""}${aud && aud.startsWith("data:") ? `<audio controls src="${aud}"></audio>` : ""}</div>`;
     }));
-    box.innerHTML = htmls.length ? htmls.join("") : `<div style="text-align:center;color:var(--sub);margin-top:24px">Conversa protegida por E2EE AES-256 🔐</div>`;
+    box.innerHTML = htmls.length ? htmls.join("") : `<div style="text-align:center;color:var(--sub);margin-top:24px;background:var(--card);padding:10px;border-radius:12px">Conversa protegida por E2EE AES-256 🔐</div>`;
     box.scrollTop = box.scrollHeight;
   }
   window.renderChat = renderChat;
@@ -412,7 +531,17 @@
 
   function renderPeople() {
     const q = ($("n-search")?.value || "").trim().toLowerCase().replace(/^@/, ""), items = [];
-    window.state.rooms.forEach((r) => items.push({ title: `📢 ${r.title}`, sub: r.sub, act: `data-act="o-rm" data-id="${esc(r.id)}"`, q: r.title.toLowerCase() }));
+    const pubBar = $("pub-groups-bar");
+    if (pubBar) {
+      pubBar.innerHTML = window.state.rooms
+        .filter((r) => !(window.state.kids.on && r.adult))
+        .map((r) => `<button type="button" class="pub-chip" data-act="o-rm" data-id="${esc(r.id)}">${esc(r.title)}</button>`)
+        .join("");
+    }
+    window.state.rooms.forEach((r) => {
+      if (window.state.kids.on && r.adult) return;
+      items.push({ title: r.title, sub: r.sub, act: `data-act="o-rm" data-id="${esc(r.id)}"`, q: (r.title + r.sub).toLowerCase() });
+    });
     window.state.privateGroups.forEach((g) => items.push({ title: `🔐 ${g.title}`, sub: `Código: ${g.code}`, act: `data-act="o-g" data-c="${esc(g.code)}"`, q: (g.title + g.code).toLowerCase() }));
     window.state.people.forEach((p) => items.push({ title: p.nome, sub: `@${p.nick}`, act: `data-act="o-dm" data-n="${esc(p.nick)}" data-nm="${esc(p.nome)}"`, q: (p.nome + p.nick).toLowerCase() }));
     $("conv-list").innerHTML = items.filter((x) => !q || x.q.includes(q)).map((x) => `<div class="item" ${x.act}><div><b style="font-size:.88rem">${esc(x.title)}</b><div style="font-size:.74rem;color:var(--sub)">${esc(x.sub)}</div></div><span class="code">Abrir</span></div>`).join("");
@@ -436,7 +565,7 @@
     $("zn-st-fp").textContent = id.fingerprint; $("zn-st-net").textContent = navigator.onLine ? "🟢 Online" : "🟡 Offline";
     $("zn-net-bar").className = navigator.onLine ? "" : "offline";
   }
-  function refreshAll() { updHead(); renderFeed(); renderPeople(); renderChat(); renderVip(); refreshSystem(); }
+  function refreshAll() { updHead(); renderFeed(); renderPeople(); renderChat(); renderVip(); refreshSystem(); applyDisplayCfg(); }
 
   function tab(t) {
     document.body.classList.toggle("in-chat", t === "chat");
@@ -451,12 +580,21 @@
   }
   window.tab = tab;
 
-  function openRoom(id, title, sub) { window.state.room = { id, title: title || id, sub: sub || "E2EE" }; if (!window.state.msgs[id]) window.state.msgs[id] = []; window.state.unread[id] = 0; save(); updUnreadBadge(); listenRoom(id); tab("chat"); }
+  function openRoom(id, title, sub) {
+    const rm = window.state.rooms.find((r) => r.id === id);
+    if (rm?.adult && window.state.kids.on) return toast("🧒 Grupo bloqueado no Modo Kids.");
+    window.state.room = { id, title: title || id, sub: sub || "E2EE" };
+    if (!window.state.msgs[id]) window.state.msgs[id] = [];
+    window.state.unread[id] = 0;
+    save(); updUnreadBadge(); listenRoom(id); tab("chat");
+  }
+
   function detachFb() { Object.values(fbRefs).forEach((r) => r?.off?.()); fbRefs = {}; window.db = null; }
   window.detachFb = detachFb;
 
   function listenRoom(rid) {
-    if (!window.db || isSessionLocked()) return; fbRefs.m?.off(); fbRefs.m = window.db.ref("messages/" + rid).limitToLast(50);
+    if (!window.db || isSessionLocked()) return;
+    fbRefs.m?.off(); fbRefs.m = window.db.ref("messages/" + rid).limitToLast(50);
     fbRefs.m.on("value", (s) => { if (!s.val()) return; window.state.msgs[rid] = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0)); save(); if (window.state.room.id === rid) renderChat(); });
   }
 
@@ -473,6 +611,7 @@
         fbRefs.sess = window.db.ref("active_sessions/" + myNick); fbRefs.sess.on("value", (s) => { const r = s.val(); if (r?.deviceId && (r.deviceId !== getDeviceId() || (r.sessionId && r.sessionId !== getSessionId()))) enforceKick(myNick, r); });
         const id = await ensureE2E(); if (id.pubJwk) window.db.ref("users/" + myNick).set({ nick: myNick, nome: window.state.user.nome, e2ePub: id.pubJwk, appVersion: APP_VERSION }).catch(() => {});
         fbRefs.users = window.db.ref("users"); fbRefs.users.on("value", (s) => { const all = s.val() || {}, map = getPeerKeys(); Object.keys(all).forEach((k) => { if (all[k]?.e2ePub) map[cleanNick(k)] = all[k].e2ePub; }); localStorage.setItem(E2E_PEERS_KEY, JSON.stringify(map)); keyCache.clear(); });
+        fbRefs.rules = window.db.ref("group_rules"); fbRefs.rules.on("value", (s) => { if (s.val()) { localStorage.setItem(RULES_CFG_KEY, JSON.stringify({ ...getAllRules(), ...s.val() })); updateChatRulesBar(); } });
         fbRefs.vip = window.db.ref("vip_users/" + myNick); fbRefs.vip.on("value", (s) => { const v = s.val(); if (v?.until && Number(v.until) > Number(window.state.vipUntil || 0)) { applyVip(v.plan, Number(v.until)); toast("🎉 VIP aprovado!"); } });
         fbRefs.vreq = window.db.ref("vip_requests"); fbRefs.vreq.on("value", (s) => { onlineVipReqs = s.val() || {}; });
         fbRefs.posts = window.db.ref("posts").limitToLast(20); fbRefs.posts.on("value", (s) => { if (s.val()) { window.state.posts = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); save(); renderFeed(); } });
@@ -499,12 +638,18 @@
     }
   };
 
+  /* ========================================================================
+     8. EVENTOS GERAIS
+     ======================================================================== */
   let logoTaps = 0, logoTimer = null;
   document.addEventListener("click", async (e) => {
     if (e.target.closest("#zn-logo")) { logoTaps++; clearTimeout(logoTimer); logoTimer = setTimeout(() => { logoTaps = 0; }, 1600); if (logoTaps >= 5) { logoTaps = 0; haptic(20); isAdminOn() ? openAdminPanel() : openAdminLogin(); } return; }
 
     const ck = e.target.closest("[data-ck]");
     if (ck) { const k = ck.dataset.ck, pin = window.state.kids.pin || "777"; if (k === "C") calcExpr = "0"; else if (k === "=") { if (calcExpr === pin || calcExpr === "777") { $("calc-mask").classList.remove("active"); calcExpr = "0"; return toast("Destravado!"); } try { calcExpr = /^[0-9+\-*/.() ]+$/.test(calcExpr) ? String(Function("return (" + calcExpr + ")")()) : "Erro"; } catch (_) { calcExpr = "Erro"; } } else calcExpr = calcExpr === "0" || calcExpr === "Erro" ? k : calcExpr + k; $("calc-disp").textContent = calcExpr; return; }
+
+    const wl = e.target.closest("[data-wall]");
+    if (wl) { localStorage.setItem(WALL_CFG_KEY, JSON.stringify({ type: "preset", value: wl.dataset.wall })); applyWallpaper(); $("m-wall").classList.remove("active"); return toast("🖼️ Papel de parede aplicado!"); }
 
     const gm = e.target.closest("[data-game]");
     if (gm) { document.querySelectorAll(".game-box").forEach((b) => (b.style.display = "none")); const target = $("game-" + gm.dataset.game); if (target) target.style.display = "flex"; if (gm.dataset.game === "draw") initDraw(); return; }
@@ -522,6 +667,52 @@
     if (a === "open-kids") { $("k-on").checked = window.state.kids.on; $("k-gps").checked = window.state.kids.gps; $("k-pin").value = ""; $("m-kids").classList.add("active"); }
     if (a === "save-kids") { const on = $("k-on").checked, pin = $("k-pin").value.trim(); if (window.state.kids.on && window.state.kids.pin && pin !== window.state.kids.pin) return toast("PIN incorreto."); if (on && !window.state.kids.on && !/^\d{4,6}$/.test(pin)) return toast("Crie PIN de 4 a 6 números."); window.state.kids = { on, pin: on ? (window.state.kids.pin || pin) : "", gps: $("k-gps").checked }; save(); $("m-kids").classList.remove("active"); refreshAll(); window.ZapNickAds?.refreshBanner?.(); }
 
+    /* Tela e Resolução */
+    if (a === "open-display") {
+      const cfg = getDisplayCfg();
+      $("disp-layout").value = cfg.layout;
+      $("disp-font").value = cfg.font;
+      applyDisplayCfg();
+      $("m-display").classList.add("active");
+    }
+    if (a === "save-display") {
+      localStorage.setItem(DISPLAY_CFG_KEY, JSON.stringify({ layout: $("disp-layout").value, font: $("disp-font").value }));
+      applyDisplayCfg();
+      $("m-display").classList.remove("active");
+      toast("🖥️ Tela ajustada!");
+    }
+
+    /* Papel de Parede */
+    if (a === "open-wall") $("m-wall").classList.add("active");
+    if (a === "pick-wall") $("wall-file").click();
+    if (a === "clr-wall") { localStorage.setItem(WALL_CFG_KEY, JSON.stringify({ type: "preset", value: "default" })); applyWallpaper(); $("m-wall").classList.remove("active"); toast("Papel de parede removido."); }
+
+    /* Regras e Poder do Admin nos Grupos */
+    if (a === "open-rules") openRulesModal();
+    if (a === "save-rules") {
+      if (!isAdminOn()) return toast("Apenas o Administrador pode editar as regras.");
+      saveRoomRule(window.state.room.id, { text: $("rules-edit-in").value, locked: $("rules-lock-chat").checked });
+      $("m-rules").classList.remove("active");
+      toast("👑 Regras do grupo salvas!");
+    }
+    if (a === "adm-clr-cur-room") {
+      if (!isAdminOn()) return toast("Apenas o Admin.");
+      const rid = window.state.room.id;
+      window.state.msgs[rid] = []; save();
+      if (window.db) window.db.ref("messages/" + rid).remove().catch(() => {});
+      $("m-rules").classList.remove("active");
+      renderChat(); toast("🧹 Mensagens do grupo limpas!");
+    }
+    if (a === "new-pub-g") {
+      if (!isAdminOn()) return toast("👑 Ative o Modo Admin (5x no logo Z) para criar novos grupos públicos.");
+      const nome = prompt("Nome do novo grupo público (ex.: 🎮 Games):");
+      if (!nome || !nome.trim()) return;
+      const id = "pub_" + cleanNick(nome) + "_" + Math.floor(10 + Math.random() * 89);
+      window.state.rooms.push({ id, title: nome.trim(), sub: "Grupo público criado pelo Admin", adult: false });
+      save(); renderPeople(); toast("🌍 Grupo público criado!");
+    }
+
+    /* Stories, Feed e Áudio */
     if (a === "add-story") { const t = prompt("Digite seu Status (dura 24h):"); if (t && t.trim()) { window.state.stories.unshift({ id: "s_" + Date.now(), autor: window.state.user.nome, nick: cleanNick(window.state.user.nick), texto: t.trim(), ts: Date.now() }); save(); renderStories(); toast("✨ Status publicado!"); } }
     if (a === "pick-p") $("p-file").click(); if (a === "clr-p") { pImg = ""; $("p-prev-w").style.display = "none"; }
     if (a === "pub-p") { const tx = $("p-in").value.trim(); if (!tx && !pImg) return toast("Escreva algo ou anexe foto."); const p = { id: "p_" + Date.now(), ts: Date.now(), autor: window.state.user.nome, nick: cleanNick(window.state.user.nick), tempo: "Agora", texto: tx, img: pImg, likes: 0 }; window.state.posts.unshift(p); $("p-in").value = ""; pImg = ""; $("p-prev-w").style.display = "none"; save(); renderFeed(); haptic(18); if (window.db && !isSessionLocked()) window.db.ref("posts/" + p.id).set(p).catch(() => {}); }
@@ -533,12 +724,7 @@
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = []; mediaRec = new MediaRecorder(stream);
         mediaRec.ondataavailable = (ev) => { if (ev.data.size > 0) audioChunks.push(ev.data); };
-        mediaRec.onstop = () => {
-          stream.getTracks().forEach((t) => t.stop());
-          const fr = new FileReader();
-          fr.onloadend = () => pushMsg(window.state.room.id, { audio: fr.result });
-          fr.readAsDataURL(new Blob(audioChunks, { type: "audio/webm" }));
-        };
+        mediaRec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); const fr = new FileReader(); fr.onloadend = () => pushMsg(window.state.room.id, { audio: fr.result }); fr.readAsDataURL(new Blob(audioChunks, { type: "audio/webm" })); };
         mediaRec.start(); $("btn-mic").classList.add("recording"); toast("🎤 Gravando áudio E2EE... toque de novo para enviar.");
       } catch (_) { toast("Microfone não autorizado."); }
     }
@@ -555,7 +741,7 @@
     if (a === "o-g") { const g = window.state.privateGroups.find((x) => x.code === el.dataset.c); if (g) openRoom(g.id, `🔐 ${g.title}`, `Código: ${g.code}`); }
     if (a === "share-cur-g") copyText(window.state.room.id.replace(/^grp_/, ""), "Código copiado!");
     if (a === "pick-c") $("c-file").click();
-    if (a === "invite") { const url = `${location.origin}${location.pathname}?add=${encodeURIComponent(cleanNick(window.state.user.nick))}`; nat()?.compartilhar ? nat().compartilhar("Convite ZapNick", url) : copyText(url, "Convite copiado!"); }
+    if (a === "invite") { const url = `${location.origin}${location.pathname}?add=${encodeURIComponent(cleanNick(window.state.user.nick))}`; nat()?.compartilhar ? nat().compartilhar("Convite ZapNick", url) : copyText(url, "Link copiado!"); }
 
     if (a === "open-e2e") {
       const id = await ensureE2E(), rid = window.state.room.id, m = $("m-e2e-info");
@@ -593,6 +779,17 @@
   $("n-search").oninput = renderPeople;
   $("p-file").onchange = async (e) => { if (e.target.files[0]) { pImg = await compImg(e.target.files[0]); $("p-prev").src = pImg; $("p-prev-w").style.display = "block"; } };
   $("c-file").onchange = async (e) => { if (e.target.files[0]) { pushMsg(window.state.room.id, { img: await compImg(e.target.files[0]) }); e.target.value = ""; } };
+  $("wall-file").onchange = async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try {
+      const dataUrl = await compImg(f, 900, 0.72);
+      localStorage.setItem(WALL_CFG_KEY, JSON.stringify({ type: "custom", value: dataUrl }));
+      applyWallpaper();
+      $("m-wall").classList.remove("active");
+      toast("🖼️ Foto da galeria definida como papel de parede!");
+    } catch (_) { toast("Erro ao carregar imagem."); }
+    e.target.value = "";
+  };
   $("bk-file").onchange = (e) => {
     const f = e.target.files?.[0]; if (!f) return; const r = new FileReader();
     r.onload = async (ev) => {
@@ -615,7 +812,9 @@
 
   async function boot() {
     getDeviceId(); getSessionId(); await ensureE2E(); save();
-    if ($("ver-lbl")) $("ver-lbl").textContent = `ZapNick v${APP_VERSION} • ${isAndroidApk() ? "Android APK" : "GitHub Pages PWA"}`;
+    applyDisplayCfg();
+    applyWallpaper();
+    if ($("ver-lbl")) $("ver-lbl").textContent = `ZapNick Web v${APP_VERSION} • ${isAndroidApk() ? "Android APK" : "GitHub Pages PWA"}`;
     const sp = $("zapnick-splash"); if (sp) setTimeout(() => { sp.classList.add("zn-hide"); setTimeout(() => sp.remove(), 500); }, 850);
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
     refreshAll();
