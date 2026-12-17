@@ -1,0 +1,16 @@
+- name: 10. Publicar nova versao em Versoes (Releases)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="v${VER_NAME}"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            echo "Release ${TAG_NAME} ja existe. Atualizando o APK..."
+            gh release upload "$TAG_NAME" "${APK_FILE}" --clobber
+            gh release edit "$TAG_NAME" --latest
+          else
+            gh release create "$TAG_NAME" "${APK_FILE}" \
+              --target "${GITHUB_REF_NAME}" \
+              --title "ZapNick v${VER_NAME}" \
+              --notes "ZapNick v${VER_NAME} Fusion compilado automaticamente." \
+              --latest
+          fi
