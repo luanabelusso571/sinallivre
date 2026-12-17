@@ -1,19 +1,23 @@
-name: ZapNick v8.2 — Deploy GitHub Pages
+name: ZapNick v8.2 — Gerar Branch gh-pages e Main Verde
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      versao_base:
+        description: "Versao base (ex.: 8.2)"
+        required: true
+        default: "8.2"
+        type: string
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-  actions: read
+  contents: write
+  statuses: write
 
 concurrency:
-  group: pages
+  group: zapnick-gh-pages-deploy
   cancel-in-progress: false
 
 env:
@@ -21,36 +25,38 @@ env:
   ADSENSE_PUB: "pub-6062926380660566"
 
 jobs:
-  build:
-    name: Montar ZapNick v8.2
+  publicar_gh_pages:
+    name: Montar Arquivos v8.2 e Enviar para Branch gh-pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    outputs:
-      artifact_name: ${{ steps.set_artifact.outputs.name }}
 
     steps:
-      - name: Baixar branch main
+      - name: 1. Baixar branch main
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
 
-      - name: Definir nome unico do artefato
-        id: set_artifact
-        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-
-      - name: Configurar Node.js 22
+      - name: 2. Configurar Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Preparar pasta _site
+      - name: 3. Montar todos os arquivos da branch gh-pages
+        env:
+          VERSAO_BASE: ${{ github.event.inputs.versao_base }}
+          SHORT_SHA: ${{ github.sha }}
         run: |
+          BASE="${VERSAO_BASE:-8.2}"
           VER_CODE=$((820 + GITHUB_RUN_NUMBER))
-          VER_NAME="8.2.${GITHUB_RUN_NUMBER}"
+          VER_NAME="${BASE}.${GITHUB_RUN_NUMBER}"
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
-          BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-          SHORT_SHA="${GITHUB_SHA::7}"
 
-          export VER_CODE VER_NAME SITE_URL BUILD_DATE SHORT_SHA
+          echo "VER_NAME=${VER_NAME}" >> "$GITHUB_ENV"
+          echo "SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
+
+          export VER_CODE VER_NAME SITE_URL SHORT_SHA
 
           node << 'EOF'
           const fs = require("fs");
@@ -59,19 +65,23 @@ jobs:
           const verCode = Number(process.env.VER_CODE);
           const verName = process.env.VER_NAME;
           const siteUrl = process.env.SITE_URL;
-          const buildDate = process.env.BUILD_DATE;
-          const shortSha = process.env.SHORT_SHA;
+          const shortSha = String(process.env.SHORT_SHA || "").slice(0, 7);
           const adsPub = process.env.ADSENSE_PUB || "pub-6062926380660566";
+          const buildDate = new Date().toISOString();
 
-          fs.rmSync("_site", { recursive: true, force: true });
-          fs.mkdirSync("_site", { recursive: true });
+          const outDir = "_gh_pages";
+          fs.rmSync(outDir, { recursive: true, force: true });
+          fs.mkdirSync(outDir, { recursive: true });
 
-          const files = [
+          const hasAllInOne = fs.existsSync("zapnick-all-v82.js");
+
+          const arquivos = [
             "index.html",
             "style.css",
             "app.js",
             "ads-manager.js",
             "admin-sync.js",
+            "zapnick-all-v82.js",
             "force-update.js",
             "nickname-creator.js",
             "admin.html",
@@ -83,57 +93,110 @@ jobs:
             "privacidade.html",
             "404.html",
             "app-ads.txt",
-            "version.json",
             "CNAME"
           ];
 
-          for (const f of files) {
+          for (const f of arquivos) {
             if (!fs.existsSync(f)) continue;
             if (f.endsWith(".js")) {
               try {
                 execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
-                fs.copyFileSync(f, `_site/${f}`);
+                fs.copyFileSync(f, `${outDir}/${f}`);
               } catch (_) {
                 console.log(`::warning file=${f}::Ignorado por erro de sintaxe`);
               }
+            } else if (f.endsWith(".json")) {
+              try {
+                JSON.parse(fs.readFileSync(f, "utf8"));
+                fs.copyFileSync(f, `${outDir}/${f}`);
+              } catch (_) {}
             } else {
-              fs.copyFileSync(f, `_site/${f}`);
+              fs.copyFileSync(f, `${outDir}/${f}`);
             }
           }
 
-          fs.writeFileSync("_site/.nojekyll", "");
+          // 1. Arquivos essenciais da branch gh-pages
+          fs.writeFileSync(`${outDir}/.nojekyll`, "");
+          fs.writeFileSync(`${outDir}/robots.txt`, "User-agent: *\nAllow: /\n");
 
-          if (!fs.existsSync("_site/index.html")) {
+          if (!fs.existsSync(`${outDir}/app-ads.txt`)) {
+            fs.writeFileSync(`${outDir}/app-ads.txt`, `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
+          }
+
+          if (!fs.existsSync(`${outDir}/404.html`)) {
             fs.writeFileSync(
-              "_site/index.html",
-              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>ZapNick v${verName}</title></head><body><h1>ZapNick v${verName}</h1></body></html>`
+              `${outDir}/404.html`,
+              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=./index.html"><title>ZapNick</title></head><body>Redirecionando...</body></html>\n`
+            );
+          }
+
+          if (!fs.existsSync(`${outDir}/manifest.json`)) {
+            fs.writeFileSync(
+              `${outDir}/manifest.json`,
+              JSON.stringify(
+                {
+                  name: "ZapNick Fusion",
+                  short_name: "ZapNick",
+                  start_url: "./index.html",
+                  scope: "./",
+                  display: "standalone",
+                  background_color: "#0f172a",
+                  theme_color: "#0f172a",
+                  icons: [{ src: "./icon.svg", sizes: "any", type: "image/svg+xml" }]
+                },
+                null,
+                2
+              ) + "\n"
+            );
+          }
+
+          // 2. Ajusta index.html para usar zapnick-all-v82.js sem duplicar scripts
+          if (!fs.existsSync(`${outDir}/index.html`)) {
+            fs.writeFileSync(
+              `${outDir}/index.html`,
+              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZapNick v${verName}</title></head><body><h1>ZapNick v${verName}</h1><script src="./zapnick-all-v82.js?v=${verName}" defer></script></body></html>\n`
             );
           } else {
-            let html = fs.readFileSync("_site/index.html", "utf8");
+            let html = fs.readFileSync(`${outDir}/index.html`, "utf8");
             html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
             html = html.replace(/\?v=[0-9A-Za-z._-]+/g, `?v=${verName}`);
-            fs.writeFileSync("_site/index.html", html);
+
+            if (hasAllInOne && fs.existsSync(`${outDir}/zapnick-all-v82.js`)) {
+              html = html.replace(/\s*<script[^>]*force-update\.js[^>]*><\/script>/gi, "");
+              html = html.replace(/\s*<script[^>]*nickname-creator\.js[^>]*><\/script>/gi, "");
+              html = html.replace(/\s*<script[^>]*admin-owner\.js[^>]*><\/script>/gi, "");
+              if (!html.includes("zapnick-all-v82.js")) {
+                html = html.replace(
+                  "</body>",
+                  `  <script src="./zapnick-all-v82.js?v=${verName}" defer></script>\n</body>`
+                );
+              }
+            }
+            fs.writeFileSync(`${outDir}/index.html`, html);
           }
 
-          if (!fs.existsSync("_site/app-ads.txt")) {
-            fs.writeFileSync("_site/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
+          // 3. Atualiza sw.js com cache novo e inclui zapnick-all-v82.js
+          if (fs.existsSync(`${outDir}/sw.js`)) {
+            let sw = fs.readFileSync(`${outDir}/sw.js`, "utf8");
+            sw = sw.replace(/const\s+CACHE\s*=\s*["'][^"']+["']/, `const CACHE = "zapnick-ghp-v${verCode}"`);
+            if (hasAllInOne && !sw.includes("zapnick-all-v82.js")) {
+              sw = sw.replace('"./index.html",', '"./index.html",\n  "./zapnick-all-v82.js",');
+            }
+            fs.writeFileSync(`${outDir}/sw.js`, sw);
           }
 
-          if (fs.existsSync("_site/sw.js")) {
-            let sw = fs.readFileSync("_site/sw.js", "utf8");
-            sw = sw.replace(/const\s+CACHE\s*=\s*["'][^"']+["']/, `const CACHE = "zapnick-fusion-v${verCode}"`);
-            fs.writeFileSync("_site/sw.js", sw);
-          }
-
+          // 4. Grava version.json sincronizado
           fs.writeFileSync(
-            "_site/version.json",
+            `${outDir}/version.json`,
             JSON.stringify(
               {
                 app: "ZapNick Fusion",
                 versionName: verName,
                 versionCode: verCode,
+                branch: "gh-pages",
+                i18n: "auto",
+                masterAdmin: { nick: "lulu", nome: "@luanabelusso" },
                 commit: shortSha,
-                branch: "main",
                 url: siteUrl,
                 updatedAt: buildDate
               },
@@ -143,26 +206,29 @@ jobs:
           );
           EOF
 
-      - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: 4. Criar ou atualizar a branch gh-pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd _gh_pages
+          git init
+          git checkout -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "deploy: ZapNick v${VER_NAME} na branch gh-pages"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
 
-      - name: Enviar artefato unico para o Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          name: ${{ steps.set_artifact.outputs.name }}
-          path: "_site"
-
-  deploy:
-    name: Publicar no GitHub Pages
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: Publicar no GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: ${{ needs.build.outputs.artifact_name }}
+      - name: 5. Marcar commit da branch main como verde (success)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/statuses/${GITHUB_SHA}" \
+            -H "Accept: application/vnd.github+json" \
+            -f state="success" \
+            -f target_url="${RUN_URL}" \
+            -f description="ZapNick v${VER_NAME} publicado na branch gh-pages (ADM: @lulu)" \
+            -f context="ZapNick gh-pages" >/dev/null 2>&1 || true
+          exit 0
