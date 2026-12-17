@@ -1,152 +1,105 @@
-name: Publicar ZapNick v8.1 na main
+name: Forcar Nova Versao na main
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      versao:
+        description: "Numero da nova versao (ex.: 8.1.1)"
+        required: true
+        default: "8.1.1"
+        type: string
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-  actions: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
-env:
-  TZ: "America/Sao_Paulo"
-  ADSENSE_PUB: "pub-6062926380660566"
+  contents: write
+  actions: write
 
 jobs:
-  build:
-    name: Preparar ZapNick v8.1 (main)
+  forcar-branch:
+    name: Atualizar versao na branch main
     runs-on: ubuntu-latest
-    timeout-minutes: 10
 
     steps:
-      - name: 1. Transferir branch main
+      - name: 1. Baixar branch main
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: 2. Configurar Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: 3. Validar ficheiros e montar pasta _site
+      - name: 3. Aplicar nova versao nos arquivos da main
+        env:
+          NOVA_VERSAO: ${{ github.event.inputs.versao }}
+          RUN_NUM: ${{ github.run_number }}
         run: |
-          VER_CODE=$((810 + GITHUB_RUN_NUMBER))
-          VER_NAME="8.1.${GITHUB_RUN_NUMBER}"
-          REPO_NAME="${GITHUB_REPOSITORY#*/}"
-          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
-          BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-          SHORT_SHA="${GITHUB_SHA::7}"
+          node << 'EOF'
+          const fs = require("fs");
 
-          for f in index.html style.css app.js; do
-            if [ ! -f "$f" ]; then
-              echo "::error::Ficheiro obrigatorio ausente na main: $f"
-              exit 1
-            fi
-          done
+          const ver = String(process.env.NOVA_VERSAO || "8.1.1").trim();
+          const code = Number(ver.replace(/\D/g, "")) || (810 + Number(process.env.RUN_NUM || 1));
+          const stamp = Date.now();
+          const nowIso = new Date(stamp).toISOString();
 
-          node --check app.js
-          if [ -f ads-manager.js ]; then node --check ads-manager.js; fi
-          if [ -f admin-sync.js ]; then node --check admin-sync.js; fi
-          if [ -f sw.js ]; then node --check sw.js; fi
+          // 1. Atualiza version.json
+          fs.writeFileSync(
+            "version.json",
+            JSON.stringify(
+              {
+                app: "ZapNick Fusion",
+                versionName: ver,
+                versionCode: code,
+                branch: "main",
+                buildId: stamp,
+                updatedAt: nowIso
+              },
+              null,
+              2
+            ) + "\n"
+          );
 
-          rm -rf _site
-          mkdir -p _site
+          // 2. Forca novo nome de cache no sw.js
+          if (fs.existsSync("sw.js")) {
+            let sw = fs.readFileSync("sw.js", "utf8");
+            sw = sw.replace(
+              /const\s+CACHE\s*=\s*["'][^"']+["']/,
+              `const CACHE = "zapnick-fusion-v${code}-${stamp}"`
+            );
+            fs.writeFileSync("sw.js", sw);
+          }
 
-          FILES=(
-            "index.html"
-            "style.css"
-            "app.js"
-            "ads-manager.js"
-            "admin-sync.js"
-            "admin.html"
-            "manifest.json"
-            "sw.js"
-            "icon.svg"
-            "icon.png"
-            "banner.png"
-            "privacidade.html"
-            "404.html"
-            "app-ads.txt"
-            "version.json"
-            "CNAME"
-          )
+          // 3. Atualiza ?v= e data-app-version no index.html
+          if (fs.existsSync("index.html")) {
+            let html = fs.readFileSync("index.html", "utf8");
+            html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${ver}"`);
+            html = html.replace(/\?v=[0-9A-Za-z._-]+/g, `?v=${ver}.${stamp}`);
+            fs.writeFileSync("index.html", html);
+          }
 
-          for f in "${FILES[@]}"; do
-            if [ -f "$f" ]; then
-              cp "$f" "_site/$f"
-            fi
-          done
+          // 4. Atualiza APP_VERSION no app.js
+          if (fs.existsSync("app.js")) {
+            let js = fs.readFileSync("app.js", "utf8");
+            js = js.replace(/const\s+APP_VERSION\s*=\s*["'][^"']+["']/, `const APP_VERSION = "${ver}"`);
+            fs.writeFileSync("app.js", js);
+          }
 
-          touch _site/.nojekyll
+          console.log(`Arquivos atualizados para v${ver} (build ${stamp})`);
+          EOF
 
-          export VER_CODE VER_NAME SITE_URL BUILD_DATE SHORT_SHA
-          node -e '
-            const fs = require("fs");
-            const verCode = Number(process.env.VER_CODE);
-            const verName = process.env.VER_NAME;
-            const siteUrl = process.env.SITE_URL;
-            const buildDate = process.env.BUILD_DATE;
-            const shortSha = process.env.SHORT_SHA;
-            const adsPub = process.env.ADSENSE_PUB;
+      - name: 4. Enviar commit forcado para a branch main
+        env:
+          NOVA_VERSAO: ${{ github.event.inputs.versao }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit --allow-empty -m "chore: forcar versao v${NOVA_VERSAO} na main"
+          git push origin main
 
-            fs.writeFileSync("_site/version.json", JSON.stringify({
-              app: "ZapNick Fusion",
-              versionName: verName,
-              versionCode: verCode,
-              commit: shortSha,
-              branch: "main",
-              url: siteUrl,
-              updatedAt: buildDate
-            }, null, 2) + "\n");
-
-            if (!fs.existsSync("_site/app-ads.txt")) {
-              fs.writeFileSync("_site/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
-            }
-
-            if (fs.existsSync("_site/sw.js")) {
-              let sw = fs.readFileSync("_site/sw.js", "utf8");
-              sw = sw.replace(/const\s+CACHE\s*=\s*["\x27][^"\x27]+["\x27]/, `const CACHE = "zapnick-fusion-v${verCode}"`);
-              fs.writeFileSync("_site/sw.js", sw);
-            }
-
-            if (fs.existsSync("_site/index.html")) {
-              let html = fs.readFileSync("_site/index.html", "utf8");
-              html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
-              html = html.replace(/\?v=[0-9.]+/g, `?v=${verName}`);
-              fs.writeFileSync("_site/index.html", html);
-            }
-          '
-
-      - name: 4. Configurar GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: 5. Enviar artefacto github-pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          name: github-pages
-          path: "_site"
-
-  deploy:
-    name: Publicar ZapNick v8.1 no ar
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - name: 1. Aguardar indexacao do artefacto
-        run: sleep 10
-
-      - name: 2. Publicar no GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages
+      - name: 5. Disparar publicacao no GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run pages.yml --ref main
