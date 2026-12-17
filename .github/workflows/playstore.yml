@@ -1,8 +1,9 @@
-name: Publicar ZapNick na main
+name: Atualizar Branch main e Publicar ZapNick v8.0
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -14,24 +15,157 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  TZ: "America/Sao_Paulo"
+  ADSENSE_PUB: "pub-6062926380660566"
+
 jobs:
-  deploy:
+  build-e-deploy:
+    name: Validar e Publicar ZapNick v8.0 (main)
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Baixar branch main
+      - name: 1. Baixar branch main
         uses: actions/checkout@v4
 
-      - name: Configurar GitHub Pages
+      - name: 2. Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 3. Definir metadados da v8.0
+        run: |
+          VER_CODE=$((800 + GITHUB_RUN_NUMBER))
+          VER_NAME="8.0.${GITHUB_RUN_NUMBER}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
+          BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          BUILD_BR="$(date +"%d/%m/%Y %H:%M:%S")"
+          SHORT_SHA="${GITHUB_SHA::7}"
+
+          {
+            echo "VER_CODE=${VER_CODE}"
+            echo "VER_NAME=${VER_NAME}"
+            echo "SITE_URL=${SITE_URL}"
+            echo "BUILD_DATE=${BUILD_DATE}"
+            echo "BUILD_BR=${BUILD_BR}"
+            echo "SHORT_SHA=${SHORT_SHA}"
+          } >> "$GITHUB_ENV"
+
+      - name: 4. Validar arquivos principais da v8.0
+        run: |
+          for f in index.html style.css app.js; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Arquivo obrigatorio ausente na main: $f"
+              exit 1
+            fi
+          done
+
+          node --check app.js
+          if [ -f ads-manager.js ]; then node --check ads-manager.js; fi
+          if [ -f admin-sync.js ]; then node --check admin-sync.js; fi
+          if [ -f sw.js ]; then node --check sw.js; fi
+
+      - name: 5. Montar pacote limpo _site (sem arquivos pesados)
+        run: |
+          rm -rf _site
+          mkdir -p _site
+
+          FILES=(
+            "index.html"
+            "style.css"
+            "app.js"
+            "ads-manager.js"
+            "admin-sync.js"
+            "admin.html"
+            "manifest.json"
+            "sw.js"
+            "icon.svg"
+            "icon.png"
+            "banner.png"
+            "privacidade.html"
+            "404.html"
+            "app-ads.txt"
+            "version.json"
+            "CNAME"
+          )
+
+          for f in "${FILES[@]}"; do
+            if [ -f "$f" ]; then
+              cp "$f" "_site/$f"
+            fi
+          done
+
+          touch _site/.nojekyll
+
+      - name: 6. Atualizar cache do sw.js, version.json e 404.html
+        run: |
+          node -e '
+            const fs = require("fs");
+
+            const verCode = Number(process.env.VER_CODE);
+            const verName = process.env.VER_NAME;
+            const siteUrl = process.env.SITE_URL;
+            const buildDate = process.env.BUILD_DATE;
+            const shortSha = process.env.SHORT_SHA;
+            const adsPub = process.env.ADSENSE_PUB;
+
+            fs.writeFileSync("_site/version.json", JSON.stringify({
+              app: "ZapNick Fusion",
+              versionName: verName,
+              versionCode: verCode,
+              commit: shortSha,
+              branch: "main",
+              url: siteUrl,
+              updatedAt: buildDate
+            }, null, 2) + "\n");
+
+            if (!fs.existsSync("_site/app-ads.txt")) {
+              fs.writeFileSync("_site/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
+            }
+
+            if (fs.existsSync("_site/sw.js")) {
+              let sw = fs.readFileSync("_site/sw.js", "utf8");
+              sw = sw.replace(/const\s+CACHE\s*=\s*["\x27][^"\x27]+["\x27]/, `const CACHE = "zapnick-fusion-v${verCode}"`);
+              fs.writeFileSync("_site/sw.js", sw);
+            }
+
+            if (fs.existsSync("_site/index.html")) {
+              let html = fs.readFileSync("_site/index.html", "utf8");
+              html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
+              html = html.replace(/\?v=[0-9.]+/g, `?v=${verName}`);
+              fs.writeFileSync("_site/index.html", html);
+            }
+
+            fs.writeFileSync("_site/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
+          '
+
+      - name: 7. Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Empacotar site da main
+      - name: 8. Enviar pacote _site para o Pages
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "_site"
 
-      - name: Publicar no GitHub Pages
+      - name: 9. Publicar ZapNick v8.0 no ar
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: 10. Resumo do deploy
+        run: |
+          {
+            echo "## ZapNick Fusion v${VER_NAME} publicado da branch \`main\`"
+            echo ""
+            echo "| Campo | Valor |"
+            echo "| :--- | :--- |"
+            echo "| **Versao** | \`v${VER_NAME}\` (Code \`${VER_CODE}\`) |"
+            echo "| **Commit** | \`${SHORT_SHA}\` |"
+            echo "| **Data/Hora (BR)** | ${BUILD_BR} |"
+            echo "| **App Principal** | ${SITE_URL} |"
+            echo "| **Painel Master ADM** | ${SITE_URL}admin.html |"
+          } >> "$GITHUB_STEP_SUMMARY"
