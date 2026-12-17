@@ -1,7 +1,7 @@
 {
-  "app": "ZapNick",
-  "versionName": "7.0.0",
-  "versionCode": 700,
-  "channel": "gh-pages",
-  "updatedAt": "2026-12-16T00:00:00.000Z"
+  "app": "ZapNick Fusion",
+  "versionName": "8.0.0",
+  "versionCode": 800,
+  "branch": "main",
+  "updatedAt": "2026-12-17T12:09:00.000Z"
 }
