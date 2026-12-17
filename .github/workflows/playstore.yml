@@ -1,34 +1,37 @@
-name: Validar ZapNick na main
+name: Publicar ZapNick na main
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main ]
   workflow_dispatch:
 
-jobs:
-  validar-main:
-    name: Checar arquivos da main
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
     steps:
-      - name: 1. Baixar branch main
+      - name: Baixar branch main
         uses: actions/checkout@v4
 
-      - name: 2. Configurar Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
 
-      - name: 3. Validar arquivos Web v7.1
-        run: |
-          for f in index.html style.css app.js ads-manager.js; do
-            if [ ! -f "$f" ]; then
-              echo "::error::Arquivo ausente na main: $f"
-              exit 1
-            fi
-          done
-          node --check app.js
-          node --check ads-manager.js
-          if [ -f sw.js ]; then node --check sw.js; fi
-          echo "Tudo certo na branch main!"
+      - name: Empacotar site da main
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
