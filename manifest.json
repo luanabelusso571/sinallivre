@@ -1,21 +1,33 @@
 {
-  "name": "ZapNick",
+  "name": "ZapNick Fusion",
   "short_name": "ZapNick",
-  "description": "Mensageiro e rede social sem chip com criptografia E2EE AES-256, sessão única, planos VIP e rádio LoRa.",
+  "description": "Rede social e mensageiro com @apelido e número opcional, E2EE AES-256, 5 jogos offline, anúncios, VIP e rádio LoRa.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#075e54",
-  "theme_color": "#075e54",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "lang": "pt-BR",
-  "categories": ["social", "communication", "utilities"],
+  "categories": ["social", "communication", "games"],
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Abrir ZapNick",
+      "short_name": "ZapNick",
+      "url": "./index.html"
+    },
+    {
+      "name": "Painel Master ADM",
+      "short_name": "Admin",
+      "url": "./admin.html"
     }
   ]
 }
