@@ -1,11 +1,11 @@
 /* ==========================================================================
-   ZapNick Universal Ads Engine (ads-manager.js) — v6.5.0
-   AdMob (Android APK/AAB) + AdSense (GitHub Pages PWA)
+   ZapNick Ads v8.1.0 — Google AdSense (Web) + AdMob (Android) + Patrocinados
+   Bloqueado automaticamente para VIP, Modo Kids e aba Jogos
    ========================================================================== */
 (function () {
   "use strict";
 
-  const APP_VERSION = "6.5.0";
+  const APP_VERSION = "8.1.0";
   const CFG_KEY = "zapnick_ads_cfg_v1";
   const TEST = {
     banner: "ca-app-pub-3940256099942544/6300978111",
@@ -30,20 +30,24 @@
       admobRewardedId: "",
       adsenseClient: "ca-pub-6062926380660566",
       adsenseSlotFeed: "",
-      adsenseSlotVip: ""
+      adsenseSlotChats: "",
+      adsenseSlotVip: "",
+      sponsorOn: true,
+      sponsorTitle: "👑 Remova os anúncios com o ZapNick VIP",
+      sponsorText: "Libere o Radar GPS ao vivo e navegue 100% sem publicidade.",
+      sponsorBtn: "Ver Planos VIP",
+      sponsorUrl: "#vip"
     };
-    try { return { ...def, ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") }; } catch (_) { return def; }
-  }
-
-  function saveCfg(cfg) {
-    const payload = { ...cfg, version: APP_VERSION };
-    localStorage.setItem(CFG_KEY, JSON.stringify(payload));
-    if (window.db) window.db.ref("app_config/ads").set(payload).catch(() => {});
+    try {
+      return { ...def, ...JSON.parse(localStorage.getItem(CFG_KEY) || "{}") };
+    } catch (_) {
+      return def;
+    }
   }
 
   let admobReady = false;
   let bannerOn = false;
-  let adsenseOn = false;
+  let adsenseLoaded = false;
 
   async function initAdMob() {
     if (!isNative() || admobReady) return;
@@ -60,48 +64,94 @@
     document.querySelectorAll(".zn-web-ad-box").forEach((el) => el.remove());
   }
 
-  function mountSlot(id, parent, client, slot) {
+  function mountAdSenseSlot(id, parent, client, slot) {
     if (!parent || !slot || $(id)) return;
     const box = document.createElement("div");
     box.id = id;
     box.className = "card zn-web-ad-box";
-    box.style.cssText = "padding:8px;text-align:center;overflow:hidden";
-    box.innerHTML = `<div style="font-size:.62rem;color:var(--sub);margin-bottom:4px">Publicidade • v${APP_VERSION}</div><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+    box.style.cssText = "padding:10px;text-align:center;overflow:hidden;border-style:dashed";
+    box.innerHTML = `<div style="font-size:.64rem;color:var(--sub);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Publicidade</div>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="${esc(client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
     parent.appendChild(box);
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (_) {}
+  }
+
+  function mountSponsorCard(id, parent, cfg) {
+    if (!parent || !cfg.sponsorOn || $(id)) return;
+    const box = document.createElement("div");
+    box.id = id;
+    box.className = "card zn-web-ad-box";
+    box.style.cssText = "border:1px dashed var(--amber);background:linear-gradient(135deg,rgba(245,158,11,.10),rgba(42,171,238,.08))";
+    const isInternalVip = !cfg.sponsorUrl || cfg.sponsorUrl === "#vip";
+    box.innerHTML = `
+      <div class="row between" style="margin-bottom:4px">
+        <span style="font-size:.64rem;font-weight:800;color:var(--amber);text-transform:uppercase">Anúncio Patrocinado</span>
+        <span style="font-size:.64rem;color:var(--sub)">ZapNick Ads</span>
+      </div>
+      <strong style="font-size:.9rem;display:block;margin-bottom:3px">${esc(cfg.sponsorTitle)}</strong>
+      <p style="font-size:.78rem;color:var(--sub);margin-bottom:8px">${esc(cfg.sponsorText)}</p>
+      <div class="row end">
+        ${
+          isInternalVip
+            ? `<button type="button" class="btn b-y btn-xs" data-tab="vip">${esc(cfg.sponsorBtn || "Saiba mais")}</button>`
+            : `<a href="${esc(cfg.sponsorUrl)}" target="_blank" rel="noopener noreferrer" class="btn b-tg btn-xs">${esc(cfg.sponsorBtn || "Abrir")}</a>`
+        }
+      </div>`;
+    parent.appendChild(box);
   }
 
   function syncWebAds() {
     const cfg = getCfg();
     const client = fixId(cfg.adsenseClient);
-    if (!cfg.enabled || !canAd() || !navigator.onLine || !client.startsWith("ca-pub-")) {
-      clearWebAds();
-      return;
-    }
-    if (!adsenseOn) {
-      adsenseOn = true;
+    if (!cfg.enabled || !canAd()) return clearWebAds();
+
+    const hasAdSense = navigator.onLine && client.startsWith("ca-pub-");
+    if (hasAdSense && !adsenseLoaded && (cfg.adsenseSlotFeed || cfg.adsenseSlotChats || cfg.adsenseSlotVip)) {
+      adsenseLoaded = true;
       const s = document.createElement("script");
       s.async = true;
       s.crossOrigin = "anonymous";
       s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
       document.head.appendChild(s);
     }
-    mountSlot("zn-ad-feed", $("feed-list"), client, cfg.adsenseSlotFeed.trim());
-    mountSlot("zn-ad-vip", document.querySelector("#view-vip .pad"), client, cfg.adsenseSlotVip.trim());
+
+    const targets = [
+      { id: "zn-ad-feed", el: $("feed-list"), slot: (cfg.adsenseSlotFeed || "").trim() },
+      { id: "zn-ad-chats", el: document.querySelector("#view-people .pad"), slot: (cfg.adsenseSlotChats || "").trim() },
+      { id: "zn-ad-vip", el: document.querySelector("#view-vip .pad"), slot: (cfg.adsenseSlotVip || "").trim() }
+    ];
+
+    targets.forEach((t) => {
+      if (!t.el) return;
+      if (hasAdSense && t.slot) mountAdSenseSlot(t.id, t.el, client, t.slot);
+      else mountSponsorCard(t.id, t.el, cfg);
+    });
   }
 
   async function syncAds() {
     if (!isNative()) return syncWebAds();
     const AdMob = window.Capacitor.Plugins.AdMob;
     const cfg = getCfg();
-    const show = cfg.enabled && canAd() && !document.body.classList.contains("in-chat") && !$("calc-mask")?.classList.contains("active");
+    const inGames = $("view-games")?.classList.contains("active");
+    const show =
+      cfg.enabled &&
+      canAd() &&
+      !inGames &&
+      !document.body.classList.contains("in-chat") &&
+      !$("calc-mask")?.classList.contains("active");
 
     if (!show) {
-      if (bannerOn) { try { await AdMob.hideBanner(); bannerOn = false; } catch (_) {} }
+      if (bannerOn) {
+        try {
+          await AdMob.hideBanner();
+          bannerOn = false;
+        } catch (_) {}
+      }
       return;
     }
     if (!admobReady) return initAdMob();
-
     const useTest = !!cfg.testMode || !cfg.admobBannerId;
     const adId = useTest ? TEST.banner : fixId(cfg.admobBannerId);
     try {
@@ -120,13 +170,12 @@
     window.renderVip?.();
     clearWebAds();
     syncAds();
-    window.toast?.("🎉 Teste VIP liberado por 30 minutos!");
+    window.toast?.("🎉 Teste VIP (30m) liberado!");
   }
 
   async function showRewarded() {
     if (isKids()) return window.toast?.("Bloqueado no Modo Kids.");
-    if (isVip()) return window.toast?.("👑 Seu VIP já está ativo!");
-
+    if (isVip()) return window.toast?.("👑 VIP já ativo!");
     const cfg = getCfg();
     const btn = $("b-vad");
 
@@ -142,7 +191,7 @@
         const h2 = await AdMob.addListener("onRewardedVideoAdDismissed", () => {
           h1?.remove?.(); h2?.remove?.();
           if (btn) { btn.disabled = false; btn.textContent = "▶ Teste VIP (30m)"; }
-          ok ? grantTrial() : window.toast?.("Assista até o final para liberar o VIP.");
+          ok ? grantTrial() : window.toast?.("Assista até o final.");
         });
         await AdMob.prepareRewardVideoAd({ adId, isTesting: useTest });
         await AdMob.showRewardVideoAd();
@@ -157,61 +206,27 @@
     let s = 3;
     const iv = setInterval(() => {
       btn.textContent = `Liberando (${s--}s)...`;
-      if (s < 0) { clearInterval(iv); btn.disabled = false; btn.textContent = "▶ Teste VIP (30m)"; grantTrial(); }
+      if (s < 0) {
+        clearInterval(iv);
+        btn.disabled = false;
+        btn.textContent = "▶ Teste VIP (30m)";
+        grantTrial();
+      }
     }, 1000);
   }
 
-  function injectAdminBox() {
-    const box = document.querySelector("#m-adm-panel .m-box");
-    if (!box || $("zn-adm-ads-sec")) return;
-    const cfg = getCfg();
-    const sec = document.createElement("div");
-    sec.id = "zn-adm-ads-sec";
-    sec.className = "zn-adm-sec";
-    sec.innerHTML = `
-      <strong style="font-size:.82rem">📺 Anúncios v${APP_VERSION} (AdMob &amp; AdSense)</strong>
-      <label class="chk" style="background:var(--card)"><span>Ativar anúncios</span><input type="checkbox" id="adm-ads-on" ${cfg.enabled ? "checked" : ""} /></label>
-      <label class="chk" style="background:var(--card)"><span>Modo Teste (antes da loja)</span><input type="checkbox" id="adm-ads-test" ${cfg.testMode ? "checked" : ""} /></label>
-      <input type="text" id="adm-ban" class="in" value="${esc(cfg.admobBannerId)}" placeholder="AdMob Banner (ca-app-pub-.../...)" />
-      <input type="text" id="adm-rew" class="in" value="${esc(cfg.admobRewardedId)}" placeholder="AdMob Premiado (ca-app-pub-.../...)" />
-      <input type="text" id="adm-pub" class="in" value="${esc(cfg.adsenseClient)}" placeholder="AdSense (ca-pub-6062926380660566)" />
-      <div class="row">
-        <input type="text" id="adm-s1" class="in" value="${esc(cfg.adsenseSlotFeed)}" placeholder="Slot Feed" />
-        <input type="text" id="adm-s2" class="in" value="${esc(cfg.adsenseSlotVip)}" placeholder="Slot VIP" />
-      </div>
-      <button type="button" class="btn b-b" id="adm-ads-save">Salvar Anúncios</button>
-    `;
-    box.insertBefore(sec, box.lastElementChild);
-    $("adm-ads-save").onclick = () => {
-      saveCfg({
-        enabled: !!$("adm-ads-on").checked,
-        testMode: !!$("adm-ads-test").checked,
-        admobBannerId: fixId($("adm-ban").value),
-        admobRewardedId: fixId($("adm-rew").value),
-        adsenseClient: fixId($("adm-pub").value),
-        adsenseSlotFeed: $("adm-s1").value.trim(),
-        adsenseSlotVip: $("adm-s2").value.trim()
-      });
-      bannerOn = false;
-      clearWebAds();
-      syncAds();
-      window.toast?.("📺 Anúncios v6.5.0 atualizados!");
-    };
-  }
-
-  let boundDb = null;
-  setInterval(() => {
-    if (!window.db || window.db === boundDb) return;
-    boundDb = window.db;
-    window.db.ref("app_config/ads").on("value", (snap) => {
-      if (snap.val() && typeof snap.val() === "object") {
-        localStorage.setItem(CFG_KEY, JSON.stringify({ ...getCfg(), ...snap.val() }));
-        bannerOn = false;
+  // Sincroniza configurações de anúncios salvas no admin.html pelo Firebase
+  function watchFirebaseAds() {
+    if (window.db && !window._znAdsFbBound) {
+      window._znAdsFbBound = true;
+      window.db.ref("app_config/ads").on("value", (s) => {
+        if (!s.val()) return;
+        localStorage.setItem(CFG_KEY, JSON.stringify({ ...getCfg(), ...s.val() }));
         clearWebAds();
         syncAds();
-      }
-    });
-  }, 3000);
+      });
+    }
+  }
 
   document.addEventListener("click", (e) => {
     if (e.target.closest('[data-act="vip-ad"]')) {
@@ -220,11 +235,18 @@
     }
   }, true);
 
-  new MutationObserver(injectAdminBox).observe(document.body, { childList: true, subtree: true });
+  // Reinsere anúncio caso o Feed seja redesenhado
+  new MutationObserver(() => {
+    if (!isNative() && canAd() && $("feed-list") && !$("zn-ad-feed")) syncWebAds();
+  }).observe(document.body, { childList: true, subtree: true });
 
   window.ZapNickAds = { version: APP_VERSION, isVip, showRewardedVip: showRewarded, refreshBanner: syncAds };
 
-  const boot = () => { initAdMob(); syncWebAds(); };
+  const boot = () => {
+    initAdMob();
+    syncWebAds();
+    setInterval(watchFirebaseAds, 2500);
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
