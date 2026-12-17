@@ -1,16 +1,81 @@
-- name: 10. Publicar nova versao em Versoes (Releases)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+name: Publicar Site ZapNick (gh-pages)
+
+on:
+  push:
+    branches:
+      - gh-pages
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Preparar arquivos do site
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.art.outputs.name }}
+
+    steps:
+      - name: 1. Baixar branch gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: 2. Criar nome unico do artefato
+        id: art
+        run: echo "name=pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+
+      - name: 3. Montar pasta limpa _site
         run: |
-          TAG_NAME="v${VER_NAME}"
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            echo "Release ${TAG_NAME} ja existe. Atualizando o APK..."
-            gh release upload "$TAG_NAME" "${APK_FILE}" --clobber
-            gh release edit "$TAG_NAME" --latest
-          else
-            gh release create "$TAG_NAME" "${APK_FILE}" \
-              --target "${GITHUB_REF_NAME}" \
-              --title "ZapNick v${VER_NAME}" \
-              --notes "ZapNick v${VER_NAME} Fusion compilado automaticamente." \
-              --latest
+          rm -rf _site
+          mkdir -p _site
+
+          rsync -av \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='_site' \
+            --exclude='_apk_build' \
+            --exclude='node_modules' \
+            --exclude='android' \
+            --exclude='*.apk' \
+            ./ _site/
+
+          touch _site/.nojekyll
+
+          if [ ! -f "_site/index.html" ]; then
+            echo "::error::Nao existe index.html na raiz da branch gh-pages."
+            exit 1
           fi
+
+          ls -la _site
+
+      - name: 4. Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: 5. Enviar pacote do site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: ${{ steps.art.outputs.name }}
+          path: _site
+
+  deploy:
+    name: Publicar no GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publicar site no ar
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
