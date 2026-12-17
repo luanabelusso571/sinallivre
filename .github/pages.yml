@@ -1,4 +1,4 @@
-name: ZapNick v8.1 — Deploy Blindado (main)
+name: ZapNick v8.2 — Deploy main
 
 on:
   push:
@@ -10,7 +10,6 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  actions: read
 
 concurrency:
   group: pages
@@ -22,7 +21,7 @@ env:
 
 jobs:
   build:
-    name: 1. Validar e Montar ZapNick v8.1
+    name: Montar ZapNick v8.2
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -35,17 +34,16 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Verificar arquivos, corrigir faltantes e montar _site
+      - name: Preparar pasta _site
         run: |
-          VER_CODE=$((810 + GITHUB_RUN_NUMBER))
-          VER_NAME="8.1.${GITHUB_RUN_NUMBER}"
+          VER_CODE=$((820 + GITHUB_RUN_NUMBER))
+          VER_NAME="8.2.${GITHUB_RUN_NUMBER}"
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
           SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
           BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-          BUILD_BR="$(date +"%d/%m/%Y %H:%M:%S")"
           SHORT_SHA="${GITHUB_SHA::7}"
 
-          export VER_CODE VER_NAME SITE_URL BUILD_DATE BUILD_BR SHORT_SHA
+          export VER_CODE VER_NAME SITE_URL BUILD_DATE SHORT_SHA
 
           node << 'EOF'
           const fs = require("fs");
@@ -82,33 +80,27 @@ jobs:
             "CNAME"
           ];
 
-          const avisos = [];
-
           for (const f of files) {
             if (!fs.existsSync(f)) continue;
-
             if (f.endsWith(".js")) {
               try {
                 execFileSync(process.execPath, ["--check", f], { stdio: "pipe" });
                 fs.copyFileSync(f, `_site/${f}`);
-              } catch (err) {
-                avisos.push(`Erro de sintaxe em ${f} (arquivo ignorado para nao quebrar o deploy).`);
-                console.log(`::warning file=${f}::Erro de sintaxe detectado em ${f}`);
+              } catch (_) {
+                console.log(`::warning file=${f}::Ignorado por erro de sintaxe`);
               }
             } else {
               fs.copyFileSync(f, `_site/${f}`);
             }
           }
 
-          // Garante arquivos essenciais para o GitHub Pages nunca falhar
           fs.writeFileSync("_site/.nojekyll", "");
 
           if (!fs.existsSync("_site/index.html")) {
             fs.writeFileSync(
               "_site/index.html",
-              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>ZapNick v${verName}</title></head><body><h1>ZapNick v${verName}</h1><p>Envie o index.html completo na branch main.</p></body></html>`
+              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>ZapNick v${verName}</title></head><body><h1>ZapNick v${verName}</h1></body></html>`
             );
-            avisos.push("index.html nao encontrado na main — pagina temporaria gerada.");
           } else {
             let html = fs.readFileSync("_site/index.html", "utf8");
             html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
@@ -118,13 +110,6 @@ jobs:
 
           if (!fs.existsSync("_site/app-ads.txt")) {
             fs.writeFileSync("_site/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
-          }
-
-          if (!fs.existsSync("_site/404.html")) {
-            fs.writeFileSync(
-              "_site/404.html",
-              `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0;url=./index.html"></head><body>Redirecionando...</body></html>`
-            );
           }
 
           if (fs.existsSync("_site/sw.js")) {
@@ -149,24 +134,19 @@ jobs:
               2
             ) + "\n"
           );
-
-          console.log(`Pacote _site montado com sucesso para v${verName}`);
-          if (avisos.length) {
-            console.log("Avisos:\n- " + avisos.join("\n- "));
-          }
           EOF
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Enviar artefato github-pages
+      - name: Enviar pacote _site
         uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages
           path: "_site"
 
   deploy:
-    name: 2. Publicar ZapNick v8.1 no Ar
+    name: Publicar no GitHub Pages
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -174,10 +154,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Aguardar indexacao do artefato
+      - name: Aguardar indexacao
         run: sleep 5
 
-      - name: Publicar no GitHub Pages
+      - name: Publicar
         id: deployment
         uses: actions/deploy-pages@v4
         with:
