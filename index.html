@@ -69,6 +69,7 @@
         </div>
       </div>
       <div class="top-btns" id="top-btns">
+        <button type="button" class="icon-btn" data-open-conduct="1" title="Regras de Convivência e Conduta">⚖️</button>
         <button type="button" class="icon-btn" data-act="open-display" title="Ajustar tela">🖥️</button>
         <button type="button" class="icon-btn" data-act="stealth" title="Calculadora (777=)">🧮</button>
         <button type="button" class="icon-btn" id="btn-thm" data-act="toggle-thm" title="Alternar tema">🌙</button>
@@ -111,7 +112,7 @@
             <div class="row">
               <button type="button" class="btn b-s btn-sm" data-act="pick-p">📷 Foto</button>
               <button type="button" class="btn b-s btn-sm" data-act="add-story">✨ Story</button>
-              <button type="button" class="btn b-s btn-sm" data-act="invite">🔗 Link</button>
+              <button type="button" class="btn b-s btn-sm" data-open-conduct="1">⚖️ Conduta</button>
             </div>
             <input type="file" id="p-file" accept="image/*" hidden />
             <button type="button" class="btn b-x" data-act="pub-p">Postar</button>
@@ -133,7 +134,10 @@
         <div class="card col">
           <div class="row between wrap">
             <strong class="card-title">🌍 Canais &amp; Grupos Públicos</strong>
-            <button type="button" class="btn b-y btn-xs" data-act="new-pub-g">+ Criar Público</button>
+            <div class="row">
+              <button type="button" class="btn b-s btn-xs" data-open-conduct="1">⚖️ Regras</button>
+              <button type="button" class="btn b-y btn-xs" data-act="new-pub-g">+ Criar Público</button>
+            </div>
           </div>
           <div id="pub-groups-bar" class="pub-groups-grid"></div>
         </div>
@@ -370,11 +374,12 @@
         </div>
 
         <div class="card col">
-          <strong class="card-title">🔥 Servidor Firebase</strong>
+          <strong class="card-title">🔥 Servidor Firebase &amp; Regras</strong>
           <input type="url" id="i-fb" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div class="row wrap">
             <button type="button" class="btn b-x" data-act="save-fb">Conectar</button>
             <button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button>
+            <button type="button" class="btn b-y" data-open-conduct="1">⚖️ Regras e Conduta</button>
             <a href="./privacidade.html" target="_blank" rel="noopener noreferrer" class="btn b-s">🔒 Privacidade</a>
           </div>
           <small id="ver-lbl" class="ver-lbl">ZapNick v8.1.0 Fusion • GitHub Pages PWA</small>
@@ -458,6 +463,32 @@
     </div>
   </div>
 
+  <!-- MODAL: REGRAS DE CONVIVÊNCIA E CONDUTA DO ZAPNICK -->
+  <div id="m-conduct" class="modal" role="dialog" aria-modal="true" aria-label="Regras de Convivência e Conduta">
+    <div class="m-box">
+      <div class="row between">
+        <strong>⚖️ Regras de Convivência e Conduta</strong>
+        <button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button>
+      </div>
+      <p class="hint">Para manter o ZapNick seguro, acolhedor e livre de abusos, todos os usuários concordam em seguir estas diretrizes no Feed, Stories, Grupos e Mensagens:</p>
+
+      <div class="log-box col" style="gap:7px">
+        <div><strong>1. Respeito em primeiro lugar:</strong> são proibidos insultos, bullying, assédio, perseguição, ameaças, racismo ou qualquer discurso de ódio.</div>
+        <div><strong>2. Privacidade e dados pessoais:</strong> nunca publique número de telefone, endereço, documentos ou fotos de terceiros sem permissão. O uso do número no ZapNick é opcional.</div>
+        <div><strong>3. Proibição de conteúdo ilegal e golpes:</strong> é proibido enviar pornografia não consensual, violência extrema, golpes financeiros, links maliciosos, spam ou venda de itens ilícitos.</div>
+        <div><strong>4. Proteção de crianças e adolescentes:</strong> tolerância zero para qualquer forma de abuso ou exploração. Salas adultas (como 💘 Namoro) são exclusivas para maiores de 18 anos e bloqueadas no Modo Kids.</div>
+        <div><strong>5. Identidade e @Nicknames:</strong> não crie apelidos para se passar pela Administração ou enganar outros usuários.</div>
+        <div><strong>6. Moderação e penalidades:</strong> a Administração pode remover publicações, limpar chats, silenciar ou banir permanentemente contas que descumprirem estas regras, sem aviso prévio.</div>
+      </div>
+
+      <small id="conduct-status" class="hint" style="text-align:center"></small>
+      <div class="row between wrap">
+        <a href="./privacidade.html" target="_blank" rel="noopener noreferrer" class="btn b-s btn-sm">🔒 Privacidade</a>
+        <button type="button" class="btn b-g" id="btn-accept-conduct">✅ Li e Concordo</button>
+      </div>
+    </div>
+  </div>
+
   <div id="m-e2e-info" class="modal" role="dialog" aria-modal="true"></div>
   <div id="zn-kicked-screen" role="alertdialog" aria-modal="true"></div>
 
@@ -466,12 +497,38 @@
       var sp = document.getElementById("zapnick-splash");
       if (sp && !sp.classList.contains("zn-hide")) { sp.classList.add("zn-hide"); setTimeout(function () { sp.remove(); }, 500); }
     }, 3000);
+
     window.addEventListener("beforeinstallprompt", function () {
       var b = document.getElementById("zn-web-inst-top"); if (b) b.style.display = "inline-flex";
     });
+
+    (function () {
+      var KEY = "zapnick_conduct_ok_v1";
+      function updateConductStatus() {
+        var el = document.getElementById("conduct-status");
+        if (!el) return;
+        var dt = localStorage.getItem(KEY);
+        el.textContent = dt ? "✅ Você concordou com as regras em " + dt : "Ao continuar usando o ZapNick, você concorda com estas regras.";
+      }
+      document.addEventListener("click", function (e) {
+        if (e.target.closest("[data-open-conduct]")) {
+          updateConductStatus();
+          document.getElementById("m-conduct")?.classList.add("active");
+        }
+        if (e.target.closest("#btn-accept-conduct")) {
+          var now = new Date().toLocaleDateString("pt-BR");
+          localStorage.setItem(KEY, now);
+          updateConductStatus();
+          document.getElementById("m-conduct")?.classList.remove("active");
+          if (window.toast) window.toast("⚖️ Regras de convivência aceitas!");
+        }
+      });
+    })();
   </script>
   <script src="./app.js?v=8.1.0" defer></script>
   <script src="./ads-manager.js?v=8.1.0" defer></script>
   <script src="./admin-sync.js?v=8.1.0" defer></script>
+  <script src="./force-update.js" defer></script>
+  <script src="./nickname-creator.js" defer></script>
 </body>
 </html>
