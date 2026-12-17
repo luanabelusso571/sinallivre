@@ -1,0 +1,174 @@
+name: Compilar APK e Atualizar Versao (v8.1)
+
+on:
+  workflow_dispatch:
+    inputs:
+      versao_base:
+        description: "Versao base (ex.: 8.1)"
+        required: true
+        default: "8.1"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  compilar-apk:
+    name: Compilar APK Android e Criar Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: 1. Baixar branch main
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 3. Configurar Java 17 (Android/Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: 4. Definir numero da nova versao
+        env:
+          VERSAO_BASE: ${{ github.event.inputs.versao_base }}
+        run: |
+          BASE="${VERSAO_BASE:-8.1}"
+          VER_NAME="${BASE}.${GITHUB_RUN_NUMBER}"
+          VER_CODE=$((81000 + GITHUB_RUN_NUMBER))
+          APK_FILE="ZapNick-v${VER_NAME}.apk"
+
+          {
+            echo "VER_NAME=${VER_NAME}"
+            echo "VER_CODE=${VER_CODE}"
+            echo "APK_FILE=${APK_FILE}"
+          } >> "$GITHUB_ENV"
+
+          echo "Versao configurada: v${VER_NAME} (Code ${VER_CODE})"
+
+      - name: 5. Validar arquivos principais e preparar pasta www
+        run: |
+          for f in index.html style.css app.js; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Arquivo obrigatorio ausente na main: $f"
+              exit 1
+            fi
+          done
+
+          node --check app.js
+          if [ -f ads-manager.js ]; then node --check ads-manager.js; fi
+          if [ -f admin-sync.js ]; then node --check admin-sync.js; fi
+          if [ -f force-update.js ]; then node --check force-update.js; fi
+          if [ -f nickname-creator.js ]; then node --check nickname-creator.js; fi
+          if [ -f sw.js ]; then node --check sw.js; fi
+
+          rm -rf _apk_build
+          mkdir -p _apk_build/www
+
+          FILES=(
+            "index.html"
+            "style.css"
+            "app.js"
+            "ads-manager.js"
+            "admin-sync.js"
+            "force-update.js"
+            "nickname-creator.js"
+            "admin.html"
+            "manifest.json"
+            "sw.js"
+            "icon.svg"
+            "icon.png"
+            "banner.png"
+            "privacidade.html"
+            "404.html"
+            "app-ads.txt"
+            "version.json"
+          )
+
+          for f in "${FILES[@]}"; do
+            if [ -f "$f" ]; then
+              cp "$f" "_apk_build/www/$f"
+            fi
+          done
+
+      - name: 6. Configurar projeto Capacitor Android limpo
+        working-directory: _apk_build
+        run: |
+          npm init -y
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.zapnick.fusion",
+            "appName": "ZapNick",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+
+          npx cap add android
+
+          node << 'EOF'
+          const fs = require("fs");
+
+          const verName = process.env.VER_NAME;
+          const verCode = Number(process.env.VER_CODE);
+
+          const gradlePath = "android/app/build.gradle";
+          let gradle = fs.readFileSync(gradlePath, "utf8");
+          gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${verCode}`);
+          gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${verName}"`);
+          fs.writeFileSync(gradlePath, gradle);
+
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          let manifest = fs.readFileSync(manifestPath, "utf8");
+          const perms = [
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.RECORD_AUDIO",
+            "android.permission.MODIFY_AUDIO_SETTINGS"
+          ];
+          const extra = perms
+            .filter((p) => !manifest.includes(p))
+            .map((p) => `    <uses-permission android:name="${p}" />`)
+            .join("\n");
+          if (extra) {
+            manifest = manifest.replace("<application", `${extra}\n\n    <application`);
+            fs.writeFileSync(manifestPath, manifest);
+          }
+          EOF
+
+          npx cap sync android
+
+      - name: 7. Compilar APK Android
+        working-directory: _apk_build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: 8. Preparar arquivo APK final
+        run: |
+          cp "_apk_build/android/app/build/outputs/apk/debug/app-debug.apk" "${APK_FILE}"
+          ls -lh "${APK_FILE}"
+
+      - name: 9. Salvar APK nos artefatos da execucao
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZapNick-APK-v${{ env.VER_NAME }}
+          path: ${{ env.APK_FILE }}
+
+      - name: 10. Publicar nova versao em Versoes (Releases)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${VER_NAME}" "${APK_FILE}" \
+            --target main \
+            --title "ZapNick v${VER_NAME}" \
+            --notes "ZapNick v${VER_NAME} Fusion: estilo Instagram/Facebook/X/Telegram, 5 jogos offline, criador de @nickname, numero opcional, regras de conduta, E2EE AES-256, anuncios e Painel Master Admin." \
+            --latest
