@@ -1,72 +1,207 @@
-/* ==========================================================================
-   ZapNick Service Worker (sw.js) — v7.1.0 (GitHub Pages PWA + Offline)
-   ========================================================================== */
-const CACHE = "zapnick-ghpages-v710";
+name: ZapNick v7.1 - Sincronizar main e Publicar gh-pages
 
-const PRECACHE_FILES = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./app.js",
-  "./ads-manager.js",
-  "./manifest.json",
-  "./privacidade.html",
-  "./app-ads.txt",
-  "./icon.svg"
-];
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      versao_base:
+        description: "Prefixo da versao (ex.: 7.1)"
+        required: false
+        default: "7.1"
+      limpar_cache_sw:
+        description: "Forcar novo nome de cache no Service Worker (sw.js)"
+        type: boolean
+        default: true
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => Promise.allSettled(PRECACHE_FILES.map((file) => cache.add(file))))
-  );
-  self.skipWaiting();
-});
+permissions:
+  contents: write
+  pages: write
+  id-token: write
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE)
-          .map((oldKey) => caches.delete(oldKey))
-      )
-    )
-  );
-  self.clients.claim();
-});
+concurrency:
+  group: zapnick-gh-pages-deploy
+  cancel-in-progress: true
 
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
-});
+env:
+  TZ: "America/Sao_Paulo"
+  ADSENSE_PUB: "pub-6062926380660566"
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+jobs:
+  validar-e-publicar:
+    name: Validar main e Atualizar gh-pages (Web PWA v7.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      INPUT_VERSAO_BASE: ${{ github.event.inputs.versao_base }}
+      INPUT_LIMPAR_CACHE: ${{ github.event.inputs.limpar_cache_sw }}
 
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("version.json")) return;
+    steps:
+      - name: 1. Baixar codigo da branch main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === "basic") {
-          const responseClone = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, responseClone));
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-          if (cached) return cached;
-          if (event.request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-          return undefined;
-        })
-      )
-  );
-});
+      - name: 2. Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 3. Definir versao v7.1 e metadados do build
+        run: |
+          BASE_VER="${INPUT_VERSAO_BASE:-7.1}"
+          VER_CODE=$((710 + GITHUB_RUN_NUMBER))
+          VER_NAME="${BASE_VER}.${GITHUB_RUN_NUMBER}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
+          BUILD_DATE="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          BUILD_BR="$(date +"%d/%m/%Y %H:%M:%S")"
+          SHORT_SHA="${GITHUB_SHA::7}"
+
+          {
+            echo "VER_CODE=${VER_CODE}"
+            echo "VER_NAME=${VER_NAME}"
+            echo "REPO_NAME=${REPO_NAME}"
+            echo "SITE_URL=${SITE_URL}"
+            echo "BUILD_DATE=${BUILD_DATE}"
+            echo "BUILD_BR=${BUILD_BR}"
+            echo "SHORT_SHA=${SHORT_SHA}"
+          } >> "$GITHUB_ENV"
+
+      - name: 4. Validar arquivos principais e sintaxe JS
+        run: |
+          REQUIRED=("index.html" "style.css" "app.js" "ads-manager.js")
+          for f in "${REQUIRED[@]}"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Arquivo obrigatorio ausente na main: $f"
+              exit 1
+            fi
+          done
+
+          node --check app.js
+          node --check ads-manager.js
+          if [ -f sw.js ]; then
+            node --check sw.js
+          fi
+
+      - name: 5. Montar pasta limpa _web para a branch gh-pages
+        run: |
+          rm -rf _web
+          mkdir -p _web
+
+          FILES=(
+            "index.html"
+            "style.css"
+            "app.js"
+            "ads-manager.js"
+            "manifest.json"
+            "sw.js"
+            "icon.svg"
+            "icon.png"
+            "banner.png"
+            "privacidade.html"
+            "zapnick-live.html"
+            "404.html"
+            "app-ads.txt"
+            "CNAME"
+          )
+
+          for f in "${FILES[@]}"; do
+            if [ -f "$f" ]; then
+              cp "$f" "_web/$f"
+            fi
+          done
+
+          touch _web/.nojekyll
+
+      - name: 6. Atualizar version.json, cache do sw.js e arquivos SEO/AdSense
+        run: |
+          node -e '
+            const fs = require("fs");
+
+            const verCode = Number(process.env.VER_CODE);
+            const verName = process.env.VER_NAME;
+            const siteUrl = process.env.SITE_URL;
+            const buildDate = process.env.BUILD_DATE;
+            const shortSha = process.env.SHORT_SHA;
+            const adsPub = process.env.ADSENSE_PUB;
+            const forceSwCache = process.env.INPUT_LIMPAR_CACHE !== "false";
+
+            fs.writeFileSync("_web/version.json", JSON.stringify({
+              app: "ZapNick",
+              versionName: verName,
+              versionCode: verCode,
+              commit: shortSha,
+              channel: "gh-pages",
+              url: siteUrl,
+              updatedAt: buildDate
+            }, null, 2) + "\n");
+
+            if (!fs.existsSync("_web/app-ads.txt")) {
+              fs.writeFileSync("_web/app-ads.txt", `google.com, ${adsPub}, DIRECT, f08c47fec0942fa0\n`);
+            }
+
+            if (!fs.existsSync("_web/404.html")) {
+              const html404 = [
+                "<!DOCTYPE html>",
+                "<html lang=\"pt-BR\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>ZapNick</title></head>",
+                "<body style=\"margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#075e54;color:#fff;font-family:system-ui,sans-serif\">",
+                "<a id=\"go\" href=\"./index.html\" style=\"color:#25d366;font-weight:700\">Abrindo ZapNick...</a>",
+                "<script>var p=location.pathname.split(\"/\").filter(Boolean),b=location.hostname.endsWith(\"github.io\")&&p.length?\"/\"+p[0]+\"/\":\"/\",u=b+\"index.html\"+location.search+location.hash;document.getElementById(\"go\").href=u;location.replace(u);</script>",
+                "</body></html>"
+              ].join("\n") + "\n";
+              fs.writeFileSync("_web/404.html", html404);
+            }
+
+            if (forceSwCache && fs.existsSync("_web/sw.js")) {
+              let sw = fs.readFileSync("_web/sw.js", "utf8");
+              sw = sw.replace(/const\s+CACHE\s*=\s*["\x27][^"\x27]+["\x27]/, `const CACHE = "zapnick-ghpages-v${verCode}"`);
+              fs.writeFileSync("_web/sw.js", sw);
+            }
+
+            if (fs.existsSync("_web/index.html")) {
+              let html = fs.readFileSync("_web/index.html", "utf8");
+              html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
+              html = html.replace(/\?v=[0-9.]+/g, `?v=${verName}`);
+              fs.writeFileSync("_web/index.html", html);
+            }
+
+            fs.writeFileSync("_web/robots.txt", `User-agent: *\nAllow: /\nSitemap: ${siteUrl}sitemap.xml\n`);
+
+            const sitemap = [
+              "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+              "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">",
+              `  <url><loc>${siteUrl}</loc><lastmod>${buildDate}</lastmod><priority>1.0</priority></url>`,
+              `  <url><loc>${siteUrl}privacidade.html</loc><lastmod>${buildDate}</lastmod><priority>0.5</priority></url>`,
+              "</urlset>"
+            ].join("\n") + "\n";
+            fs.writeFileSync("_web/sitemap.xml", sitemap);
+          '
+
+      - name: 7. Publicar na branch gh-pages
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+          cd _web
+          git init -b gh-pages
+          git add -A
+          git commit -m "deploy(gh-pages): ZapNick v${VER_NAME} (${SHORT_SHA})"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
+
+      - name: 8. Resumo do deploy no GitHub Actions
+        run: |
+          {
+            echo "## ZapNick v${VER_NAME} publicado na branch \`gh-pages\`"
+            echo ""
+            echo "| Campo | Valor |"
+            echo "| :--- | :--- |"
+            echo "| **Versao** | \`v${VER_NAME}\` (Code \`${VER_CODE}\`) |"
+            echo "| **Commit** | \`${SHORT_SHA}\` |"
+            echo "| **Data/Hora (BR)** | ${BUILD_BR} |"
+            echo "| **Link Web App** | ${SITE_URL} |"
+            echo "| **app-ads.txt** | ${SITE_URL}app-ads.txt |"
+          } >> "$GITHUB_STEP_SUMMARY"
