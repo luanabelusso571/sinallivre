@@ -32,9 +32,13 @@
     .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2aabee,#6366f1);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
     .av-lg{width:54px;height:54px;font-size:1.3rem}.av img,.st-in img{width:100%;height:100%;object-fit:cover;display:block}
     .stories{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-    .st-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:60px;font-size:.7rem;color:var(--sub)}
-    .st-ring{width:54px;height:54px;border-radius:50%;padding:2px;background:linear-gradient(45deg,#f09433,#dc2743,#2aabee)}
-    .st-in{width:100%;height:100%;border-radius:50%;background:var(--card);color:var(--text);font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .st-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:64px;font-size:.7rem;color:var(--sub);position:relative}
+    .st-ring{width:58px;height:58px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888,#2aabee)}
+    .st-ring.live{background:linear-gradient(45deg,#ef4444,#ec4899,#f97316);animation:pulse 1.4s infinite}
+    .st-ring.seen{background:var(--border)}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+    .live-badge{position:absolute;top:44px;background:#ef4444;color:#fff;font-size:.58rem;font-weight:900;padding:1px 5px;border-radius:4px;border:1.5px solid var(--card)}
+    .st-in{width:100%;height:100%;border-radius:50%;background:var(--card);color:var(--text);font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--card)}
     .m-img{width:100%;max-height:320px;object-fit:cover;border-radius:12px}
     .post-acts{display:flex;gap:8px;border-top:1px solid var(--border);padding-top:8px}
     .pact{flex:1;background:var(--soft);border:0;color:var(--text);padding:7px;border-radius:10px;font-weight:700;font-size:.78rem;cursor:pointer}.pact.liked{color:var(--red)}
@@ -75,21 +79,96 @@
     #vc-remote{width:100%;height:100%;object-fit:cover;background:#020617}
     #vc-local{position:absolute;bottom:10px;right:10px;width:90px;height:120px;object-fit:cover;border-radius:10px;border:2px solid var(--tg);background:#1e293b}
     .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plan-box{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:.75rem;display:flex;flex-direction:column;gap:4px}.plan-box.vip{border-color:var(--amber)}
+    /* Stories & Live Fullscreen (Instagram+) */
+    .full-ov{position:fixed;inset:0;background:#000;color:#fff;z-index:130;display:none;flex-direction:column;overflow:hidden}.full-ov.active{display:flex}
+    .st-bars{display:flex;gap:4px;padding:10px 10px 6px;z-index:5}.st-bar{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}.st-fill{height:100%;background:#fff;width:0%}
+    .st-hd{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px;z-index:5}
+    .st-body{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;background-size:cover;background-position:center}
+    .st-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+    .st-txt{font-size:1.3rem;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.6);max-width:90%;z-index:2}
+    .st-nav{position:absolute;inset:0;display:flex;z-index:3}.st-nav div{flex:1}
+    .st-ft{padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;gap:8px;z-index:5}
+    .lv-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#090d16}
+    .lv-top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px;background:linear-gradient(rgba(0,0,0,.7),transparent)}
+    .lv-pill{background:#ef4444;color:#fff;font-weight:900;font-size:.72rem;padding:3px 8px;border-radius:6px}
+    .lv-pin{position:relative;z-index:5;margin:0 12px;background:rgba(245,158,11,.92);color:#111;padding:6px 10px;border-radius:10px;font-size:.76rem;font-weight:800;display:none}
+    .lv-bot{position:relative;z-index:5;margin-top:auto;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:8px}
+    .lv-chat{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:.82rem}
+    .lv-msg{background:rgba(0,0,0,.45);padding:5px 9px;border-radius:10px;align-self:flex-start;max-width:90%;cursor:pointer}
+    .flt-em{position:fixed;bottom:90px;right:24px;font-size:1.7rem;pointer-events:none;z-index:140;animation:floatUp 1.8s ease-out forwards}
+    @keyframes floatUp{0%{transform:translateY(0) scale(.8);opacity:1}100%{transform:translateY(-240px) scale(1.4);opacity:0}}
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- BLOQUEIO DE SESSÃO ÚNICA (2 DISPOSITIVOS NÃO PODEM USAR A MESMA CONTA) -->
+  <!-- BLOQUEIO DE SESSÃO ÚNICA -->
   <div id="m-kicked" class="modal"><div class="m-box">
     <strong>🔒 Sessão encerrada neste dispositivo</strong>
-    <div class="log">A conta <strong id="kick-nick">@usuario</strong> foi aberta em outro dispositivo. Por segurança, o ZapNick permite apenas <strong>1 dispositivo ativo por conta</strong>.</div>
+    <div class="log">A conta <strong id="kick-nick">@usuario</strong> foi aberta em outro dispositivo. Apenas <strong>1 dispositivo ativo por conta</strong> é permitido.</div>
     <div class="row between wrap">
       <button type="button" class="btn b-tg flex1" data-act="reclaim-sess">📱 Usar aqui</button>
       <button type="button" class="btn b-s flex1" data-act="switch-acc">🔄 Trocar conta</button>
     </div>
   </div></div>
 
+  <!-- VISUALIZADOR DE STORIES (ESTILO INSTAGRAM + MELHORIAS) -->
+  <div id="m-story-view" class="full-ov">
+    <div id="sv-bars" class="st-bars"></div>
+    <div class="st-hd">
+      <div class="row"><div class="av" id="sv-av">U</div><div><strong id="sv-autor">@user</strong><div id="sv-meta" style="font-size:.7rem;opacity:.8">Agora • 👁 1</div></div></div>
+      <button type="button" class="btn b-r btn-xs" data-act="sv-close">✕</button>
+    </div>
+    <div id="sv-body" class="st-body">
+      <div class="st-nav"><div data-act="sv-prev"></div><div data-act="sv-next"></div></div>
+      <img id="sv-img" style="display:none" alt="" />
+      <div id="sv-txt" class="st-txt"></div>
+    </div>
+    <div class="st-ft">
+      <div class="row between">
+        <div class="row">
+          <button type="button" class="btn b-s btn-xs" data-svrx="❤️">❤️</button>
+          <button type="button" class="btn b-s btn-xs" data-svrx="🔥">🔥</button>
+          <button type="button" class="btn b-s btn-xs" data-svrx="👏">👏</button>
+          <button type="button" class="btn b-s btn-xs" data-svrx="😂">😂</button>
+        </div>
+        <span id="sv-views" style="font-size:.74rem;opacity:.85">👁 1</span>
+      </div>
+      <div class="row">
+        <input id="sv-reply" class="in" placeholder="Responder Story no chat..." style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)" />
+        <button type="button" class="btn b-tg" data-act="sv-send">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE AO VIVO (ESTILO INSTAGRAM + MELHORIAS) -->
+  <div id="m-live" class="full-ov">
+    <video id="lv-video" class="lv-vid" autoplay playsinline muted></video>
+    <div class="lv-top">
+      <div class="row">
+        <span class="lv-pill">🔴 AO VIVO</span>
+        <span id="lv-host" style="font-weight:800;font-size:.86rem">@user</span>
+        <span id="lv-cnt" class="code" style="background:rgba(0,0,0,.5);color:#fff;border:0">👁 1 • 00:00</span>
+      </div>
+      <div class="row">
+        <button type="button" class="btn b-s btn-xs" id="lv-flip" data-act="lv-flip" title="Trocar câmera">🔄</button>
+        <button type="button" class="btn b-s btn-xs" id="lv-mute" data-act="lv-mute" title="Mudo">🎤</button>
+        <button type="button" class="btn b-r btn-xs" data-act="lv-end">Sair</button>
+      </div>
+    </div>
+    <div id="lv-pin" class="lv-pin"></div>
+    <div class="lv-bot">
+      <div id="lv-chat" class="lv-chat"></div>
+      <div class="row">
+        <input id="lv-in" class="in" placeholder="Comentar na live..." style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.28)" />
+        <button type="button" class="btn b-tg" data-act="lv-send">➤</button>
+        <button type="button" class="btn b-r btn-xs" data-lvrx="❤️">❤️</button>
+        <button type="button" class="btn b-y btn-xs" data-lvrx="🔥">🔥</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALCULADORA CAMUFLADA -->
   <div id="calc-mask">
     <div id="calc-disp">0</div>
     <div class="c-grid">
@@ -110,7 +189,7 @@
         <div class="logo" id="zn-logo" title="ZapNick (5x para ADM)">Z</div>
         <div class="min0">
           <div class="b-title" id="b-title">ZapNick <span class="pill">v8.2</span></div>
-          <span class="b-sub" id="st-sub">v8.2.5 • @usuario</span>
+          <span class="b-sub" id="st-sub">v8.2.6 • @usuario</span>
         </div>
       </div>
       <div class="row">
@@ -123,10 +202,17 @@
   </header>
 
   <main>
+    <!-- 1. FEED + STORIES + LIVES -->
     <section id="view-feed" class="view active">
       <div class="pad">
         <div class="card col">
-          <div class="row between"><strong>✨ Stories (24h)</strong><button type="button" class="btn b-s btn-xs" data-act="add-story" data-i18n="add_story">+ Story</button></div>
+          <div class="row between">
+            <strong>✨ Stories &amp; Lives</strong>
+            <div class="row">
+              <button type="button" class="btn b-r btn-xs" data-act="open-live-new">🔴 Live</button>
+              <button type="button" class="btn b-tg btn-xs" data-act="open-story-new" data-i18n="add_story">+ Story</button>
+            </div>
+          </div>
           <div id="stories-bar" class="stories"></div>
         </div>
         <div class="card col">
@@ -145,20 +231,12 @@
       </div>
     </section>
 
+    <!-- 2. CHATS & GRUPOS -->
     <section id="view-people" class="view">
       <div class="pad">
-        <div class="row">
-          <input id="n-search" class="in" data-ph="ph_search" placeholder="🔎 Buscar @apelido online, número ou grupo..." />
-          <button type="button" class="btn b-tg" data-act="invite">🔗</button>
-        </div>
-        <div id="online-card" class="card col" style="display:none">
-          <div class="row between"><strong data-i18n="online_nicks">🌐 @Nicknames Online</strong><span id="online-cnt" class="code">0</span></div>
-          <div id="online-list" class="col"></div>
-        </div>
-        <div class="card col">
-          <div class="row between"><strong data-i18n="pub_groups">🌍 Grupos Públicos</strong><button type="button" class="btn b-y btn-xs" data-act="new-pub-g" data-i18n="new_pub">+ Público</button></div>
-          <div id="pub-bar" class="chips"></div>
-        </div>
+        <div class="row"><input id="n-search" class="in" data-ph="ph_search" placeholder="🔎 Buscar @apelido online, número ou grupo..." /><button type="button" class="btn b-tg" data-act="invite">🔗</button></div>
+        <div id="online-card" class="card col" style="display:none"><div class="row between"><strong data-i18n="online_nicks">🌐 @Nicknames Online</strong><span id="online-cnt" class="code">0</span></div><div id="online-list" class="col"></div></div>
+        <div class="card col"><div class="row between"><strong data-i18n="pub_groups">🌍 Grupos Públicos</strong><button type="button" class="btn b-y btn-xs" data-act="new-pub-g" data-i18n="new_pub">+ Público</button></div><div id="pub-bar" class="chips"></div></div>
         <div class="card col">
           <strong data-i18n="new_dm">✈️ Nova Conversa (E2EE)</strong>
           <div class="row"><input id="a-name" class="in" data-ph="ph_name" placeholder="Nome" /><input id="a-nick" class="in" data-ph="ph_nick" placeholder="@apelido" /></div>
@@ -173,6 +251,7 @@
       </div>
     </section>
 
+    <!-- SALA DE CHAT -->
     <section id="view-chat" class="view">
       <div class="chat-head">
         <div class="row min0">
@@ -200,6 +279,7 @@
       </div>
     </section>
 
+    <!-- 3. 5 JOGOS OFFLINE -->
     <section id="view-games" class="view">
       <div class="pad">
         <div class="card col">
@@ -225,13 +305,14 @@
       </div>
     </section>
 
+    <!-- 4. VIP, GPS & LORA -->
     <section id="view-vip" class="view">
       <div class="pad">
         <div class="card col">
           <div class="row between"><strong>👑 Planos &amp; Recursos VIP</strong><span id="vip-st" class="code">Plano Gratuito</span></div>
           <div class="plan-grid">
-            <div class="plan-box"><strong>Plano Gratuito</strong><span>✅ Feed, Stories e Chats</span><span>✅ 5 Jogos Offline</span><span>🔒 Videochamada</span><span>🔒 GPS ao Vivo</span><span>🔒 Wallpaper Galeria</span><span>🔒 Senha Extra E2EE</span></div>
-            <div class="plan-box vip"><strong>👑 VIP / Master ADM</strong><span>✅ Videochamada</span><span>✅ GPS ao Vivo</span><span>✅ Wallpaper Galeria</span><span>✅ Senha Extra E2EE</span><span>👑 Grátis p/ ADM (@lulu)</span></div>
+            <div class="plan-box"><strong>Plano Gratuito</strong><span>✅ Feed, Stories e Lives</span><span>✅ 5 Jogos Offline</span><span>🔒 Videochamada</span><span>🔒 GPS ao Vivo</span><span>🔒 Wallpaper Galeria</span><span>🔒 Senha Extra E2EE</span></div>
+            <div class="plan-box vip"><strong>👑 VIP / Master ADM</strong><span>✅ Videochamada</span><span>✅ Lives Exclusivas VIP</span><span>✅ GPS ao Vivo</span><span>✅ Wallpaper Galeria</span><span>👑 Grátis p/ ADM (@lulu)</span></div>
           </div>
           <div id="vip-buy-row" class="row wrap"><button type="button" class="btn b-y" data-act="vip-test">▶ Teste VIP 30m</button><button type="button" class="btn b-tg" data-act="vip-code-open">🔑 Código VIP</button></div>
           <div id="vip-adm-box" class="col" style="display:none">
@@ -255,6 +336,7 @@
       </div>
     </section>
 
+    <!-- 5. PERFIL -->
     <section id="view-profile" class="view">
       <div class="pad">
         <div class="card col">
@@ -285,7 +367,7 @@
             <button type="button" class="btn b-s btn-xs" data-act="bk-imp">⬆ Restaurar</button>
             <input type="file" id="bk-file" accept="application/json,.json" hidden />
           </div>
-          <small class="hint" id="dev-info">ZapNick v8.2.5 • Sessão única ativa • Master ADM: @lulu</small>
+          <small class="hint" id="dev-info">ZapNick v8.2.6 • Sessão única ativa • Master ADM: @lulu</small>
         </div>
       </div>
     </section>
@@ -299,6 +381,31 @@
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span data-i18n="t_prof">Perfil</span></button>
   </nav>
 
+  <!-- MODAL: CRIAR STORY -->
+  <div id="m-story-new" class="modal"><div class="m-box">
+    <div class="row between"><strong>✨ Novo Story (24h)</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
+    <textarea id="st-new-txt" class="txt" placeholder="Escreva algo no seu Story..."></textarea>
+    <div id="st-new-prev-w" style="display:none"><img id="st-new-prev" class="m-img" alt="" /></div>
+    <div class="row wrap">
+      <button type="button" class="btn b-s btn-xs" data-act="pick-st">📷 Foto</button>
+      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#f09433,#dc2743,#bc1888)" style="background:#dc2743;color:#fff">Insta</button>
+      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#0284c7,#6366f1)" style="background:#0284c7;color:#fff">Azul</button>
+      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#064e3b,#10b981)" style="background:#10b981;color:#fff">Verde</button>
+      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#0f172a,#334155)" style="background:#0f172a;color:#fff">Dark</button>
+      <input type="file" id="st-file" accept="image/*" hidden />
+    </div>
+    <button type="button" class="btn b-tg" data-act="pub-story">✨ Publicar Story</button>
+  </div></div>
+
+  <!-- MODAL: INICIAR LIVE -->
+  <div id="m-live-new" class="modal"><div class="m-box">
+    <div class="row between"><strong>🔴 Iniciar Live ao Vivo</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
+    <input id="lv-new-title" class="in" placeholder="Título da sua Live (ex.: Batendo papo!)" />
+    <label class="chk"><span>👑 Apenas VIPs podem assistir</span><input type="checkbox" id="lv-new-vip" /></label>
+    <button type="button" class="btn b-r" data-act="start-live">🔴 Entrar ao Vivo Agora</button>
+  </div></div>
+
+  <!-- DEMAIS MODAIS -->
   <div id="m-vcall" class="modal"><div class="m-box">
     <div class="row between"><strong id="vc-title">📹 Videochamada</strong><button type="button" class="btn b-r btn-xs" data-act="vc-end">✕</button></div>
     <div class="vc-stage"><video id="vc-remote" autoplay playsinline></video><video id="vc-local" autoplay muted playsinline></video></div>
@@ -366,7 +473,7 @@
   <script>
   (function () {
     "use strict";
-    const VER = "8.2.5", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
+    const VER = "8.2.6", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
     const DEV_ID = localStorage.getItem("zn_dev_id") || (() => { const id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem("zn_dev_id", id); return id; })();
     let SESS_ID = "s_" + Math.random().toString(36).slice(2, 10), sessionLocked = false;
     const RX = ["❤️", "😂", "👍", "😮", "😢"];
@@ -402,8 +509,8 @@
         user: { nome: "Usuário", nick: "usuario_" + Math.floor(100 + Math.random() * 899), tel: "", showTel: false, bio: "ZapNick v8.2", foto: "", ...(s.user || {}) },
         room: s.room || { id: "geral", title: "📢 Geral", sub: "Conversa livre" },
         rooms, privs: s.privs || [], people: s.people || [{ nome: OWNER_NAME, nick: OWNER_NICK, tel: "", foto: "" }],
-        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", texto: "Bem-vindo ao ZapNick v8.2!", ts: Date.now() }],
-        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Sessão única por dispositivo, videochamada VIP (grátis pra ADM), curtida única e 5 jogos.", img: "", likedBy: {}, comments: [] }],
+        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", img: "", bg: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", texto: "✨ Bem-vindo ao ZapNick v8.2! Agora com Stories tela cheia e Lives!", views: {}, ts: Date.now() }],
+        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Lives ao vivo, Stories estilo Instagram+, sessão única e 5 jogos.", img: "", likedBy: {}, comments: [] }],
         msgs: s.msgs || { geral: [] }
       };
     })();
@@ -421,8 +528,10 @@
       $("vg-feat").textContent = feat; $("m-vip-gate").classList.add("active"); return false;
     }
 
-    let db = null, fbApp = null, fbRefs = {}, onlineUsers = {}, pImg = "", geoId = null, calcExpr = "0", mediaRec = null, chunks = [], serWriter = null, bleChar = null;
+    let db = null, fbApp = null, fbRefs = {}, onlineUsers = {}, onlineLives = {}, pImg = "", stNewImg = "", stNewBg = "linear-gradient(135deg,#f09433,#dc2743,#bc1888)";
+    let geoId = null, calcExpr = "0", mediaRec = null, chunks = [], serWriter = null, bleChar = null;
     let localStream = null, pc = null, callRef = null, micMuted = false, camOff = false;
+    let svIdx = 0, svTmr = null, lvStream = null, lvId = null, lvHost = false, lvFacing = "user", lvMuted = false, lvTmr = null, lvStart = 0, lvChat = [];
 
     const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(st)); } catch (_) {} };
     const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2400); };
@@ -430,24 +539,91 @@
     const setAv = (el, nm, ft) => { if (!el) return; if (ft && ft.startsWith("data:image")) el.innerHTML = `<img src="${ft}" alt="">`; else el.textContent = (nm || "U")[0].toUpperCase(); };
     const compImg = (f, max = 640) => new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = (e) => { const i = new Image(); i.onerror = rej; i.onload = () => { const sc = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.75)); }; i.src = e.target.result; }; r.readAsDataURL(f); });
 
-    /* Sessão única por dispositivo (Firebase) */
-    function lockSession() {
-      sessionLocked = true; endVideoCall();
-      fbRefs.m?.off(); fbRefs.p?.off();
-      $("kick-nick").textContent = "@" + clean(st.user.nick);
-      $("m-kicked").classList.add("active");
-    }
+    /* Sessão única por dispositivo */
+    function lockSession() { sessionLocked = true; endVideoCall(); closeLive(); fbRefs.m?.off(); fbRefs.p?.off(); $("kick-nick").textContent = "@" + clean(st.user.nick); $("m-kicked").classList.add("active"); }
     function claimSession(nick) {
       const nk = clean(nick); if (!db) return;
       sessionLocked = false; SESS_ID = "s_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      $("m-kicked").classList.remove("active");
-      fbRefs.sess?.off();
+      $("m-kicked").classList.remove("active"); fbRefs.sess?.off();
       fbRefs.sess = db.ref("active_sessions/" + nk);
       fbRefs.sess.set({ dev: DEV_ID, sess: SESS_ID, ts: Date.now() }).catch(() => {});
-      fbRefs.sess.on("value", (snap) => {
-        const v = snap.val();
-        if (v && (v.dev !== DEV_ID || v.sess !== SESS_ID)) lockSession();
-      });
+      fbRefs.sess.on("value", (snap) => { const v = snap.val(); if (v && (v.dev !== DEV_ID || v.sess !== SESS_ID)) lockSession(); });
+    }
+
+    /* Stories estilo Instagram+ */
+    const activeStories = () => st.stories.filter((s) => Date.now() - (s.ts || 0) < 864e5);
+    function openStoryView(idx) {
+      const arr = activeStories(); if (!arr.length) return;
+      svIdx = Math.max(0, Math.min(idx, arr.length - 1));
+      const s = arr[svIdx], me = clean(st.user.nick);
+      s.views = { ...(s.views || {}), [me]: true }; save();
+      $("sv-bars").innerHTML = arr.map((_, i) => `<div class="st-bar"><div class="st-fill" style="width:${i < svIdx ? 100 : 0}%" id="svf-${i}"></div></div>`).join("");
+      setAv($("sv-av"), s.autor, s.foto);
+      $("sv-autor").textContent = `${s.autor} (@${s.nick})`;
+      const vc = Object.keys(s.views).length;
+      $("sv-meta").textContent = `24h • 👁 ${vc}`; $("sv-views").textContent = `👁 ${vc}`;
+      $("sv-body").style.background = s.bg || "linear-gradient(135deg,#0f172a,#1e293b)";
+      if (s.img) { $("sv-img").src = s.img; $("sv-img").style.display = "block"; } else $("sv-img").style.display = "none";
+      $("sv-txt").textContent = s.texto || "";
+      $("m-story-view").classList.add("active");
+      clearInterval(svTmr); let pct = 0;
+      svTmr = setInterval(() => {
+        pct += 2; const f = $("svf-" + svIdx); if (f) f.style.width = pct + "%";
+        if (pct >= 100) { if (svIdx + 1 < arr.length) openStoryView(svIdx + 1); else closeStoryView(); }
+      }, 120);
+      renderFeed();
+    }
+    function closeStoryView() { clearInterval(svTmr); $("m-story-view").classList.remove("active"); }
+
+    /* Lives ao Vivo estilo Instagram+ */
+    function spawnFloat(em) {
+      const el = document.createElement("div"); el.className = "flt-em"; el.textContent = em;
+      el.style.right = (18 + Math.random() * 60) + "px"; document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+    function renderLiveChat() {
+      $("lv-chat").innerHTML = lvChat.slice(-25).map((c) => `<div class="lv-msg" data-lvpin="${esc(c.autor + ": " + c.texto)}"><b>${esc(c.autor)}:</b> ${esc(c.texto)}</div>`).join("");
+      $("lv-chat").scrollTop = $("lv-chat").scrollHeight;
+    }
+    async function startLiveCam() {
+      if (lvStream) lvStream.getTracks().forEach((t) => t.stop());
+      try {
+        lvStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: lvFacing }, audio: true });
+        $("lv-video").srcObject = lvStream;
+      } catch (_) { toast("Câmera/microfone negados."); }
+    }
+    async function openLive(id, hostNick, hostName, title, vipOnly, asHost) {
+      if (vipOnly && !requireVip("🔴 Live Exclusiva VIP")) return;
+      lvId = id; lvHost = asHost; lvStart = Date.now(); lvChat = [{ autor: "Sistema", texto: `🔴 Live "${title}" iniciada!` }];
+      $("lv-host").textContent = `${hostName} (@${hostNick})`;
+      $("lv-flip").style.display = asHost ? "inline-flex" : "none";
+      $("lv-mute").style.display = asHost ? "inline-flex" : "none";
+      $("lv-pin").style.display = "none"; $("m-live").classList.add("active");
+      renderLiveChat();
+      if (asHost) {
+        await startLiveCam();
+        if (db) db.ref("lives/" + lvId).set({ id: lvId, nick: hostNick, autor: hostName, foto: st.user.foto || "", title, vipOnly, ts: Date.now() }).catch(() => {});
+      } else {
+        $("lv-video").srcObject = null;
+        lvChat.push({ autor: "Sistema", texto: "👀 Você entrou na Live! Envie comentários e corações ao vivo." });
+        renderLiveChat();
+      }
+      if (db) {
+        fbRefs.lv?.off(); fbRefs.lv = db.ref(`lives/${lvId}/chat`).limitToLast(30);
+        fbRefs.lv.on("value", (s) => { if (s.val()) { lvChat = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0)); renderLiveChat(); } });
+      }
+      clearInterval(lvTmr);
+      lvTmr = setInterval(() => {
+        const s = Math.floor((Date.now() - lvStart) / 1000), mm = String(Math.floor(s / 60)).padStart(2, "0"), ss = String(s % 60).padStart(2, "0");
+        $("lv-cnt").textContent = `👁 ${Math.max(1, Object.keys(onlineUsers).length)} • ${mm}:${ss}`;
+      }, 1000);
+    }
+    function closeLive() {
+      clearInterval(lvTmr);
+      if (lvStream) { lvStream.getTracks().forEach((t) => t.stop()); lvStream = null; }
+      if (lvHost && db && lvId) db.ref("lives/" + lvId).remove().catch(() => {});
+      fbRefs.lv?.off(); lvId = null; lvHost = false;
+      $("lv-video").srcObject = null; $("m-live").classList.remove("active");
     }
 
     function applyLang() {
@@ -534,7 +710,13 @@
 
     function renderFeed() {
       const me = clean(st.user.nick);
-      $("stories-bar").innerHTML = st.stories.filter((s) => Date.now() - (s.ts || 0) < 864e5).map((s) => `<div class="st-item" data-st="${esc(s.autor + ": " + s.texto)}"><div class="st-ring"><div class="st-in">${s.foto ? `<img src="${s.foto}">` : esc((s.autor || "U")[0].toUpperCase())}</div></div><span>@${esc(s.nick)}</span></div>`).join("");
+      const livesHtml = Object.values(onlineLives).map((lv) => `<div class="st-item" data-join-lv="${esc(lv.id)}"><div class="st-ring live"><div class="st-in">${lv.foto ? `<img src="${lv.foto}">` : esc((lv.autor || "L")[0].toUpperCase())}</div></div><span class="live-badge">AO VIVO</span><span>@${esc(lv.nick)}</span></div>`).join("");
+      const stHtml = activeStories().map((s, i) => {
+        const seen = s.views && s.views[me];
+        return `<div class="st-item" data-stidx="${i}"><div class="st-ring ${seen ? "seen" : ""}"><div class="st-in">${s.img ? `<img src="${s.img}">` : s.foto ? `<img src="${s.foto}">` : esc((s.autor || "U")[0].toUpperCase())}</div></div><span>@${esc(s.nick)}</span></div>`;
+      }).join("");
+      $("stories-bar").innerHTML = livesHtml + stHtml;
+
       $("feed-list").innerHTML = st.posts.map((p) => {
         const lks = p.likedBy || {}, cnt = Object.keys(lks).length, mine = !!lks[me];
         const cmts = (p.comments || []).map((c) => { const cl = c.likedBy || {}, cc = Object.keys(cl).length, cm = !!cl[me]; return `<div class="cmt-item"><div class="cmt-top"><b>${esc(c.autor)} (@${esc(c.nick)})</b><button type="button" class="rx ${cm ? "active" : ""}" data-act="lk-c" data-pid="${esc(p.id)}" data-cid="${esc(c.id)}">${cm ? "❤️" : "🤍"} ${cc}</button></div><div>${esc(c.texto)}</div></div>`; }).join("");
@@ -602,6 +784,8 @@
       if (!db || sessionLocked) return;
       fbRefs.p?.off(); fbRefs.p = db.ref("posts").limitToLast(25);
       fbRefs.p.on("value", (s) => { if (s.val()) { st.posts = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); save(); renderFeed(); } });
+      fbRefs.lvs?.off(); fbRefs.lvs = db.ref("lives");
+      fbRefs.lvs.on("value", (s) => { onlineLives = s.val() || {}; renderFeed(); });
       listenRoom(st.room.id);
     }
     function connectFb(url) {
@@ -612,7 +796,7 @@
           db = fbApp.database(); const me = clean(st.user.nick);
           db.ref("users/" + me).set({ nick: me, nome: st.user.nome, foto: st.user.foto || "", tel: st.user.showTel ? st.user.tel : "", isAdmin: isAdm() }).catch(() => {});
           fbRefs.u = db.ref("users"); fbRefs.u.on("value", (s) => { onlineUsers = s.val() || {}; renderPeople(); });
-          claimSession(me); startFeeds(); toast("🔥 Firebase conectado (1 dispositivo/conta)!");
+          claimSession(me); startFeeds(); toast("🔥 Firebase conectado!");
         } catch (_) { toast("URL Firebase inválida."); }
       };
       if (window.firebase?.database) return run();
@@ -646,7 +830,12 @@
     document.addEventListener("click", async (e) => {
       if (e.target.closest("#zn-logo")) { taps++; clearTimeout(tmr); tmr = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; if (isAdm()) toast("👑 ADM ativa: " + OWNER_NAME); else { const p = prompt("Apelido Master ADM:"); if (isOwner(p)) { st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; save(); claimSession(OWNER_NICK); renderVip(); toast("👑 ADM ativada!"); } } } return; }
       if (e.target.closest("#st-sub")) return openNick();
-      const stEl = e.target.closest("[data-st]"); if (stEl) return toast("✨ " + stEl.dataset.st);
+      const jlv = e.target.closest("[data-join-lv]"); if (jlv) { const lv = onlineLives[jlv.dataset.joinLv]; if (lv) openLive(lv.id, lv.nick, lv.autor, lv.title, lv.vipOnly, false); return; }
+      const stIdx = e.target.closest("[data-stidx]"); if (stIdx) return openStoryView(Number(stIdx.dataset.stidx));
+      const stBg = e.target.closest("[data-stbg]"); if (stBg) { stNewBg = stBg.dataset.stbg; toast("🎨 Fundo selecionado!"); return; }
+      const svrx = e.target.closest("[data-svrx]"); if (svrx) { spawnFloat(svrx.dataset.svrx); toast("Reagiu com " + svrx.dataset.svrx); return; }
+      const lvrx = e.target.closest("[data-lvrx]"); if (lvrx) { spawnFloat(lvrx.dataset.lvrx); return; }
+      const lvpin = e.target.closest("[data-lvpin]"); if (lvpin && (lvHost || isAdm())) { $("lv-pin").textContent = "📌 " + lvpin.dataset.lvpin; $("lv-pin").style.display = "block"; return; }
       const pk = e.target.closest("[data-pk]"); if (pk) { $("nk-nick").value = pk.dataset.pk; return; }
       const wl = e.target.closest("[data-wall]"); if (wl) { st.wall = { type: "preset", value: wl.dataset.wall }; save(); applyWall(); $("m-wall").classList.remove("active"); return; }
       const ck = e.target.closest("[data-ck]"); if (ck) { const k = ck.dataset.ck, pin = st.kids.pin || "777"; if (k === "C") calcExpr = "0"; else if (k === "=") { if (calcExpr === pin || calcExpr === "777") { $("calc-mask").classList.remove("active"); calcExpr = "0"; return; } try { calcExpr = /^[0-9+\-*/.() ]+$/.test(calcExpr) ? String(Function("return(" + calcExpr + ")")()) : "Erro"; } catch (_) { calcExpr = "Erro"; } } else calcExpr = calcExpr === "0" || calcExpr === "Erro" ? k : calcExpr + k; $("calc-disp").textContent = calcExpr; return; }
@@ -657,6 +846,20 @@
       const qo = e.target.closest("[data-qo]"); if (qo) { if (Number(qo.dataset.qo) === QZ[qI % QZ.length].a) { qH++; if (qH > st.rec.quiz) { st.rec.quiz = qH; save(); renderRec(); } toast("✅"); } else toast("❌"); qI++; return drawQz(); }
       const tb = e.target.closest("[data-tab]"); if (tb) return tab(tb.dataset.tab);
       const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, me = clean(st.user.nick);
+
+      if (a === "open-story-new") { stNewImg = ""; $("st-new-txt").value = ""; $("st-new-prev-w").style.display = "none"; $("m-story-new").classList.add("active"); return; }
+      if (a === "pick-st") { $("st-file").click(); return; }
+      if (a === "pub-story") { const tx = $("st-new-txt").value.trim(); if (!tx && !stNewImg) return toast("Escreva ou escolha uma foto."); st.stories.unshift({ id: "s_" + Date.now(), autor: st.user.nome, nick: me, foto: st.user.foto, img: stNewImg, bg: stNewBg, texto: tx, views: {}, ts: Date.now() }); save(); renderFeed(); $("m-story-new").classList.remove("active"); toast("✨ Story publicado!"); return; }
+      if (a === "sv-close") return closeStoryView();
+      if (a === "sv-prev") return openStoryView(svIdx - 1);
+      if (a === "sv-next") { if (svIdx + 1 < activeStories().length) openStoryView(svIdx + 1); else closeStoryView(); return; }
+      if (a === "sv-send") { const tx = $("sv-reply").value.trim(), s = activeStories()[svIdx]; if (!tx || !s) return; $("sv-reply").value = ""; const dmId = "dm_" + [me, clean(s.nick)].sort().join("_"); await pushMsg(dmId, { texto: `✨ [Story]: ${tx}` }); toast("💬 Resposta enviada no chat!"); return; }
+      if (a === "open-live-new") { $("lv-new-title").value = ""; $("lv-new-vip").checked = false; $("m-live-new").classList.add("active"); return; }
+      if (a === "start-live") { const title = $("lv-new-title").value.trim() || "Live do ZapNick", vipOnly = $("lv-new-vip").checked; $("m-live-new").classList.remove("active"); openLive("lv_" + me + "_" + Date.now(), me, st.user.nome, title, vipOnly, true); return; }
+      if (a === "lv-end") return closeLive();
+      if (a === "lv-flip" && lvHost) { lvFacing = lvFacing === "user" ? "environment" : "user"; startLiveCam(); return; }
+      if (a === "lv-mute" && lvStream) { lvMuted = !lvMuted; lvStream.getAudioTracks().forEach((t) => t.enabled = !lvMuted); $("lv-mute").textContent = lvMuted ? "🔇" : "🎤"; return; }
+      if (a === "lv-send") { const tx = $("lv-in").value.trim(); if (!tx) return; $("lv-in").value = ""; const c = { autor: st.user.nome, nick: me, texto: tx, ts: Date.now() }; lvChat.push(c); renderLiveChat(); if (db && lvId) db.ref(`lives/${lvId}/chat`).push(c).catch(() => {}); return; }
 
       if (a === "reclaim-sess") { claimSession(me); startFeeds(); toast("📱 Sessão retomada neste dispositivo!"); return; }
       if (a === "switch-acc") { $("m-kicked").classList.remove("active"); openNick(); return; }
@@ -681,7 +884,6 @@
       if (a === "cd-ok") { localStorage.setItem("zn_cd_ok", new Date().toLocaleDateString()); $("m-conduct").classList.remove("active"); toast("⚖️ OK!"); }
       if (a === "open-kids") { $("k-on").checked = st.kids.on; $("k-pin").value = ""; $("m-kids").classList.add("active"); }
       if (a === "save-kids") { const on = $("k-on").checked, pin = $("k-pin").value.trim(); if (st.kids.on && st.kids.pin && pin !== st.kids.pin) return toast("PIN incorreto."); if (on && !st.kids.on && !/^\d{4,6}$/.test(pin)) return toast("PIN: 4 a 6 números."); st.kids = { on, pin: on ? (st.kids.pin || pin) : "" }; save(); $("m-kids").classList.remove("active"); renderPeople(); renderVip(); }
-      if (a === "add-story") { const tx = prompt("Story (24h):"); if (tx?.trim()) { st.stories.unshift({ id: "s_" + Date.now(), autor: st.user.nome, nick: me, foto: st.user.foto, texto: tx.trim(), ts: Date.now() }); save(); renderFeed(); } }
       if (a === "pick-p") $("p-file").click();
       if (a === "clr-p") { pImg = ""; $("p-prev-w").style.display = "none"; }
       if (a === "pub-p") { if (sessionLocked) return; const tx = $("p-in").value.trim(); if (!tx && !pImg) return; const p = { id: "p_" + Date.now(), ts: Date.now(), autor: (isAdm() ? "👑 " : "") + st.user.nome, nick: me, foto: st.user.foto, tempo: "Agora", texto: tx, img: pImg, likedBy: {}, comments: [] }; st.posts.unshift(p); $("p-in").value = ""; pImg = ""; $("p-prev-w").style.display = "none"; save(); renderFeed(); if (db) db.ref("posts/" + p.id).set(p).catch(() => {}); }
@@ -748,6 +950,7 @@
     $("chat-form").onsubmit = (e) => { e.preventDefault(); const t = $("c-in").value.trim(); if (t) { pushMsg(st.room.id, { texto: t }); $("c-in").value = ""; } };
     $("n-search").oninput = renderPeople;
     $("p-file").onchange = async (e) => { if (e.target.files[0]) { pImg = await compImg(e.target.files[0]); $("p-prev").src = pImg; $("p-prev-w").style.display = "block"; } };
+    $("st-file").onchange = async (e) => { if (e.target.files[0]) { stNewImg = await compImg(e.target.files[0], 720); $("st-new-prev").src = stNewImg; $("st-new-prev-w").style.display = "block"; e.target.value = ""; } };
     $("c-file").onchange = async (e) => { if (e.target.files[0]) { pushMsg(st.room.id, { img: await compImg(e.target.files[0]) }); e.target.value = ""; } };
     $("av-file").onchange = async (e) => { if (e.target.files[0]) { st.user.foto = await compImg(e.target.files[0], 220); save(); updHead(); toast("📷 Avatar salvo!"); e.target.value = ""; } };
     $("w-file").onchange = async (e) => { if (e.target.files[0]) { st.wall = { type: "custom", value: await compImg(e.target.files[0], 800) }; save(); applyWall(); $("m-wall").classList.remove("active"); e.target.value = ""; } };
