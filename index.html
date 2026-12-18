@@ -79,7 +79,6 @@
     #vc-remote{width:100%;height:100%;object-fit:cover;background:#020617}
     #vc-local{position:absolute;bottom:10px;right:10px;width:90px;height:120px;object-fit:cover;border-radius:10px;border:2px solid var(--tg);background:#1e293b}
     .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plan-box{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:.75rem;display:flex;flex-direction:column;gap:4px}.plan-box.vip{border-color:var(--amber)}
-    /* Stories & Live Fullscreen (Instagram+) */
     .full-ov{position:fixed;inset:0;background:#000;color:#fff;z-index:130;display:none;flex-direction:column;overflow:hidden}.full-ov.active{display:flex}
     .st-bars{display:flex;gap:4px;padding:10px 10px 6px;z-index:5}.st-bar{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}.st-fill{height:100%;background:#fff;width:0%}
     .st-hd{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px;z-index:5}
@@ -112,7 +111,7 @@
     </div>
   </div></div>
 
-  <!-- VISUALIZADOR DE STORIES (ESTILO INSTAGRAM + MELHORIAS) -->
+  <!-- VISUALIZADOR DE STORIES -->
   <div id="m-story-view" class="full-ov">
     <div id="sv-bars" class="st-bars"></div>
     <div class="st-hd">
@@ -141,7 +140,7 @@
     </div>
   </div>
 
-  <!-- LIVE AO VIVO (ESTILO INSTAGRAM + MELHORIAS) -->
+  <!-- LIVE AO VIVO -->
   <div id="m-live" class="full-ov">
     <video id="lv-video" class="lv-vid" autoplay playsinline muted></video>
     <div class="lv-top">
@@ -189,7 +188,7 @@
         <div class="logo" id="zn-logo" title="ZapNick (5x para ADM)">Z</div>
         <div class="min0">
           <div class="b-title" id="b-title">ZapNick <span class="pill">v8.2</span></div>
-          <span class="b-sub" id="st-sub">v8.2.6 • @usuario</span>
+          <span class="b-sub" id="st-sub">v8.2.7 • @usuario</span>
         </div>
       </div>
       <div class="row">
@@ -202,7 +201,6 @@
   </header>
 
   <main>
-    <!-- 1. FEED + STORIES + LIVES -->
     <section id="view-feed" class="view active">
       <div class="pad">
         <div class="card col">
@@ -231,7 +229,6 @@
       </div>
     </section>
 
-    <!-- 2. CHATS & GRUPOS -->
     <section id="view-people" class="view">
       <div class="pad">
         <div class="row"><input id="n-search" class="in" data-ph="ph_search" placeholder="🔎 Buscar @apelido online, número ou grupo..." /><button type="button" class="btn b-tg" data-act="invite">🔗</button></div>
@@ -251,7 +248,6 @@
       </div>
     </section>
 
-    <!-- SALA DE CHAT -->
     <section id="view-chat" class="view">
       <div class="chat-head">
         <div class="row min0">
@@ -279,7 +275,6 @@
       </div>
     </section>
 
-    <!-- 3. 5 JOGOS OFFLINE -->
     <section id="view-games" class="view">
       <div class="pad">
         <div class="card col">
@@ -305,7 +300,6 @@
       </div>
     </section>
 
-    <!-- 4. VIP, GPS & LORA -->
     <section id="view-vip" class="view">
       <div class="pad">
         <div class="card col">
@@ -336,7 +330,6 @@
       </div>
     </section>
 
-    <!-- 5. PERFIL -->
     <section id="view-profile" class="view">
       <div class="pad">
         <div class="card col">
@@ -367,7 +360,7 @@
             <button type="button" class="btn b-s btn-xs" data-act="bk-imp">⬆ Restaurar</button>
             <input type="file" id="bk-file" accept="application/json,.json" hidden />
           </div>
-          <small class="hint" id="dev-info">ZapNick v8.2.6 • Sessão única ativa • Master ADM: @lulu</small>
+          <small class="hint" id="dev-info">ZapNick v8.2.7 • Apelido único • Master ADM: @lulu</small>
         </div>
       </div>
     </section>
@@ -381,7 +374,7 @@
     <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span data-i18n="t_prof">Perfil</span></button>
   </nav>
 
-  <!-- MODAL: CRIAR STORY -->
+  <!-- MODAIS -->
   <div id="m-story-new" class="modal"><div class="m-box">
     <div class="row between"><strong>✨ Novo Story (24h)</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
     <textarea id="st-new-txt" class="txt" placeholder="Escreva algo no seu Story..."></textarea>
@@ -397,7 +390,6 @@
     <button type="button" class="btn b-tg" data-act="pub-story">✨ Publicar Story</button>
   </div></div>
 
-  <!-- MODAL: INICIAR LIVE -->
   <div id="m-live-new" class="modal"><div class="m-box">
     <div class="row between"><strong>🔴 Iniciar Live ao Vivo</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
     <input id="lv-new-title" class="in" placeholder="Título da sua Live (ex.: Batendo papo!)" />
@@ -405,7 +397,6 @@
     <button type="button" class="btn b-r" data-act="start-live">🔴 Entrar ao Vivo Agora</button>
   </div></div>
 
-  <!-- DEMAIS MODAIS -->
   <div id="m-vcall" class="modal"><div class="m-box">
     <div class="row between"><strong id="vc-title">📹 Videochamada</strong><button type="button" class="btn b-r btn-xs" data-act="vc-end">✕</button></div>
     <div class="vc-stage"><video id="vc-remote" autoplay playsinline></video><video id="vc-local" autoplay muted playsinline></video></div>
@@ -473,7 +464,7 @@
   <script>
   (function () {
     "use strict";
-    const VER = "8.2.6", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
+    const VER = "8.2.7", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
     const DEV_ID = localStorage.getItem("zn_dev_id") || (() => { const id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem("zn_dev_id", id); return id; })();
     let SESS_ID = "s_" + Math.random().toString(36).slice(2, 10), sessionLocked = false;
     const RX = ["❤️", "😂", "👍", "😮", "😢"];
@@ -509,8 +500,8 @@
         user: { nome: "Usuário", nick: "usuario_" + Math.floor(100 + Math.random() * 899), tel: "", showTel: false, bio: "ZapNick v8.2", foto: "", ...(s.user || {}) },
         room: s.room || { id: "geral", title: "📢 Geral", sub: "Conversa livre" },
         rooms, privs: s.privs || [], people: s.people || [{ nome: OWNER_NAME, nick: OWNER_NICK, tel: "", foto: "" }],
-        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", img: "", bg: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", texto: "✨ Bem-vindo ao ZapNick v8.2! Agora com Stories tela cheia e Lives!", views: {}, ts: Date.now() }],
-        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Lives ao vivo, Stories estilo Instagram+, sessão única e 5 jogos.", img: "", likedBy: {}, comments: [] }],
+        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", img: "", bg: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", texto: "✨ Bem-vindo ao ZapNick v8.2! Stories tela cheia, Lives e apelido único!", views: {}, ts: Date.now() }],
+        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Apelidos únicos, Lives ao vivo, Stories estilo Instagram+, sessão única e 5 jogos.", img: "", likedBy: {}, comments: [] }],
         msgs: s.msgs || { geral: [] }
       };
     })();
@@ -538,6 +529,17 @@
     const avHtml = (nm, ft) => `<div class="av">${ft && ft.startsWith("data:image") ? `<img src="${ft}" alt="">` : esc((nm || "U")[0].toUpperCase())}</div>`;
     const setAv = (el, nm, ft) => { if (!el) return; if (ft && ft.startsWith("data:image")) el.innerHTML = `<img src="${ft}" alt="">`; else el.textContent = (nm || "U")[0].toUpperCase(); };
     const compImg = (f, max = 640) => new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = (e) => { const i = new Image(); i.onerror = rej; i.onload = () => { const sc = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.75)); }; i.src = e.target.result; }; r.readAsDataURL(f); });
+
+    /* Trava de apelido único (não permite repetir @apelido) */
+    async function checkNickFree(nk) {
+      if (isOwner(nk) && !isAdm()) return "👑 Esse @apelido é reservado à Administração.";
+      if (!db) return "";
+      try {
+        const cur = (await db.ref("users/" + nk).once("value")).val();
+        if (cur && cur.dev && cur.dev !== DEV_ID) return "❌ Esse @apelido já está em uso! Escolha outro.";
+      } catch (_) {}
+      return "";
+    }
 
     /* Sessão única por dispositivo */
     function lockSession() { sessionLocked = true; endVideoCall(); closeLive(); fbRefs.m?.off(); fbRefs.p?.off(); $("kick-nick").textContent = "@" + clean(st.user.nick); $("m-kicked").classList.add("active"); }
@@ -575,7 +577,7 @@
     }
     function closeStoryView() { clearInterval(svTmr); $("m-story-view").classList.remove("active"); }
 
-    /* Lives ao Vivo estilo Instagram+ */
+    /* Lives ao Vivo */
     function spawnFloat(em) {
       const el = document.createElement("div"); el.className = "flt-em"; el.textContent = em;
       el.style.right = (18 + Math.random() * 60) + "px"; document.body.appendChild(el);
@@ -587,10 +589,8 @@
     }
     async function startLiveCam() {
       if (lvStream) lvStream.getTracks().forEach((t) => t.stop());
-      try {
-        lvStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: lvFacing }, audio: true });
-        $("lv-video").srcObject = lvStream;
-      } catch (_) { toast("Câmera/microfone negados."); }
+      try { lvStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: lvFacing }, audio: true }); $("lv-video").srcObject = lvStream; }
+      catch (_) { toast("Câmera/microfone negados."); }
     }
     async function openLive(id, hostNick, hostName, title, vipOnly, asHost) {
       if (vipOnly && !requireVip("🔴 Live Exclusiva VIP")) return;
@@ -700,7 +700,7 @@
       $("st-sub").textContent = `v${VER} • @${clean(st.user.nick)}`;
       $("b-title").innerHTML = `ZapNick <span class="pill">v8.2</span>${isAdm() ? ' <span class="adm-tag">👑 ADM</span>' : ""}`;
       $("pr-name").textContent = st.user.nome; $("pr-nick").textContent = "@" + clean(st.user.nick) + (st.user.tel ? " • 📱 " + st.user.tel : "");
-      $("dev-info").textContent = `ZapNick v${VER} • ID: ${DEV_ID.slice(0, 10)} • 1 dispositivo/conta`;
+      $("dev-info").textContent = `ZapNick v${VER} • ID: ${DEV_ID.slice(0, 10)} • Apelido único`;
       setAv($("c-av"), st.user.nome, st.user.foto); setAv($("pr-av"), st.user.nome, st.user.foto);
       const vipOk = hasVip();
       $("btn-vcall").innerHTML = vipOk ? "📹" : "📹🔒";
@@ -794,7 +794,7 @@
         try {
           const old = fbApp; fbApp = firebase.initializeApp({ databaseURL: cl }, "zn_" + Date.now()); old?.delete().catch(() => {});
           db = fbApp.database(); const me = clean(st.user.nick);
-          db.ref("users/" + me).set({ nick: me, nome: st.user.nome, foto: st.user.foto || "", tel: st.user.showTel ? st.user.tel : "", isAdmin: isAdm() }).catch(() => {});
+          db.ref("users/" + me).set({ nick: me, nome: st.user.nome, foto: st.user.foto || "", tel: st.user.showTel ? st.user.tel : "", isAdmin: isAdm(), dev: DEV_ID }).catch(() => {});
           fbRefs.u = db.ref("users"); fbRefs.u.on("value", (s) => { onlineUsers = s.val() || {}; renderPeople(); });
           claimSession(me); startFeeds(); toast("🔥 Firebase conectado!");
         } catch (_) { toast("URL Firebase inválida."); }
@@ -875,9 +875,10 @@
       if (a === "open-nick" || a === "nk-dice") openNick();
       if (a === "nk-save") {
         const nk = clean($("nk-nick").value); if (nk.length < 3) return ($("nk-st").textContent = "Mínimo 3 letras.");
+        const err = await checkNickFree(nk); if (err) return ($("nk-st").textContent = err);
         st.user.nome = ($("nk-name").value || "").trim() || (isOwner(nk) ? OWNER_NAME : "Usuário"); st.user.nick = isOwner(nk) ? OWNER_NICK : nk; st.user.tel = ($("nk-tel").value || "").trim();
         st.nickDone = true; checkAdmin(); save(); renderVip(); renderFeed(); renderPeople();
-        if (db) { db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, tel: st.user.showTel ? st.user.tel : "", foto: st.user.foto || "" }).catch(() => {}); claimSession(st.user.nick); startFeeds(); }
+        if (db) { db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, tel: st.user.showTel ? st.user.tel : "", foto: st.user.foto || "", dev: DEV_ID }).catch(() => {}); claimSession(st.user.nick); startFeeds(); }
         $("m-nick").classList.remove("active"); toast("✅ @" + st.user.nick);
       }
       if (a === "open-conduct") { const d = localStorage.getItem("zn_cd_ok"); $("cd-st").textContent = d ? "✅ " + d : ""; $("m-conduct").classList.add("active"); }
@@ -935,10 +936,11 @@
       if (a === "lora-tx") { const t = $("lora-in").value.trim(); if (!t) return; if (serWriter) await serWriter.write(enc.encode(t + "\n")); else if (bleChar) await bleChar.writeValue(enc.encode(t + "\n")); else return toast("Conecte USB/BLE."); $("lora-in").value = ""; toast("📡 Enviado!"); }
       if (a === "pick-av") $("av-file").click();
       if (a === "save-pr") {
-        const oldNick = clean(st.user.nick);
-        st.user.nome = $("i-name").value.trim() || "Usuário"; st.user.nick = clean($("i-nick").value); st.user.tel = $("i-phone").value.trim(); st.user.showTel = $("i-show-tel").checked; st.user.bio = $("i-bio").value.trim();
+        const oldNick = clean(st.user.nick), newNick = clean($("i-nick").value);
+        if (newNick !== oldNick) { const err = await checkNickFree(newNick); if (err) return toast(err); }
+        st.user.nome = $("i-name").value.trim() || "Usuário"; st.user.nick = newNick; st.user.tel = $("i-phone").value.trim(); st.user.showTel = $("i-show-tel").checked; st.user.bio = $("i-bio").value.trim();
         checkAdmin(); save(); renderVip();
-        if (db) { db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, foto: st.user.foto, tel: st.user.showTel ? st.user.tel : "" }).catch(() => {}); if (oldNick !== st.user.nick) { claimSession(st.user.nick); startFeeds(); } }
+        if (db) { db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, foto: st.user.foto, tel: st.user.showTel ? st.user.tel : "", dev: DEV_ID }).catch(() => {}); if (oldNick !== st.user.nick) { claimSession(st.user.nick); startFeeds(); } }
         toast("✅ Salvo!");
       }
       if (a === "save-fb") { st.fbUrl = $("i-fb").value.trim(); save(); connectFb(st.fbUrl); }
