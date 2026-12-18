@@ -63,9 +63,10 @@
     .bnav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px}
     .btab{background:none;border:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:700;cursor:pointer}.btab.active{color:var(--tg)}.btab .ic{font-size:1.15rem}
     .modal{position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:90;display:none;align-items:center;justify-content:center;padding:14px}.modal.active{display:flex}
+    #m-kicked{z-index:200;background:rgba(2,6,23,.96)}
     .m-box{background:var(--card);border:1px solid var(--border);border-radius:18px;width:100%;max-width:410px;max-height:88dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
     .wall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.w-opt{padding:12px 6px;border-radius:10px;border:0;font-weight:800;font-size:.75rem;cursor:pointer}
-    .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:99px;font-size:.78rem;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:120}.toast.show{opacity:1}
+    .toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:99px;font-size:.78rem;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:220}.toast.show{opacity:1}
     #calc-mask{position:fixed;inset:0;background:#0f172a;color:#fff;z-index:150;display:none;flex-direction:column;padding:16px;gap:10px}#calc-mask.active{display:flex}
     #calc-disp{background:#1e293b;border-radius:14px;padding:18px;text-align:right;font-size:2rem;font-weight:800;overflow:hidden}
     .c-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1}.ck{border:0;border-radius:14px;background:#334155;color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer}.ck.op{background:#0284c7}.ck.z{grid-column:span 2}
@@ -78,6 +79,16 @@
 </head>
 <body>
   <div id="toast" class="toast"></div>
+
+  <!-- BLOQUEIO DE SESSÃO ÚNICA (2 DISPOSITIVOS NÃO PODEM USAR A MESMA CONTA) -->
+  <div id="m-kicked" class="modal"><div class="m-box">
+    <strong>🔒 Sessão encerrada neste dispositivo</strong>
+    <div class="log">A conta <strong id="kick-nick">@usuario</strong> foi aberta em outro dispositivo. Por segurança, o ZapNick permite apenas <strong>1 dispositivo ativo por conta</strong>.</div>
+    <div class="row between wrap">
+      <button type="button" class="btn b-tg flex1" data-act="reclaim-sess">📱 Usar aqui</button>
+      <button type="button" class="btn b-s flex1" data-act="switch-acc">🔄 Trocar conta</button>
+    </div>
+  </div></div>
 
   <div id="calc-mask">
     <div id="calc-disp">0</div>
@@ -99,7 +110,7 @@
         <div class="logo" id="zn-logo" title="ZapNick (5x para ADM)">Z</div>
         <div class="min0">
           <div class="b-title" id="b-title">ZapNick <span class="pill">v8.2</span></div>
-          <span class="b-sub" id="st-sub">v8.2.4 • @usuario</span>
+          <span class="b-sub" id="st-sub">v8.2.5 • @usuario</span>
         </div>
       </div>
       <div class="row">
@@ -262,18 +273,19 @@
           <button type="button" class="btn b-tg" data-act="save-pr" data-i18n="save_pr">Salvar Perfil</button>
         </div>
         <div class="card col">
-          <strong>🔥 Firebase &amp; Sistema</strong>
+          <strong>🔥 Firebase &amp; Sessão Única</strong>
           <input id="i-fb" class="in" type="url" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div class="row wrap">
             <button type="button" class="btn b-x btn-xs" data-act="save-fb" data-i18n="connect">Conectar</button>
             <button type="button" class="btn b-s btn-xs" data-act="clr-fb" data-i18n="offline">Offline</button>
+            <button type="button" class="btn b-r btn-xs" data-act="kick-others">🔒 Derrubar outros</button>
             <button type="button" class="btn b-s btn-xs" data-act="open-wall">🖼️ Wallpaper</button>
             <button type="button" class="btn b-y btn-xs" data-act="open-conduct" data-i18n="conduct">⚖️ Conduta</button>
             <button type="button" class="btn b-s btn-xs" data-act="bk-exp">⬇ Backup</button>
             <button type="button" class="btn b-s btn-xs" data-act="bk-imp">⬆ Restaurar</button>
             <input type="file" id="bk-file" accept="application/json,.json" hidden />
           </div>
-          <small class="hint">ZapNick v8.2.4 • Master ADM: @lulu (@luanabelusso)</small>
+          <small class="hint" id="dev-info">ZapNick v8.2.5 • Sessão única ativa • Master ADM: @lulu</small>
         </div>
       </div>
     </section>
@@ -354,7 +366,9 @@
   <script>
   (function () {
     "use strict";
-    const VER = "8.2.4", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
+    const VER = "8.2.5", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
+    const DEV_ID = localStorage.getItem("zn_dev_id") || (() => { const id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem("zn_dev_id", id); return id; })();
+    let SESS_ID = "s_" + Math.random().toString(36).slice(2, 10), sessionLocked = false;
     const RX = ["❤️", "😂", "👍", "😮", "😢"];
     const WALLS = { default: "", dark: "linear-gradient(180deg,#000,#0f172a)", insta: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", nature: "linear-gradient(135deg,#064e3b,#10b981)", galaxy: "linear-gradient(135deg,#1e1b4b,#6d28d9)", love: "linear-gradient(135deg,#831843,#ec4899)" };
     const PUBS = [
@@ -389,7 +403,7 @@
         room: s.room || { id: "geral", title: "📢 Geral", sub: "Conversa livre" },
         rooms, privs: s.privs || [], people: s.people || [{ nome: OWNER_NAME, nick: OWNER_NICK, tel: "", foto: "" }],
         stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", texto: "Bem-vindo ao ZapNick v8.2!", ts: Date.now() }],
-        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Videochamada VIP (grátis pra ADM), curtida única, reações, comentários, avatar e 5 jogos.", img: "", likedBy: {}, comments: [] }],
+        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Sessão única por dispositivo, videochamada VIP (grátis pra ADM), curtida única e 5 jogos.", img: "", likedBy: {}, comments: [] }],
         msgs: s.msgs || { geral: [] }
       };
     })();
@@ -416,6 +430,26 @@
     const setAv = (el, nm, ft) => { if (!el) return; if (ft && ft.startsWith("data:image")) el.innerHTML = `<img src="${ft}" alt="">`; else el.textContent = (nm || "U")[0].toUpperCase(); };
     const compImg = (f, max = 640) => new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = (e) => { const i = new Image(); i.onerror = rej; i.onload = () => { const sc = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.75)); }; i.src = e.target.result; }; r.readAsDataURL(f); });
 
+    /* Sessão única por dispositivo (Firebase) */
+    function lockSession() {
+      sessionLocked = true; endVideoCall();
+      fbRefs.m?.off(); fbRefs.p?.off();
+      $("kick-nick").textContent = "@" + clean(st.user.nick);
+      $("m-kicked").classList.add("active");
+    }
+    function claimSession(nick) {
+      const nk = clean(nick); if (!db) return;
+      sessionLocked = false; SESS_ID = "s_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      $("m-kicked").classList.remove("active");
+      fbRefs.sess?.off();
+      fbRefs.sess = db.ref("active_sessions/" + nk);
+      fbRefs.sess.set({ dev: DEV_ID, sess: SESS_ID, ts: Date.now() }).catch(() => {});
+      fbRefs.sess.on("value", (snap) => {
+        const v = snap.val();
+        if (v && (v.dev !== DEV_ID || v.sess !== SESS_ID)) lockSession();
+      });
+    }
+
     function applyLang() {
       document.querySelectorAll("[data-i18n]").forEach((el) => { if (L[el.dataset.i18n]) el.textContent = L[el.dataset.i18n]; });
       document.querySelectorAll("[data-ph]").forEach((el) => { if (L[el.dataset.ph]) el.placeholder = L[el.dataset.ph]; });
@@ -436,7 +470,7 @@
     }
 
     async function startVideoCall() {
-      if (!requireVip("📹 Videochamada")) return;
+      if (sessionLocked || !requireVip("📹 Videochamada")) return;
       const rid = st.room.id, me = clean(st.user.nick);
       $("vc-title").textContent = "📹 " + st.room.title + (isAdm() ? " (ADM Grátis)" : "");
       $("vc-st").textContent = "Solicitando câmera e microfone..."; $("m-vcall").classList.add("active");
@@ -490,6 +524,7 @@
       $("st-sub").textContent = `v${VER} • @${clean(st.user.nick)}`;
       $("b-title").innerHTML = `ZapNick <span class="pill">v8.2</span>${isAdm() ? ' <span class="adm-tag">👑 ADM</span>' : ""}`;
       $("pr-name").textContent = st.user.nome; $("pr-nick").textContent = "@" + clean(st.user.nick) + (st.user.tel ? " • 📱 " + st.user.tel : "");
+      $("dev-info").textContent = `ZapNick v${VER} • ID: ${DEV_ID.slice(0, 10)} • 1 dispositivo/conta`;
       setAv($("c-av"), st.user.nome, st.user.foto); setAv($("pr-av"), st.user.nome, st.user.foto);
       const vipOk = hasVip();
       $("btn-vcall").innerHTML = vipOk ? "📹" : "📹🔒";
@@ -538,6 +573,7 @@
     }
 
     async function pushMsg(rid, d) {
+      if (sessionLocked) return toast("🔒 Sessão bloqueada neste dispositivo.");
       if (roomRule(rid).locked && !isAdm()) return toast("🔒 Apenas ADM pode falar.");
       if (!st.msgs[rid]) st.msgs[rid] = [];
       const m = { id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999), ts: Date.now(), autor: (isAdm() ? "👑 " : "") + st.user.nome, nick: clean(st.user.nick), texto: d.texto ? await encMsg(rid, d.texto) : "", img: d.img || "", audio: d.audio || "", likedBy: {}, reactions: {}, hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
@@ -561,10 +597,24 @@
     function initDraw() { const cv = $("draw-cv"); if (cv._ok) return; cv._ok = true; const ctx = cv.getContext("2d"); let dr = false; const gp = (e) => { const r = cv.getBoundingClientRect(), t = e.touches?.[0] || e; return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) }; }; const s = (e) => { dr = true; const p = gp(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }; const m = (e) => { if (!dr) return; e.preventDefault(); const p = gp(e); ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.strokeStyle = $("draw-col").value; ctx.lineTo(p.x, p.y); ctx.stroke(); }; cv.onmousedown = s; cv.onmousemove = m; window.addEventListener("mouseup", () => dr = false); cv.addEventListener("touchstart", s, { passive: false }); cv.addEventListener("touchmove", m, { passive: false }); window.addEventListener("touchend", () => dr = false); }
 
     function detachFb() { Object.values(fbRefs).forEach((r) => r?.off?.()); fbRefs = {}; db = null; }
-    function listenRoom(rid) { if (!db) return; fbRefs.m?.off(); fbRefs.m = db.ref("messages/" + rid).limitToLast(50); fbRefs.m.on("value", (s) => { if (s.val()) { st.msgs[rid] = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0)); save(); if (st.room.id === rid) renderChat(); } }); }
+    function listenRoom(rid) { if (!db || sessionLocked) return; fbRefs.m?.off(); fbRefs.m = db.ref("messages/" + rid).limitToLast(50); fbRefs.m.on("value", (s) => { if (s.val()) { st.msgs[rid] = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0)); save(); if (st.room.id === rid) renderChat(); } }); }
+    function startFeeds() {
+      if (!db || sessionLocked) return;
+      fbRefs.p?.off(); fbRefs.p = db.ref("posts").limitToLast(25);
+      fbRefs.p.on("value", (s) => { if (s.val()) { st.posts = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); save(); renderFeed(); } });
+      listenRoom(st.room.id);
+    }
     function connectFb(url) {
       const cl = String(url || "").trim().replace(/\/+$/, ""); detachFb(); if (!cl) return;
-      const run = () => { try { const old = fbApp; fbApp = firebase.initializeApp({ databaseURL: cl }, "zn_" + Date.now()); old?.delete().catch(() => {}); db = fbApp.database(); const me = clean(st.user.nick); db.ref("users/" + me).set({ nick: me, nome: st.user.nome, foto: st.user.foto || "", tel: st.user.showTel ? st.user.tel : "", isAdmin: isAdm() }).catch(() => {}); fbRefs.u = db.ref("users"); fbRefs.u.on("value", (s) => { onlineUsers = s.val() || {}; renderPeople(); }); fbRefs.p = db.ref("posts").limitToLast(25); fbRefs.p.on("value", (s) => { if (s.val()) { st.posts = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); save(); renderFeed(); } }); listenRoom(st.room.id); toast("🔥 Firebase conectado!"); } catch (_) { toast("URL Firebase inválida."); } };
+      const run = () => {
+        try {
+          const old = fbApp; fbApp = firebase.initializeApp({ databaseURL: cl }, "zn_" + Date.now()); old?.delete().catch(() => {});
+          db = fbApp.database(); const me = clean(st.user.nick);
+          db.ref("users/" + me).set({ nick: me, nome: st.user.nome, foto: st.user.foto || "", tel: st.user.showTel ? st.user.tel : "", isAdmin: isAdm() }).catch(() => {});
+          fbRefs.u = db.ref("users"); fbRefs.u.on("value", (s) => { onlineUsers = s.val() || {}; renderPeople(); });
+          claimSession(me); startFeeds(); toast("🔥 Firebase conectado (1 dispositivo/conta)!");
+        } catch (_) { toast("URL Firebase inválida."); }
+      };
       if (window.firebase?.database) return run();
       const ld = (u) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
       ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(() => ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js")).then(run).catch(() => toast("Offline."));
@@ -594,7 +644,7 @@
 
     let taps = 0, tmr = null;
     document.addEventListener("click", async (e) => {
-      if (e.target.closest("#zn-logo")) { taps++; clearTimeout(tmr); tmr = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; if (isAdm()) toast("👑 ADM ativa: " + OWNER_NAME); else { const p = prompt("Apelido Master ADM:"); if (isOwner(p)) { st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; save(); renderVip(); toast("👑 ADM ativada!"); } } } return; }
+      if (e.target.closest("#zn-logo")) { taps++; clearTimeout(tmr); tmr = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; if (isAdm()) toast("👑 ADM ativa: " + OWNER_NAME); else { const p = prompt("Apelido Master ADM:"); if (isOwner(p)) { st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; save(); claimSession(OWNER_NICK); renderVip(); toast("👑 ADM ativada!"); } } } return; }
       if (e.target.closest("#st-sub")) return openNick();
       const stEl = e.target.closest("[data-st]"); if (stEl) return toast("✨ " + stEl.dataset.st);
       const pk = e.target.closest("[data-pk]"); if (pk) { $("nk-nick").value = pk.dataset.pk; return; }
@@ -608,7 +658,10 @@
       const tb = e.target.closest("[data-tab]"); if (tb) return tab(tb.dataset.tab);
       const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, me = clean(st.user.nick);
 
-      if (a === "cls-m") document.querySelectorAll(".modal").forEach((m) => m.classList.remove("active"));
+      if (a === "reclaim-sess") { claimSession(me); startFeeds(); toast("📱 Sessão retomada neste dispositivo!"); return; }
+      if (a === "switch-acc") { $("m-kicked").classList.remove("active"); openNick(); return; }
+      if (a === "kick-others") { if (!db) return toast("Conecte o Firebase primeiro."); claimSession(me); toast("🔒 Outros dispositivos desconectados!"); return; }
+      if (a === "cls-m") document.querySelectorAll(".modal:not(#m-kicked)").forEach((m) => m.classList.remove("active"));
       if (a === "go-vip") { $("m-vip-gate").classList.remove("active"); tab("vip"); }
       if (a === "open-vcall") startVideoCall();
       if (a === "vc-end") endVideoCall();
@@ -621,7 +674,7 @@
         const nk = clean($("nk-nick").value); if (nk.length < 3) return ($("nk-st").textContent = "Mínimo 3 letras.");
         st.user.nome = ($("nk-name").value || "").trim() || (isOwner(nk) ? OWNER_NAME : "Usuário"); st.user.nick = isOwner(nk) ? OWNER_NICK : nk; st.user.tel = ($("nk-tel").value || "").trim();
         st.nickDone = true; checkAdmin(); save(); renderVip(); renderFeed(); renderPeople();
-        if (db) db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, tel: st.user.showTel ? st.user.tel : "", foto: st.user.foto || "" }).catch(() => {});
+        if (db) { db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, tel: st.user.showTel ? st.user.tel : "", foto: st.user.foto || "" }).catch(() => {}); claimSession(st.user.nick); startFeeds(); }
         $("m-nick").classList.remove("active"); toast("✅ @" + st.user.nick);
       }
       if (a === "open-conduct") { const d = localStorage.getItem("zn_cd_ok"); $("cd-st").textContent = d ? "✅ " + d : ""; $("m-conduct").classList.add("active"); }
@@ -631,13 +684,13 @@
       if (a === "add-story") { const tx = prompt("Story (24h):"); if (tx?.trim()) { st.stories.unshift({ id: "s_" + Date.now(), autor: st.user.nome, nick: me, foto: st.user.foto, texto: tx.trim(), ts: Date.now() }); save(); renderFeed(); } }
       if (a === "pick-p") $("p-file").click();
       if (a === "clr-p") { pImg = ""; $("p-prev-w").style.display = "none"; }
-      if (a === "pub-p") { const tx = $("p-in").value.trim(); if (!tx && !pImg) return; const p = { id: "p_" + Date.now(), ts: Date.now(), autor: (isAdm() ? "👑 " : "") + st.user.nome, nick: me, foto: st.user.foto, tempo: "Agora", texto: tx, img: pImg, likedBy: {}, comments: [] }; st.posts.unshift(p); $("p-in").value = ""; pImg = ""; $("p-prev-w").style.display = "none"; save(); renderFeed(); if (db) db.ref("posts/" + p.id).set(p).catch(() => {}); }
+      if (a === "pub-p") { if (sessionLocked) return; const tx = $("p-in").value.trim(); if (!tx && !pImg) return; const p = { id: "p_" + Date.now(), ts: Date.now(), autor: (isAdm() ? "👑 " : "") + st.user.nome, nick: me, foto: st.user.foto, tempo: "Agora", texto: tx, img: pImg, likedBy: {}, comments: [] }; st.posts.unshift(p); $("p-in").value = ""; pImg = ""; $("p-prev-w").style.display = "none"; save(); renderFeed(); if (db) db.ref("posts/" + p.id).set(p).catch(() => {}); }
       if (a === "del-p" && isAdm()) { st.posts = st.posts.filter((x) => x.id !== el.dataset.id); save(); renderFeed(); if (db) db.ref("posts/" + el.dataset.id).remove().catch(() => {}); }
-      if (a === "lk-p") { const p = st.posts.find((x) => x.id === el.dataset.id); if (p) { p.likedBy = { ...(p.likedBy || {}) }; if (p.likedBy[me]) delete p.likedBy[me]; else p.likedBy[me] = true; save(); renderFeed(); if (db) db.ref(`posts/${p.id}/likedBy`).set(p.likedBy).catch(() => {}); } }
-      if (a === "pub-c") { const inp = document.querySelector(`[data-cin="${el.dataset.id}"]`), tx = (inp?.value || "").trim(), p = st.posts.find((x) => x.id === el.dataset.id); if (!tx || !p) return; p.comments = p.comments || []; p.comments.push({ id: "c_" + Date.now(), autor: st.user.nome, nick: me, texto: tx, likedBy: {} }); inp.value = ""; save(); renderFeed(); if (db) db.ref(`posts/${p.id}/comments`).set(p.comments).catch(() => {}); }
-      if (a === "lk-c") { const p = st.posts.find((x) => x.id === el.dataset.pid), c = p?.comments?.find((x) => x.id === el.dataset.cid); if (c) { c.likedBy = { ...(c.likedBy || {}) }; if (c.likedBy[me]) delete c.likedBy[me]; else c.likedBy[me] = true; save(); renderFeed(); if (db) db.ref(`posts/${p.id}/comments`).set(p.comments).catch(() => {}); } }
-      if (a === "lk-m") { const m = (st.msgs[st.room.id] || []).find((x) => x.id === el.dataset.mid); if (m) { m.likedBy = { ...(m.likedBy || {}) }; if (m.likedBy[me]) delete m.likedBy[me]; else m.likedBy[me] = true; save(); renderChat(); if (db) db.ref(`messages/${st.room.id}/${m.id}/likedBy`).set(m.likedBy).catch(() => {}); } }
-      if (a === "rx-m") { const m = (st.msgs[st.room.id] || []).find((x) => x.id === el.dataset.mid); if (m) { m.reactions = { ...(m.reactions || {}) }; const u = { ...(m.reactions[el.dataset.em] || {}) }; if (u[me]) delete u[me]; else u[me] = true; if (Object.keys(u).length) m.reactions[el.dataset.em] = u; else delete m.reactions[el.dataset.em]; save(); renderChat(); if (db) db.ref(`messages/${st.room.id}/${m.id}/reactions`).set(m.reactions).catch(() => {}); } }
+      if (a === "lk-p") { const p = st.posts.find((x) => x.id === el.dataset.id); if (p) { p.likedBy = { ...(p.likedBy || {}) }; if (p.likedBy[me]) delete p.likedBy[me]; else p.likedBy[me] = true; save(); renderFeed(); if (db && !sessionLocked) db.ref(`posts/${p.id}/likedBy`).set(p.likedBy).catch(() => {}); } }
+      if (a === "pub-c") { const inp = document.querySelector(`[data-cin="${el.dataset.id}"]`), tx = (inp?.value || "").trim(), p = st.posts.find((x) => x.id === el.dataset.id); if (!tx || !p) return; p.comments = p.comments || []; p.comments.push({ id: "c_" + Date.now(), autor: st.user.nome, nick: me, texto: tx, likedBy: {} }); inp.value = ""; save(); renderFeed(); if (db && !sessionLocked) db.ref(`posts/${p.id}/comments`).set(p.comments).catch(() => {}); }
+      if (a === "lk-c") { const p = st.posts.find((x) => x.id === el.dataset.pid), c = p?.comments?.find((x) => x.id === el.dataset.cid); if (c) { c.likedBy = { ...(c.likedBy || {}) }; if (c.likedBy[me]) delete c.likedBy[me]; else c.likedBy[me] = true; save(); renderFeed(); if (db && !sessionLocked) db.ref(`posts/${p.id}/comments`).set(p.comments).catch(() => {}); } }
+      if (a === "lk-m") { const m = (st.msgs[st.room.id] || []).find((x) => x.id === el.dataset.mid); if (m) { m.likedBy = { ...(m.likedBy || {}) }; if (m.likedBy[me]) delete m.likedBy[me]; else m.likedBy[me] = true; save(); renderChat(); if (db && !sessionLocked) db.ref(`messages/${st.room.id}/${m.id}/likedBy`).set(m.likedBy).catch(() => {}); } }
+      if (a === "rx-m") { const m = (st.msgs[st.room.id] || []).find((x) => x.id === el.dataset.mid); if (m) { m.reactions = { ...(m.reactions || {}) }; const u = { ...(m.reactions[el.dataset.em] || {}) }; if (u[me]) delete u[me]; else u[me] = true; if (Object.keys(u).length) m.reactions[el.dataset.em] = u; else delete m.reactions[el.dataset.em]; save(); renderChat(); if (db && !sessionLocked) db.ref(`messages/${st.room.id}/${m.id}/reactions`).set(m.reactions).catch(() => {}); } }
       if (a === "o-rm") { const r = st.rooms.find((x) => x.id === el.dataset.id); if (r) openRoom(r.id, r.title, r.sub); }
       if (a === "o-dm") { const n = clean(el.dataset.n); openRoom("dm_" + [me, n].sort().join("_"), `${el.dataset.nm || n} (@${n})`); }
       if (a === "o-g") { const g = st.privs.find((x) => x.code === el.dataset.c); if (g) openRoom(g.id, "🔐 " + g.title); }
@@ -679,7 +732,13 @@
       if (a === "usb-dis") { serWriter = bleChar = null; $("lora-st").textContent = "Offline"; }
       if (a === "lora-tx") { const t = $("lora-in").value.trim(); if (!t) return; if (serWriter) await serWriter.write(enc.encode(t + "\n")); else if (bleChar) await bleChar.writeValue(enc.encode(t + "\n")); else return toast("Conecte USB/BLE."); $("lora-in").value = ""; toast("📡 Enviado!"); }
       if (a === "pick-av") $("av-file").click();
-      if (a === "save-pr") { st.user.nome = $("i-name").value.trim() || "Usuário"; st.user.nick = clean($("i-nick").value); st.user.tel = $("i-phone").value.trim(); st.user.showTel = $("i-show-tel").checked; st.user.bio = $("i-bio").value.trim(); checkAdmin(); save(); renderVip(); if (db) db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, foto: st.user.foto, tel: st.user.showTel ? st.user.tel : "" }).catch(() => {}); toast("✅ Salvo!"); }
+      if (a === "save-pr") {
+        const oldNick = clean(st.user.nick);
+        st.user.nome = $("i-name").value.trim() || "Usuário"; st.user.nick = clean($("i-nick").value); st.user.tel = $("i-phone").value.trim(); st.user.showTel = $("i-show-tel").checked; st.user.bio = $("i-bio").value.trim();
+        checkAdmin(); save(); renderVip();
+        if (db) { db.ref("users/" + st.user.nick).update({ nick: st.user.nick, nome: st.user.nome, foto: st.user.foto, tel: st.user.showTel ? st.user.tel : "" }).catch(() => {}); if (oldNick !== st.user.nick) { claimSession(st.user.nick); startFeeds(); } }
+        toast("✅ Salvo!");
+      }
       if (a === "save-fb") { st.fbUrl = $("i-fb").value.trim(); save(); connectFb(st.fbUrl); }
       if (a === "clr-fb") { st.fbUrl = ""; save(); detachFb(); toast("Offline."); }
       if (a === "bk-exp") { const u = URL.createObjectURL(new Blob([JSON.stringify(st, null, 2)], { type: "application/json" })), dl = document.createElement("a"); dl.href = u; dl.download = "zapnick-v82-backup.json"; dl.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
@@ -701,4 +760,4 @@
   })();
   </script>
 </body>
-         </html>
+</html>
