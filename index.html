@@ -7,9 +7,9 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="google-adsense-account" content="ca-pub-6062926380660566" />
-  <title>ZapNick v8.2 — Fusion</title>
+  <title>ZapNick v8.3 — Fusion</title>
   <style>
-    :root{--bg:#f1f5f9;--card:#fff;--soft:#e2e8f0;--text:#0f172a;--sub:#64748b;--border:#cbd5e1;--tg:#2aabee;--red:#ef4444;--green:#22c55e;--amber:#f59e0b}
+    :root{--bg:#f1f5f9;--card:#fff;--soft:#e2e8f0;--text:#0f172a;--sub:#64748b;--border:#cbd5e1;--tg:#2aabee;--red:#ef4444;--green:#22c55e;--amber:#f59e0b;--sn:#e86f52}
     body.dark{--bg:#0b0f14;--card:#121821;--soft:#1c2532;--text:#f1f5f9;--sub:#94a3b8;--border:#263244}
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
     body{background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column}
@@ -19,23 +19,22 @@
     .b-title{font-weight:800;font-size:.98rem;display:flex;align-items:center;gap:6px}.b-sub{font-size:.73rem;color:var(--sub);cursor:pointer;display:block}
     .pill{font-size:.66rem;background:var(--tg);color:#fff;padding:2px 6px;border-radius:99px;font-weight:800}
     .adm-tag,.vip-tag{font-size:.64rem;background:var(--amber);color:#111;padding:2px 6px;border-radius:99px;font-weight:900}
-    .icon-btn{background:var(--soft);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:.95rem}
+    .icon-btn{background:var(--soft);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:.95rem;flex-shrink:0}
     .bar-warn{display:none;background:#7c2d12;color:#fff;padding:6px 12px;font-size:.75rem;justify-content:space-between;align-items:center}.bar-warn.show{display:flex}
-    main{flex:1;width:100%;max-width:680px;margin:0 auto;padding-bottom:76px}
+    main{flex:1;width:100%;max-width:920px;margin:0 auto;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
     .view{display:none}.view.active{display:block}.pad{padding:12px;display:flex;flex-direction:column;gap:10px}
     .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px}
-    .in,.txt{width:100%;background:var(--soft);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:9px 11px;font-size:.88rem;outline:none}.txt{min-height:64px;resize:vertical}
-    .btn{border:0;border-radius:11px;padding:8px 12px;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+    .in,.txt,.sel{width:100%;background:var(--soft);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:9px 11px;font-size:.88rem;outline:none}.txt{min-height:64px;resize:vertical}
+    .btn{border:0;border-radius:11px;padding:8px 12px;font-weight:700;font-size:.82rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
     .b-tg{background:var(--tg);color:#fff}.b-x{background:#0f172a;color:#fff}body.dark .b-x{background:#f8fafc;color:#0f172a}
     .b-g{background:var(--green);color:#fff}.b-y{background:var(--amber);color:#111}.b-r{background:var(--red);color:#fff}.b-s{background:var(--soft);color:var(--text);border:1px solid var(--border)}
-    .btn-xs{padding:4px 8px;font-size:.73rem;border-radius:8px}
+    .btn-xs{padding:5px 8px;font-size:.73rem;border-radius:8px}
     .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2aabee,#6366f1);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
     .av-lg{width:54px;height:54px;font-size:1.3rem}.av img,.st-in img{width:100%;height:100%;object-fit:cover;display:block}
     .stories{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
     .st-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-width:64px;font-size:.7rem;color:var(--sub);position:relative}
     .st-ring{width:58px;height:58px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888,#2aabee)}
-    .st-ring.live{background:linear-gradient(45deg,#ef4444,#ec4899,#f97316);animation:pulse 1.4s infinite}
-    .st-ring.seen{background:var(--border)}
+    .st-ring.live{background:linear-gradient(45deg,#ef4444,#ec4899,#f97316);animation:pulse 1.4s infinite}.st-ring.seen{background:var(--border)}
     @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
     .live-badge{position:absolute;top:44px;background:#ef4444;color:#fff;font-size:.58rem;font-weight:900;padding:1px 5px;border-radius:4px;border:1.5px solid var(--card)}
     .st-in{width:100%;height:100%;border-radius:50%;background:var(--card);color:var(--text);font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--card)}
@@ -47,6 +46,7 @@
     .item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
     .code{font-size:.7rem;background:var(--soft);border:1px solid var(--border);padding:3px 7px;border-radius:8px;font-weight:700}
     .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--soft);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:99px;font-size:.76rem;font-weight:700;cursor:pointer}
+    .chip.on{background:var(--sn);color:#fff;border-color:transparent}
     .chat-head{background:var(--card);border-bottom:1px solid var(--border);padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
     .rules-bar{background:var(--soft);padding:6px 12px;font-size:.75rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;border-bottom:1px solid var(--border)}
     .chat-area{display:flex;flex-direction:column;height:calc(100dvh - 185px);background-size:cover;background-position:center}
@@ -55,19 +55,43 @@
     .bub.me{align-self:flex-end;background:#0ea5e9;color:#fff;border-color:transparent}.bub.me .m-meta{color:rgba(255,255,255,.85)}
     .m-meta{display:flex;justify-content:space-between;gap:10px;font-size:.68rem;color:var(--sub);margin-bottom:3px}
     .msg-bar{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-    .rx{background:rgba(128,128,128,.2);border:1px solid rgba(128,128,128,.35);color:inherit;border-radius:99px;padding:2px 6px;font-size:.68rem;font-weight:700;cursor:pointer}
-    .rx.active{border-color:#fff;background:rgba(255,255,255,.28)}
+    .rx{background:rgba(128,128,128,.2);border:1px solid rgba(128,128,128,.35);color:inherit;border-radius:99px;padding:2px 6px;font-size:.68rem;font-weight:700;cursor:pointer}.rx.active{border-color:#fff;background:rgba(255,255,255,.28)}
     .c-form{display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid var(--border)}
-    .mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mem-card{height:58px;border-radius:12px;border:1px solid var(--border);background:var(--soft);font-size:1.4rem;cursor:pointer}
-    .velha-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:240px;margin:0 auto;width:100%}
-    .v-cell{height:68px;border-radius:12px;border:1px solid var(--border);background:var(--soft);color:var(--text);font-size:1.6rem;font-weight:900;cursor:pointer}
-    .snake-cv,.draw-cv{width:100%;max-width:300px;margin:0 auto;display:block;border-radius:12px;border:1px solid var(--border);background:#0f172a;touch-action:none}
-    .draw-cv{max-width:100%;background:#fff}.s-pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center}
+    /* Samsung Notes Responsivo */
+    .sn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px}
+    .sn-grid.list{grid-template-columns:1fr}
+    .sn-card{border-radius:18px;padding:12px;border:1px solid rgba(15,23,42,.12);color:#0f172a;display:flex;flex-direction:column;gap:6px;min-height:134px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06);transition:transform .12s}
+    .sn-card:active{transform:scale(.98)}
+    .sn-card-t{font-weight:800;font-size:.9rem;line-height:1.25;word-break:break-word}
+    .sn-card-b{font-size:.76rem;color:#334155;line-height:1.35;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+    .sn-card-img{width:100%;height:74px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid rgba(0,0,0,.08)}
+    .sn-card-ft{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:.68rem;color:#475569;font-weight:700;gap:4px}
+    .sn-fab{position:fixed;right:18px;bottom:calc(74px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:18px;border:0;background:var(--sn);color:#fff;font-size:1.75rem;font-weight:700;box-shadow:0 6px 18px rgba(232,111,82,.45);cursor:pointer;z-index:55;display:none;align-items:center;justify-content:center}
+    .sn-fab.show{display:flex}
+    .sn-ed{position:fixed;inset:0;z-index:135;display:none;flex-direction:column;color:#0f172a;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.sn-ed.active{display:flex}
+    .sn-ed-in{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;height:100%}
+    .sn-ed-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.1);gap:6px;flex-wrap:wrap}
+    .sn-ed-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .sn-ed-body.tpl-lined{background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(15,23,42,.12) 28px);background-attachment:local}
+    .sn-ed-body.tpl-grid{background-image:linear-gradient(rgba(15,23,42,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.08) 1px,transparent 1px);background-size:22px 22px;background-attachment:local}
+    .sn-title-in{width:100%;border:0;background:transparent;font-size:1.3rem;font-weight:800;color:#0f172a;outline:none}
+    .sn-rich{width:100%;min-height:130px;outline:none;font-size:15px;line-height:1.65;color:#1e293b;word-break:break-word}
+    .sn-rich:empty:before{content:attr(data-ph);color:#64748b}
+    .sn-chk-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.65);padding:6px 10px;border-radius:10px;font-size:.86rem}.sn-chk-row.done span{text-decoration:line-through;opacity:.6}
+    .sn-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;border-top:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.88);flex-wrap:wrap}
+    .sn-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(0,0,0,.2);cursor:pointer;flex-shrink:0}
+    .sn-cv{width:100%;height:210px;background:#fff;border-radius:12px;border:1px solid rgba(0,0,0,.15);touch-action:none;display:block}
+    .sn-tool.on{background:var(--sn);color:#fff;border-color:transparent}
+    .sn-fmt{display:none;gap:5px;padding:6px 12px;background:rgba(255,255,255,.85);border-top:1px solid rgba(0,0,0,.08);flex-wrap:wrap}.sn-fmt.show{display:flex}
+    /* Games & UI */
+    .mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:340px;margin:0 auto;width:100%}.mem-card{height:58px;border-radius:12px;border:1px solid var(--border);background:var(--soft);font-size:1.4rem;cursor:pointer}
+    .velha-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:240px;margin:0 auto;width:100%}.v-cell{height:68px;border-radius:12px;border:1px solid var(--border);background:var(--soft);color:var(--text);font-size:1.6rem;font-weight:900;cursor:pointer}
+    .snake-cv,.draw-cv{width:100%;max-width:300px;margin:0 auto;display:block;border-radius:12px;border:1px solid var(--border);background:#0f172a;touch-action:none}.draw-cv{max-width:100%;background:#fff}
+    .s-pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center}
     .log{background:var(--soft);border-radius:11px;padding:8px 10px;font-size:.78rem;line-height:1.4}.chk{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;gap:8px}
-    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px}
-    body.kids-on .bnav{grid-template-columns:repeat(2,1fr)}
-    body.kids-on .kids-hide{display:none!important}
-    .btab{background:none;border:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:700;cursor:pointer}.btab.active{color:var(--tg)}.btab .ic{font-size:1.15rem}
+    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(6,1fr);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+    body.kids-on .bnav{grid-template-columns:repeat(3,1fr)}body.kids-on .kids-hide{display:none!important}
+    .btab{background:none;border:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.64rem;font-weight:700;cursor:pointer}.btab.active{color:var(--tg)}.btab .ic{font-size:1.1rem}
     .modal{position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:90;display:none;align-items:center;justify-content:center;padding:14px}.modal.active{display:flex}
     #m-kicked{z-index:200;background:rgba(2,6,23,.96)}
     .m-box{background:var(--card);border:1px solid var(--border);border-radius:18px;width:100%;max-width:410px;max-height:88dvh;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -78,15 +102,13 @@
     .c-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1}.ck{border:0;border-radius:14px;background:#334155;color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer}.ck.op{background:#0284c7}.ck.z{grid-column:span 2}
     .hint{font-size:.74rem;color:var(--sub)}.rec{background:var(--red)!important;color:#fff!important}
     .vc-stage{position:relative;background:#020617;border-radius:14px;overflow:hidden;height:260px;display:flex;align-items:center;justify-content:center}
-    #vc-remote{width:100%;height:100%;object-fit:cover;background:#020617}
-    #vc-local{position:absolute;bottom:10px;right:10px;width:90px;height:120px;object-fit:cover;border-radius:10px;border:2px solid var(--tg);background:#1e293b}
-    .plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.plan-box{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:.75rem;display:flex;flex-direction:column;gap:4px}.plan-box.vip{border-color:var(--amber)}
+    #vc-remote{width:100%;height:100%;object-fit:cover;background:#020617}#vc-local{position:absolute;bottom:10px;right:10px;width:90px;height:120px;object-fit:cover;border-radius:10px;border:2px solid var(--tg);background:#1e293b}
+    .plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.plan-box{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:.75rem;display:flex;flex-direction:column;gap:4px}.plan-box.vip{border-color:var(--amber)}
     .full-ov{position:fixed;inset:0;background:#000;color:#fff;z-index:130;display:none;flex-direction:column;overflow:hidden}.full-ov.active{display:flex}
     .st-bars{display:flex;gap:4px;padding:10px 10px 6px;z-index:5}.st-bar{flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}.st-fill{height:100%;background:#fff;width:0%}
     .st-hd{display:flex;align-items:center;justify-content:space-between;padding:4px 12px 8px;z-index:5}
     .st-body{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;background-size:cover;background-position:center}
-    .st-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
-    .st-txt{font-size:1.3rem;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.6);max-width:90%;z-index:2}
+    .st-body img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}.st-txt{font-size:1.3rem;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.6);max-width:90%;z-index:2}
     .st-nav{position:absolute;inset:0;display:flex;z-index:3}.st-nav div{flex:1}
     .st-ft{padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;flex-direction:column;gap:8px;z-index:5}
     .lv-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#090d16}
@@ -94,23 +116,115 @@
     .lv-pill{background:#ef4444;color:#fff;font-weight:900;font-size:.72rem;padding:3px 8px;border-radius:6px}
     .lv-pin{position:relative;z-index:5;margin:0 12px;background:rgba(245,158,11,.92);color:#111;padding:6px 10px;border-radius:10px;font-size:.76rem;font-weight:800;display:none}
     .lv-bot{position:relative;z-index:5;margin-top:auto;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:8px}
-    .lv-chat{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:.82rem}
-    .lv-msg{background:rgba(0,0,0,.45);padding:5px 9px;border-radius:10px;align-self:flex-start;max-width:90%;cursor:pointer}
+    .lv-chat{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;font-size:.82rem}.lv-msg{background:rgba(0,0,0,.45);padding:5px 9px;border-radius:10px;align-self:flex-start;max-width:90%;cursor:pointer}
     .flt-em{position:fixed;bottom:90px;right:24px;font-size:1.7rem;pointer-events:none;z-index:140;animation:floatUp 1.8s ease-out forwards}
     @keyframes floatUp{0%{transform:translateY(0) scale(.8);opacity:1}100%{transform:translateY(-240px) scale(1.4);opacity:0}}
+    @media(min-width:720px){.pad{padding:16px 20px}.sn-cv{height:260px}}
   </style>
 </head>
 <body>
   <div id="toast" class="toast"></div>
 
+  <!-- EDITOR COMPLETO ESTILO SAMSUNG NOTES (ADULTO & INFANTIL) -->
+  <div id="sn-ed" class="sn-ed" style="background:#ffffff">
+    <div class="sn-ed-in">
+      <div class="sn-ed-top">
+        <div class="row">
+          <button type="button" class="btn b-s btn-xs" data-act="sn-save-close">← Salvar</button>
+          <strong id="sn-ed-mode" style="font-size:.84rem">📝 Nota</strong>
+        </div>
+        <div class="row wrap">
+          <button type="button" class="btn b-s btn-xs" id="sn-pin-btn" data-act="sn-pin" title="Fixar">📌</button>
+          <button type="button" class="btn b-s btn-xs" id="sn-fav-btn" data-act="sn-fav" title="Favorito">⭐</button>
+          <button type="button" class="btn b-s btn-xs" id="sn-lock-btn" data-act="sn-lock" title="Trancar com PIN">🔓</button>
+          <button type="button" class="btn b-g btn-xs" id="sn-done-btn" style="display:none" data-act="sn-done">⭐ Feito</button>
+          <button type="button" class="btn b-tg btn-xs" id="sn-send-p" style="display:none" data-act="sn-send-parents">📤 Pais</button>
+          <button type="button" class="btn b-s btn-xs" data-act="sn-export" title="Exportar/PDF">⤓</button>
+          <button type="button" class="btn b-r btn-xs" id="sn-del-btn" data-act="sn-del" title="Lixeira">🗑</button>
+        </div>
+      </div>
+
+      <div id="sn-ed-body" class="sn-ed-body">
+        <input id="sn-title" class="sn-title-in" placeholder="Título" />
+        <div class="row wrap">
+          <select id="sn-cat" class="sel" style="flex:1;min-width:130px;background:rgba(255,255,255,.7);color:#0f172a"></select>
+          <input id="sn-date" class="in" type="date" style="max-width:142px;background:rgba(255,255,255,.7);color:#0f172a" />
+          <input id="sn-time" class="in" type="time" style="max-width:102px;background:rgba(255,255,255,.7);color:#0f172a" />
+          <select id="sn-tpl" class="sel" style="max-width:128px;background:rgba(255,255,255,.7);color:#0f172a">
+            <option value="plain">📄 Liso</option>
+            <option value="lined">📏 Pautado</option>
+            <option value="grid">▦ Quadriculado</option>
+          </select>
+        </div>
+
+        <div id="sn-rich" class="sn-rich" contenteditable="true" data-ph="Escreva sua nota, compromisso ou recado da escola..."></div>
+        <div id="sn-imgs" class="col"></div>
+        <div id="sn-auds" class="col"></div>
+
+        <div id="sn-chk-wrap" class="col" style="display:none">
+          <strong style="font-size:.8rem">☑️ Checklist</strong>
+          <div id="sn-chk-list" class="col"></div>
+          <div class="row">
+            <input id="sn-chk-in" class="in" placeholder="Novo item da lista..." style="background:rgba(255,255,255,.75);color:#0f172a" />
+            <button type="button" class="btn b-tg btn-xs" data-act="sn-chk-add">+</button>
+          </div>
+        </div>
+
+        <div id="sn-draw-wrap" class="col" style="display:none">
+          <div class="row between wrap">
+            <div class="row wrap">
+              <button type="button" class="btn b-s btn-xs sn-tool on" data-sntool="pen">✏️ Caneta</button>
+              <button type="button" class="btn b-s btn-xs sn-tool" data-sntool="hi">🖍 Marca-texto</button>
+              <button type="button" class="btn b-s btn-xs sn-tool" data-sntool="er">🩹 Borracha</button>
+              <input type="color" id="sn-pen-col" value="#0f172a" />
+              <input type="range" id="sn-pen-sz" min="2" max="18" value="4" style="width:68px" />
+            </div>
+            <div class="row">
+              <button type="button" class="btn b-s btn-xs" data-act="sn-draw-undo" title="Desfazer">↩</button>
+              <button type="button" class="btn b-r btn-xs" data-act="sn-draw-clr">Limpar</button>
+            </div>
+          </div>
+          <canvas id="sn-cv" class="sn-cv" width="600" height="240"></canvas>
+        </div>
+      </div>
+
+      <div id="sn-fmt" class="sn-fmt">
+        <button type="button" class="btn b-s btn-xs" data-fmt="bold"><b>B</b></button>
+        <button type="button" class="btn b-s btn-xs" data-fmt="italic"><i>I</i></button>
+        <button type="button" class="btn b-s btn-xs" data-fmt="underline"><u>U</u></button>
+        <button type="button" class="btn b-y btn-xs" data-fmt="hilite">🖍 Destacar</button>
+        <button type="button" class="btn b-s btn-xs" data-act="sn-fs-dn">A-</button>
+        <button type="button" class="btn b-s btn-xs" data-act="sn-fs-up">A+</button>
+      </div>
+
+      <div class="sn-bar">
+        <div class="row wrap">
+          <button type="button" class="btn b-s btn-xs" data-act="sn-tog-fmt">Aa</button>
+          <button type="button" class="btn b-s btn-xs" data-act="sn-tog-chk">☑️</button>
+          <button type="button" class="btn b-s btn-xs" data-act="sn-tog-draw">✏️</button>
+          <button type="button" class="btn b-s btn-xs" data-act="sn-pick-img">📷</button>
+          <button type="button" class="btn b-s btn-xs" id="sn-rec-btn" data-act="sn-rec-aud">🎤</button>
+          <input type="file" id="sn-img-file" accept="image/*" hidden />
+        </div>
+        <div class="row">
+          <button type="button" class="sn-dot" data-sncol="#ffffff" style="background:#ffffff"></button>
+          <button type="button" class="sn-dot" data-sncol="#fef9c3" style="background:#fef9c3"></button>
+          <button type="button" class="sn-dot" data-sncol="#dcfce7" style="background:#dcfce7"></button>
+          <button type="button" class="sn-dot" data-sncol="#e0f2fe" style="background:#e0f2fe"></button>
+          <button type="button" class="sn-dot" data-sncol="#fce7f3" style="background:#fce7f3"></button>
+          <button type="button" class="sn-dot" data-sncol="#ede9fe" style="background:#ede9fe"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" id="sn-fab" class="sn-fab" data-act="sn-new" title="Nova Nota">+</button>
+
   <!-- BLOQUEIO DE SESSÃO ÚNICA -->
   <div id="m-kicked" class="modal"><div class="m-box">
     <strong>🔒 Sessão encerrada neste dispositivo</strong>
     <div class="log">A conta <strong id="kick-nick">@usuario</strong> foi aberta em outro dispositivo. Apenas <strong>1 dispositivo ativo por conta</strong> é permitido.</div>
-    <div class="row between wrap">
-      <button type="button" class="btn b-tg flex1" data-act="reclaim-sess">📱 Usar aqui</button>
-      <button type="button" class="btn b-s flex1" data-act="switch-acc">🔄 Trocar conta</button>
-    </div>
+    <div class="row between wrap"><button type="button" class="btn b-tg flex1" data-act="reclaim-sess">📱 Usar aqui</button><button type="button" class="btn b-s flex1" data-act="switch-acc">🔄 Trocar conta</button></div>
   </div></div>
 
   <!-- VISUALIZADOR DE STORIES -->
@@ -120,25 +234,13 @@
       <div class="row"><div class="av" id="sv-av">U</div><div><strong id="sv-autor">@user</strong><div id="sv-meta" style="font-size:.7rem;opacity:.8">Agora • 👁 1</div></div></div>
       <button type="button" class="btn b-r btn-xs" data-act="sv-close">✕</button>
     </div>
-    <div id="sv-body" class="st-body">
-      <div class="st-nav"><div data-act="sv-prev"></div><div data-act="sv-next"></div></div>
-      <img id="sv-img" style="display:none" alt="" />
-      <div id="sv-txt" class="st-txt"></div>
-    </div>
+    <div id="sv-body" class="st-body"><div class="st-nav"><div data-act="sv-prev"></div><div data-act="sv-next"></div></div><img id="sv-img" style="display:none" alt="" /><div id="sv-txt" class="st-txt"></div></div>
     <div class="st-ft">
       <div class="row between">
-        <div class="row">
-          <button type="button" class="btn b-s btn-xs" data-svrx="❤️">❤️</button>
-          <button type="button" class="btn b-s btn-xs" data-svrx="🔥">🔥</button>
-          <button type="button" class="btn b-s btn-xs" data-svrx="👏">👏</button>
-          <button type="button" class="btn b-s btn-xs" data-svrx="😂">😂</button>
-        </div>
+        <div class="row"><button type="button" class="btn b-s btn-xs" data-svrx="❤️">❤️</button><button type="button" class="btn b-s btn-xs" data-svrx="🔥">🔥</button><button type="button" class="btn b-s btn-xs" data-svrx="👏">👏</button><button type="button" class="btn b-s btn-xs" data-svrx="😂">😂</button></div>
         <span id="sv-views" style="font-size:.74rem;opacity:.85">👁 1</span>
       </div>
-      <div class="row">
-        <input id="sv-reply" class="in" placeholder="Responder Story no chat..." style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)" />
-        <button type="button" class="btn b-tg" data-act="sv-send">➤</button>
-      </div>
+      <div class="row"><input id="sv-reply" class="in" placeholder="Responder Story no chat..." style="background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.25)" /><button type="button" class="btn b-tg" data-act="sv-send">➤</button></div>
     </div>
   </div>
 
@@ -146,26 +248,13 @@
   <div id="m-live" class="full-ov">
     <video id="lv-video" class="lv-vid" autoplay playsinline muted></video>
     <div class="lv-top">
-      <div class="row">
-        <span class="lv-pill">🔴 AO VIVO</span>
-        <span id="lv-host" style="font-weight:800;font-size:.86rem">@user</span>
-        <span id="lv-cnt" class="code" style="background:rgba(0,0,0,.5);color:#fff;border:0">👁 1 • 00:00</span>
-      </div>
-      <div class="row">
-        <button type="button" class="btn b-s btn-xs" id="lv-flip" data-act="lv-flip" title="Trocar câmera">🔄</button>
-        <button type="button" class="btn b-s btn-xs" id="lv-mute" data-act="lv-mute" title="Mudo">🎤</button>
-        <button type="button" class="btn b-r btn-xs" data-act="lv-end">Sair</button>
-      </div>
+      <div class="row"><span class="lv-pill">🔴 AO VIVO</span><span id="lv-host" style="font-weight:800;font-size:.86rem">@user</span><span id="lv-cnt" class="code" style="background:rgba(0,0,0,.5);color:#fff;border:0">👁 1 • 00:00</span></div>
+      <div class="row"><button type="button" class="btn b-s btn-xs" id="lv-flip" data-act="lv-flip">🔄</button><button type="button" class="btn b-s btn-xs" id="lv-mute" data-act="lv-mute">🎤</button><button type="button" class="btn b-r btn-xs" data-act="lv-end">Sair</button></div>
     </div>
     <div id="lv-pin" class="lv-pin"></div>
     <div class="lv-bot">
       <div id="lv-chat" class="lv-chat"></div>
-      <div class="row">
-        <input id="lv-in" class="in" placeholder="Comentar na live..." style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.28)" />
-        <button type="button" class="btn b-tg" data-act="lv-send">➤</button>
-        <button type="button" class="btn b-r btn-xs" data-lvrx="❤️">❤️</button>
-        <button type="button" class="btn b-y btn-xs" data-lvrx="🔥">🔥</button>
-      </div>
+      <div class="row"><input id="lv-in" class="in" placeholder="Comentar na live..." style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.28)" /><button type="button" class="btn b-tg" data-act="lv-send">➤</button><button type="button" class="btn b-r btn-xs" data-lvrx="❤️">❤️</button><button type="button" class="btn b-y btn-xs" data-lvrx="🔥">🔥</button></div>
     </div>
   </div>
 
@@ -181,7 +270,7 @@
     </div>
   </div>
 
-  <div id="kids-bar" class="bar-warn"><span>🧒 Modo Kids Seguro • Só Pais e Jogos</span><button type="button" class="btn b-g btn-xs" data-act="open-kids">PIN Pais</button></div>
+  <div id="kids-bar" class="bar-warn"><span>🧒 Modo Kids • Pais, Agenda Escolar e Jogos</span><button type="button" class="btn b-g btn-xs" data-act="open-kids">PIN Pais</button></div>
   <div id="net-bar" class="bar-warn"><span data-i18n="net_off">📵 Modo Offline ativo</span></div>
 
   <header>
@@ -189,8 +278,8 @@
       <div class="row min0">
         <div class="logo" id="zn-logo" title="ZapNick (5x para ADM)">Z</div>
         <div class="min0">
-          <div class="b-title" id="b-title">ZapNick <span class="pill">v8.2</span></div>
-          <span class="b-sub" id="st-sub">v8.2.8 • @usuario</span>
+          <div class="b-title" id="b-title">ZapNick <span class="pill">v8.3</span></div>
+          <span class="b-sub" id="st-sub">v8.3.2 • @usuario</span>
         </div>
       </div>
       <div class="row">
@@ -203,26 +292,18 @@
   </header>
 
   <main>
+    <!-- 1. FEED -->
     <section id="view-feed" class="view active">
       <div class="pad">
         <div class="card col">
-          <div class="row between">
-            <strong>✨ Stories &amp; Lives</strong>
-            <div class="row">
-              <button type="button" class="btn b-r btn-xs" data-act="open-live-new">🔴 Live</button>
-              <button type="button" class="btn b-tg btn-xs" data-act="open-story-new" data-i18n="add_story">+ Story</button>
-            </div>
-          </div>
+          <div class="row between"><strong>✨ Stories &amp; Lives</strong><div class="row"><button type="button" class="btn b-r btn-xs" data-act="open-live-new">🔴 Live</button><button type="button" class="btn b-tg btn-xs" data-act="open-story-new" data-i18n="add_story">+ Story</button></div></div>
           <div id="stories-bar" class="stories"></div>
         </div>
         <div class="card col">
           <div class="row"><div class="av" id="c-av">U</div><input id="p-in" class="in" data-ph="ph_post" placeholder="No que você está pensando?" /></div>
           <div id="p-prev-w" style="display:none;position:relative"><img id="p-prev" class="m-img" alt="" /><button type="button" class="btn b-r btn-xs" data-act="clr-p" style="position:absolute;top:8px;right:8px">✕</button></div>
           <div class="row between wrap">
-            <div class="row">
-              <button type="button" class="btn b-s btn-xs" data-act="pick-p" data-i18n="photo">📷 Foto</button>
-              <button type="button" class="btn b-s btn-xs" data-act="open-conduct" data-i18n="conduct">⚖️ Conduta</button>
-            </div>
+            <div class="row"><button type="button" class="btn b-s btn-xs" data-act="pick-p" data-i18n="photo">📷 Foto</button><button type="button" class="btn b-s btn-xs" data-act="open-conduct" data-i18n="conduct">⚖️ Conduta</button></div>
             <input type="file" id="p-file" accept="image/*" hidden />
             <button type="button" class="btn b-x" data-act="pub-p" data-i18n="post">Postar</button>
           </div>
@@ -231,14 +312,13 @@
       </div>
     </section>
 
+    <!-- 2. CHATS / PAIS -->
     <section id="view-people" class="view">
       <div class="pad">
-        <!-- Painel exclusivo do Modo Kids: só pais aprovados -->
         <div id="kids-parents-card" class="card col" style="display:none">
           <div class="row between"><strong>👨‍👩‍👧 Falar com os Pais</strong><button type="button" class="btn b-s btn-xs" data-act="open-kids">PIN Pais</button></div>
           <div id="kids-parents-list" class="col"></div>
         </div>
-
         <div class="row kids-hide"><input id="n-search" class="in" data-ph="ph_search" placeholder="🔎 Buscar @apelido online, número ou grupo..." /><button type="button" class="btn b-tg" data-act="invite">🔗</button></div>
         <div id="online-card" class="card col kids-hide" style="display:none"><div class="row between"><strong data-i18n="online_nicks">🌐 @Nicknames Online</strong><span id="online-cnt" class="code">0</span></div><div id="online-list" class="col"></div></div>
         <div class="card col kids-hide"><div class="row between"><strong data-i18n="pub_groups">🌍 Grupos Públicos</strong><button type="button" class="btn b-y btn-xs" data-act="new-pub-g" data-i18n="new_pub">+ Público</button></div><div id="pub-bar" class="chips"></div></div>
@@ -256,17 +336,15 @@
       </div>
     </section>
 
+    <!-- SALA DE CHAT -->
     <section id="view-chat" class="view">
       <div class="chat-head">
-        <div class="row min0">
-          <button type="button" class="btn b-s btn-xs" data-tab="people">←</button>
-          <div class="min0"><strong id="r-title" style="display:block;font-size:.9rem">Grupo Geral</strong><small id="r-sub" class="hint">🔐 E2EE AES-256</small></div>
-        </div>
+        <div class="row min0"><button type="button" class="btn b-s btn-xs" data-tab="people">←</button><div class="min0"><strong id="r-title" style="display:block;font-size:.9rem">Grupo Geral</strong><small id="r-sub" class="hint">🔐 E2EE AES-256</small></div></div>
         <div class="row">
-          <button type="button" class="btn b-y btn-xs kids-hide" id="btn-vcall" data-act="open-vcall" title="Videochamada">📹</button>
-          <button type="button" class="btn b-s btn-xs kids-hide" data-act="open-rules" title="Regras">📜</button>
-          <button type="button" class="btn b-s btn-xs" data-act="open-wall" title="Wallpaper">🖼️</button>
-          <button type="button" class="btn b-tg btn-xs kids-hide" data-act="open-e2e" title="Senha extra E2EE">🔐</button>
+          <button type="button" class="btn b-y btn-xs kids-hide" id="btn-vcall" data-act="open-vcall">📹</button>
+          <button type="button" class="btn b-s btn-xs kids-hide" data-act="open-rules">📜</button>
+          <button type="button" class="btn b-s btn-xs" data-act="open-wall">🖼️</button>
+          <button type="button" class="btn b-tg btn-xs kids-hide" data-act="open-e2e">🔐</button>
           <button type="button" class="btn b-s btn-xs kids-hide" id="b-gcode" style="display:none" data-act="share-g">🔑</button>
         </div>
       </div>
@@ -283,6 +361,24 @@
       </div>
     </section>
 
+    <!-- 3. BLOCO DE NOTAS & AGENDA (SAMSUNG NOTES — ADULTO & INFANTIL) -->
+    <section id="view-notes" class="view">
+      <div class="pad">
+        <div class="row between wrap">
+          <strong id="sn-heading" style="font-size:1.15rem">📝 Notas &amp; Agenda</strong>
+          <div class="row">
+            <span id="sn-cnt" class="code">0</span>
+            <button type="button" class="btn b-s btn-xs" id="sn-view-btn" data-act="sn-tog-view" title="Grade/Lista">⊞</button>
+            <button type="button" class="btn b-s btn-xs" id="sn-trash-btn" data-act="sn-tog-trash" title="Lixeira">🗑</button>
+          </div>
+        </div>
+        <input id="sn-search" class="in" placeholder="🔎 Pesquisar notas, recados ou datas..." />
+        <div id="sn-filters" class="chips"></div>
+        <div id="sn-grid" class="sn-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. 5 JOGOS OFFLINE -->
     <section id="view-games" class="view">
       <div class="pad">
         <div class="card col">
@@ -298,22 +394,19 @@
         </div>
         <div id="game-mem" class="card col gbox"><div class="row between"><strong data-i18n="g_mem">🧠 Memória</strong><span id="mem-st" class="code">0</span></div><div id="mem-grid" class="mem-grid"></div><button type="button" class="btn b-s" data-act="mem-rst">🔄</button></div>
         <div id="game-velha" class="card col gbox" style="display:none"><div class="row between"><strong data-i18n="g_velha">❌⭕ Velha</strong><span id="velha-st" class="code">X</span></div><div id="velha-grid" class="velha-grid"></div><button type="button" class="btn b-s" data-act="velha-rst">🔄</button></div>
-        <div id="game-snake" class="card col gbox" style="display:none">
-          <div class="row between"><strong data-i18n="g_snake">🐍 Cobrinha</strong><span id="snake-st" class="code">0</span></div>
-          <canvas id="snake-cv" class="snake-cv" width="280" height="280"></canvas>
-          <div class="s-pad"><div></div><button type="button" class="btn b-s" data-sd="U">⬆️</button><div></div><button type="button" class="btn b-s" data-sd="L">⬅️</button><button type="button" class="btn b-g" data-act="snake-go">▶</button><button type="button" class="btn b-s" data-sd="R">➡️</button><div></div><button type="button" class="btn b-s" data-sd="D">⬇️</button><div></div></div>
-        </div>
+        <div id="game-snake" class="card col gbox" style="display:none"><div class="row between"><strong data-i18n="g_snake">🐍 Cobrinha</strong><span id="snake-st" class="code">0</span></div><canvas id="snake-cv" class="snake-cv" width="280" height="280"></canvas><div class="s-pad"><div></div><button type="button" class="btn b-s" data-sd="U">⬆️</button><div></div><button type="button" class="btn b-s" data-sd="L">⬅️</button><button type="button" class="btn b-g" data-act="snake-go">▶</button><button type="button" class="btn b-s" data-sd="R">➡️</button><div></div><button type="button" class="btn b-s" data-sd="D">⬇️</button><div></div></div></div>
         <div id="game-quiz" class="card col gbox" style="display:none"><div class="row between"><strong data-i18n="g_quiz">❓ Quiz</strong><span id="quiz-st" class="code">0</span></div><div id="quiz-q" class="log" style="font-weight:700"></div><div id="quiz-opts" class="col"></div><button type="button" class="btn b-s" data-act="quiz-nx">⏭</button></div>
         <div id="game-draw" class="card col gbox" style="display:none"><div class="row between"><strong data-i18n="g_draw">🎨 Lousa</strong><div class="row"><input type="color" id="draw-col" value="#2aabee" /><button type="button" class="btn b-r btn-xs" data-act="draw-clr">Limpar</button></div></div><canvas id="draw-cv" class="draw-cv" width="480" height="280"></canvas></div>
       </div>
     </section>
 
+    <!-- 5. VIP, GPS & LORA -->
     <section id="view-vip" class="view">
       <div class="pad">
         <div class="card col">
           <div class="row between"><strong>👑 Planos &amp; Recursos VIP</strong><span id="vip-st" class="code">Plano Gratuito</span></div>
           <div class="plan-grid">
-            <div class="plan-box"><strong>Plano Gratuito</strong><span>✅ Feed, Stories e Lives</span><span>✅ 5 Jogos Offline</span><span>🔒 Videochamada</span><span>🔒 GPS ao Vivo</span><span>🔒 Wallpaper Galeria</span><span>🔒 Senha Extra E2EE</span></div>
+            <div class="plan-box"><strong>Plano Gratuito</strong><span>✅ Feed, Stories, Lives e Notas</span><span>✅ 5 Jogos Offline</span><span>🔒 Videochamada</span><span>🔒 GPS ao Vivo</span><span>🔒 Wallpaper Galeria</span></div>
             <div class="plan-box vip"><strong>👑 VIP / Master ADM</strong><span>✅ Videochamada</span><span>✅ Lives Exclusivas VIP</span><span>✅ GPS ao Vivo</span><span>✅ Wallpaper Galeria</span><span>👑 Grátis p/ ADM (@lulu)</span></div>
           </div>
           <div id="vip-buy-row" class="row wrap"><button type="button" class="btn b-y" data-act="vip-test">▶ Teste VIP 30m</button><button type="button" class="btn b-tg" data-act="vip-code-open">🔑 Código VIP</button></div>
@@ -323,11 +416,7 @@
             <div id="adm-vip-out" class="log" style="display:none"></div>
           </div>
         </div>
-        <div class="card col">
-          <div class="row between"><strong>📍 GPS ao Vivo</strong><span id="gps-vip-lbl" class="vip-tag">VIP</span></div>
-          <div class="row wrap"><button type="button" class="btn b-tg" id="b-gps" data-act="gps-tog">📡 Ativar GPS</button><button type="button" class="btn b-s" data-act="send-gps">💬 Enviar no Chat</button></div>
-          <div id="gps-box" class="log">GPS: aguardando.</div>
-        </div>
+        <div class="card col"><div class="row between"><strong>📍 GPS ao Vivo</strong><span id="gps-vip-lbl" class="vip-tag">VIP</span></div><div class="row wrap"><button type="button" class="btn b-tg" id="b-gps" data-act="gps-tog">📡 Ativar GPS</button><button type="button" class="btn b-s" data-act="send-gps">💬 Enviar no Chat</button></div><div id="gps-box" class="log">GPS: aguardando.</div></div>
         <div class="card col">
           <div class="row between"><strong>📡 Sem Chip &amp; Rádio LoRa (ESP32)</strong><span id="lora-st" class="code">Offline</span></div>
           <div class="row"><input id="ac-in" class="in" maxlength="55" placeholder="👻 Sussurro sonoro sem chip..." /><button type="button" class="btn b-tg" data-act="ac-tx">🔊</button></div>
@@ -338,15 +427,11 @@
       </div>
     </section>
 
+    <!-- 6. PERFIL -->
     <section id="view-profile" class="view">
       <div class="pad">
         <div class="card col">
-          <div class="row">
-            <div class="av av-lg" id="pr-av">U</div>
-            <div class="min0 flex1"><strong id="pr-name">Usuário</strong><div id="pr-nick" class="hint">@usuario</div></div>
-            <button type="button" class="btn b-s btn-xs" data-act="pick-av" data-i18n="photo">📷 Foto</button>
-            <input type="file" id="av-file" accept="image/*" hidden />
-          </div>
+          <div class="row"><div class="av av-lg" id="pr-av">U</div><div class="min0 flex1"><strong id="pr-name">Usuário</strong><div id="pr-nick" class="hint">@usuario</div></div><button type="button" class="btn b-s btn-xs" data-act="pick-av" data-i18n="photo">📷 Foto</button><input type="file" id="av-file" accept="image/*" hidden /></div>
           <input id="i-name" class="in" data-ph="ph_name" placeholder="Seu nome" />
           <input id="i-nick" class="in" data-ph="ph_nick" placeholder="@apelido" />
           <input id="i-phone" class="in" type="tel" maxlength="20" data-ph="ph_phone" placeholder="📱 Telefone (opcional)" />
@@ -356,7 +441,7 @@
           <button type="button" class="btn b-tg" data-act="save-pr" data-i18n="save_pr">Salvar Perfil</button>
         </div>
         <div class="card col">
-          <strong>🔥 Firebase &amp; Sessão Única</strong>
+          <strong>🔥 Firebase &amp; Sistema</strong>
           <input id="i-fb" class="in" type="url" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
           <div class="row wrap">
             <button type="button" class="btn b-x btn-xs" data-act="save-fb" data-i18n="connect">Conectar</button>
@@ -368,7 +453,7 @@
             <button type="button" class="btn b-s btn-xs" data-act="bk-imp">⬆ Restaurar</button>
             <input type="file" id="bk-file" accept="application/json,.json" hidden />
           </div>
-          <small class="hint" id="dev-info">ZapNick v8.2.8 • Modo Kids Seguro • Master ADM: @lulu</small>
+          <small class="hint" id="dev-info">ZapNick v8.3.2 • Samsung Notes &amp; Kids • Master ADM: @lulu</small>
         </div>
       </div>
     </section>
@@ -377,15 +462,16 @@
   <nav class="bnav">
     <button type="button" class="btab active kids-hide" data-tab="feed"><span class="ic">🏠</span><span data-i18n="t_feed">Feed</span></button>
     <button type="button" class="btab" data-tab="people"><span class="ic" id="nav-ch-ic">✈️</span><span id="nav-ch-lb" data-i18n="t_chats">Chats</span></button>
+    <button type="button" class="btab" data-tab="notes"><span class="ic" id="nav-nt-ic">📝</span><span id="nav-nt-lb" data-i18n="t_notes">Notas</span></button>
     <button type="button" class="btab" data-tab="games"><span class="ic">🎮</span><span data-i18n="t_games">Jogos</span></button>
-    <button type="button" class="btab kids-hide" data-tab="vip"><span class="ic">👑</span><span>VIP/LoRa</span></button>
+    <button type="button" class="btab kids-hide" data-tab="vip"><span class="ic">👑</span><span>VIP</span></button>
     <button type="button" class="btab kids-hide" data-tab="profile"><span class="ic">👤</span><span data-i18n="t_prof">Perfil</span></button>
   </nav>
 
   <!-- MODAIS -->
   <div id="m-kids" class="modal"><div class="m-box">
-    <div class="row between"><strong>🧒 Modo Kids Seguro (Só Pais &amp; Jogos)</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
-    <div class="log">Ativado, a criança só acessa os <strong>5 Jogos Offline</strong> e conversa com os <strong>@apelidos dos pais</strong> abaixo. Feed, Lives e desconhecidos ficam ocultos.</div>
+    <div class="row between"><strong>🧒 Modo Kids Seguro (Pais, Escola &amp; Jogos)</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
+    <div class="log">Ativado, a criança só acessa os <strong>5 Jogos Offline</strong>, a <strong>Agenda Escolar</strong> e o chat com os <strong>@apelidos dos pais</strong>.</div>
     <label class="chk"><span>Ativar Modo Kids</span><input type="checkbox" id="k-on" /></label>
     <input id="k-parents" class="in" placeholder="@apelidos dos pais (ex.: @mae, @pai)" />
     <input id="k-pin" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="PIN dos Pais (4 a 6 números)" />
@@ -396,34 +482,27 @@
     <div class="row between"><strong>✨ Novo Story (24h)</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
     <textarea id="st-new-txt" class="txt" placeholder="Escreva algo no seu Story..."></textarea>
     <div id="st-new-prev-w" style="display:none"><img id="st-new-prev" class="m-img" alt="" /></div>
-    <div class="row wrap">
-      <button type="button" class="btn b-s btn-xs" data-act="pick-st">📷 Foto</button>
-      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#f09433,#dc2743,#bc1888)" style="background:#dc2743;color:#fff">Insta</button>
-      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#0284c7,#6366f1)" style="background:#0284c7;color:#fff">Azul</button>
-      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#064e3b,#10b981)" style="background:#10b981;color:#fff">Verde</button>
-      <button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#0f172a,#334155)" style="background:#0f172a;color:#fff">Dark</button>
-      <input type="file" id="st-file" accept="image/*" hidden />
-    </div>
+    <div class="row wrap"><button type="button" class="btn b-s btn-xs" data-act="pick-st">📷 Foto</button><button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#f09433,#dc2743,#bc1888)" style="background:#dc2743;color:#fff">Insta</button><button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#0284c7,#6366f1)" style="background:#0284c7;color:#fff">Azul</button><button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#064e3b,#10b981)" style="background:#10b981;color:#fff">Verde</button><button type="button" class="btn btn-xs" data-stbg="linear-gradient(135deg,#0f172a,#334155)" style="background:#0f172a;color:#fff">Dark</button><input type="file" id="st-file" accept="image/*" hidden /></div>
     <button type="button" class="btn b-tg" data-act="pub-story">✨ Publicar Story</button>
   </div></div>
 
   <div id="m-live-new" class="modal"><div class="m-box">
     <div class="row between"><strong>🔴 Iniciar Live ao Vivo</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
-    <input id="lv-new-title" class="in" placeholder="Título da sua Live (ex.: Batendo papo!)" />
+    <input id="lv-new-title" class="in" placeholder="Título da sua Live..." />
     <label class="chk"><span>👑 Apenas VIPs podem assistir</span><input type="checkbox" id="lv-new-vip" /></label>
-    <button type="button" class="btn b-r" data-act="start-live">🔴 Entrar ao Vivo Agora</button>
+    <button type="button" class="btn b-r" data-act="start-live">🔴 Entrar ao Vivo</button>
   </div></div>
 
   <div id="m-vcall" class="modal"><div class="m-box">
     <div class="row between"><strong id="vc-title">📹 Videochamada</strong><button type="button" class="btn b-r btn-xs" data-act="vc-end">✕</button></div>
     <div class="vc-stage"><video id="vc-remote" autoplay playsinline></video><video id="vc-local" autoplay muted playsinline></video></div>
-    <div id="vc-st" class="log">Preparando câmera e microfone...</div>
+    <div id="vc-st" class="log">Preparando câmera...</div>
     <div class="row between wrap"><button type="button" class="btn b-s flex1" id="vc-mute-btn" data-act="vc-mute">🎤 Som</button><button type="button" class="btn b-s flex1" id="vc-cam-btn" data-act="vc-cam">📷 Vídeo</button><button type="button" class="btn b-r flex1" data-act="vc-end">📞 Encerrar</button></div>
   </div></div>
 
   <div id="m-vip-gate" class="modal"><div class="m-box">
     <div class="row between"><strong>🔒 Recurso Exclusivo VIP</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
-    <div class="log">O recurso <strong id="vg-feat">Videochamada</strong> está bloqueado no <strong>Plano Gratuito</strong>. Ative o Plano VIP para desbloquear (grátis para ADM).</div>
+    <div class="log">O recurso <strong id="vg-feat">Videochamada</strong> está bloqueado no <strong>Plano Gratuito</strong> (grátis para ADM).</div>
     <div class="row between"><button type="button" class="btn b-s" data-act="cls-m">Agora não</button><button type="button" class="btn b-y" data-act="go-vip">👑 Ver Plano VIP</button></div>
   </div></div>
 
@@ -437,7 +516,7 @@
   </div></div>
 
   <div id="m-conduct" class="modal"><div class="m-box">
-    <div class="row between"><strong data-i18n="cd_t">⚖️ Regras de Convivência e Conduta</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
+    <div class="row between"><strong data-i18n="cd_t">⚖️ Regras de Convivência</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
     <div id="cd-body" class="log col"></div><small id="cd-st" class="hint"></small>
     <button type="button" class="btn b-g" data-act="cd-ok" data-i18n="cd_ok">✅ Li e Concordo</button>
   </div></div>
@@ -458,11 +537,7 @@
   <div id="m-rules" class="modal"><div class="m-box">
     <div class="row between"><strong id="rl-title">📜 Regras</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
     <div id="rl-view" class="log" style="white-space:pre-wrap"></div>
-    <div id="rl-adm" class="col" style="display:none">
-      <textarea id="rl-in" class="txt"></textarea>
-      <label class="chk"><span>🔒 Apenas ADM fala</span><input type="checkbox" id="rl-lock" /></label>
-      <div class="row between"><button type="button" class="btn b-r btn-xs" data-act="clr-room">🧹 Limpar Chat</button><button type="button" class="btn b-y" data-act="save-rl">👑 Salvar</button></div>
-    </div>
+    <div id="rl-adm" class="col" style="display:none"><textarea id="rl-in" class="txt"></textarea><label class="chk"><span>🔒 Apenas ADM fala</span><input type="checkbox" id="rl-lock" /></label><div class="row between"><button type="button" class="btn b-r btn-xs" data-act="clr-room">🧹 Limpar</button><button type="button" class="btn b-y" data-act="save-rl">👑 Salvar</button></div></div>
   </div></div>
 
   <div id="m-e2e" class="modal"><div class="m-box">
@@ -474,22 +549,18 @@
   <script>
   (function () {
     "use strict";
-    const VER = "8.2.8", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
+    const VER = "8.3.2", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
     const DEV_ID = localStorage.getItem("zn_dev_id") || (() => { const id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem("zn_dev_id", id); return id; })();
     let SESS_ID = "s_" + Math.random().toString(36).slice(2, 10), sessionLocked = false;
     const RX = ["❤️", "😂", "👍", "😮", "😢"];
+    const CATS_ADULT = ["📝 Nota", "📅 Compromisso", "💼 Trabalho", "🛒 Compras"];
+    const CATS_KIDS = ["📚 Tarefa de Casa", "🏫 Recado da Escola", "📝 Prova / Trabalho", "🎨 Passeio / Material"];
     const WALLS = { default: "", dark: "linear-gradient(180deg,#000,#0f172a)", insta: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", nature: "linear-gradient(135deg,#064e3b,#10b981)", galaxy: "linear-gradient(135deg,#1e1b4b,#6d28d9)", love: "linear-gradient(135deg,#831843,#ec4899)" };
-    const PUBS = [
-      { id: "geral", title: "📢 Geral", sub: "Conversa livre", adult: false },
-      { id: "pub_namoro", title: "💘 Namoro", sub: "Maiores de 18+", adult: true },
-      { id: "pub_amizade", title: "🤝 Amizade", sub: "Novos amigos", adult: false },
-      { id: "pub_aliens", title: "👽 Alienígenas", sub: "Espaço e mistérios", adult: false },
-      { id: "pub_natureza", title: "🌿 Natureza", sub: "Plantas e animais", adult: false }
-    ];
+    const PUBS = [{ id: "geral", title: "📢 Geral", sub: "Conversa livre", adult: false }, { id: "pub_namoro", title: "💘 Namoro", sub: "Maiores de 18+", adult: true }, { id: "pub_amizade", title: "🤝 Amizade", sub: "Novos amigos", adult: false }, { id: "pub_aliens", title: "👽 Alienígenas", sub: "Espaço e mistérios", adult: false }, { id: "pub_natureza", title: "🌿 Natureza", sub: "Plantas e animais", adult: false }];
     const DICT = {
-      pt: { t_feed:"Feed",t_chats:"Chats",t_games:"Jogos",t_prof:"Perfil",net_off:"📵 Modo Offline ativo",add_story:"+ Story",photo:"📷 Foto",conduct:"⚖️ Conduta",post:"Postar",online_nicks:"🌐 @Nicknames Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nova Conversa (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Fechados",join:"Entrar",games_title:"🎮 5 Jogos Offline",g_mem:"🧠 Memória",g_velha:"❌⭕ Velha",g_snake:"🐍 Cobrinha",g_quiz:"❓ Quiz",g_draw:"🎨 Lousa",show_tel:"Mostrar número no perfil",btn_nick:"✨ Criar / Trocar @Nickname",save_pr:"Salvar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Criar @Nickname",cd_t:"⚖️ Regras de Convivência e Conduta",cd_ok:"✅ Li e Concordo",ph_post:"No que você está pensando?",ph_search:"🔎 Buscar @apelido online, número ou grupo...",ph_name:"Nome",ph_nick:"@apelido",ph_phone:"📱 Telefone (opcional)",ph_gname:"Nome do grupo...",ph_gcode:"Código (ex.: A7K9P2)",ph_chat:"Mensagem criptografada...",ph_bio:"Sua bio...",rules:["1. Respeito em primeiro lugar: proibidos insultos, assédio ou ódio.","2. Privacidade: nunca divulgue dados de terceiros sem permissão.","3. Proibido spam, golpes ou conteúdo ilegal.","4. Proteção de menores: Modo Kids libera apenas Jogos e chat com os Pais.","5. Não se passe pela Administração (@lulu / @luanabelusso).","6. A Administração pode remover conteúdo ou banir contas infratoras."] },
-      en: { t_feed:"Feed",t_chats:"Chats",t_games:"Games",t_prof:"Profile",net_off:"📵 Offline Mode active",add_story:"+ Story",photo:"📷 Photo",conduct:"⚖️ Rules",post:"Post",online_nicks:"🌐 Online @Nicknames",pub_groups:"🌍 Public Groups",new_pub:"+ Public",new_dm:"✈️ New Chat (E2EE)",open:"Open",priv_groups:"🔐 Private Groups",join:"Join",games_title:"🎮 5 Offline Games",g_mem:"🧠 Memory",g_velha:"❌⭕ Tic-Tac-Toe",g_snake:"🐍 Snake",g_quiz:"❓ Quiz",g_draw:"🎨 Draw",show_tel:"Show phone on profile",btn_nick:"✨ Create / Edit @Nickname",save_pr:"Save Profile",connect:"Connect",offline:"Offline",nk_t:"✨ Create @Nickname",cd_t:"⚖️ Community Guidelines",cd_ok:"✅ I Agree",ph_post:"What's on your mind?",ph_search:"🔎 Search online @nickname, phone or group...",ph_name:"Name",ph_nick:"@nickname",ph_phone:"📱 Phone (optional)",ph_gname:"Group name...",ph_gcode:"Code (e.g. A7K9P2)",ph_chat:"Encrypted message...",ph_bio:"Your bio...",rules:["1. Respect first: no insults, harassment or hate speech.","2. Privacy: never share others' personal data without consent.","3. No spam, scams or illegal content.","4. Child safety: Kids Mode allows only Games and approved Parent chats.","5. Do not impersonate Administration (@lulu / @luanabelusso).","6. Admins may remove content or ban violating accounts."] },
-      es: { t_feed:"Inicio",t_chats:"Chats",t_games:"Juegos",t_prof:"Perfil",net_off:"📵 Modo Offline activo",add_story:"+ Historia",photo:"📷 Foto",conduct:"⚖️ Normas",post:"Publicar",online_nicks:"🌐 @Apodos Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nuevo Chat (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Privados",join:"Entrar",games_title:"🎮 5 Juegos Offline",g_mem:"🧠 Memoria",g_velha:"❌⭕ Tres en Raya",g_snake:"🐍 Serpiente",g_quiz:"❓ Quiz",g_draw:"🎨 Pizarra",show_tel:"Mostrar teléfono en el perfil",btn_nick:"✨ Crear / Cambiar @Nickname",save_pr:"Guardar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Crear @Nickname",cd_t:"⚖️ Normas de Convivencia",cd_ok:"✅ Acepto",ph_post:"¿Qué estás pensando?",ph_search:"🔎 Buscar @apodo, teléfono o grupo...",ph_name:"Nombre",ph_nick:"@apodo",ph_phone:"📱 Teléfono (opcional)",ph_gname:"Nombre del grupo...",ph_gcode:"Código (ej.: A7K9P2)",ph_chat:"Mensaje cifrado...",ph_bio:"Tu bio...",rules:["1. Respeto ante todo: prohibidos insultos, acoso u odio.","2. Privacidad: no publiques datos de terceros sin permiso.","3. Prohibido spam, estafas o contenido ilegal.","4. Protección infantil: Modo Kids solo permite Juegos y chat con los Padres.","5. No suplantes a la Administración (@lulu / @luanabelusso).","6. La Administración puede borrar contenido o banear cuentas."] }
+      pt: { t_feed:"Feed",t_chats:"Chats",t_notes:"Notas",t_games:"Jogos",t_prof:"Perfil",net_off:"📵 Modo Offline ativo",add_story:"+ Story",photo:"📷 Foto",conduct:"⚖️ Conduta",post:"Postar",online_nicks:"🌐 @Nicknames Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nova Conversa (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Fechados",join:"Entrar",games_title:"🎮 5 Jogos Offline",g_mem:"🧠 Memória",g_velha:"❌⭕ Velha",g_snake:"🐍 Cobrinha",g_quiz:"❓ Quiz",g_draw:"🎨 Lousa",show_tel:"Mostrar número no perfil",btn_nick:"✨ Criar / Trocar @Nickname",save_pr:"Salvar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Criar @Nickname",cd_t:"⚖️ Regras de Convivência",cd_ok:"✅ Li e Concordo",ph_post:"No que você está pensando?",ph_search:"🔎 Buscar @apelido online, número ou grupo...",ph_name:"Nome",ph_nick:"@apelido",ph_phone:"📱 Telefone (opcional)",ph_gname:"Nome do grupo...",ph_gcode:"Código (ex.: A7K9P2)",ph_chat:"Mensagem criptografada...",ph_bio:"Sua bio...",rules:["1. Respeito em primeiro lugar.","2. Nunca divulgue dados de terceiros sem permissão.","3. Proibido spam, golpes ou conteúdo ilegal.","4. Modo Kids libera apenas Jogos, Agenda Escolar e chat com os Pais.","5. Não se passe pela Administração (@lulu / @luanabelusso)."] },
+      en: { t_feed:"Feed",t_chats:"Chats",t_notes:"Notes",t_games:"Games",t_prof:"Profile",net_off:"📵 Offline Mode active",add_story:"+ Story",photo:"📷 Photo",conduct:"⚖️ Rules",post:"Post",online_nicks:"🌐 Online @Nicknames",pub_groups:"🌍 Public Groups",new_pub:"+ Public",new_dm:"✈️ New Chat (E2EE)",open:"Open",priv_groups:"🔐 Private Groups",join:"Join",games_title:"🎮 5 Offline Games",g_mem:"🧠 Memory",g_velha:"❌⭕ Tic-Tac-Toe",g_snake:"🐍 Snake",g_quiz:"❓ Quiz",g_draw:"🎨 Draw",show_tel:"Show phone on profile",btn_nick:"✨ Create / Edit @Nickname",save_pr:"Save Profile",connect:"Connect",offline:"Offline",nk_t:"✨ Create @Nickname",cd_t:"⚖️ Community Guidelines",cd_ok:"✅ I Agree",ph_post:"What's on your mind?",ph_search:"🔎 Search online @nickname, phone or group...",ph_name:"Name",ph_nick:"@nickname",ph_phone:"📱 Phone (optional)",ph_gname:"Group name...",ph_gcode:"Code (e.g. A7K9P2)",ph_chat:"Encrypted message...",ph_bio:"Your bio...",rules:["1. Respect first.","2. Never share others' personal data.","3. No spam or illegal content.","4. Kids Mode allows only Games, School Agenda and Parent chats.","5. Do not impersonate Administration (@lulu / @luanabelusso)."] },
+      es: { t_feed:"Inicio",t_chats:"Chats",t_notes:"Notas",t_games:"Juegos",t_prof:"Perfil",net_off:"📵 Modo Offline activo",add_story:"+ Historia",photo:"📷 Foto",conduct:"⚖️ Normas",post:"Publicar",online_nicks:"🌐 @Apodos Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nuevo Chat (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Privados",join:"Entrar",games_title:"🎮 5 Juegos Offline",g_mem:"🧠 Memoria",g_velha:"❌⭕ Tres en Raya",g_snake:"🐍 Serpiente",g_quiz:"❓ Quiz",g_draw:"🎨 Pizarra",show_tel:"Mostrar teléfono en el perfil",btn_nick:"✨ Crear / Cambiar @Nickname",save_pr:"Guardar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Crear @Nickname",cd_t:"⚖️ Normas de Convivencia",cd_ok:"✅ Acepto",ph_post:"¿Qué estás pensando?",ph_search:"🔎 Buscar @apodo, teléfono o grupo...",ph_name:"Nombre",ph_nick:"@apodo",ph_phone:"📱 Teléfono (opcional)",ph_gname:"Nombre del grupo...",ph_gcode:"Código (ej.: A7K9P2)",ph_chat:"Mensaje cifrado...",ph_bio:"Tu bio...",rules:["1. Respeto ante todo.","2. No publiques datos de terceros.","3. Prohibido spam o contenido ilegal.","4. Modo Kids solo permite Juegos, Agenda Escolar y chat con Padres.","5. No suplantes a la Administración (@lulu / @luanabelusso)."] }
     };
     const L = DICT[((navigator.languages && navigator.languages[0]) || navigator.language || "pt").toLowerCase().split("-")[0]] || DICT.en;
     document.documentElement.lang = navigator.language || "pt-BR";
@@ -498,6 +569,7 @@
     const clean = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/^@+/, "").toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "").slice(0, 20) || "usuario";
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const isOwner = (n) => OWNERS.includes(clean(n));
+    const fmtDate = (d) => d ? d.split("-").reverse().join("/") : "";
 
     let st = (() => {
       let s = {}; try { s = JSON.parse(localStorage.getItem(SKEY) || "{}"); } catch (_) {}
@@ -505,13 +577,14 @@
       return {
         dark: !!s.dark, fbUrl: s.fbUrl || "", isAdmin: !!s.isAdmin, nickDone: !!s.nickDone, vipUntil: Number(s.vipUntil || 0), usedCodes: Array.isArray(s.usedCodes) ? s.usedCodes : [],
         wall: s.wall || { type: "preset", value: "default" }, rules: s.rules || {}, roomPass: s.roomPass || {},
+        notes: Array.isArray(s.notes) ? s.notes : [], kidsNotes: Array.isArray(s.kidsNotes) ? s.kidsNotes : [], trash: Array.isArray(s.trash) ? s.trash : [],
         rec: { mem: null, velha: 0, snake: 0, quiz: 0, ...(s.rec || {}) },
         kids: { on: false, pin: "", parents: [], ...(s.kids || {}) },
-        user: { nome: "Usuário", nick: "usuario_" + Math.floor(100 + Math.random() * 899), tel: "", showTel: false, bio: "ZapNick v8.2", foto: "", ...(s.user || {}) },
+        user: { nome: "Usuário", nick: "usuario_" + Math.floor(100 + Math.random() * 899), tel: "", showTel: false, bio: "ZapNick v8.3", foto: "", ...(s.user || {}) },
         room: s.room || { id: "geral", title: "📢 Geral", sub: "Conversa livre" },
         rooms, privs: s.privs || [], people: s.people || [{ nome: OWNER_NAME, nick: OWNER_NICK, tel: "", foto: "" }],
-        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", img: "", bg: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", texto: "✨ Bem-vindo ao ZapNick v8.2! Modo Kids Seguro, Stories e Lives!", views: {}, ts: Date.now() }],
-        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Modo Kids Seguro (só Pais e Jogos), apelidos únicos, Lives e Stories.", img: "", likedBy: {}, comments: [] }],
+        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", img: "", bg: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", texto: "✨ ZapNick v8.3 com Samsung Notes completo e Agenda Escolar!", views: {}, ts: Date.now() }],
+        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.3", texto: "🚀 ZapNick v8.3 no ar! Bloco de Notas estilo Samsung Notes (Adulto e Infantil), Lives, Stories e 5 jogos.", img: "", likedBy: {}, comments: [] }],
         msgs: s.msgs || { geral: [] }
       };
     })();
@@ -520,21 +593,14 @@
     const isAdm = () => st.isAdmin || isOwner(st.user.nick);
     const hasVip = () => isAdm() || (st.vipUntil > Date.now() && !st.kids.on);
     const isParentNick = (n) => st.kids.parents.includes(clean(n));
-    function vipSig(nick, nonce) {
-      const raw = clean(nick) + "|" + nonce + "|" + VIP_SALT; let h = 2166136261;
-      for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
-      return ((h >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, "0");
-    }
-    function requireVip(feat) {
-      if (hasVip()) return true;
-      if (st.kids.on) { toast("🧒 Bloqueado no Modo Kids."); return false; }
-      $("vg-feat").textContent = feat; $("m-vip-gate").classList.add("active"); return false;
-    }
+    function vipSig(nick, nonce) { const raw = clean(nick) + "|" + nonce + "|" + VIP_SALT; let h = 2166136261; for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, "0"); }
+    function requireVip(feat) { if (hasVip()) return true; if (st.kids.on) { toast("🧒 Bloqueado no Modo Kids."); return false; } $("vg-feat").textContent = feat; $("m-vip-gate").classList.add("active"); return false; }
 
     let db = null, fbApp = null, fbRefs = {}, onlineUsers = {}, onlineLives = {}, pImg = "", stNewImg = "", stNewBg = "linear-gradient(135deg,#f09433,#dc2743,#bc1888)";
     let geoId = null, calcExpr = "0", mediaRec = null, chunks = [], serWriter = null, bleChar = null;
     let localStream = null, pc = null, callRef = null, micMuted = false, camOff = false;
     let svIdx = 0, svTmr = null, lvStream = null, lvId = null, lvHost = false, lvFacing = "user", lvMuted = false, lvTmr = null, lvStart = 0, lvChat = [];
+    let snFilter = "ALL", snViewList = false, snTrashMode = false, snCur = null, snTool = "pen", snDirtyDraw = false, snUndo = [], snRec = null, snChunks = [];
 
     const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(st)); } catch (_) {} };
     const toast = (m) => { const el = $("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2400); };
@@ -542,29 +608,128 @@
     const setAv = (el, nm, ft) => { if (!el) return; if (ft && ft.startsWith("data:image")) el.innerHTML = `<img src="${ft}" alt="">`; else el.textContent = (nm || "U")[0].toUpperCase(); };
     const compImg = (f, max = 640) => new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = (e) => { const i = new Image(); i.onerror = rej; i.onload = () => { const sc = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.75)); }; i.src = e.target.result; }; r.readAsDataURL(f); });
 
+    /* ================= SAMSUNG NOTES COMPLETO ================= */
+    const notesArr = () => st.kids.on ? st.kidsNotes : st.notes;
+    const notesCats = () => st.kids.on ? CATS_KIDS : CATS_ADULT;
+
+    function renderNotes() {
+      const list = snTrashMode ? st.trash.filter((n) => !!n.isKids === !!st.kids.on) : notesArr();
+      const cats = notesCats(), q = ($("sn-search").value || "").trim().toLowerCase();
+      $("sn-heading").textContent = snTrashMode ? "🗑 Lixeira" : st.kids.on ? "🎒 Minha Agenda Escolar" : "📝 Notas & Agenda";
+      $("sn-cnt").textContent = `${list.length} ${list.length === 1 ? "nota" : "notas"}`;
+      $("sn-view-btn").textContent = snViewList ? "☰" : "⊞";
+      $("sn-trash-btn").classList.toggle("b-r", snTrashMode);
+      $("sn-grid").classList.toggle("list", snViewList);
+      $("sn-filters").innerHTML = snTrashMode
+        ? `<button type="button" class="chip on" data-act="sn-tog-trash">← Voltar às Notas</button><button type="button" class="chip" data-act="sn-empty-trash">🧹 Esvaziar Lixeira</button>`
+        : [`<button type="button" class="chip ${snFilter === "ALL" ? "on" : ""}" data-snf="ALL">Todas</button>`, `<button type="button" class="chip ${snFilter === "FAV" ? "on" : ""}" data-snf="FAV">⭐ Favoritas</button>`, ...cats.map((c) => `<button type="button" class="chip ${snFilter === c ? "on" : ""}" data-snf="${esc(c)}">${esc(c)}</button>`)].join("");
+
+      const fil = list.filter((n) => {
+        if (!snTrashMode && snFilter === "FAV" && !n.fav) return false;
+        if (!snTrashMode && snFilter !== "ALL" && snFilter !== "FAV" && n.cat !== snFilter) return false;
+        return !q || `${n.title || ""} ${n.plain || ""} ${n.cat || ""} ${n.date || ""}`.toLowerCase().includes(q);
+      }).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.ts || 0) - (a.ts || 0));
+
+      $("sn-grid").innerHTML = fil.length ? fil.map((n) => {
+        const chks = (n.checks || []).slice(0, 3).map((c) => `${c.d ? "☑" : "☐"} ${c.t}`).join("\n");
+        const prev = n.lockPin ? "🔒 Nota trancada com PIN" : (n.plain || chks || "");
+        const thumb = !n.lockPin && (n.sketch || (n.imgs && n.imgs[0])) ? `<img src="${n.sketch || n.imgs[0]}" class="sn-card-img" alt="">` : "";
+        return `<div class="sn-card" data-snopen="${esc(n.id)}" style="background:${esc(n.color || (st.kids.on ? "#fef9c3" : "#ffffff"))}">
+          <div class="row between"><span style="font-size:.66rem;font-weight:800;opacity:.75">${esc(n.cat || "")}</span><span>${n.pinned ? "📌" : ""}${n.fav ? "⭐" : ""}${n.lockPin ? "🔒" : ""}</span></div>
+          <div class="sn-card-t">${esc(n.title || (st.kids.on ? "Recado da Escola" : "Sem título"))}</div>
+          ${thumb}
+          ${prev ? `<div class="sn-card-b">${esc(prev)}</div>` : ""}
+          <div class="sn-card-ft"><span>${n.date ? "📅 " + esc(fmtDate(n.date)) + (n.time ? " " + esc(n.time) : "") : new Date(n.ts || Date.now()).toLocaleDateString()}</span><span>${(n.auds?.length ? "🎤 " : "") + (n.done ? "✅" : "")}</span></div>
+          ${snTrashMode ? `<div class="row"><button type="button" class="btn b-g btn-xs flex1" data-snrest="${esc(n.id)}">♻ Restaurar</button><button type="button" class="btn b-r btn-xs" data-snperm="${esc(n.id)}">✕</button></div>` : ""}
+        </div>`;
+      }).join("") : `<div class="log" style="grid-column:1/-1;text-align:center">${snTrashMode ? "🗑 Lixeira vazia." : st.kids.on ? "🎒 Toque no <b>+</b> para anotar tarefas, provas, recados da escola ou desenhar!" : "📝 Toque no <b>+</b> para criar uma nota, checklist, desenho ou áudio."}</div>`;
+    }
+
+    function initSnCanvas() {
+      const cv = $("sn-cv"); if (cv._ok) return; cv._ok = true;
+      const ctx = cv.getContext("2d"); let dr = false;
+      const gp = (e) => { const r = cv.getBoundingClientRect(), t = e.touches?.[0] || e; return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) }; };
+      const start = (e) => { dr = true; snDirtyDraw = true; snUndo.push(cv.toDataURL()); if (snUndo.length > 15) snUndo.shift(); const p = gp(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
+      const move = (e) => {
+        if (!dr) return; e.preventDefault(); const p = gp(e), sz = Number($("sn-pen-sz").value || 4);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        if (snTool === "er") { ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = sz * 3; ctx.globalAlpha = 1; }
+        else if (snTool === "hi") { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = $("sn-pen-col").value; ctx.lineWidth = sz * 3; ctx.globalAlpha = 0.25; }
+        else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = $("sn-pen-col").value; ctx.lineWidth = sz; ctx.globalAlpha = 1; }
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      };
+      const end = () => { dr = false; ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; };
+      cv.onmousedown = start; cv.onmousemove = move; window.addEventListener("mouseup", end);
+      cv.addEventListener("touchstart", start, { passive: false }); cv.addEventListener("touchmove", move, { passive: false }); window.addEventListener("touchend", end);
+    }
+
+    function renderSnExtras() {
+      const arr = snCur?.checks || [];
+      $("sn-chk-list").innerHTML = arr.map((c, i) => `<div class="sn-chk-row ${c.d ? "done" : ""}"><input type="checkbox" ${c.d ? "checked" : ""} data-snchk="${i}" /><span class="flex1">${esc(c.t)}</span><button type="button" class="btn b-r btn-xs" data-snchkd="${i}">✕</button></div>`).join("");
+      $("sn-imgs").innerHTML = (snCur?.imgs || []).map((src, i) => `<div style="position:relative"><img src="${src}" class="m-img" alt=""><button type="button" class="btn b-r btn-xs" data-snimgd="${i}" style="position:absolute;top:6px;right:6px">✕</button></div>`).join("");
+      $("sn-auds").innerHTML = (snCur?.auds || []).map((src, i) => `<div class="row"><audio controls src="${src}" class="flex1"></audio><button type="button" class="btn b-r btn-xs" data-snaudd="${i}">✕</button></div>`).join("");
+    }
+
+    function applySnTpl(tpl) {
+      const b = $("sn-ed-body"); b.classList.remove("tpl-lined", "tpl-grid");
+      if (tpl === "lined") b.classList.add("tpl-lined"); if (tpl === "grid") b.classList.add("tpl-grid");
+    }
+
+    function openSnEditor(id) {
+      if (snTrashMode) return;
+      const list = notesArr(), cats = notesCats();
+      const found = id ? list.find((x) => x.id === id) : null;
+      if (found && found.lockPin) { const p = prompt("🔒 Digite o PIN desta nota:"); if (p !== found.lockPin) return toast("PIN incorreto."); }
+      snCur = found ? JSON.parse(JSON.stringify(found)) : { id: "sn_" + Date.now(), title: "", html: "", plain: "", cat: cats[0], date: "", time: "", tpl: st.kids.on ? "lined" : "plain", color: st.kids.on ? "#fef9c3" : "#ffffff", fs: 15, pinned: false, fav: false, done: false, lockPin: "", checks: [], imgs: [], auds: [], sketch: "", isKids: st.kids.on, ts: Date.now() };
+      snDirtyDraw = false; snUndo = [];
+      $("sn-ed-mode").textContent = st.kids.on ? "🎒 Recado Escolar" : "📝 Nota";
+      $("sn-send-p").style.display = st.kids.on ? "inline-flex" : "none";
+      $("sn-done-btn").style.display = st.kids.on ? "inline-flex" : "none";
+      $("sn-done-btn").textContent = snCur.done ? "✅ Feito!" : "⬜ Fazer";
+      $("sn-del-btn").style.display = found ? "inline-flex" : "none";
+      $("sn-pin-btn").style.opacity = snCur.pinned ? "1" : ".45";
+      $("sn-fav-btn").style.opacity = snCur.fav ? "1" : ".45";
+      $("sn-lock-btn").textContent = snCur.lockPin ? "🔒" : "🔓";
+      $("sn-ed").style.background = snCur.color || "#ffffff";
+      $("sn-cat").innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      $("sn-cat").value = cats.includes(snCur.cat) ? snCur.cat : cats[0];
+      $("sn-title").value = snCur.title || ""; $("sn-date").value = snCur.date || ""; $("sn-time").value = snCur.time || "";
+      $("sn-tpl").value = snCur.tpl || "plain"; applySnTpl(snCur.tpl);
+      $("sn-rich").innerHTML = snCur.html || esc(snCur.plain || "");
+      $("sn-rich").style.fontSize = (snCur.fs || 15) + "px";
+      $("sn-fmt").classList.remove("show");
+      $("sn-chk-wrap").style.display = (snCur.checks && snCur.checks.length) ? "flex" : "none";
+      renderSnExtras(); initSnCanvas();
+      const cv = $("sn-cv"), ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height);
+      if (snCur.sketch) { $("sn-draw-wrap").style.display = "flex"; const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0); im.src = snCur.sketch; }
+      else $("sn-draw-wrap").style.display = "none";
+      $("sn-ed").classList.add("active");
+    }
+
+    function saveSnEditor() {
+      if (!snCur) return;
+      snCur.title = $("sn-title").value.trim(); snCur.html = $("sn-rich").innerHTML; snCur.plain = ($("sn-rich").innerText || "").trim();
+      snCur.cat = $("sn-cat").value; snCur.date = $("sn-date").value; snCur.time = $("sn-time").value; snCur.tpl = $("sn-tpl").value; snCur.ts = Date.now();
+      if (snDirtyDraw) snCur.sketch = $("sn-cv").toDataURL("image/png");
+      const hasContent = snCur.title || snCur.plain || (snCur.checks?.length) || (snCur.imgs?.length) || (snCur.auds?.length) || snCur.sketch;
+      const list = notesArr(), idx = list.findIndex((x) => x.id === snCur.id);
+      if (hasContent) { if (idx >= 0) list[idx] = snCur; else list.unshift(snCur); save(); toast("📝 Salvo!"); }
+      $("sn-ed").classList.remove("active"); snCur = null; renderNotes();
+    }
+
     async function checkNickFree(nk) {
       if (isOwner(nk) && !isAdm()) return "👑 Esse @apelido é reservado à Administração.";
       if (!db) return "";
       try { const cur = (await db.ref("users/" + nk).once("value")).val(); if (cur && cur.dev && cur.dev !== DEV_ID) return "❌ Esse @apelido já está em uso! Escolha outro."; } catch (_) {}
       return "";
     }
-
     function lockSession() { sessionLocked = true; endVideoCall(); closeLive(); fbRefs.m?.off(); fbRefs.p?.off(); $("kick-nick").textContent = "@" + clean(st.user.nick); $("m-kicked").classList.add("active"); }
-    function claimSession(nick) {
-      const nk = clean(nick); if (!db) return;
-      sessionLocked = false; SESS_ID = "s_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-      $("m-kicked").classList.remove("active"); fbRefs.sess?.off();
-      fbRefs.sess = db.ref("active_sessions/" + nk);
-      fbRefs.sess.set({ dev: DEV_ID, sess: SESS_ID, ts: Date.now() }).catch(() => {});
-      fbRefs.sess.on("value", (snap) => { const v = snap.val(); if (v && (v.dev !== DEV_ID || v.sess !== SESS_ID)) lockSession(); });
-    }
+    function claimSession(nick) { const nk = clean(nick); if (!db) return; sessionLocked = false; SESS_ID = "s_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); $("m-kicked").classList.remove("active"); fbRefs.sess?.off(); fbRefs.sess = db.ref("active_sessions/" + nk); fbRefs.sess.set({ dev: DEV_ID, sess: SESS_ID, ts: Date.now() }).catch(() => {}); fbRefs.sess.on("value", (snap) => { const v = snap.val(); if (v && (v.dev !== DEV_ID || v.sess !== SESS_ID)) lockSession(); }); }
 
     const activeStories = () => st.stories.filter((s) => Date.now() - (s.ts || 0) < 864e5);
     function openStoryView(idx) {
-      if (st.kids.on) return;
-      const arr = activeStories(); if (!arr.length) return;
-      svIdx = Math.max(0, Math.min(idx, arr.length - 1));
-      const s = arr[svIdx], me = clean(st.user.nick);
+      if (st.kids.on) return; const arr = activeStories(); if (!arr.length) return;
+      svIdx = Math.max(0, Math.min(idx, arr.length - 1)); const s = arr[svIdx], me = clean(st.user.nick);
       s.views = { ...(s.views || {}), [me]: true }; save();
       $("sv-bars").innerHTML = arr.map((_, i) => `<div class="st-bar"><div class="st-fill" style="width:${i < svIdx ? 100 : 0}%" id="svf-${i}"></div></div>`).join("");
       setAv($("sv-av"), s.autor, s.foto); $("sv-autor").textContent = `${s.autor} (@${s.nick})`;
@@ -594,46 +759,30 @@
     }
     function closeLive() { clearInterval(lvTmr); if (lvStream) { lvStream.getTracks().forEach((t) => t.stop()); lvStream = null; } if (lvHost && db && lvId) db.ref("lives/" + lvId).remove().catch(() => {}); fbRefs.lv?.off(); lvId = null; lvHost = false; $("lv-video").srcObject = null; $("m-live").classList.remove("active"); }
 
-    function applyLang() {
-      document.querySelectorAll("[data-i18n]").forEach((el) => { if (L[el.dataset.i18n]) el.textContent = L[el.dataset.i18n]; });
-      document.querySelectorAll("[data-ph]").forEach((el) => { if (L[el.dataset.ph]) el.placeholder = L[el.dataset.ph]; });
-      $("cd-body").innerHTML = L.rules.map((r) => `<div>${esc(r)}</div>`).join("");
-    }
-
-    function checkAdmin() {
-      const p = new URLSearchParams(location.search);
-      if (isOwner(p.get("adm")) || location.hash === "#adm-lulu") {
-        st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; st.nickDone = true; save();
-        p.delete("adm"); try { history.replaceState({}, "", location.pathname + (p.toString() ? "?" + p : "")); } catch (_) {}
-        toast("👑 Master ADM ativada (VIP grátis): " + OWNER_NAME);
-      }
-      if (isOwner(st.user.nick)) { st.user.nick = OWNER_NICK; if (!st.user.nome || st.user.nome === "Usuário") st.user.nome = OWNER_NAME; st.isAdmin = true; st.nickDone = true; save(); }
-    }
+    function applyLang() { document.querySelectorAll("[data-i18n]").forEach((el) => { if (L[el.dataset.i18n]) el.textContent = L[el.dataset.i18n]; }); document.querySelectorAll("[data-ph]").forEach((el) => { if (L[el.dataset.ph]) el.placeholder = L[el.dataset.ph]; }); $("cd-body").innerHTML = L.rules.map((r) => `<div>${esc(r)}</div>`).join(""); }
+    function checkAdmin() { const p = new URLSearchParams(location.search); if (isOwner(p.get("adm")) || location.hash === "#adm-lulu") { st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; st.nickDone = true; save(); p.delete("adm"); try { history.replaceState({}, "", location.pathname + (p.toString() ? "?" + p : "")); } catch (_) {} toast("👑 Master ADM ativada: " + OWNER_NAME); } if (isOwner(st.user.nick)) { st.user.nick = OWNER_NICK; if (!st.user.nome || st.user.nome === "Usuário") st.user.nome = OWNER_NAME; st.isAdmin = true; st.nickDone = true; save(); } }
 
     async function startVideoCall() {
       if (sessionLocked || st.kids.on || !requireVip("📹 Videochamada")) return;
       const rid = st.room.id, me = clean(st.user.nick);
       $("vc-title").textContent = "📹 " + st.room.title + (isAdm() ? " (ADM Grátis)" : "");
-      $("vc-st").textContent = "Solicitando câmera e microfone..."; $("m-vcall").classList.add("active");
+      $("vc-st").textContent = "Solicitando câmera..."; $("m-vcall").classList.add("active");
       micMuted = false; camOff = false; $("vc-mute-btn").textContent = "🎤 Som"; $("vc-cam-btn").textContent = "📷 Vídeo";
-      try { localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); $("vc-local").srcObject = localStream; }
-      catch (_) { $("vc-st").textContent = "Permissão de câmera/microfone negada."; return; }
-      if (!db || !navigator.onLine) { $("vc-st").textContent = "📹 Câmera ativa (conecte o Firebase no Perfil para chamada ao vivo)."; return; }
+      try { localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); $("vc-local").srcObject = localStream; } catch (_) { $("vc-st").textContent = "Permissão negada."; return; }
+      if (!db || !navigator.onLine) { $("vc-st").textContent = "📹 Câmera ativa (conecte o Firebase para chamada ao vivo)."; return; }
       try {
         pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
         localStream.getTracks().forEach((tr) => pc.addTrack(tr, localStream));
         pc.ontrack = (ev) => { $("vc-remote").srcObject = ev.streams[0]; $("vc-st").textContent = "🟢 Conectado!"; };
         callRef = db.ref("calls/" + rid); const cur = (await callRef.once("value")).val();
         if (cur && cur.offer && cur.from !== me && Date.now() - (cur.ts || 0) < 120000) {
-          $("vc-st").textContent = "📞 Conectando a @" + cur.from + "...";
           pc.onicecandidate = (e) => e.candidate && callRef.child("calleeIce").push(e.candidate.toJSON());
           await pc.setRemoteDescription(new RTCSessionDescription(cur.offer));
           const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
           await callRef.update({ answer: { type: ans.type, sdp: ans.sdp }, to: me });
           callRef.child("callerIce").on("child_added", (s) => pc && s.val() && pc.addIceCandidate(new RTCIceCandidate(s.val())).catch(() => {}));
         } else {
-          await callRef.remove(); $("vc-st").textContent = "📡 Chamando... aguardando a outra pessoa tocar em 📹.";
-          pushMsg(rid, { texto: "📹 Iniciou uma videochamada! Toque em 📹 no topo para entrar." });
+          await callRef.remove(); pushMsg(rid, { texto: "📹 Iniciou uma videochamada! Toque em 📹 no topo." });
           pc.onicecandidate = (e) => e.candidate && callRef.child("callerIce").push(e.candidate.toJSON());
           const off = await pc.createOffer(); await pc.setLocalDescription(off);
           await callRef.set({ from: me, ts: Date.now(), offer: { type: off.type, sdp: off.sdp } });
@@ -652,20 +801,15 @@
     async function decMsg(rid, val) { if (!val || !String(val).startsWith("E2E:") || !crypto.subtle) return val; try { const [, iv, ct] = val.split(":"); return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, await roomKey(rid), fromB64(ct))); } catch (_) { return "🔒 Mensagem criptografada"; } }
 
     function updHead() {
-      document.body.classList.toggle("dark", st.dark);
-      document.body.classList.toggle("kids-on", st.kids.on);
-      $("btn-thm").textContent = st.dark ? "☀️" : "🌙";
-      $("kids-bar").classList.toggle("show", st.kids.on);
-      $("net-bar").classList.toggle("show", !navigator.onLine);
-      $("nav-ch-ic").textContent = st.kids.on ? "👨‍👩‍👧" : "✈️";
-      $("nav-ch-lb").textContent = st.kids.on ? "Pais" : L.t_chats;
+      document.body.classList.toggle("dark", st.dark); document.body.classList.toggle("kids-on", st.kids.on);
+      $("btn-thm").textContent = st.dark ? "☀️" : "🌙"; $("kids-bar").classList.toggle("show", st.kids.on); $("net-bar").classList.toggle("show", !navigator.onLine);
+      $("nav-ch-ic").textContent = st.kids.on ? "👨‍👩‍👧" : "✈️"; $("nav-ch-lb").textContent = st.kids.on ? "Pais" : L.t_chats;
+      $("nav-nt-ic").textContent = st.kids.on ? "🎒" : "📝"; $("nav-nt-lb").textContent = st.kids.on ? "Escola" : L.t_notes;
       $("st-sub").textContent = `v${VER} • @${clean(st.user.nick)}`;
-      $("b-title").innerHTML = `ZapNick <span class="pill">v8.2</span>${st.kids.on ? ' <span class="adm-tag">🧒 KIDS</span>' : isAdm() ? ' <span class="adm-tag">👑 ADM</span>' : ""}`;
+      $("b-title").innerHTML = `ZapNick <span class="pill">v8.3</span>${st.kids.on ? ' <span class="adm-tag">🧒 KIDS</span>' : isAdm() ? ' <span class="adm-tag">👑 ADM</span>' : ""}`;
       $("pr-name").textContent = st.user.nome; $("pr-nick").textContent = "@" + clean(st.user.nick) + (st.user.tel ? " • 📱 " + st.user.tel : "");
-      $("dev-info").textContent = `ZapNick v${VER} • ID: ${DEV_ID.slice(0, 10)} • Modo Kids Seguro`;
       setAv($("c-av"), st.user.nome, st.user.foto); setAv($("pr-av"), st.user.nome, st.user.foto);
-      const vipOk = hasVip();
-      $("btn-vcall").innerHTML = vipOk ? "📹" : "📹🔒";
+      const vipOk = hasVip(); $("btn-vcall").innerHTML = vipOk ? "📹" : "📹🔒";
       $("btn-pick-w").innerHTML = vipOk ? "📷 Galeria" : '📷 Galeria <span class="vip-tag">VIP</span>';
       $("gps-vip-lbl").textContent = isAdm() ? "👑 ADM Grátis" : vipOk ? "⭐ VIP" : "🔒 VIP";
     }
@@ -685,9 +829,7 @@
     function renderPeople() {
       $("kids-parents-card").style.display = st.kids.on ? "flex" : "none";
       if (st.kids.on) {
-        $("kids-parents-list").innerHTML = st.kids.parents.length
-          ? st.kids.parents.map((pn) => `<div class="item" data-act="o-dm" data-n="${esc(pn)}" data-nm="👨‍👩‍👧 @${esc(pn)}"><div><b>👨‍👩‍👧 @${esc(pn)}</b><div class="hint">Contato aprovado pelos pais</div></div><span class="code">Conversar</span></div>`).join("")
-          : `<div class="log">Nenhum @apelido dos pais cadastrado ainda. Peça aos pais para tocar em <strong>PIN Pais</strong> e adicionar o @apelido deles.</div>`;
+        $("kids-parents-list").innerHTML = st.kids.parents.length ? st.kids.parents.map((pn) => `<div class="item" data-act="o-dm" data-n="${esc(pn)}" data-nm="👨‍👩‍👧 @${esc(pn)}"><div><b>👨‍👩‍👧 @${esc(pn)}</b><div class="hint">Contato aprovado pelos pais</div></div><span class="code">Conversar</span></div>`).join("") : `<div class="log">Nenhum @apelido dos pais cadastrado. Toque em <strong>PIN Pais</strong> para adicionar.</div>`;
         return;
       }
       const q = ($("n-search").value || "").trim().toLowerCase().replace(/^@/, "");
@@ -719,8 +861,7 @@
     }
 
     async function pushMsg(rid, d) {
-      if (sessionLocked) return toast("🔒 Sessão bloqueada neste dispositivo.");
-      if (roomRule(rid).locked && !isAdm()) return toast("🔒 Apenas ADM pode falar.");
+      if (sessionLocked) return toast("🔒 Sessão bloqueada."); if (roomRule(rid).locked && !isAdm()) return toast("🔒 Apenas ADM pode falar.");
       if (!st.msgs[rid]) st.msgs[rid] = [];
       const m = { id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999), ts: Date.now(), autor: (isAdm() && !st.kids.on ? "👑 " : "") + st.user.nome, nick: clean(st.user.nick), texto: d.texto ? await encMsg(rid, d.texto) : "", img: d.img || "", audio: d.audio || "", likedBy: {}, reactions: {}, hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
       st.msgs[rid].push(m); save(); if (db && navigator.onLine) db.ref(`messages/${rid}/${m.id}`).set(m).catch(() => {});
@@ -744,66 +885,48 @@
 
     function detachFb() { Object.values(fbRefs).forEach((r) => r?.off?.()); fbRefs = {}; db = null; }
     function listenRoom(rid) { if (!db || sessionLocked) return; fbRefs.m?.off(); fbRefs.m = db.ref("messages/" + rid).limitToLast(50); fbRefs.m.on("value", (s) => { if (s.val()) { st.msgs[rid] = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0)); save(); if (st.room.id === rid) renderChat(); } }); }
-    function startFeeds() {
-      if (!db || sessionLocked) return;
-      fbRefs.p?.off(); fbRefs.p = db.ref("posts").limitToLast(25);
-      fbRefs.p.on("value", (s) => { if (s.val()) { st.posts = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); save(); renderFeed(); } });
-      fbRefs.lvs?.off(); fbRefs.lvs = db.ref("lives");
-      fbRefs.lvs.on("value", (s) => { onlineLives = s.val() || {}; renderFeed(); });
-      listenRoom(st.room.id);
-    }
+    function startFeeds() { if (!db || sessionLocked) return; fbRefs.p?.off(); fbRefs.p = db.ref("posts").limitToLast(25); fbRefs.p.on("value", (s) => { if (s.val()) { st.posts = Object.values(s.val()).sort((a, b) => (b.ts || 0) - (a.ts || 0)); save(); renderFeed(); } }); fbRefs.lvs?.off(); fbRefs.lvs = db.ref("lives"); fbRefs.lvs.on("value", (s) => { onlineLives = s.val() || {}; renderFeed(); }); listenRoom(st.room.id); }
     function connectFb(url) {
       const cl = String(url || "").trim().replace(/\/+$/, ""); detachFb(); if (!cl) return;
-      const run = () => {
-        try {
-          const old = fbApp; fbApp = firebase.initializeApp({ databaseURL: cl }, "zn_" + Date.now()); old?.delete().catch(() => {});
-          db = fbApp.database(); const me = clean(st.user.nick);
-          db.ref("users/" + me).set({ nick: me, nome: st.user.nome, foto: st.user.foto || "", tel: st.user.showTel ? st.user.tel : "", isAdmin: isAdm(), dev: DEV_ID }).catch(() => {});
-          fbRefs.u = db.ref("users"); fbRefs.u.on("value", (s) => { onlineUsers = s.val() || {}; renderPeople(); });
-          claimSession(me); startFeeds(); toast("🔥 Firebase conectado!");
-        } catch (_) { toast("URL Firebase inválida."); }
-      };
+      const run = () => { try { const old = fbApp; fbApp = firebase.initializeApp({ databaseURL: cl }, "zn_" + Date.now()); old?.delete().catch(() => {}); db = fbApp.database(); const me = clean(st.user.nick); db.ref("users/" + me).set({ nick: me, nome: st.user.nome, foto: st.user.foto || "", tel: st.user.showTel ? st.user.tel : "", isAdmin: isAdm(), dev: DEV_ID }).catch(() => {}); fbRefs.u = db.ref("users"); fbRefs.u.on("value", (s) => { onlineUsers = s.val() || {}; renderPeople(); }); claimSession(me); startFeeds(); toast("🔥 Firebase conectado!"); } catch (_) { toast("URL Firebase inválida."); } };
       if (window.firebase?.database) return run();
       const ld = (u) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
       ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js").then(() => ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js")).then(run).catch(() => toast("Offline."));
     }
 
-    function renderVip() {
-      const adm = isAdm(), act = hasVip();
-      $("vip-st").textContent = adm ? "👑 ADM (Grátis)" : st.kids.on ? "Kids" : act ? `⭐ VIP (${Math.ceil((st.vipUntil - Date.now()) / 6e4)}m)` : "Plano Gratuito";
-      $("vip-buy-row").style.display = adm ? "none" : "flex"; $("vip-adm-box").style.display = adm ? "flex" : "none";
-      $("b-gps").textContent = geoId !== null ? "⏹ Parar GPS" : "📡 Ativar GPS"; updHead();
-    }
+    function renderVip() { const adm = isAdm(), act = hasVip(); $("vip-st").textContent = adm ? "👑 ADM (Grátis)" : st.kids.on ? "Kids" : act ? `⭐ VIP (${Math.ceil((st.vipUntil - Date.now()) / 6e4)}m)` : "Plano Gratuito"; $("vip-buy-row").style.display = adm ? "none" : "flex"; $("vip-adm-box").style.display = adm ? "flex" : "none"; $("b-gps").textContent = geoId !== null ? "⏹ Parar GPS" : "📡 Ativar GPS"; updHead(); }
     function tab(t) {
-      if (st.kids.on && !["games", "people", "chat"].includes(t)) t = "games";
+      if (st.kids.on && !["games", "people", "chat", "notes"].includes(t)) t = "notes";
       document.querySelectorAll(".btab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + t));
-      if (t === "chat") renderChat(); if (t === "people") renderPeople();
+      $("sn-fab").classList.toggle("show", t === "notes" && !snTrashMode);
+      if (t === "chat") renderChat(); if (t === "people") renderPeople(); if (t === "notes") renderNotes();
       if (t === "games") { if (!mCards.length) initMem(); initVelha(); drawSnk(); drawQz(); initDraw(); renderRec(); }
       if (t === "vip") renderVip();
       if (t === "profile") { $("i-name").value = st.user.nome; $("i-nick").value = st.user.nick; $("i-phone").value = st.user.tel || ""; $("i-show-tel").checked = st.user.showTel; $("i-bio").value = st.user.bio || ""; $("i-fb").value = st.fbUrl || ""; }
     }
-    function openRoom(id, title, sub, targetNick) {
-      if (st.kids.on && (!targetNick || !isParentNick(targetNick))) return toast("🧒 No Modo Kids você só pode falar com seus pais.");
-      st.room = { id, title: title || id, sub: sub || "E2EE" }; if (!st.msgs[id]) st.msgs[id] = []; save(); listenRoom(id); tab("chat");
-    }
-    function openNick() {
-      if (st.kids.on) return toast("🧒 Peça aos pais o PIN para alterar o perfil.");
-      $("nk-name").value = st.user.nome === "Usuário" ? "" : st.user.nome; $("nk-nick").value = /^usuario_\d+$/.test(st.user.nick) ? "" : clean(st.user.nick); $("nk-tel").value = st.user.tel || "";
-      const b = clean($("nk-name").value || "zap");
-      $("nk-chips").innerHTML = [b + "_" + Math.floor(10 + Math.random() * 89), b + "_vip", b + "_" + Math.floor(100 + Math.random() * 899)].map((s) => `<button type="button" class="chip" data-pk="${s}">@${s}</button>`).join("");
-      $("nk-st").textContent = ""; $("m-nick").classList.add("active");
-    }
+    function openRoom(id, title, sub, targetNick) { if (st.kids.on && (!targetNick || !isParentNick(targetNick))) return toast("🧒 No Modo Kids você só pode falar com seus pais."); st.room = { id, title: title || id, sub: sub || "E2EE" }; if (!st.msgs[id]) st.msgs[id] = []; save(); listenRoom(id); tab("chat"); }
+    function openNick() { if (st.kids.on) return toast("🧒 Peça aos pais o PIN."); $("nk-name").value = st.user.nome === "Usuário" ? "" : st.user.nome; $("nk-nick").value = /^usuario_\d+$/.test(st.user.nick) ? "" : clean(st.user.nick); $("nk-tel").value = st.user.tel || ""; const b = clean($("nk-name").value || "zap"); $("nk-chips").innerHTML = [b + "_" + Math.floor(10 + Math.random() * 89), b + "_vip", b + "_" + Math.floor(100 + Math.random() * 899)].map((s) => `<button type="button" class="chip" data-pk="${s}">@${s}</button>`).join(""); $("nk-st").textContent = ""; $("m-nick").classList.add("active"); }
 
     let taps = 0, tmr = null;
     document.addEventListener("click", async (e) => {
       if (e.target.closest("#zn-logo")) { if (st.kids.on) return; taps++; clearTimeout(tmr); tmr = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; if (isAdm()) toast("👑 ADM ativa: " + OWNER_NAME); else { const p = prompt("Apelido Master ADM:"); if (isOwner(p)) { st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; save(); claimSession(OWNER_NICK); renderVip(); toast("👑 ADM ativada!"); } } } return; }
       if (e.target.closest("#st-sub")) return openNick();
+      const snr = e.target.closest("[data-snrest]"); if (snr) { const i = st.trash.findIndex((x) => x.id === snr.dataset.snrest); if (i >= 0) { const [it] = st.trash.splice(i, 1); (it.isKids ? st.kidsNotes : st.notes).unshift(it); save(); renderNotes(); toast("♻ Nota restaurada!"); } return; }
+      const snp = e.target.closest("[data-snperm]"); if (snp) { st.trash = st.trash.filter((x) => x.id !== snp.dataset.snperm); save(); renderNotes(); toast("🗑 Apagada."); return; }
+      const snf = e.target.closest("[data-snf]"); if (snf) { snFilter = snf.dataset.snf; return renderNotes(); }
+      const sno = e.target.closest("[data-snopen]"); if (sno) return openSnEditor(sno.dataset.snopen);
+      const snc = e.target.closest("[data-sncol]"); if (snc && snCur) { snCur.color = snc.dataset.sncol; $("sn-ed").style.background = snCur.color; return; }
+      const snt = e.target.closest("[data-sntool]"); if (snt) { snTool = snt.dataset.sntool; document.querySelectorAll(".sn-tool").forEach((b) => b.classList.toggle("on", b === snt)); return; }
+      const fmt = e.target.closest("[data-fmt]"); if (fmt) { const c = fmt.dataset.fmt; document.execCommand(c === "hilite" ? "hiliteColor" : c, false, c === "hilite" ? "#fde047" : null); $("sn-rich").focus(); return; }
+      const snchkd = e.target.closest("[data-snchkd]"); if (snchkd && snCur) { snCur.checks.splice(Number(snchkd.dataset.snchkd), 1); return renderSnExtras(); }
+      const snimgd = e.target.closest("[data-snimgd]"); if (snimgd && snCur) { snCur.imgs.splice(Number(snimgd.dataset.snimgd), 1); return renderSnExtras(); }
+      const snaudd = e.target.closest("[data-snaudd]"); if (snaudd && snCur) { snCur.auds.splice(Number(snaudd.dataset.snaudd), 1); return renderSnExtras(); }
       const jlv = e.target.closest("[data-join-lv]"); if (jlv) { const lv = onlineLives[jlv.dataset.joinLv]; if (lv) openLive(lv.id, lv.nick, lv.autor, lv.title, lv.vipOnly, false); return; }
       const stIdx = e.target.closest("[data-stidx]"); if (stIdx) return openStoryView(Number(stIdx.dataset.stidx));
       const stBg = e.target.closest("[data-stbg]"); if (stBg) { stNewBg = stBg.dataset.stbg; toast("🎨 Fundo selecionado!"); return; }
-      const svrx = e.target.closest("[data-svrx]"); if (svrx) { spawnFloat(svrx.dataset.svrx); toast("Reagiu com " + svrx.dataset.svrx); return; }
-      const lvrx = e.target.closest("[data-lvrx]"); if (lvrx) { spawnFloat(lvrx.dataset.lvrx); return; }
+      const svrx = e.target.closest("[data-svrx]"); if (svrx) return spawnFloat(svrx.dataset.svrx);
+      const lvrx = e.target.closest("[data-lvrx]"); if (lvrx) return spawnFloat(lvrx.dataset.lvrx);
       const lvpin = e.target.closest("[data-lvpin]"); if (lvpin && (lvHost || isAdm())) { $("lv-pin").textContent = "📌 " + lvpin.dataset.lvpin; $("lv-pin").style.display = "block"; return; }
       const pk = e.target.closest("[data-pk]"); if (pk) { $("nk-nick").value = pk.dataset.pk; return; }
       const wl = e.target.closest("[data-wall]"); if (wl) { st.wall = { type: "preset", value: wl.dataset.wall }; save(); applyWall(); $("m-wall").classList.remove("active"); return; }
@@ -816,34 +939,59 @@
       const tb = e.target.closest("[data-tab]"); if (tb) return tab(tb.dataset.tab);
       const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, me = clean(st.user.nick);
 
+      if (a === "sn-new") return openSnEditor(null);
+      if (a === "sn-save-close") return saveSnEditor();
+      if (a === "sn-tog-view") { snViewList = !snViewList; return renderNotes(); }
+      if (a === "sn-tog-trash") { snTrashMode = !snTrashMode; $("sn-fab").classList.toggle("show", !snTrashMode); return renderNotes(); }
+      if (a === "sn-empty-trash") { st.trash = st.trash.filter((n) => !!n.isKids !== !!st.kids.on); save(); renderNotes(); toast("🧹 Lixeira limpa!"); return; }
+      if (a === "sn-pin" && snCur) { snCur.pinned = !snCur.pinned; $("sn-pin-btn").style.opacity = snCur.pinned ? "1" : ".45"; return; }
+      if (a === "sn-fav" && snCur) { snCur.fav = !snCur.fav; $("sn-fav-btn").style.opacity = snCur.fav ? "1" : ".45"; return; }
+      if (a === "sn-done" && snCur) { snCur.done = !snCur.done; $("sn-done-btn").textContent = snCur.done ? "✅ Feito!" : "⬜ Fazer"; return; }
+      if (a === "sn-lock" && snCur) { if (snCur.lockPin) { snCur.lockPin = ""; $("sn-lock-btn").textContent = "🔓"; toast("Nota destrancada."); } else { const p = prompt("Crie um PIN de 4 números para esta nota:"); if (p && p.trim().length >= 4) { snCur.lockPin = p.trim(); $("sn-lock-btn").textContent = "🔒"; toast("🔒 Nota trancada!"); } } return; }
+      if (a === "sn-del" && snCur) { const list = notesArr(), i = list.findIndex((x) => x.id === snCur.id); if (i >= 0) { const [it] = list.splice(i, 1); st.trash.unshift(it); save(); } $("sn-ed").classList.remove("active"); snCur = null; renderNotes(); toast("🗑 Movida para a Lixeira."); return; }
+      if (a === "sn-export" && snCur) { const w = window.open("", "_blank"); if (w) { w.document.write(`<html><head><title>${esc($("sn-title").value || "Nota")}</title><style>body{font-family:sans-serif;padding:24px;max-width:720px;margin:auto}img{max-width:100%}</style></head><body><h1>${esc($("sn-title").value || "Nota")}</h1><p>${esc($("sn-cat").value)} ${esc(fmtDate($("sn-date").value))} ${esc($("sn-time").value)}</p><hr/><div>${$("sn-rich").innerHTML}</div>${snCur.sketch ? `<img src="${snCur.sketch}">` : ""}</body></html>`); w.document.close(); w.print(); } return; }
+      if (a === "sn-tog-fmt") { $("sn-fmt").classList.toggle("show"); return; }
+      if (a === "sn-fs-up" && snCur) { snCur.fs = Math.min(26, (snCur.fs || 15) + 2); $("sn-rich").style.fontSize = snCur.fs + "px"; return; }
+      if (a === "sn-fs-dn" && snCur) { snCur.fs = Math.max(12, (snCur.fs || 15) - 2); $("sn-rich").style.fontSize = snCur.fs + "px"; return; }
+      if (a === "sn-tog-chk") { const w = $("sn-chk-wrap"); w.style.display = w.style.display === "none" ? "flex" : "none"; return; }
+      if (a === "sn-chk-add" && snCur) { const t = $("sn-chk-in").value.trim(); if (!t) return; snCur.checks = snCur.checks || []; snCur.checks.push({ t, d: false }); $("sn-chk-in").value = ""; renderSnExtras(); return; }
+      if (a === "sn-tog-draw") { const w = $("sn-draw-wrap"); w.style.display = w.style.display === "none" ? "flex" : "none"; return; }
+      if (a === "sn-draw-undo" && snUndo.length) { const cv = $("sn-cv"), ctx = cv.getContext("2d"), im = new Image(); im.onload = () => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0); }; im.src = snUndo.pop(); return; }
+      if (a === "sn-draw-clr" && snCur) { const cv = $("sn-cv"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); snCur.sketch = ""; snDirtyDraw = false; snUndo = []; return; }
+      if (a === "sn-pick-img") { $("sn-img-file").click(); return; }
+      if (a === "sn-rec-aud" && snCur) {
+        if (snRec && snRec.state === "recording") { snRec.stop(); $("sn-rec-btn").classList.remove("rec"); return; }
+        try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); snChunks = []; snRec = new MediaRecorder(s); snRec.ondataavailable = (ev) => ev.data.size && snChunks.push(ev.data); snRec.onstop = () => { s.getTracks().forEach((t) => t.stop()); const fr = new FileReader(); fr.onloadend = () => { snCur.auds = snCur.auds || []; snCur.auds.push(fr.result); renderSnExtras(); }; fr.readAsDataURL(new Blob(snChunks, { type: "audio/webm" })); }; snRec.start(); $("sn-rec-btn").classList.add("rec"); toast("🎤 Gravando áudio na nota..."); } catch (_) { toast("Microfone negado."); }
+        return;
+      }
+      if (a === "sn-send-parents" && snCur) {
+        if (!st.kids.parents.length) return toast("Cadastre o @apelido dos pais no PIN Pais.");
+        const pNick = st.kids.parents[0], dmId = "dm_" + [me, pNick].sort().join("_");
+        await pushMsg(dmId, { texto: `🎒 [${$("sn-cat").value}${($("sn-date").value ? " " + fmtDate($("sn-date").value) : "")}] ${$("sn-title").value.trim()}: ${($("sn-rich").innerText || "").trim()}` });
+        toast("📤 Recado enviado para @" + pNick + "!"); return;
+      }
+
       if (a === "open-kids") { $("k-on").checked = st.kids.on; $("k-parents").value = st.kids.parents.map((p) => "@" + p).join(", "); $("k-pin").value = ""; $("m-kids").classList.add("active"); return; }
       if (a === "save-kids") {
         const on = $("k-on").checked, pin = $("k-pin").value.trim();
         const parents = ($("k-parents").value || "").split(/[,\s]+/).map((x) => x.trim()).filter(Boolean).map(clean).filter((x, i, a) => x.length >= 3 && a.indexOf(x) === i);
         if (st.kids.on && st.kids.pin && pin !== st.kids.pin) return toast("PIN dos Pais incorreto.");
         if (on && !st.kids.on && !/^\d{4,6}$/.test(pin)) return toast("Crie um PIN de 4 a 6 números.");
-        st.kids = { on, pin: on ? (st.kids.pin || pin) : "", parents };
-        save(); $("m-kids").classList.remove("active");
-        if (on) { closeLive(); closeStoryView(); endVideoCall(); }
-        renderVip(); renderPeople(); tab(on ? "games" : "feed");
-        toast(on ? "🧒 Modo Kids Seguro ativado!" : "Modo Kids desativado.");
-        return;
+        st.kids = { on, pin: on ? (st.kids.pin || pin) : "", parents }; snFilter = "ALL"; snTrashMode = false;
+        save(); $("m-kids").classList.remove("active"); if (on) { closeLive(); closeStoryView(); endVideoCall(); }
+        renderVip(); renderPeople(); tab(on ? "notes" : "feed"); toast(on ? "🧒 Modo Kids Seguro ativado!" : "Modo Kids desativado."); return;
       }
-
       if (a === "open-story-new") { stNewImg = ""; $("st-new-txt").value = ""; $("st-new-prev-w").style.display = "none"; $("m-story-new").classList.add("active"); return; }
       if (a === "pick-st") { $("st-file").click(); return; }
       if (a === "pub-story") { const tx = $("st-new-txt").value.trim(); if (!tx && !stNewImg) return toast("Escreva ou escolha uma foto."); st.stories.unshift({ id: "s_" + Date.now(), autor: st.user.nome, nick: me, foto: st.user.foto, img: stNewImg, bg: stNewBg, texto: tx, views: {}, ts: Date.now() }); save(); renderFeed(); $("m-story-new").classList.remove("active"); toast("✨ Story publicado!"); return; }
-      if (a === "sv-close") return closeStoryView();
-      if (a === "sv-prev") return openStoryView(svIdx - 1);
-      if (a === "sv-next") { if (svIdx + 1 < activeStories().length) openStoryView(svIdx + 1); else closeStoryView(); return; }
-      if (a === "sv-send") { const tx = $("sv-reply").value.trim(), s = activeStories()[svIdx]; if (!tx || !s) return; $("sv-reply").value = ""; const dmId = "dm_" + [me, clean(s.nick)].sort().join("_"); await pushMsg(dmId, { texto: `✨ [Story]: ${tx}` }); toast("💬 Resposta enviada no chat!"); return; }
+      if (a === "sv-close") return closeStoryView(); if (a === "sv-prev") return openStoryView(svIdx - 1); if (a === "sv-next") { if (svIdx + 1 < activeStories().length) openStoryView(svIdx + 1); else closeStoryView(); return; }
+      if (a === "sv-send") { const tx = $("sv-reply").value.trim(), s = activeStories()[svIdx]; if (!tx || !s) return; $("sv-reply").value = ""; await pushMsg("dm_" + [me, clean(s.nick)].sort().join("_"), { texto: `✨ [Story]: ${tx}` }); toast("💬 Enviado!"); return; }
       if (a === "open-live-new") { $("lv-new-title").value = ""; $("lv-new-vip").checked = false; $("m-live-new").classList.add("active"); return; }
       if (a === "start-live") { const title = $("lv-new-title").value.trim() || "Live do ZapNick", vipOnly = $("lv-new-vip").checked; $("m-live-new").classList.remove("active"); openLive("lv_" + me + "_" + Date.now(), me, st.user.nome, title, vipOnly, true); return; }
       if (a === "lv-end") return closeLive();
       if (a === "lv-flip" && lvHost) { lvFacing = lvFacing === "user" ? "environment" : "user"; startLiveCam(); return; }
       if (a === "lv-mute" && lvStream) { lvMuted = !lvMuted; lvStream.getAudioTracks().forEach((t) => t.enabled = !lvMuted); $("lv-mute").textContent = lvMuted ? "🔇" : "🎤"; return; }
       if (a === "lv-send") { const tx = $("lv-in").value.trim(); if (!tx) return; $("lv-in").value = ""; const c = { autor: st.user.nome, nick: me, texto: tx, ts: Date.now() }; lvChat.push(c); renderLiveChat(); if (db && lvId) db.ref(`lives/${lvId}/chat`).push(c).catch(() => {}); return; }
-
       if (a === "reclaim-sess") { claimSession(me); startFeeds(); toast("📱 Sessão retomada!"); return; }
       if (a === "switch-acc") { $("m-kicked").classList.remove("active"); openNick(); return; }
       if (a === "kick-others") { if (!db) return toast("Conecte o Firebase primeiro."); claimSession(me); toast("🔒 Outros dispositivos desconectados!"); return; }
@@ -896,18 +1044,8 @@
       if (a === "save-e2e") { const v = $("e2e-pass").value.trim(); if (v) st.roomPass[st.room.id] = v; else delete st.roomPass[st.room.id]; save(); $("m-e2e").classList.remove("active"); renderChat(); }
       if (a === "mem-rst") initMem(); if (a === "velha-rst") initVelha(); if (a === "snake-go") goSnk(); if (a === "quiz-nx") { qI++; drawQz(); } if (a === "draw-clr") $("draw-cv").getContext("2d").clearRect(0, 0, 480, 280);
       if (a === "vip-test") { st.vipUntil = Date.now() + 18e5; save(); renderVip(); toast("⭐ VIP 30m ativo!"); }
-      if (a === "adm-gen-vip" && isAdm()) {
-        const tgt = clean($("adm-vip-nick").value); if (!$("adm-vip-nick").value.trim()) return toast("Digite o @apelido.");
-        const nonce = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "X"), code = `ZN-${nonce}-${vipSig(tgt, nonce)}`;
-        $("adm-vip-out").style.display = "block"; $("adm-vip-out").textContent = `🔑 Código VIP p/ @${tgt}: ${code}`;
-        navigator.clipboard?.writeText(code); toast("🔑 Código copiado!");
-      }
-      if (a === "vip-code-open") {
-        const cd = (prompt("Digite seu código VIP:") || "").trim().toUpperCase(), m = cd.match(/^ZN-([A-Z0-9]{4})-([A-Z0-9]{4})$/);
-        if (cd === "ZAPVIP30" || (m && vipSig(me, m[1]) === m[2] && !st.usedCodes.includes(cd))) {
-          st.usedCodes.push(cd); st.vipUntil = Date.now() + 30 * 864e5; save(); renderVip(); toast("👑 VIP 30 dias ativado!");
-        } else if (cd) toast("Código VIP inválido ou já usado.");
-      }
+      if (a === "adm-gen-vip" && isAdm()) { const tgt = clean($("adm-vip-nick").value); if (!$("adm-vip-nick").value.trim()) return toast("Digite o @apelido."); const nonce = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "X"), code = `ZN-${nonce}-${vipSig(tgt, nonce)}`; $("adm-vip-out").style.display = "block"; $("adm-vip-out").textContent = `🔑 Código VIP p/ @${tgt}: ${code}`; navigator.clipboard?.writeText(code); toast("🔑 Código copiado!"); }
+      if (a === "vip-code-open") { const cd = (prompt("Digite seu código VIP:") || "").trim().toUpperCase(), m = cd.match(/^ZN-([A-Z0-9]{4})-([A-Z0-9]{4})$/); if (cd === "ZAPVIP30" || (m && vipSig(me, m[1]) === m[2] && !st.usedCodes.includes(cd))) { st.usedCodes.push(cd); st.vipUntil = Date.now() + 30 * 864e5; save(); renderVip(); toast("👑 VIP 30 dias ativado!"); } else if (cd) toast("Código VIP inválido ou já usado."); }
       if (a === "gps-tog") { if (!requireVip("📍 GPS ao Vivo")) return; if (geoId !== null) { navigator.geolocation.clearWatch(geoId); geoId = null; return renderVip(); } geoId = navigator.geolocation?.watchPosition((pos) => { st.coords = { lat: pos.coords.latitude, lng: pos.coords.longitude }; $("gps-box").textContent = `Lat: ${st.coords.lat.toFixed(5)} | Lng: ${st.coords.lng.toFixed(5)}`; }, () => toast("GPS negado.")); renderVip(); }
       if (a === "send-gps") { if (!requireVip("📍 GPS ao Vivo")) return; if (!st.coords) return toast("Ative o GPS."); pushMsg(st.room.id, { texto: `📍 https://maps.google.com/?q=${st.coords.lat.toFixed(6)},${st.coords.lng.toFixed(6)}` }); tab("chat"); }
       if (a === "ac-tx") { const tx = $("ac-in").value.trim(); if (!tx) return; const C = window.AudioContext || window.webkitAudioContext; if (C) { const ctx = new C(), o = ctx.createOscillator(); o.frequency.value = 1600; o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.4); } $("ac-log").textContent = "🔊 Enviado: " + tx; }
@@ -926,12 +1064,18 @@
       }
       if (a === "save-fb") { st.fbUrl = $("i-fb").value.trim(); save(); connectFb(st.fbUrl); }
       if (a === "clr-fb") { st.fbUrl = ""; save(); detachFb(); toast("Offline."); }
-      if (a === "bk-exp") { const u = URL.createObjectURL(new Blob([JSON.stringify(st, null, 2)], { type: "application/json" })), dl = document.createElement("a"); dl.href = u; dl.download = "zapnick-v82-backup.json"; dl.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+      if (a === "bk-exp") { const u = URL.createObjectURL(new Blob([JSON.stringify(st, null, 2)], { type: "application/json" })), dl = document.createElement("a"); dl.href = u; dl.download = "zapnick-v83-backup.json"; dl.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
       if (a === "bk-imp") $("bk-file").click();
     });
 
+    document.addEventListener("change", (e) => {
+      if (e.target.matches("[data-snchk]") && snCur) { const i = Number(e.target.dataset.snchk); snCur.checks[i].d = e.target.checked; renderSnExtras(); }
+      if (e.target.id === "sn-tpl") applySnTpl(e.target.value);
+    });
     $("chat-form").onsubmit = (e) => { e.preventDefault(); const t = $("c-in").value.trim(); if (t) { pushMsg(st.room.id, { texto: t }); $("c-in").value = ""; } };
     $("n-search").oninput = renderPeople;
+    $("sn-search").oninput = renderNotes;
+    $("sn-img-file").onchange = async (e) => { if (e.target.files[0] && snCur) { snCur.imgs = snCur.imgs || []; snCur.imgs.push(await compImg(e.target.files[0], 720)); renderSnExtras(); e.target.value = ""; } };
     $("p-file").onchange = async (e) => { if (e.target.files[0]) { pImg = await compImg(e.target.files[0]); $("p-prev").src = pImg; $("p-prev-w").style.display = "block"; } };
     $("st-file").onchange = async (e) => { if (e.target.files[0]) { stNewImg = await compImg(e.target.files[0], 720); $("st-new-prev").src = stNewImg; $("st-new-prev-w").style.display = "block"; e.target.value = ""; } };
     $("c-file").onchange = async (e) => { if (e.target.files[0]) { pushMsg(st.room.id, { img: await compImg(e.target.files[0]) }); e.target.value = ""; } };
@@ -940,8 +1084,8 @@
     $("bk-file").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { try { st = { ...st, ...JSON.parse(ev.target.result) }; save(); location.reload(); } catch (_) { toast("Backup inválido."); } }; r.readAsText(f); };
     window.addEventListener("online", updHead); window.addEventListener("offline", updHead);
 
-    checkAdmin(); applyLang(); renderVip(); renderFeed(); renderPeople();
-    if (st.kids.on) tab("games");
+    checkAdmin(); applyLang(); renderVip(); renderFeed(); renderPeople(); renderNotes();
+    if (st.kids.on) tab("notes");
     if (st.fbUrl) connectFb(st.fbUrl);
     if (!st.kids.on && !st.nickDone && !isAdm() && /^usuario_\d+$/.test(st.user.nick)) setTimeout(openNick, 900);
   })();
