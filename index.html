@@ -65,6 +65,8 @@
     .draw-cv{max-width:100%;background:#fff}.s-pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center}
     .log{background:var(--soft);border-radius:11px;padding:8px 10px;font-size:.78rem;line-height:1.4}.chk{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;gap:8px}
     .bnav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:var(--card);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px}
+    body.kids-on .bnav{grid-template-columns:repeat(2,1fr)}
+    body.kids-on .kids-hide{display:none!important}
     .btab{background:none;border:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:700;cursor:pointer}.btab.active{color:var(--tg)}.btab .ic{font-size:1.15rem}
     .modal{position:fixed;inset:0;background:rgba(2,6,23,.85);z-index:90;display:none;align-items:center;justify-content:center;padding:14px}.modal.active{display:flex}
     #m-kicked{z-index:200;background:rgba(2,6,23,.96)}
@@ -179,7 +181,7 @@
     </div>
   </div>
 
-  <div id="kids-bar" class="bar-warn"><span data-i18n="kids_bar">🧒 Modo Kids ativo</span><button type="button" class="btn b-g btn-xs" data-act="open-kids">PIN</button></div>
+  <div id="kids-bar" class="bar-warn"><span>🧒 Modo Kids Seguro • Só Pais e Jogos</span><button type="button" class="btn b-g btn-xs" data-act="open-kids">PIN Pais</button></div>
   <div id="net-bar" class="bar-warn"><span data-i18n="net_off">📵 Modo Offline ativo</span></div>
 
   <header>
@@ -188,12 +190,12 @@
         <div class="logo" id="zn-logo" title="ZapNick (5x para ADM)">Z</div>
         <div class="min0">
           <div class="b-title" id="b-title">ZapNick <span class="pill">v8.2</span></div>
-          <span class="b-sub" id="st-sub">v8.2.7 • @usuario</span>
+          <span class="b-sub" id="st-sub">v8.2.8 • @usuario</span>
         </div>
       </div>
       <div class="row">
-        <button type="button" class="icon-btn" data-act="open-conduct" title="Conduta">⚖️</button>
-        <button type="button" class="icon-btn" data-act="stealth" title="Calculadora (777=)">🧮</button>
+        <button type="button" class="icon-btn kids-hide" data-act="open-conduct" title="Conduta">⚖️</button>
+        <button type="button" class="icon-btn kids-hide" data-act="stealth" title="Calculadora (777=)">🧮</button>
         <button type="button" class="icon-btn" id="btn-thm" data-act="toggle-thm" title="Tema">🌙</button>
         <button type="button" class="icon-btn" data-act="open-kids" title="Modo Kids">🧒</button>
       </div>
@@ -231,16 +233,22 @@
 
     <section id="view-people" class="view">
       <div class="pad">
-        <div class="row"><input id="n-search" class="in" data-ph="ph_search" placeholder="🔎 Buscar @apelido online, número ou grupo..." /><button type="button" class="btn b-tg" data-act="invite">🔗</button></div>
-        <div id="online-card" class="card col" style="display:none"><div class="row between"><strong data-i18n="online_nicks">🌐 @Nicknames Online</strong><span id="online-cnt" class="code">0</span></div><div id="online-list" class="col"></div></div>
-        <div class="card col"><div class="row between"><strong data-i18n="pub_groups">🌍 Grupos Públicos</strong><button type="button" class="btn b-y btn-xs" data-act="new-pub-g" data-i18n="new_pub">+ Público</button></div><div id="pub-bar" class="chips"></div></div>
-        <div class="card col">
+        <!-- Painel exclusivo do Modo Kids: só pais aprovados -->
+        <div id="kids-parents-card" class="card col" style="display:none">
+          <div class="row between"><strong>👨‍👩‍👧 Falar com os Pais</strong><button type="button" class="btn b-s btn-xs" data-act="open-kids">PIN Pais</button></div>
+          <div id="kids-parents-list" class="col"></div>
+        </div>
+
+        <div class="row kids-hide"><input id="n-search" class="in" data-ph="ph_search" placeholder="🔎 Buscar @apelido online, número ou grupo..." /><button type="button" class="btn b-tg" data-act="invite">🔗</button></div>
+        <div id="online-card" class="card col kids-hide" style="display:none"><div class="row between"><strong data-i18n="online_nicks">🌐 @Nicknames Online</strong><span id="online-cnt" class="code">0</span></div><div id="online-list" class="col"></div></div>
+        <div class="card col kids-hide"><div class="row between"><strong data-i18n="pub_groups">🌍 Grupos Públicos</strong><button type="button" class="btn b-y btn-xs" data-act="new-pub-g" data-i18n="new_pub">+ Público</button></div><div id="pub-bar" class="chips"></div></div>
+        <div class="card col kids-hide">
           <strong data-i18n="new_dm">✈️ Nova Conversa (E2EE)</strong>
           <div class="row"><input id="a-name" class="in" data-ph="ph_name" placeholder="Nome" /><input id="a-nick" class="in" data-ph="ph_nick" placeholder="@apelido" /></div>
           <div class="row"><input id="a-phone" class="in" type="tel" maxlength="20" data-ph="ph_phone" placeholder="📱 Telefone (opcional)" /><button type="button" class="btn b-tg" data-act="add-c" data-i18n="open">Abrir</button></div>
         </div>
-        <div id="conv-list" class="col"></div>
-        <div class="card col">
+        <div id="conv-list" class="col kids-hide"></div>
+        <div class="card col kids-hide">
           <strong data-i18n="priv_groups">🔐 Grupos Fechados</strong>
           <div class="row"><input id="g-name" class="in" data-ph="ph_gname" placeholder="Nome do grupo..." /><button type="button" class="btn b-tg" data-act="new-g">+</button></div>
           <div class="row"><input id="g-code" class="in" maxlength="10" data-ph="ph_gcode" placeholder="Código (ex.: A7K9P2)" /><button type="button" class="btn b-s" data-act="join-g" data-i18n="join">Entrar</button></div>
@@ -255,14 +263,14 @@
           <div class="min0"><strong id="r-title" style="display:block;font-size:.9rem">Grupo Geral</strong><small id="r-sub" class="hint">🔐 E2EE AES-256</small></div>
         </div>
         <div class="row">
-          <button type="button" class="btn b-y btn-xs" id="btn-vcall" data-act="open-vcall" title="Videochamada">📹</button>
-          <button type="button" class="btn b-s btn-xs" data-act="open-rules" title="Regras">📜</button>
+          <button type="button" class="btn b-y btn-xs kids-hide" id="btn-vcall" data-act="open-vcall" title="Videochamada">📹</button>
+          <button type="button" class="btn b-s btn-xs kids-hide" data-act="open-rules" title="Regras">📜</button>
           <button type="button" class="btn b-s btn-xs" data-act="open-wall" title="Wallpaper">🖼️</button>
-          <button type="button" class="btn b-tg btn-xs" data-act="open-e2e" title="Senha extra E2EE">🔐</button>
-          <button type="button" class="btn b-s btn-xs" id="b-gcode" style="display:none" data-act="share-g">🔑</button>
+          <button type="button" class="btn b-tg btn-xs kids-hide" data-act="open-e2e" title="Senha extra E2EE">🔐</button>
+          <button type="button" class="btn b-s btn-xs kids-hide" id="b-gcode" style="display:none" data-act="share-g">🔑</button>
         </div>
       </div>
-      <div class="rules-bar" data-act="open-rules"><span id="rules-prev">📜 Regras do grupo</span><span class="code">Ver</span></div>
+      <div class="rules-bar kids-hide" data-act="open-rules"><span id="rules-prev">📜 Regras do grupo</span><span class="code">Ver</span></div>
       <div id="chat-area" class="chat-area">
         <div id="chat-msgs" class="msgs"></div>
         <form id="chat-form" class="c-form">
@@ -360,21 +368,30 @@
             <button type="button" class="btn b-s btn-xs" data-act="bk-imp">⬆ Restaurar</button>
             <input type="file" id="bk-file" accept="application/json,.json" hidden />
           </div>
-          <small class="hint" id="dev-info">ZapNick v8.2.7 • Apelido único • Master ADM: @lulu</small>
+          <small class="hint" id="dev-info">ZapNick v8.2.8 • Modo Kids Seguro • Master ADM: @lulu</small>
         </div>
       </div>
     </section>
   </main>
 
   <nav class="bnav">
-    <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span data-i18n="t_feed">Feed</span></button>
-    <button type="button" class="btab" data-tab="people"><span class="ic">✈️</span><span data-i18n="t_chats">Chats</span></button>
+    <button type="button" class="btab active kids-hide" data-tab="feed"><span class="ic">🏠</span><span data-i18n="t_feed">Feed</span></button>
+    <button type="button" class="btab" data-tab="people"><span class="ic" id="nav-ch-ic">✈️</span><span id="nav-ch-lb" data-i18n="t_chats">Chats</span></button>
     <button type="button" class="btab" data-tab="games"><span class="ic">🎮</span><span data-i18n="t_games">Jogos</span></button>
-    <button type="button" class="btab" data-tab="vip"><span class="ic">👑</span><span>VIP/LoRa</span></button>
-    <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span data-i18n="t_prof">Perfil</span></button>
+    <button type="button" class="btab kids-hide" data-tab="vip"><span class="ic">👑</span><span>VIP/LoRa</span></button>
+    <button type="button" class="btab kids-hide" data-tab="profile"><span class="ic">👤</span><span data-i18n="t_prof">Perfil</span></button>
   </nav>
 
   <!-- MODAIS -->
+  <div id="m-kids" class="modal"><div class="m-box">
+    <div class="row between"><strong>🧒 Modo Kids Seguro (Só Pais &amp; Jogos)</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
+    <div class="log">Ativado, a criança só acessa os <strong>5 Jogos Offline</strong> e conversa com os <strong>@apelidos dos pais</strong> abaixo. Feed, Lives e desconhecidos ficam ocultos.</div>
+    <label class="chk"><span>Ativar Modo Kids</span><input type="checkbox" id="k-on" /></label>
+    <input id="k-parents" class="in" placeholder="@apelidos dos pais (ex.: @mae, @pai)" />
+    <input id="k-pin" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="PIN dos Pais (4 a 6 números)" />
+    <button type="button" class="btn b-tg" data-act="save-kids">Salvar Controle Parental</button>
+  </div></div>
+
   <div id="m-story-new" class="modal"><div class="m-box">
     <div class="row between"><strong>✨ Novo Story (24h)</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
     <textarea id="st-new-txt" class="txt" placeholder="Escreva algo no seu Story..."></textarea>
@@ -425,13 +442,6 @@
     <button type="button" class="btn b-g" data-act="cd-ok" data-i18n="cd_ok">✅ Li e Concordo</button>
   </div></div>
 
-  <div id="m-kids" class="modal"><div class="m-box">
-    <div class="row between"><strong>🧒 Modo Kids &amp; PIN</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
-    <label class="chk"><span>Ativar Modo Kids</span><input type="checkbox" id="k-on" /></label>
-    <input id="k-pin" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (4 a 6 números)" />
-    <button type="button" class="btn b-tg" data-act="save-kids">Salvar</button>
-  </div></div>
-
   <div id="m-wall" class="modal"><div class="m-box">
     <div class="row between"><strong>🖼️ Papel de Parede</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
     <div class="wall-grid">
@@ -464,7 +474,7 @@
   <script>
   (function () {
     "use strict";
-    const VER = "8.2.7", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
+    const VER = "8.2.8", SKEY = "zapnick_v824", VIP_SALT = "ZN_LULU_2026", OWNER_NICK = "lulu", OWNER_NAME = "@luanabelusso", OWNERS = ["lulu", "luanabelusso"];
     const DEV_ID = localStorage.getItem("zn_dev_id") || (() => { const id = "dev_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem("zn_dev_id", id); return id; })();
     let SESS_ID = "s_" + Math.random().toString(36).slice(2, 10), sessionLocked = false;
     const RX = ["❤️", "😂", "👍", "😮", "😢"];
@@ -477,9 +487,9 @@
       { id: "pub_natureza", title: "🌿 Natureza", sub: "Plantas e animais", adult: false }
     ];
     const DICT = {
-      pt: { t_feed:"Feed",t_chats:"Chats",t_games:"Jogos",t_prof:"Perfil",kids_bar:"🧒 Modo Kids ativo",net_off:"📵 Modo Offline ativo",add_story:"+ Story",photo:"📷 Foto",conduct:"⚖️ Conduta",post:"Postar",online_nicks:"🌐 @Nicknames Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nova Conversa (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Fechados",join:"Entrar",games_title:"🎮 5 Jogos Offline",g_mem:"🧠 Memória",g_velha:"❌⭕ Velha",g_snake:"🐍 Cobrinha",g_quiz:"❓ Quiz",g_draw:"🎨 Lousa",show_tel:"Mostrar número no perfil",btn_nick:"✨ Criar / Trocar @Nickname",save_pr:"Salvar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Criar @Nickname",cd_t:"⚖️ Regras de Convivência e Conduta",cd_ok:"✅ Li e Concordo",ph_post:"No que você está pensando?",ph_search:"🔎 Buscar @apelido online, número ou grupo...",ph_name:"Nome",ph_nick:"@apelido",ph_phone:"📱 Telefone (opcional)",ph_gname:"Nome do grupo...",ph_gcode:"Código (ex.: A7K9P2)",ph_chat:"Mensagem criptografada...",ph_bio:"Sua bio...",rules:["1. Respeito em primeiro lugar: proibidos insultos, assédio ou ódio.","2. Privacidade: nunca divulgue dados de terceiros sem permissão.","3. Proibido spam, golpes ou conteúdo ilegal.","4. Proteção de menores: salas adultas são +18 e bloqueadas no Modo Kids.","5. Não se passe pela Administração (@lulu / @luanabelusso).","6. A Administração pode remover conteúdo ou banir contas infratoras."] },
-      en: { t_feed:"Feed",t_chats:"Chats",t_games:"Games",t_prof:"Profile",kids_bar:"🧒 Kids Mode active",net_off:"📵 Offline Mode active",add_story:"+ Story",photo:"📷 Photo",conduct:"⚖️ Rules",post:"Post",online_nicks:"🌐 Online @Nicknames",pub_groups:"🌍 Public Groups",new_pub:"+ Public",new_dm:"✈️ New Chat (E2EE)",open:"Open",priv_groups:"🔐 Private Groups",join:"Join",games_title:"🎮 5 Offline Games",g_mem:"🧠 Memory",g_velha:"❌⭕ Tic-Tac-Toe",g_snake:"🐍 Snake",g_quiz:"❓ Quiz",g_draw:"🎨 Draw",show_tel:"Show phone on profile",btn_nick:"✨ Create / Edit @Nickname",save_pr:"Save Profile",connect:"Connect",offline:"Offline",nk_t:"✨ Create @Nickname",cd_t:"⚖️ Community Guidelines",cd_ok:"✅ I Agree",ph_post:"What's on your mind?",ph_search:"🔎 Search online @nickname, phone or group...",ph_name:"Name",ph_nick:"@nickname",ph_phone:"📱 Phone (optional)",ph_gname:"Group name...",ph_gcode:"Code (e.g. A7K9P2)",ph_chat:"Encrypted message...",ph_bio:"Your bio...",rules:["1. Respect first: no insults, harassment or hate speech.","2. Privacy: never share others' personal data without consent.","3. No spam, scams or illegal content.","4. Child safety: adult rooms are 18+ and blocked in Kids Mode.","5. Do not impersonate Administration (@lulu / @luanabelusso).","6. Admins may remove content or ban violating accounts."] },
-      es: { t_feed:"Inicio",t_chats:"Chats",t_games:"Juegos",t_prof:"Perfil",kids_bar:"🧒 Modo Kids activo",net_off:"📵 Modo Offline activo",add_story:"+ Historia",photo:"📷 Foto",conduct:"⚖️ Normas",post:"Publicar",online_nicks:"🌐 @Apodos Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nuevo Chat (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Privados",join:"Entrar",games_title:"🎮 5 Juegos Offline",g_mem:"🧠 Memoria",g_velha:"❌⭕ Tres en Raya",g_snake:"🐍 Serpiente",g_quiz:"❓ Quiz",g_draw:"🎨 Pizarra",show_tel:"Mostrar teléfono en el perfil",btn_nick:"✨ Crear / Cambiar @Nickname",save_pr:"Guardar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Crear @Nickname",cd_t:"⚖️ Normas de Convivencia",cd_ok:"✅ Acepto",ph_post:"¿Qué estás pensando?",ph_search:"🔎 Buscar @apodo, teléfono o grupo...",ph_name:"Nombre",ph_nick:"@apodo",ph_phone:"📱 Teléfono (opcional)",ph_gname:"Nombre del grupo...",ph_gcode:"Código (ej.: A7K9P2)",ph_chat:"Mensaje cifrado...",ph_bio:"Tu bio...",rules:["1. Respeto ante todo: prohibidos insultos, acoso u odio.","2. Privacidad: no publiques datos de terceros sin permiso.","3. Prohibido spam, estafas o contenido ilegal.","4. Protección infantil: salas adultas +18 bloqueadas en Modo Kids.","5. No suplantes a la Administración (@lulu / @luanabelusso).","6. La Administración puede borrar contenido o banear cuentas."] }
+      pt: { t_feed:"Feed",t_chats:"Chats",t_games:"Jogos",t_prof:"Perfil",net_off:"📵 Modo Offline ativo",add_story:"+ Story",photo:"📷 Foto",conduct:"⚖️ Conduta",post:"Postar",online_nicks:"🌐 @Nicknames Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nova Conversa (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Fechados",join:"Entrar",games_title:"🎮 5 Jogos Offline",g_mem:"🧠 Memória",g_velha:"❌⭕ Velha",g_snake:"🐍 Cobrinha",g_quiz:"❓ Quiz",g_draw:"🎨 Lousa",show_tel:"Mostrar número no perfil",btn_nick:"✨ Criar / Trocar @Nickname",save_pr:"Salvar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Criar @Nickname",cd_t:"⚖️ Regras de Convivência e Conduta",cd_ok:"✅ Li e Concordo",ph_post:"No que você está pensando?",ph_search:"🔎 Buscar @apelido online, número ou grupo...",ph_name:"Nome",ph_nick:"@apelido",ph_phone:"📱 Telefone (opcional)",ph_gname:"Nome do grupo...",ph_gcode:"Código (ex.: A7K9P2)",ph_chat:"Mensagem criptografada...",ph_bio:"Sua bio...",rules:["1. Respeito em primeiro lugar: proibidos insultos, assédio ou ódio.","2. Privacidade: nunca divulgue dados de terceiros sem permissão.","3. Proibido spam, golpes ou conteúdo ilegal.","4. Proteção de menores: Modo Kids libera apenas Jogos e chat com os Pais.","5. Não se passe pela Administração (@lulu / @luanabelusso).","6. A Administração pode remover conteúdo ou banir contas infratoras."] },
+      en: { t_feed:"Feed",t_chats:"Chats",t_games:"Games",t_prof:"Profile",net_off:"📵 Offline Mode active",add_story:"+ Story",photo:"📷 Photo",conduct:"⚖️ Rules",post:"Post",online_nicks:"🌐 Online @Nicknames",pub_groups:"🌍 Public Groups",new_pub:"+ Public",new_dm:"✈️ New Chat (E2EE)",open:"Open",priv_groups:"🔐 Private Groups",join:"Join",games_title:"🎮 5 Offline Games",g_mem:"🧠 Memory",g_velha:"❌⭕ Tic-Tac-Toe",g_snake:"🐍 Snake",g_quiz:"❓ Quiz",g_draw:"🎨 Draw",show_tel:"Show phone on profile",btn_nick:"✨ Create / Edit @Nickname",save_pr:"Save Profile",connect:"Connect",offline:"Offline",nk_t:"✨ Create @Nickname",cd_t:"⚖️ Community Guidelines",cd_ok:"✅ I Agree",ph_post:"What's on your mind?",ph_search:"🔎 Search online @nickname, phone or group...",ph_name:"Name",ph_nick:"@nickname",ph_phone:"📱 Phone (optional)",ph_gname:"Group name...",ph_gcode:"Code (e.g. A7K9P2)",ph_chat:"Encrypted message...",ph_bio:"Your bio...",rules:["1. Respect first: no insults, harassment or hate speech.","2. Privacy: never share others' personal data without consent.","3. No spam, scams or illegal content.","4. Child safety: Kids Mode allows only Games and approved Parent chats.","5. Do not impersonate Administration (@lulu / @luanabelusso).","6. Admins may remove content or ban violating accounts."] },
+      es: { t_feed:"Inicio",t_chats:"Chats",t_games:"Juegos",t_prof:"Perfil",net_off:"📵 Modo Offline activo",add_story:"+ Historia",photo:"📷 Foto",conduct:"⚖️ Normas",post:"Publicar",online_nicks:"🌐 @Apodos Online",pub_groups:"🌍 Grupos Públicos",new_pub:"+ Público",new_dm:"✈️ Nuevo Chat (E2EE)",open:"Abrir",priv_groups:"🔐 Grupos Privados",join:"Entrar",games_title:"🎮 5 Juegos Offline",g_mem:"🧠 Memoria",g_velha:"❌⭕ Tres en Raya",g_snake:"🐍 Serpiente",g_quiz:"❓ Quiz",g_draw:"🎨 Pizarra",show_tel:"Mostrar teléfono en el perfil",btn_nick:"✨ Crear / Cambiar @Nickname",save_pr:"Guardar Perfil",connect:"Conectar",offline:"Offline",nk_t:"✨ Crear @Nickname",cd_t:"⚖️ Normas de Convivencia",cd_ok:"✅ Acepto",ph_post:"¿Qué estás pensando?",ph_search:"🔎 Buscar @apodo, teléfono o grupo...",ph_name:"Nombre",ph_nick:"@apodo",ph_phone:"📱 Teléfono (opcional)",ph_gname:"Nombre del grupo...",ph_gcode:"Código (ej.: A7K9P2)",ph_chat:"Mensaje cifrado...",ph_bio:"Tu bio...",rules:["1. Respeto ante todo: prohibidos insultos, acoso u odio.","2. Privacidad: no publiques datos de terceros sin permiso.","3. Prohibido spam, estafas o contenido ilegal.","4. Protección infantil: Modo Kids solo permite Juegos y chat con los Padres.","5. No suplantes a la Administración (@lulu / @luanabelusso).","6. La Administración puede borrar contenido o banear cuentas."] }
     };
     const L = DICT[((navigator.languages && navigator.languages[0]) || navigator.language || "pt").toLowerCase().split("-")[0]] || DICT.en;
     document.documentElement.lang = navigator.language || "pt-BR";
@@ -496,18 +506,20 @@
         dark: !!s.dark, fbUrl: s.fbUrl || "", isAdmin: !!s.isAdmin, nickDone: !!s.nickDone, vipUntil: Number(s.vipUntil || 0), usedCodes: Array.isArray(s.usedCodes) ? s.usedCodes : [],
         wall: s.wall || { type: "preset", value: "default" }, rules: s.rules || {}, roomPass: s.roomPass || {},
         rec: { mem: null, velha: 0, snake: 0, quiz: 0, ...(s.rec || {}) },
-        kids: { on: false, pin: "", ...(s.kids || {}) },
+        kids: { on: false, pin: "", parents: [], ...(s.kids || {}) },
         user: { nome: "Usuário", nick: "usuario_" + Math.floor(100 + Math.random() * 899), tel: "", showTel: false, bio: "ZapNick v8.2", foto: "", ...(s.user || {}) },
         room: s.room || { id: "geral", title: "📢 Geral", sub: "Conversa livre" },
         rooms, privs: s.privs || [], people: s.people || [{ nome: OWNER_NAME, nick: OWNER_NICK, tel: "", foto: "" }],
-        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", img: "", bg: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", texto: "✨ Bem-vindo ao ZapNick v8.2! Stories tela cheia, Lives e apelido único!", views: {}, ts: Date.now() }],
-        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Apelidos únicos, Lives ao vivo, Stories estilo Instagram+, sessão única e 5 jogos.", img: "", likedBy: {}, comments: [] }],
+        stories: s.stories || [{ id: "s1", autor: OWNER_NAME, nick: OWNER_NICK, foto: "", img: "", bg: "linear-gradient(135deg,#f09433,#dc2743,#bc1888)", texto: "✨ Bem-vindo ao ZapNick v8.2! Modo Kids Seguro, Stories e Lives!", views: {}, ts: Date.now() }],
+        posts: s.posts || [{ id: "p1", ts: Date.now(), autor: OWNER_NAME, nick: OWNER_NICK, foto: "", tempo: "v8.2", texto: "🚀 ZapNick v8.2 no ar! Modo Kids Seguro (só Pais e Jogos), apelidos únicos, Lives e Stories.", img: "", likedBy: {}, comments: [] }],
         msgs: s.msgs || { geral: [] }
       };
     })();
+    if (!Array.isArray(st.kids.parents)) st.kids.parents = [];
 
     const isAdm = () => st.isAdmin || isOwner(st.user.nick);
     const hasVip = () => isAdm() || (st.vipUntil > Date.now() && !st.kids.on);
+    const isParentNick = (n) => st.kids.parents.includes(clean(n));
     function vipSig(nick, nonce) {
       const raw = clean(nick) + "|" + nonce + "|" + VIP_SALT; let h = 2166136261;
       for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -530,18 +542,13 @@
     const setAv = (el, nm, ft) => { if (!el) return; if (ft && ft.startsWith("data:image")) el.innerHTML = `<img src="${ft}" alt="">`; else el.textContent = (nm || "U")[0].toUpperCase(); };
     const compImg = (f, max = 640) => new Promise((res, rej) => { const r = new FileReader(); r.onerror = rej; r.onload = (e) => { const i = new Image(); i.onerror = rej; i.onload = () => { const sc = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.75)); }; i.src = e.target.result; }; r.readAsDataURL(f); });
 
-    /* Trava de apelido único (não permite repetir @apelido) */
     async function checkNickFree(nk) {
       if (isOwner(nk) && !isAdm()) return "👑 Esse @apelido é reservado à Administração.";
       if (!db) return "";
-      try {
-        const cur = (await db.ref("users/" + nk).once("value")).val();
-        if (cur && cur.dev && cur.dev !== DEV_ID) return "❌ Esse @apelido já está em uso! Escolha outro.";
-      } catch (_) {}
+      try { const cur = (await db.ref("users/" + nk).once("value")).val(); if (cur && cur.dev && cur.dev !== DEV_ID) return "❌ Esse @apelido já está em uso! Escolha outro."; } catch (_) {}
       return "";
     }
 
-    /* Sessão única por dispositivo */
     function lockSession() { sessionLocked = true; endVideoCall(); closeLive(); fbRefs.m?.off(); fbRefs.p?.off(); $("kick-nick").textContent = "@" + clean(st.user.nick); $("m-kicked").classList.add("active"); }
     function claimSession(nick) {
       const nk = clean(nick); if (!db) return;
@@ -552,79 +559,40 @@
       fbRefs.sess.on("value", (snap) => { const v = snap.val(); if (v && (v.dev !== DEV_ID || v.sess !== SESS_ID)) lockSession(); });
     }
 
-    /* Stories estilo Instagram+ */
     const activeStories = () => st.stories.filter((s) => Date.now() - (s.ts || 0) < 864e5);
     function openStoryView(idx) {
+      if (st.kids.on) return;
       const arr = activeStories(); if (!arr.length) return;
       svIdx = Math.max(0, Math.min(idx, arr.length - 1));
       const s = arr[svIdx], me = clean(st.user.nick);
       s.views = { ...(s.views || {}), [me]: true }; save();
       $("sv-bars").innerHTML = arr.map((_, i) => `<div class="st-bar"><div class="st-fill" style="width:${i < svIdx ? 100 : 0}%" id="svf-${i}"></div></div>`).join("");
-      setAv($("sv-av"), s.autor, s.foto);
-      $("sv-autor").textContent = `${s.autor} (@${s.nick})`;
-      const vc = Object.keys(s.views).length;
-      $("sv-meta").textContent = `24h • 👁 ${vc}`; $("sv-views").textContent = `👁 ${vc}`;
+      setAv($("sv-av"), s.autor, s.foto); $("sv-autor").textContent = `${s.autor} (@${s.nick})`;
+      const vc = Object.keys(s.views).length; $("sv-meta").textContent = `24h • 👁 ${vc}`; $("sv-views").textContent = `👁 ${vc}`;
       $("sv-body").style.background = s.bg || "linear-gradient(135deg,#0f172a,#1e293b)";
       if (s.img) { $("sv-img").src = s.img; $("sv-img").style.display = "block"; } else $("sv-img").style.display = "none";
-      $("sv-txt").textContent = s.texto || "";
-      $("m-story-view").classList.add("active");
+      $("sv-txt").textContent = s.texto || ""; $("m-story-view").classList.add("active");
       clearInterval(svTmr); let pct = 0;
-      svTmr = setInterval(() => {
-        pct += 2; const f = $("svf-" + svIdx); if (f) f.style.width = pct + "%";
-        if (pct >= 100) { if (svIdx + 1 < arr.length) openStoryView(svIdx + 1); else closeStoryView(); }
-      }, 120);
+      svTmr = setInterval(() => { pct += 2; const f = $("svf-" + svIdx); if (f) f.style.width = pct + "%"; if (pct >= 100) { if (svIdx + 1 < arr.length) openStoryView(svIdx + 1); else closeStoryView(); } }, 120);
       renderFeed();
     }
     function closeStoryView() { clearInterval(svTmr); $("m-story-view").classList.remove("active"); }
 
-    /* Lives ao Vivo */
-    function spawnFloat(em) {
-      const el = document.createElement("div"); el.className = "flt-em"; el.textContent = em;
-      el.style.right = (18 + Math.random() * 60) + "px"; document.body.appendChild(el);
-      setTimeout(() => el.remove(), 1800);
-    }
-    function renderLiveChat() {
-      $("lv-chat").innerHTML = lvChat.slice(-25).map((c) => `<div class="lv-msg" data-lvpin="${esc(c.autor + ": " + c.texto)}"><b>${esc(c.autor)}:</b> ${esc(c.texto)}</div>`).join("");
-      $("lv-chat").scrollTop = $("lv-chat").scrollHeight;
-    }
-    async function startLiveCam() {
-      if (lvStream) lvStream.getTracks().forEach((t) => t.stop());
-      try { lvStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: lvFacing }, audio: true }); $("lv-video").srcObject = lvStream; }
-      catch (_) { toast("Câmera/microfone negados."); }
-    }
+    function spawnFloat(em) { const el = document.createElement("div"); el.className = "flt-em"; el.textContent = em; el.style.right = (18 + Math.random() * 60) + "px"; document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
+    function renderLiveChat() { $("lv-chat").innerHTML = lvChat.slice(-25).map((c) => `<div class="lv-msg" data-lvpin="${esc(c.autor + ": " + c.texto)}"><b>${esc(c.autor)}:</b> ${esc(c.texto)}</div>`).join(""); $("lv-chat").scrollTop = $("lv-chat").scrollHeight; }
+    async function startLiveCam() { if (lvStream) lvStream.getTracks().forEach((t) => t.stop()); try { lvStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: lvFacing }, audio: true }); $("lv-video").srcObject = lvStream; } catch (_) { toast("Câmera/microfone negados."); } }
     async function openLive(id, hostNick, hostName, title, vipOnly, asHost) {
+      if (st.kids.on) return toast("🧒 Lives bloqueadas no Modo Kids.");
       if (vipOnly && !requireVip("🔴 Live Exclusiva VIP")) return;
       lvId = id; lvHost = asHost; lvStart = Date.now(); lvChat = [{ autor: "Sistema", texto: `🔴 Live "${title}" iniciada!` }];
-      $("lv-host").textContent = `${hostName} (@${hostNick})`;
-      $("lv-flip").style.display = asHost ? "inline-flex" : "none";
-      $("lv-mute").style.display = asHost ? "inline-flex" : "none";
-      $("lv-pin").style.display = "none"; $("m-live").classList.add("active");
-      renderLiveChat();
-      if (asHost) {
-        await startLiveCam();
-        if (db) db.ref("lives/" + lvId).set({ id: lvId, nick: hostNick, autor: hostName, foto: st.user.foto || "", title, vipOnly, ts: Date.now() }).catch(() => {});
-      } else {
-        $("lv-video").srcObject = null;
-        lvChat.push({ autor: "Sistema", texto: "👀 Você entrou na Live! Envie comentários e corações ao vivo." });
-        renderLiveChat();
-      }
-      if (db) {
-        fbRefs.lv?.off(); fbRefs.lv = db.ref(`lives/${lvId}/chat`).limitToLast(30);
-        fbRefs.lv.on("value", (s) => { if (s.val()) { lvChat = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0)); renderLiveChat(); } });
-      }
-      clearInterval(lvTmr);
-      lvTmr = setInterval(() => {
-        const s = Math.floor((Date.now() - lvStart) / 1000), mm = String(Math.floor(s / 60)).padStart(2, "0"), ss = String(s % 60).padStart(2, "0");
-        $("lv-cnt").textContent = `👁 ${Math.max(1, Object.keys(onlineUsers).length)} • ${mm}:${ss}`;
-      }, 1000);
+      $("lv-host").textContent = `${hostName} (@${hostNick})`; $("lv-flip").style.display = asHost ? "inline-flex" : "none"; $("lv-mute").style.display = asHost ? "inline-flex" : "none";
+      $("lv-pin").style.display = "none"; $("m-live").classList.add("active"); renderLiveChat();
+      if (asHost) { await startLiveCam(); if (db) db.ref("lives/" + lvId).set({ id: lvId, nick: hostNick, autor: hostName, foto: st.user.foto || "", title, vipOnly, ts: Date.now() }).catch(() => {}); }
+      else { $("lv-video").srcObject = null; lvChat.push({ autor: "Sistema", texto: "👀 Você entrou na Live!" }); renderLiveChat(); }
+      if (db) { fbRefs.lv?.off(); fbRefs.lv = db.ref(`lives/${lvId}/chat`).limitToLast(30); fbRefs.lv.on("value", (s) => { if (s.val()) { lvChat = Object.values(s.val()).sort((a, b) => (a.ts || 0) - (b.ts || 0)); renderLiveChat(); } }); }
+      clearInterval(lvTmr); lvTmr = setInterval(() => { const s = Math.floor((Date.now() - lvStart) / 1000); $("lv-cnt").textContent = `👁 ${Math.max(1, Object.keys(onlineUsers).length)} • ${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
     }
-    function closeLive() {
-      clearInterval(lvTmr);
-      if (lvStream) { lvStream.getTracks().forEach((t) => t.stop()); lvStream = null; }
-      if (lvHost && db && lvId) db.ref("lives/" + lvId).remove().catch(() => {});
-      fbRefs.lv?.off(); lvId = null; lvHost = false;
-      $("lv-video").srcObject = null; $("m-live").classList.remove("active");
-    }
+    function closeLive() { clearInterval(lvTmr); if (lvStream) { lvStream.getTracks().forEach((t) => t.stop()); lvStream = null; } if (lvHost && db && lvId) db.ref("lives/" + lvId).remove().catch(() => {}); fbRefs.lv?.off(); lvId = null; lvHost = false; $("lv-video").srcObject = null; $("m-live").classList.remove("active"); }
 
     function applyLang() {
       document.querySelectorAll("[data-i18n]").forEach((el) => { if (L[el.dataset.i18n]) el.textContent = L[el.dataset.i18n]; });
@@ -639,14 +607,11 @@
         p.delete("adm"); try { history.replaceState({}, "", location.pathname + (p.toString() ? "?" + p : "")); } catch (_) {}
         toast("👑 Master ADM ativada (VIP grátis): " + OWNER_NAME);
       }
-      if (isOwner(st.user.nick)) {
-        st.user.nick = OWNER_NICK; if (!st.user.nome || st.user.nome === "Usuário") st.user.nome = OWNER_NAME;
-        st.isAdmin = true; st.nickDone = true; save();
-      }
+      if (isOwner(st.user.nick)) { st.user.nick = OWNER_NICK; if (!st.user.nome || st.user.nome === "Usuário") st.user.nome = OWNER_NAME; st.isAdmin = true; st.nickDone = true; save(); }
     }
 
     async function startVideoCall() {
-      if (sessionLocked || !requireVip("📹 Videochamada")) return;
+      if (sessionLocked || st.kids.on || !requireVip("📹 Videochamada")) return;
       const rid = st.room.id, me = clean(st.user.nick);
       $("vc-title").textContent = "📹 " + st.room.title + (isAdm() ? " (ADM Grátis)" : "");
       $("vc-st").textContent = "Solicitando câmera e microfone..."; $("m-vcall").classList.add("active");
@@ -677,30 +642,27 @@
         }
       } catch (_) { $("vc-st").textContent = "📹 Câmera local ativa."; }
     }
-    function endVideoCall() {
-      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      if (pc) { try { pc.close(); } catch (_) {} pc = null; }
-      if (callRef) { callRef.off(); callRef = null; }
-      $("vc-local").srcObject = null; $("vc-remote").srcObject = null; $("m-vcall").classList.remove("active");
-    }
+    function endVideoCall() { if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; } if (pc) { try { pc.close(); } catch (_) {} pc = null; } if (callRef) { callRef.off(); callRef = null; } $("vc-local").srcObject = null; $("vc-remote").srcObject = null; $("m-vcall").classList.remove("active"); }
 
     const enc = new TextEncoder(), dec = new TextDecoder();
     const toB64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
     const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-    async function roomKey(rid) {
-      const base = await crypto.subtle.importKey("raw", enc.encode(st.roomPass[rid] || ("ZN:" + rid)), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: enc.encode("zn-e2e-" + rid), iterations: 50000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
-    }
+    async function roomKey(rid) { const base = await crypto.subtle.importKey("raw", enc.encode(st.roomPass[rid] || ("ZN:" + rid)), "PBKDF2", false, ["deriveKey"]); return crypto.subtle.deriveKey({ name: "PBKDF2", salt: enc.encode("zn-e2e-" + rid), iterations: 50000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); }
     async function encMsg(rid, txt) { if (!txt || !crypto.subtle) return txt; const iv = crypto.getRandomValues(new Uint8Array(12)); return "E2E:" + toB64(iv) + ":" + toB64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await roomKey(rid), enc.encode(txt))); }
     async function decMsg(rid, val) { if (!val || !String(val).startsWith("E2E:") || !crypto.subtle) return val; try { const [, iv, ct] = val.split(":"); return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, await roomKey(rid), fromB64(ct))); } catch (_) { return "🔒 Mensagem criptografada"; } }
 
     function updHead() {
-      document.body.classList.toggle("dark", st.dark); $("btn-thm").textContent = st.dark ? "☀️" : "🌙";
-      $("kids-bar").classList.toggle("show", st.kids.on); $("net-bar").classList.toggle("show", !navigator.onLine);
+      document.body.classList.toggle("dark", st.dark);
+      document.body.classList.toggle("kids-on", st.kids.on);
+      $("btn-thm").textContent = st.dark ? "☀️" : "🌙";
+      $("kids-bar").classList.toggle("show", st.kids.on);
+      $("net-bar").classList.toggle("show", !navigator.onLine);
+      $("nav-ch-ic").textContent = st.kids.on ? "👨‍👩‍👧" : "✈️";
+      $("nav-ch-lb").textContent = st.kids.on ? "Pais" : L.t_chats;
       $("st-sub").textContent = `v${VER} • @${clean(st.user.nick)}`;
-      $("b-title").innerHTML = `ZapNick <span class="pill">v8.2</span>${isAdm() ? ' <span class="adm-tag">👑 ADM</span>' : ""}`;
+      $("b-title").innerHTML = `ZapNick <span class="pill">v8.2</span>${st.kids.on ? ' <span class="adm-tag">🧒 KIDS</span>' : isAdm() ? ' <span class="adm-tag">👑 ADM</span>' : ""}`;
       $("pr-name").textContent = st.user.nome; $("pr-nick").textContent = "@" + clean(st.user.nick) + (st.user.tel ? " • 📱 " + st.user.tel : "");
-      $("dev-info").textContent = `ZapNick v${VER} • ID: ${DEV_ID.slice(0, 10)} • Apelido único`;
+      $("dev-info").textContent = `ZapNick v${VER} • ID: ${DEV_ID.slice(0, 10)} • Modo Kids Seguro`;
       setAv($("c-av"), st.user.nome, st.user.foto); setAv($("pr-av"), st.user.nome, st.user.foto);
       const vipOk = hasVip();
       $("btn-vcall").innerHTML = vipOk ? "📹" : "📹🔒";
@@ -711,12 +673,8 @@
     function renderFeed() {
       const me = clean(st.user.nick);
       const livesHtml = Object.values(onlineLives).map((lv) => `<div class="st-item" data-join-lv="${esc(lv.id)}"><div class="st-ring live"><div class="st-in">${lv.foto ? `<img src="${lv.foto}">` : esc((lv.autor || "L")[0].toUpperCase())}</div></div><span class="live-badge">AO VIVO</span><span>@${esc(lv.nick)}</span></div>`).join("");
-      const stHtml = activeStories().map((s, i) => {
-        const seen = s.views && s.views[me];
-        return `<div class="st-item" data-stidx="${i}"><div class="st-ring ${seen ? "seen" : ""}"><div class="st-in">${s.img ? `<img src="${s.img}">` : s.foto ? `<img src="${s.foto}">` : esc((s.autor || "U")[0].toUpperCase())}</div></div><span>@${esc(s.nick)}</span></div>`;
-      }).join("");
+      const stHtml = activeStories().map((s, i) => `<div class="st-item" data-stidx="${i}"><div class="st-ring ${s.views && s.views[me] ? "seen" : ""}"><div class="st-in">${s.img ? `<img src="${s.img}">` : s.foto ? `<img src="${s.foto}">` : esc((s.autor || "U")[0].toUpperCase())}</div></div><span>@${esc(s.nick)}</span></div>`).join("");
       $("stories-bar").innerHTML = livesHtml + stHtml;
-
       $("feed-list").innerHTML = st.posts.map((p) => {
         const lks = p.likedBy || {}, cnt = Object.keys(lks).length, mine = !!lks[me];
         const cmts = (p.comments || []).map((c) => { const cl = c.likedBy || {}, cc = Object.keys(cl).length, cm = !!cl[me]; return `<div class="cmt-item"><div class="cmt-top"><b>${esc(c.autor)} (@${esc(c.nick)})</b><button type="button" class="rx ${cm ? "active" : ""}" data-act="lk-c" data-pid="${esc(p.id)}" data-cid="${esc(c.id)}">${cm ? "❤️" : "🤍"} ${cc}</button></div><div>${esc(c.texto)}</div></div>`; }).join("");
@@ -725,13 +683,19 @@
     }
 
     function renderPeople() {
+      $("kids-parents-card").style.display = st.kids.on ? "flex" : "none";
+      if (st.kids.on) {
+        $("kids-parents-list").innerHTML = st.kids.parents.length
+          ? st.kids.parents.map((pn) => `<div class="item" data-act="o-dm" data-n="${esc(pn)}" data-nm="👨‍👩‍👧 @${esc(pn)}"><div><b>👨‍👩‍👧 @${esc(pn)}</b><div class="hint">Contato aprovado pelos pais</div></div><span class="code">Conversar</span></div>`).join("")
+          : `<div class="log">Nenhum @apelido dos pais cadastrado ainda. Peça aos pais para tocar em <strong>PIN Pais</strong> e adicionar o @apelido deles.</div>`;
+        return;
+      }
       const q = ($("n-search").value || "").trim().toLowerCase().replace(/^@/, "");
       const onList = Object.values(onlineUsers).filter((u) => u?.nick && (!q || `${u.nome} ${u.nick} ${u.tel || ""}`.toLowerCase().includes(q)));
       $("online-card").style.display = onList.length ? "flex" : "none"; $("online-cnt").textContent = String(onList.length);
       $("online-list").innerHTML = onList.slice(0, 12).map((u) => `<div class="item" data-act="o-dm" data-n="${esc(u.nick)}" data-nm="${esc(u.nome || u.nick)}"><div class="row">${avHtml(u.nome, u.foto)}<div><b>${esc(u.nome || u.nick)}</b><div class="hint">@${esc(u.nick)}${u.tel ? " • 📱 " + esc(u.tel) : ""}</div></div></div><span class="code">Chat</span></div>`).join("");
-      const pubs = st.rooms.filter((r) => !(st.kids.on && r.adult));
-      $("pub-bar").innerHTML = pubs.map((r) => `<button type="button" class="chip" data-act="o-rm" data-id="${esc(r.id)}">${esc(r.title)}</button>`).join("");
-      const all = [...pubs.map((r) => ({ t: r.title, s: r.sub, a: `data-act="o-rm" data-id="${esc(r.id)}"` })), ...st.privs.map((g) => ({ t: "🔐 " + g.title, s: "Código: " + g.code, a: `data-act="o-g" data-c="${esc(g.code)}"` })), ...st.people.map((p) => ({ t: p.nome, s: "@" + p.nick + (p.tel ? " • 📱 " + p.tel : ""), a: `data-act="o-dm" data-n="${esc(p.nick)}" data-nm="${esc(p.nome)}"` }))].filter((x) => !q || (x.t + x.s).toLowerCase().includes(q));
+      $("pub-bar").innerHTML = st.rooms.map((r) => `<button type="button" class="chip" data-act="o-rm" data-id="${esc(r.id)}">${esc(r.title)}</button>`).join("");
+      const all = [...st.rooms.map((r) => ({ t: r.title, s: r.sub, a: `data-act="o-rm" data-id="${esc(r.id)}"` })), ...st.privs.map((g) => ({ t: "🔐 " + g.title, s: "Código: " + g.code, a: `data-act="o-g" data-c="${esc(g.code)}"` })), ...st.people.map((p) => ({ t: p.nome, s: "@" + p.nick + (p.tel ? " • 📱 " + p.tel : ""), a: `data-act="o-dm" data-n="${esc(p.nick)}" data-nm="${esc(p.nome)}"` }))].filter((x) => !q || (x.t + x.s).toLowerCase().includes(q));
       $("conv-list").innerHTML = all.map((x) => `<div class="item" ${x.a}><div><b>${esc(x.t)}</b><div class="hint">${esc(x.s)}</div></div><span class="code">${esc(L.open)}</span></div>`).join("");
     }
 
@@ -740,7 +704,7 @@
 
     async function renderChat() {
       const rid = st.room.id, me = clean(st.user.nick), rl = roomRule(rid);
-      $("r-title").textContent = st.room.title; $("r-sub").textContent = st.roomPass[rid] ? "🔐 E2EE + Senha Extra" : "🔐 E2EE AES-256";
+      $("r-title").textContent = st.room.title; $("r-sub").textContent = st.kids.on ? "👨‍👩‍👧 Chat Seguro com os Pais" : st.roomPass[rid] ? "🔐 E2EE + Senha Extra" : "🔐 E2EE AES-256";
       $("b-gcode").style.display = rid.startsWith("grp_") ? "inline-flex" : "none";
       $("rules-prev").textContent = (rl.locked ? "🔒 [Só ADM] " : "📜 ") + rl.text.split("\n")[0];
       $("c-in").disabled = rl.locked && !isAdm(); applyWall();
@@ -758,7 +722,7 @@
       if (sessionLocked) return toast("🔒 Sessão bloqueada neste dispositivo.");
       if (roomRule(rid).locked && !isAdm()) return toast("🔒 Apenas ADM pode falar.");
       if (!st.msgs[rid]) st.msgs[rid] = [];
-      const m = { id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999), ts: Date.now(), autor: (isAdm() ? "👑 " : "") + st.user.nome, nick: clean(st.user.nick), texto: d.texto ? await encMsg(rid, d.texto) : "", img: d.img || "", audio: d.audio || "", likedBy: {}, reactions: {}, hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+      const m = { id: "m_" + Date.now() + "_" + Math.floor(Math.random() * 999), ts: Date.now(), autor: (isAdm() && !st.kids.on ? "👑 " : "") + st.user.nome, nick: clean(st.user.nick), texto: d.texto ? await encMsg(rid, d.texto) : "", img: d.img || "", audio: d.audio || "", likedBy: {}, reactions: {}, hora: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
       st.msgs[rid].push(m); save(); if (db && navigator.onLine) db.ref(`messages/${rid}/${m.id}`).set(m).catch(() => {});
       if (st.room.id === rid) renderChat();
     }
@@ -811,6 +775,7 @@
       $("b-gps").textContent = geoId !== null ? "⏹ Parar GPS" : "📡 Ativar GPS"; updHead();
     }
     function tab(t) {
+      if (st.kids.on && !["games", "people", "chat"].includes(t)) t = "games";
       document.querySelectorAll(".btab").forEach((b) => b.classList.toggle("active", b.dataset.tab === t));
       document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + t));
       if (t === "chat") renderChat(); if (t === "people") renderPeople();
@@ -818,8 +783,12 @@
       if (t === "vip") renderVip();
       if (t === "profile") { $("i-name").value = st.user.nome; $("i-nick").value = st.user.nick; $("i-phone").value = st.user.tel || ""; $("i-show-tel").checked = st.user.showTel; $("i-bio").value = st.user.bio || ""; $("i-fb").value = st.fbUrl || ""; }
     }
-    function openRoom(id, title, sub) { const rm = st.rooms.find((r) => r.id === id); if (rm?.adult && st.kids.on) return toast("🧒 Bloqueado no Modo Kids."); st.room = { id, title: title || id, sub: sub || "E2EE" }; if (!st.msgs[id]) st.msgs[id] = []; save(); listenRoom(id); tab("chat"); }
+    function openRoom(id, title, sub, targetNick) {
+      if (st.kids.on && (!targetNick || !isParentNick(targetNick))) return toast("🧒 No Modo Kids você só pode falar com seus pais.");
+      st.room = { id, title: title || id, sub: sub || "E2EE" }; if (!st.msgs[id]) st.msgs[id] = []; save(); listenRoom(id); tab("chat");
+    }
     function openNick() {
+      if (st.kids.on) return toast("🧒 Peça aos pais o PIN para alterar o perfil.");
       $("nk-name").value = st.user.nome === "Usuário" ? "" : st.user.nome; $("nk-nick").value = /^usuario_\d+$/.test(st.user.nick) ? "" : clean(st.user.nick); $("nk-tel").value = st.user.tel || "";
       const b = clean($("nk-name").value || "zap");
       $("nk-chips").innerHTML = [b + "_" + Math.floor(10 + Math.random() * 89), b + "_vip", b + "_" + Math.floor(100 + Math.random() * 899)].map((s) => `<button type="button" class="chip" data-pk="${s}">@${s}</button>`).join("");
@@ -828,7 +797,7 @@
 
     let taps = 0, tmr = null;
     document.addEventListener("click", async (e) => {
-      if (e.target.closest("#zn-logo")) { taps++; clearTimeout(tmr); tmr = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; if (isAdm()) toast("👑 ADM ativa: " + OWNER_NAME); else { const p = prompt("Apelido Master ADM:"); if (isOwner(p)) { st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; save(); claimSession(OWNER_NICK); renderVip(); toast("👑 ADM ativada!"); } } } return; }
+      if (e.target.closest("#zn-logo")) { if (st.kids.on) return; taps++; clearTimeout(tmr); tmr = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; if (isAdm()) toast("👑 ADM ativa: " + OWNER_NAME); else { const p = prompt("Apelido Master ADM:"); if (isOwner(p)) { st.user.nick = OWNER_NICK; st.user.nome = OWNER_NAME; st.isAdmin = true; save(); claimSession(OWNER_NICK); renderVip(); toast("👑 ADM ativada!"); } } } return; }
       if (e.target.closest("#st-sub")) return openNick();
       const jlv = e.target.closest("[data-join-lv]"); if (jlv) { const lv = onlineLives[jlv.dataset.joinLv]; if (lv) openLive(lv.id, lv.nick, lv.autor, lv.title, lv.vipOnly, false); return; }
       const stIdx = e.target.closest("[data-stidx]"); if (stIdx) return openStoryView(Number(stIdx.dataset.stidx));
@@ -847,6 +816,20 @@
       const tb = e.target.closest("[data-tab]"); if (tb) return tab(tb.dataset.tab);
       const el = e.target.closest("[data-act]"); if (!el) return; const a = el.dataset.act, me = clean(st.user.nick);
 
+      if (a === "open-kids") { $("k-on").checked = st.kids.on; $("k-parents").value = st.kids.parents.map((p) => "@" + p).join(", "); $("k-pin").value = ""; $("m-kids").classList.add("active"); return; }
+      if (a === "save-kids") {
+        const on = $("k-on").checked, pin = $("k-pin").value.trim();
+        const parents = ($("k-parents").value || "").split(/[,\s]+/).map((x) => x.trim()).filter(Boolean).map(clean).filter((x, i, a) => x.length >= 3 && a.indexOf(x) === i);
+        if (st.kids.on && st.kids.pin && pin !== st.kids.pin) return toast("PIN dos Pais incorreto.");
+        if (on && !st.kids.on && !/^\d{4,6}$/.test(pin)) return toast("Crie um PIN de 4 a 6 números.");
+        st.kids = { on, pin: on ? (st.kids.pin || pin) : "", parents };
+        save(); $("m-kids").classList.remove("active");
+        if (on) { closeLive(); closeStoryView(); endVideoCall(); }
+        renderVip(); renderPeople(); tab(on ? "games" : "feed");
+        toast(on ? "🧒 Modo Kids Seguro ativado!" : "Modo Kids desativado.");
+        return;
+      }
+
       if (a === "open-story-new") { stNewImg = ""; $("st-new-txt").value = ""; $("st-new-prev-w").style.display = "none"; $("m-story-new").classList.add("active"); return; }
       if (a === "pick-st") { $("st-file").click(); return; }
       if (a === "pub-story") { const tx = $("st-new-txt").value.trim(); if (!tx && !stNewImg) return toast("Escreva ou escolha uma foto."); st.stories.unshift({ id: "s_" + Date.now(), autor: st.user.nome, nick: me, foto: st.user.foto, img: stNewImg, bg: stNewBg, texto: tx, views: {}, ts: Date.now() }); save(); renderFeed(); $("m-story-new").classList.remove("active"); toast("✨ Story publicado!"); return; }
@@ -861,7 +844,7 @@
       if (a === "lv-mute" && lvStream) { lvMuted = !lvMuted; lvStream.getAudioTracks().forEach((t) => t.enabled = !lvMuted); $("lv-mute").textContent = lvMuted ? "🔇" : "🎤"; return; }
       if (a === "lv-send") { const tx = $("lv-in").value.trim(); if (!tx) return; $("lv-in").value = ""; const c = { autor: st.user.nome, nick: me, texto: tx, ts: Date.now() }; lvChat.push(c); renderLiveChat(); if (db && lvId) db.ref(`lives/${lvId}/chat`).push(c).catch(() => {}); return; }
 
-      if (a === "reclaim-sess") { claimSession(me); startFeeds(); toast("📱 Sessão retomada neste dispositivo!"); return; }
+      if (a === "reclaim-sess") { claimSession(me); startFeeds(); toast("📱 Sessão retomada!"); return; }
       if (a === "switch-acc") { $("m-kicked").classList.remove("active"); openNick(); return; }
       if (a === "kick-others") { if (!db) return toast("Conecte o Firebase primeiro."); claimSession(me); toast("🔒 Outros dispositivos desconectados!"); return; }
       if (a === "cls-m") document.querySelectorAll(".modal:not(#m-kicked)").forEach((m) => m.classList.remove("active"));
@@ -883,8 +866,6 @@
       }
       if (a === "open-conduct") { const d = localStorage.getItem("zn_cd_ok"); $("cd-st").textContent = d ? "✅ " + d : ""; $("m-conduct").classList.add("active"); }
       if (a === "cd-ok") { localStorage.setItem("zn_cd_ok", new Date().toLocaleDateString()); $("m-conduct").classList.remove("active"); toast("⚖️ OK!"); }
-      if (a === "open-kids") { $("k-on").checked = st.kids.on; $("k-pin").value = ""; $("m-kids").classList.add("active"); }
-      if (a === "save-kids") { const on = $("k-on").checked, pin = $("k-pin").value.trim(); if (st.kids.on && st.kids.pin && pin !== st.kids.pin) return toast("PIN incorreto."); if (on && !st.kids.on && !/^\d{4,6}$/.test(pin)) return toast("PIN: 4 a 6 números."); st.kids = { on, pin: on ? (st.kids.pin || pin) : "" }; save(); $("m-kids").classList.remove("active"); renderPeople(); renderVip(); }
       if (a === "pick-p") $("p-file").click();
       if (a === "clr-p") { pImg = ""; $("p-prev-w").style.display = "none"; }
       if (a === "pub-p") { if (sessionLocked) return; const tx = $("p-in").value.trim(); if (!tx && !pImg) return; const p = { id: "p_" + Date.now(), ts: Date.now(), autor: (isAdm() ? "👑 " : "") + st.user.nome, nick: me, foto: st.user.foto, tempo: "Agora", texto: tx, img: pImg, likedBy: {}, comments: [] }; st.posts.unshift(p); $("p-in").value = ""; pImg = ""; $("p-prev-w").style.display = "none"; save(); renderFeed(); if (db) db.ref("posts/" + p.id).set(p).catch(() => {}); }
@@ -895,10 +876,10 @@
       if (a === "lk-m") { const m = (st.msgs[st.room.id] || []).find((x) => x.id === el.dataset.mid); if (m) { m.likedBy = { ...(m.likedBy || {}) }; if (m.likedBy[me]) delete m.likedBy[me]; else m.likedBy[me] = true; save(); renderChat(); if (db && !sessionLocked) db.ref(`messages/${st.room.id}/${m.id}/likedBy`).set(m.likedBy).catch(() => {}); } }
       if (a === "rx-m") { const m = (st.msgs[st.room.id] || []).find((x) => x.id === el.dataset.mid); if (m) { m.reactions = { ...(m.reactions || {}) }; const u = { ...(m.reactions[el.dataset.em] || {}) }; if (u[me]) delete u[me]; else u[me] = true; if (Object.keys(u).length) m.reactions[el.dataset.em] = u; else delete m.reactions[el.dataset.em]; save(); renderChat(); if (db && !sessionLocked) db.ref(`messages/${st.room.id}/${m.id}/reactions`).set(m.reactions).catch(() => {}); } }
       if (a === "o-rm") { const r = st.rooms.find((x) => x.id === el.dataset.id); if (r) openRoom(r.id, r.title, r.sub); }
-      if (a === "o-dm") { const n = clean(el.dataset.n); openRoom("dm_" + [me, n].sort().join("_"), `${el.dataset.nm || n} (@${n})`); }
+      if (a === "o-dm") { const n = clean(el.dataset.n); openRoom("dm_" + [me, n].sort().join("_"), `${el.dataset.nm || n} (@${n})`, "E2EE", n); }
       if (a === "o-g") { const g = st.privs.find((x) => x.code === el.dataset.c); if (g) openRoom(g.id, "🔐 " + g.title); }
       if (a === "new-pub-g") { if (!isAdm()) return toast("👑 Apenas ADM."); const nm = prompt("Nome do grupo público:"); if (nm?.trim()) { st.rooms.push({ id: "pub_" + clean(nm), title: nm.trim(), sub: "Público", adult: false }); save(); renderPeople(); } }
-      if (a === "add-c") { const n = clean($("a-nick").value); if (!$("a-nick").value.trim()) return; const nm = $("a-name").value.trim() || "@" + n, tel = $("a-phone").value.trim(); if (!st.people.some((x) => x.nick === n)) st.people.unshift({ nome: nm, nick: n, tel, foto: "" }); $("a-name").value = $("a-nick").value = $("a-phone").value = ""; save(); renderPeople(); openRoom("dm_" + [me, n].sort().join("_"), `${nm} (@${n})`); }
+      if (a === "add-c") { const n = clean($("a-nick").value); if (!$("a-nick").value.trim()) return; const nm = $("a-name").value.trim() || "@" + n, tel = $("a-phone").value.trim(); if (!st.people.some((x) => x.nick === n)) st.people.unshift({ nome: nm, nick: n, tel, foto: "" }); $("a-name").value = $("a-nick").value = $("a-phone").value = ""; save(); renderPeople(); openRoom("dm_" + [me, n].sort().join("_"), `${nm} (@${n})`, "E2EE", n); }
       if (a === "new-g") { const c = Math.random().toString(36).slice(2, 8).toUpperCase(), g = { id: "grp_" + c, code: c, title: $("g-name").value.trim() || "Grupo " + c }; st.privs.unshift(g); $("g-name").value = ""; save(); renderPeople(); openRoom(g.id, "🔐 " + g.title); }
       if (a === "join-g") { const c = $("g-code").value.trim().toUpperCase(); if (c.length < 4) return; let g = st.privs.find((x) => x.code === c); if (!g) { g = { id: "grp_" + c, code: c, title: "Grupo " + c }; st.privs.unshift(g); save(); renderPeople(); } $("g-code").value = ""; openRoom(g.id, "🔐 " + g.title); }
       if (a === "share-g") { navigator.clipboard?.writeText(st.room.id.replace(/^grp_/, "")); toast("🔑 Código copiado!"); }
@@ -960,8 +941,9 @@
     window.addEventListener("online", updHead); window.addEventListener("offline", updHead);
 
     checkAdmin(); applyLang(); renderVip(); renderFeed(); renderPeople();
+    if (st.kids.on) tab("games");
     if (st.fbUrl) connectFb(st.fbUrl);
-    if (!st.nickDone && !isAdm() && /^usuario_\d+$/.test(st.user.nick)) setTimeout(openNick, 900);
+    if (!st.kids.on && !st.nickDone && !isAdm() && /^usuario_\d+$/.test(st.user.nick)) setTimeout(openNick, 900);
   })();
   </script>
 </body>
