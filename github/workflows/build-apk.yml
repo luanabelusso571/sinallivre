@@ -1,23 +1,205 @@
-- name: 10. Publicar nova versao em Versoes (Releases)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG_NAME="v${VER_NAME:-8.2.${GITHUB_RUN_NUMBER}}"
-          APK_PATH="${APK_FILE:-$(find . -maxdepth 4 -name '*.apk' | head -n 1)}"
+name: Compilar APK Android e Criar Release (v8.2)
 
-          if [ -z "$APK_PATH" ] || [ ! -f "$APK_PATH" ]; then
-            echo "::error::Arquivo APK nao encontrado para subir na Release."
+on:
+  workflow_dispatch:
+    inputs:
+      versao_base:
+        description: "Versao base do APK (ex.: 8.2)"
+        required: true
+        default: "8.2"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-main
+  cancel-in-progress: false
+
+jobs:
+  compilar_apk:
+    name: Compilar APK Android e Criar Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: 1. Baixar branch main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 2. Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 3. Configurar Java 17 (Android/Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: 4. Definir numero da nova versao
+        env:
+          VERSAO_BASE: ${{ github.event.inputs.versao_base }}
+        run: |
+          BASE="${VERSAO_BASE:-8.2}"
+          VER_CODE=$((820 + GITHUB_RUN_NUMBER))
+          VER_NAME="${BASE}.${GITHUB_RUN_NUMBER}"
+          APK_FILE="ZapNick-v${VER_NAME}.apk"
+
+          {
+            echo "VER_CODE=${VER_CODE}"
+            echo "VER_NAME=${VER_NAME}"
+            echo "APK_FILE=${APK_FILE}"
+          } >> "$GITHUB_ENV"
+
+          echo "Versao definida: v${VER_NAME} (versionCode ${VER_CODE})"
+
+      - name: 5. Preparar pasta www com os arquivos da v8.2
+        run: |
+          rm -rf _apk_build
+          mkdir -p _apk_build/www
+
+          if [ ! -f "index.html" ]; then
+            echo "::error::Arquivo index.html nao encontrado na raiz da branch main."
             exit 1
           fi
 
+          node << 'EOF'
+          const fs = require("fs");
+
+          const arquivos = [
+            "index.html",
+            "style.css",
+            "app.js",
+            "ads-manager.js",
+            "admin-sync.js",
+            "force-update.js",
+            "nickname-creator.js",
+            "zapnick-all-v82.js",
+            "admin.html",
+            "manifest.json",
+            "sw.js",
+            "icon.svg",
+            "icon.png",
+            "banner.png",
+            "privacidade.html",
+            "404.html",
+            "app-ads.txt"
+          ];
+
+          for (const f of arquivos) {
+            if (fs.existsSync(f)) {
+              fs.copyFileSync(f, `_apk_build/www/${f}`);
+            }
+          }
+
+          console.log("Arquivos copiados para www:", fs.readdirSync("_apk_build/www").join(", "));
+          EOF
+
+      - name: 6. Configurar projeto Capacitor Android limpo
+        run: |
+          cd _apk_build
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+          node << 'EOF'
+          const fs = require("fs");
+          fs.writeFileSync(
+            "capacitor.config.json",
+            JSON.stringify(
+              {
+                appId: "com.zapnick.fusion",
+                appName: "ZapNick",
+                webDir: "www",
+                android: {
+                  allowMixedContent: true
+                }
+              },
+              null,
+              2
+            ) + "\n"
+          );
+          EOF
+
+          npx cap add android
+
+          node << 'EOF'
+          const fs = require("fs");
+
+          const verCode = Number(process.env.VER_CODE || 821);
+          const verName = String(process.env.VER_NAME || "8.2.1");
+
+          const gradlePath = "android/app/build.gradle";
+          if (fs.existsSync(gradlePath)) {
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${verCode}`);
+            gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${verName}"`);
+            fs.writeFileSync(gradlePath, gradle);
+          }
+
+          const manifestPath = "android/app/src/main/AndroidManifest.xml";
+          if (fs.existsSync(manifestPath)) {
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            const perms = [
+              "android.permission.INTERNET",
+              "android.permission.CAMERA",
+              "android.permission.RECORD_AUDIO",
+              "android.permission.MODIFY_AUDIO_SETTINGS",
+              "android.permission.ACCESS_FINE_LOCATION",
+              "android.permission.ACCESS_COARSE_LOCATION"
+            ];
+            const missing = perms
+              .filter((p) => !xml.includes(p))
+              .map((p) => `    <uses-permission android:name="${p}" />`)
+              .join("\n");
+            if (missing) {
+              xml = xml.replace("<application", `${missing}\n\n    <application`);
+              fs.writeFileSync(manifestPath, xml);
+            }
+          }
+          EOF
+
+          npx cap sync android
+
+      - name: 7. Compilar APK Android
+        run: |
+          cd _apk_build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: 8. Preparar arquivo APK final
+        run: |
+          APK_OUT="_apk_build/android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK_OUT" ]; then
+            echo "::error::APK compilado nao foi encontrado."
+            exit 1
+          fi
+          cp "$APK_OUT" "${APK_FILE}"
+          ls -lh "${APK_FILE}"
+
+      - name: 9. Salvar APK nos artefatos da execucao
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZapNick-APK-v${{ env.VER_NAME }}
+          path: ${{ env.APK_FILE }}
+          retention-days: 14
+
+      - name: 10. Publicar nova versao em Versoes (Releases)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="v${VER_NAME}"
+
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             echo "Release ${TAG_NAME} ja existe. Atualizando APK..."
-            gh release upload "$TAG_NAME" "$APK_PATH" --clobber
+            gh release upload "$TAG_NAME" "${APK_FILE}" --clobber
             gh release edit "$TAG_NAME" --latest
           else
-            gh release create "$TAG_NAME" "$APK_PATH" \
+            gh release create "$TAG_NAME" "${APK_FILE}" \
               --target "${GITHUB_REF_NAME}" \
               --title "ZapNick ${TAG_NAME}" \
-              --notes "ZapNick ${TAG_NAME} compilado automaticamente." \
+              --notes "ZapNick ${TAG_NAME} compilado automaticamente a partir da branch ${GITHUB_REF_NAME}." \
               --latest
           fi
