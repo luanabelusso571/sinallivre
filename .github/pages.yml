@@ -1,337 +1,47 @@
-name: Publicar Site, APK e Play Store (v8.2)
+name: Deploy Site ZapNick (GitHub Pages)
 
 on:
   push:
-    branches:
-      - main
+    branches: ["main"]
   workflow_dispatch:
-    inputs:
-      versao_base:
-        description: "Versao base do app (ex.: 8.2)"
-        required: true
-        default: "8.2"
-        type: string
-      playstore_track:
-        description: "Faixa da Play Store (internal, alpha, beta, production)"
-        required: true
-        default: "internal"
-        type: string
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: zapnick-publicar-tudo
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # =========================================================================
-  # 1. PREPARAR E PUBLICAR O SITE NO GITHUB PAGES
-  # =========================================================================
-  preparar_site:
-    name: 1. Preparar Site (GitHub Pages)
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      artifact_name: ${{ steps.art.outputs.name }}
 
     steps:
-      - name: Baixar branch main
+      - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Gerar nome unico do artefato
-        id: art
-        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
-
-      - name: Montar pasta limpa _site
+      - name: Preparar arquivos públicos do site
         run: |
-          rm -rf _site
           mkdir -p _site
-          rsync -a \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='_site' \
-            --exclude='_apk_build' \
-            --exclude='node_modules' \
-            --exclude='android' \
-            --exclude='*.apk' \
-            --exclude='*.aab' \
-            ./ _site/
+          cp index.html _site/
           touch _site/.nojekyll
-
-          if [ ! -f "_site/index.html" ]; then
-            echo "::error::Arquivo index.html nao encontrado na raiz da branch main."
-            exit 1
-          fi
+          for f in manifest.json sw.js icon-192.png icon-512.png favicon.ico CNAME; do
+            [ -f "$f" ] && cp "$f" _site/ || true
+          done
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Enviar pacote do site
+      - name: Enviar artefato do site
         uses: actions/upload-pages-artifact@v3
         with:
-          name: ${{ steps.art.outputs.name }}
-          path: _site
+          path: "_site"
 
-  publicar_site:
-    name: 2. Publicar Site no Ar
-    needs: preparar_site
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
       - name: Publicar no GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: ${{ needs.preparar_site.outputs.artifact_name }}
-
-  # =========================================================================
-  # 2. COMPILAR APK + PACOTE PLAY STORE (.AAB) + RELEASE
-  # =========================================================================
-  apk_e_playstore:
-    name: 3. Gerar APK e Pacote Play Store (.aab)
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: Baixar branch main
-        uses: actions/checkout@v4
-
-      - name: Configurar Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: Configurar Java 17 (Android/Gradle)
-        uses: actions/setup-java@v4
-        with:
-          distribution: "temurin"
-          java-version: "17"
-
-      - name: Verificar chaves da Play Store (Secrets)
-        id: cfg
-        env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          PLAY_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-        run: |
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
-            echo "signed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "signed=false" >> "$GITHUB_OUTPUT"
-          fi
-
-          if [ -n "$PLAY_JSON" ]; then
-            echo "has_play=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_play=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Definir versao do app
-        env:
-          VERSAO_BASE: ${{ github.event.inputs.versao_base }}
-        run: |
-          BASE="${VERSAO_BASE:-8.2}"
-          VER_CODE=$((820 + GITHUB_RUN_NUMBER))
-          VER_NAME="${BASE}.${GITHUB_RUN_NUMBER}"
-
-          {
-            echo "VER_CODE=${VER_CODE}"
-            echo "VER_NAME=${VER_NAME}"
-            echo "APK_FILE=ZapNick-v${VER_NAME}.apk"
-            echo "AAB_FILE=ZapNick-v${VER_NAME}-PlayStore.aab"
-          } >> "$GITHUB_ENV"
-
-          echo "Versao definida: v${VER_NAME} (versionCode ${VER_CODE})"
-
-      - name: Preparar arquivos web para o Android
-        run: |
-          rm -rf _apk_build
-          mkdir -p _apk_build/www
-
-          if [ ! -f "index.html" ]; then
-            echo "::error::Arquivo index.html nao encontrado na raiz da branch main."
-            exit 1
-          fi
-
-          rsync -a \
-            --exclude='.git' \
-            --exclude='.github' \
-            --exclude='_site' \
-            --exclude='_apk_build' \
-            --exclude='node_modules' \
-            --exclude='android' \
-            --exclude='*.apk' \
-            --exclude='*.aab' \
-            ./ _apk_build/www/
-
-      - name: Configurar Capacitor Android e Assinatura
-        env:
-          IS_SIGNED: ${{ steps.cfg.outputs.signed }}
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: |
-          cd _apk_build
-          npm init -y >/dev/null
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-
-          node << 'EOF'
-          const fs = require("fs");
-          fs.writeFileSync(
-            "capacitor.config.json",
-            JSON.stringify(
-              {
-                appId: "com.zapnick.fusion",
-                appName: "ZapNick",
-                webDir: "www",
-                android: { allowMixedContent: true }
-              },
-              null,
-              2
-            ) + "\n"
-          );
-          EOF
-
-          npx cap add android
-
-          if [ "$IS_SIGNED" = "true" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > android/app/release.keystore
-          fi
-
-          node << 'EOF'
-          const fs = require("fs");
-
-          const verCode = Number(process.env.VER_CODE || 821);
-          const verName = String(process.env.VER_NAME || "8.2.1");
-          const isSigned = process.env.IS_SIGNED === "true";
-
-          const gradlePath = "android/app/build.gradle";
-          if (fs.existsSync(gradlePath)) {
-            let gradle = fs.readFileSync(gradlePath, "utf8");
-            gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${verCode}`);
-            gradle = gradle.replace(/versionName\s+"[^"]+"/, `versionName "${verName}"`);
-
-            if (isSigned) {
-              gradle = gradle.replace(
-                /release\s*\{/,
-                "release {\n            signingConfig signingConfigs.release"
-              );
-              const signingBlock = [
-                "    signingConfigs {",
-                "        release {",
-                '            storeFile file("release.keystore")',
-                '            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")',
-                '            keyAlias System.getenv("ANDROID_KEY_ALIAS")',
-                '            keyPassword System.getenv("ANDROID_KEY_PASSWORD")',
-                "        }",
-                "    }"
-              ].join("\n");
-              gradle = gradle.replace(/buildTypes\s*\{/, `${signingBlock}\n    buildTypes {`);
-            }
-
-            fs.writeFileSync(gradlePath, gradle);
-          }
-
-          const manifestPath = "android/app/src/main/AndroidManifest.xml";
-          if (fs.existsSync(manifestPath)) {
-            let xml = fs.readFileSync(manifestPath, "utf8");
-            const perms = [
-              "android.permission.INTERNET",
-              "android.permission.CAMERA",
-              "android.permission.RECORD_AUDIO",
-              "android.permission.MODIFY_AUDIO_SETTINGS",
-              "android.permission.ACCESS_FINE_LOCATION",
-              "android.permission.ACCESS_COARSE_LOCATION"
-            ];
-            const missing = perms
-              .filter((p) => !xml.includes(p))
-              .map((p) => `    <uses-permission android:name="${p}" />`)
-              .join("\n");
-            if (missing) {
-              xml = xml.replace("<application", `${missing}\n\n    <application`);
-              fs.writeFileSync(manifestPath, xml);
-            }
-          }
-          EOF
-
-          npx cap sync android
-
-      - name: Compilar APK e Pacote Play Store (.aab)
-        env:
-          IS_SIGNED: ${{ steps.cfg.outputs.signed }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          cd _apk_build/android
-          chmod +x gradlew
-
-          if [ "$IS_SIGNED" = "true" ]; then
-            ./gradlew assembleRelease bundleRelease --no-daemon
-            cp app/build/outputs/apk/release/app-release.apk "../../${APK_FILE}"
-          else
-            ./gradlew assembleDebug bundleRelease --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk "../../${APK_FILE}"
-          fi
-
-          cp app/build/outputs/bundle/release/app-release.aab "../../${AAB_FILE}"
-          ls -lh "../../${APK_FILE}" "../../${AAB_FILE}"
-
-      - name: Salvar APK e AAB nos Artefatos
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZapNick-v${{ env.VER_NAME }}-Android
-          path: |
-            ${{ env.APK_FILE }}
-            ${{ env.AAB_FILE }}
-          retention-days: 14
-
-      - name: Publicar APK e AAB em Releases
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          TAG_NAME="v${VER_NAME}"
-
-          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" "${APK_FILE}" "${AAB_FILE}" --clobber
-            gh release edit "$TAG_NAME" --latest
-          else
-            gh release create "$TAG_NAME" "${APK_FILE}" "${AAB_FILE}" \
-              --target "${GITHUB_REF_NAME}" \
-              --title "ZapNick ${TAG_NAME}" \
-              --notes "ZapNick ${TAG_NAME} — Site publicado, APK instalavel e pacote .aab da Play Store." \
-              --latest
-          fi
-
-      - name: Enviar automaticamente para a Google Play Store
-        if: steps.cfg.outputs.signed == 'true' && steps.cfg.outputs.has_play == 'true'
-        continue-on-error: true
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.zapnick.fusion
-          releaseFiles: ${{ env.AAB_FILE }}
-          track: ${{ github.event.inputs.playstore_track || 'internal' }}
-          status: draft
-
-      - name: Resumo da publicacao
-        env:
-          IS_SIGNED: ${{ steps.cfg.outputs.signed }}
-          HAS_PLAY: ${{ steps.cfg.outputs.has_play }}
-        run: |
-          {
-            echo "## ZapNick v${VER_NAME} publicado"
-            echo "- **APK:** \`${APK_FILE}\`"
-            echo "- **Pacote Play Store:** \`${AAB_FILE}\`"
-            if [ "$IS_SIGNED" = "true" ] && [ "$HAS_PLAY" = "true" ]; then
-              echo "- **Google Play:** envio automatico executado (faixa \`${{ github.event.inputs.playstore_track || 'internal' }}\`)."
-            else
-              echo "- **Google Play:** aguardando cadastro dos 5 Secrets de assinatura/Play Console para envio automatico."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
