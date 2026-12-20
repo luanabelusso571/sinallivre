@@ -1,4 +1,4 @@
-name: Build APK ZapNick
+name: Build e Publicar APK no Branch
 
 on:
   push:
@@ -7,8 +7,12 @@ on:
       - "index.html"
       - "manifest.json"
       - "sw.js"
+      - "icon.svg"
       - ".github/workflows/build-apk.yml"
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -23,17 +27,17 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Configurar Java 17 (Android Gradle)
+      - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Preparar pasta www com o app
+      - name: Preparar pasta www
         run: |
           mkdir -p www
           cp index.html www/
-          for f in manifest.json sw.js icon-192.png icon-512.png favicon.ico; do
+          for f in manifest.json sw.js icon.svg icon-192.png icon-512.png favicon.ico; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
 
@@ -56,7 +60,7 @@ jobs:
           EOF
           npx cap add android
 
-      - name: Configurar permissões e suporte a Launcher Idoso no AndroidManifest
+      - name: Adicionar permissões e modo Launcher Idoso no AndroidManifest
         run: |
           python3 - << 'EOF'
           path = "android/app/src/main/AndroidManifest.xml"
@@ -76,10 +80,8 @@ jobs:
           ]
           inject = ""
           for p in perms:
-              tag = f'    <uses-permission android:name="{p}" />\n'
               if p not in xml:
-                  inject += tag
-
+                  inject += f'    <uses-permission android:name="{p}" />\n'
           xml = xml.replace("<application", inject + "\n    <application", 1)
 
           launcher_tag = '<category android:name="android.intent.category.LAUNCHER" />'
@@ -96,16 +98,34 @@ jobs:
           EOF
           npx cap sync android
 
-      - name: Compilar APK Android (Debug)
+      - name: Compilar APK Android
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../ZapNick-v9.5.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../ZapNick.apk
 
-      - name: Salvar APK para download (Artifact)
+      - name: Enviar ZapNick.apk atualizado para o branch apk
+        run: |
+          mkdir -p /tmp/apk-branch
+          cp ZapNick.apk /tmp/apk-branch/ZapNick.apk
+          cat << 'EOF' > /tmp/apk-branch/README.md
+          # ZapNick APK (Sempre Atualizado)
+
+          Clique em **ZapNick.apk** e depois em **Download raw file** para instalar no Android.
+          EOF
+          cd /tmp/apk-branch
+          git init -b apk
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ZapNick.apk README.md
+          git commit -m "chore: atualizar ZapNick.apk automaticamente"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin apk
+
+      - name: Salvar também como Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-v9.5-APK
-          path: ZapNick-v9.5.apk
+          name: ZapNick-APK
+          path: ZapNick.apk
           retention-days: 30
