@@ -1,67 +1,45 @@
-/* ZapNick Service Worker (sw.js) — v8.1.0 Fusion (Offline + 5 Jogos + Admin + Nickname) */
-const CACHE = "zapnick-fusion-v811";
-
-const PRECACHE_FILES = [
-  "./",
-  "./index.html",
-  "./style.css",
-  "./app.js",
-  "./ads-manager.js",
-  "./admin-sync.js",
-  "./force-update.js",
-  "./nickname-creator.js",
-  "./admin.html",
-  "./manifest.json",
-  "./privacidade.html",
-  "./app-ads.txt",
-  "./icon.svg"
+const CACHE_NAME = 'zapnick-offline-v95';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.svg'
 ];
 
-self.addEventListener("install", (event) => {
+self.addEventListener('install', event => {
   event.waitUntil(
-    caches
-      .open(CACHE)
-      .then((cache) => Promise.allSettled(PRECACHE_FILES.map((file) => cache.add(file))))
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
   );
   self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
+self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE).map((oldKey) => caches.delete(oldKey)))
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener("message", (event) => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
-});
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("version.json")) return;
 
+  // Tenta internet primeiro para pegar atualizações; se estiver offline, abre do cache
   event.respondWith(
     fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === "basic") {
-          const clone = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, clone));
+      .then(response => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
         }
         return response;
       })
       .catch(() =>
-        caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-          if (cached) return cached;
-          if (event.request.mode === "navigate") return caches.match("./index.html");
-          return undefined;
-        })
+        caches.match(event.request).then(cached => cached || caches.match('./index.html'))
       )
   );
 });
