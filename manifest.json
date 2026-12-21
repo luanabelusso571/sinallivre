@@ -1,20 +1,21 @@
 {
-  "name": "ZapNick — SuperApp & Launcher",
+  "name": "ZapNick v9.3",
   "short_name": "ZapNick",
-  "description": "SuperApp com conversas, áudio, Modo Kids e Launcher Idoso offline.",
+  "version": "9.3.0",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "lang": "pt-BR",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
     }
   ]
 }
