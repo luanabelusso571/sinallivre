@@ -1,21 +1,19 @@
 {
-  "name": "ZapNick v9.3",
+  "name": "ZapNick v11 ULTRA",
   "short_name": "ZapNick",
-  "version": "9.3.0",
+  "description": "SuperApp de Comunicação, Produtividade, Modo Kids e Launcher Idoso",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
