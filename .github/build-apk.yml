@@ -1,131 +1,87 @@
-name: Build e Publicar APK no Branch
+name: Build APK ZapNick v11 ULTRA
 
 on:
   push:
-    branches: ["main"]
-    paths:
-      - "index.html"
-      - "manifest.json"
-      - "sw.js"
-      - "icon.svg"
-      - ".github/workflows/build-apk.yml"
+    branches: [ main ]
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar código do repositório
+      - name: Baixar código do branch main
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js 20
+      - name: Configurar Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: '22'
 
-      - name: Configurar Java 17
+      - name: Configurar Java 17 (Android Gradle)
         uses: actions/setup-java@v4
         with:
-          distribution: "temurin"
-          java-version: "17"
+          distribution: 'temurin'
+          java-version: '17'
 
-      - name: Preparar pasta www
+      - name: Preparar pasta web (www)
         run: |
           mkdir -p www
-          cp index.html www/
-          for f in manifest.json sw.js icon.svg icon-192.png icon-512.png favicon.ico; do
-            [ -f "$f" ] && cp "$f" www/ || true
-          done
+          cp index.html manifest.json sw.js icon.svg www/
 
-      - name: Instalar Capacitor e gerar projeto Android
+      - name: Instalar Capacitor 6
         run: |
-          npm init -y
+          if [ ! -f package.json ]; then npm init -y; fi
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+
+      - name: Configurar Capacitor e gerar projeto Android
+        run: |
           cat << 'EOF' > capacitor.config.json
           {
-            "appId": "com.zapnick.superapp",
+            "appId": "com.zapnick.ultra",
             "appName": "ZapNick",
             "webDir": "www",
-            "server": {
-              "androidScheme": "https"
-            },
-            "android": {
-              "allowMixedContent": true
-            }
+            "bundledWebRuntime": false
           }
           EOF
+          rm -rf android
           npx cap add android
+          npx cap sync android
 
-      - name: Adicionar permissões e modo Launcher Idoso no AndroidManifest
+      - name: Atualizar versão do APK e permissões (Câmera, Áudio, GPS)
         run: |
-          python3 - << 'EOF'
-          path = "android/app/src/main/AndroidManifest.xml"
-          with open(path, "r", encoding="utf-8") as f:
-              xml = f.read()
-
-          perms = [
-              "android.permission.INTERNET",
-              "android.permission.ACCESS_NETWORK_STATE",
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/g" android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "11.0.${{ github.run_number }}"/g' android/app/build.gradle
+          node -e '
+            const fs = require("fs");
+            const p = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(p, "utf8");
+            const perms = [
               "android.permission.CAMERA",
               "android.permission.RECORD_AUDIO",
               "android.permission.MODIFY_AUDIO_SETTINGS",
               "android.permission.ACCESS_FINE_LOCATION",
-              "android.permission.ACCESS_COARSE_LOCATION",
-              "android.permission.CALL_PHONE",
-              "android.permission.VIBRATE"
-          ]
-          inject = ""
-          for p in perms:
-              if p not in xml:
-                  inject += f'    <uses-permission android:name="{p}" />\n'
-          xml = xml.replace("<application", inject + "\n    <application", 1)
-
-          launcher_tag = '<category android:name="android.intent.category.LAUNCHER" />'
-          if "android.intent.category.HOME" not in xml and launcher_tag in xml:
-              home_tags = (
-                  launcher_tag
-                  + '\n                <category android:name="android.intent.category.HOME" />'
-                  + '\n                <category android:name="android.intent.category.DEFAULT" />'
-              )
-              xml = xml.replace(launcher_tag, home_tags, 1)
-
-          with open(path, "w", encoding="utf-8") as f:
-              f.write(xml)
-          EOF
-          npx cap sync android
+              "android.permission.ACCESS_COARSE_LOCATION"
+            ];
+            const tags = perms
+              .filter(x => !xml.includes(x))
+              .map(x => `    <uses-permission android:name="${x}" />`)
+              .join("\n");
+            if (tags) {
+              xml = xml.replace("<application", tags + "\n    <application");
+              fs.writeFileSync(p, xml);
+            }
+          '
 
       - name: Compilar APK Android
+        working-directory: android
         run: |
-          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../ZapNick.apk
 
-      - name: Enviar ZapNick.apk atualizado para o branch apk
-        run: |
-          mkdir -p /tmp/apk-branch
-          cp ZapNick.apk /tmp/apk-branch/ZapNick.apk
-          cat << 'EOF' > /tmp/apk-branch/README.md
-          # ZapNick APK (Sempre Atualizado)
-
-          Clique em **ZapNick.apk** e depois em **Download raw file** para instalar no Android.
-          EOF
-          cd /tmp/apk-branch
-          git init -b apk
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add ZapNick.apk README.md
-          git commit -m "chore: atualizar ZapNick.apk automaticamente"
-          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          git push --force origin apk
-
-      - name: Salvar também como Artifact
+      - name: Publicar APK para download
         uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-APK
-          path: ZapNick.apk
+          name: ZapNick-v11-ULTRA-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
