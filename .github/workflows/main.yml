@@ -1,0 +1,384 @@
+name: ZapNick NEXUS CI/CD (Main)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      versao_forcada:
+        description: "Opcional: forcar versao (ex: 12.2.0). Deixe vazio para ler do index.html"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "zapnick-nexus-main"
+  cancel-in-progress: false
+
+jobs:
+  # 1. LÊ A VERSÃO DO INDEX.HTML E DEFINE METADADOS GLOBAIS
+  preparar:
+    name: Detectar Versao & Metadados
+    runs-on: ubuntu-latest
+    outputs:
+      base_ver: ${{ steps.meta.outputs.base_ver }}
+      full_ver: ${{ steps.meta.outputs.full_ver }}
+      vcode: ${{ steps.meta.outputs.vcode }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Extrair versao do index.html
+        id: meta
+        env:
+          INPUT_VER: ${{ inputs.versao_forcada }}
+          RUN_NUM: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          let base = (process.env.INPUT_VER || '').trim();
+          if (!base && fs.existsSync('index.html')) {
+            const html = fs.readFileSync('index.html', 'utf8');
+            const m = html.match(/APP_VERSION\s*=\s*['"]([0-9]+\.[0-9]+(?:\.[0-9]+)?)['"]/);
+            if (m) base = m[1];
+          }
+          if (!base) base = '12.1.0';
+          const parts = base.split('.').map(n => parseInt(n, 10) || 0);
+          const major = parts[0] || 12;
+          const minor = parts[1] || 1;
+          const runNum = Number(process.env.RUN_NUM || 1);
+          const attempt = Number(process.env.RUN_ATTEMPT || 1);
+          const fullVer = `${major}.${minor}.${runNum}`;
+          const vCode = major * 10000 + minor * 100 + runNum;
+          const tag = attempt > 1 ? `v${fullVer}-r${attempt}` : `v${fullVer}`;
+
+          const out = [
+            `base_ver=${base}`,
+            `full_ver=${fullVer}`,
+            `vcode=${vCode}`,
+            `tag=${tag}`
+          ].join('\n') + '\n';
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, out);
+
+          const summary = [
+            `### ZapNick NEXUS — Build #${runNum}`,
+            `| Campo | Valor |`,
+            `| :--- | :--- |`,
+            `| **Versao detectada** | \`${fullVer}\` |`,
+            `| **Android versionCode** | \`${vCode}\` |`,
+            `| **Tag Release** | \`${tag}\` |`
+          ].join('\n') + '\n';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          EOF
+
+  # 2. PUBLICAÇÃO DO SITE E PWA NO GITHUB PAGES
+  site:
+    name: Site & PWA (GitHub Pages)
+    needs: preparar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Montar pasta www e carimbar versao
+        env:
+          FULL_VER: ${{ needs.preparar.outputs.full_ver }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          mkdir -p www
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon-192.png icon-512.png; do
+            [ -f "$f" ] && cp "$f" www/ || true
+          done
+          [ -d icons ] && cp -r icons www/ || true
+          touch www/.nojekyll
+
+          node << 'EOF'
+          const fs = require('fs');
+          const ver = process.env.FULL_VER;
+          const build = Number(process.env.RUN_NUM || 1);
+
+          const vObj = {
+            app: 'ZapNick',
+            edition: 'NEXUS',
+            version: ver,
+            build: build,
+            updatedAt: new Date().toISOString()
+          };
+          fs.writeFileSync('www/version.json', JSON.stringify(vObj, null, 2));
+
+          if (fs.existsSync('www/sw.js')) {
+            const oldSw = fs.readFileSync('www/sw.js', 'utf8');
+            const newSw = oldSw.replace(
+              /const\s+CACHE\s*=\s*['"][^'"]*['"]/,
+              "const CACHE = 'zapnick-" + ver + "-b" + build + "'"
+            );
+            fs.writeFileSync('www/sw.js', newSw);
+          }
+          EOF
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar pacote do site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "www"
+
+      - name: Publicar no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+  # 3. COMPILAÇÃO ANDROID (APK + AAB) E NOVA RELEASE
+  android:
+    name: App Android (APK + AAB + Release)
+    needs: preparar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Cache do Gradle (builds mais rapidas)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-zapnick-${{ hashFiles('package.json', 'capacitor.config.json') }}
+          restore-keys: gradle-zapnick-
+
+      - name: Verificar SDK Android mais recente disponivel
+        id: sdk
+        run: |
+          SM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          TARGET_SDK=""
+          if [ -x "$SM" ]; then
+            yes | "$SM" --licenses >/dev/null 2>&1 || true
+            for api in 37 36 35; do
+              if [ -d "$ANDROID_HOME/platforms/android-$api" ] || "$SM" "platforms;android-$api" >/dev/null 2>&1; then
+                TARGET_SDK="$api"
+                break
+              fi
+            done
+          fi
+          echo "target_sdk=$TARGET_SDK" >> "$GITHUB_OUTPUT"
+          echo "SDK selecionado: ${TARGET_SDK:-padrao do Capacitor}"
+
+      - name: Montar www e gerar projeto Android limpo
+        env:
+          FULL_VER: ${{ needs.preparar.outputs.full_ver }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          mkdir -p www
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon-192.png icon-512.png; do
+            [ -f "$f" ] && cp "$f" www/ || true
+          done
+          [ -d icons ] && cp -r icons www/ || true
+          touch www/.nojekyll
+
+          node << 'EOF'
+          const fs = require('fs');
+          fs.writeFileSync('www/version.json', JSON.stringify({
+            app: 'ZapNick',
+            edition: 'NEXUS',
+            version: process.env.FULL_VER,
+            build: Number(process.env.RUN_NUM || 1),
+            updatedAt: new Date().toISOString()
+          }, null, 2));
+
+          if (!fs.existsSync('capacitor.config.json')) {
+            fs.writeFileSync('capacitor.config.json', JSON.stringify({
+              appId: 'com.luanabelusso.zapnick',
+              appName: 'ZapNick',
+              webDir: 'www',
+              server: { androidScheme: 'https', cleartext: false }
+            }, null, 2));
+          }
+          EOF
+
+          rm -f package-lock.json
+          if [ ! -f package.json ] || ! npm install --no-audit --no-fund; then
+            [ -f package.json ] || npm init -y >/dev/null 2>&1
+            npm install --no-audit --no-fund @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+          fi
+
+          rm -rf android
+          npx cap add android
+
+      - name: Injetar MainActivity, Permissoes, Versao e Assinatura
+        id: cfg
+        env:
+          FULL_VER: ${{ needs.preparar.outputs.full_ver }}
+          VCODE: ${{ needs.preparar.outputs.vcode }}
+          TARGET_SDK: ${{ steps.sdk.outputs.target_sdk }}
+          HAS_KS_B64: ${{ secrets.KEYSTORE_BASE64 != '' }}
+          HAS_KS_PASS: ${{ secrets.KEYSTORE_PASSWORD != '' }}
+          HAS_KEY_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
+          HAS_KEY_PASS: ${{ secrets.KEY_PASSWORD != '' }}
+        run: |
+          IS_RELEASE="false"
+          if [ "$HAS_KS_B64" = "true" ] && [ "$HAS_KS_PASS" = "true" ] && [ "$HAS_KEY_ALIAS" = "true" ] && [ "$HAS_KEY_PASS" = "true" ]; then
+            IS_RELEASE="true"
+          fi
+          echo "is_release=$IS_RELEASE" >> "$GITHUB_OUTPUT"
+
+          APP_ID=$(node -e "try{console.log(require('./capacitor.config.json').appId||'com.luanabelusso.zapnick')}catch{console.log('com.luanabelusso.zapnick')}")
+          echo "app_id=$APP_ID" >> "$GITHUB_OUTPUT"
+
+          PKG_DIR=$(echo "$APP_ID" | tr '.' '/')
+          if [ -f android-src/MainActivity.java ]; then
+            mkdir -p "android/app/src/main/java/$PKG_DIR"
+            cp android-src/MainActivity.java "android/app/src/main/java/$PKG_DIR/MainActivity.java"
+          fi
+
+          IS_RELEASE="$IS_RELEASE" APP_ID="$APP_ID" PKG_DIR="$PKG_DIR" node << 'EOF'
+          const fs = require('fs');
+          const appId = process.env.APP_ID;
+          const pkgDir = process.env.PKG_DIR;
+          const fullVer = process.env.FULL_VER;
+          const vCode = process.env.VCODE;
+          const targetSdk = process.env.TARGET_SDK;
+          const isRelease = process.env.IS_RELEASE === 'true';
+
+          const javaPath = 'android/app/src/main/java/' + pkgDir + '/MainActivity.java';
+          if (fs.existsSync(javaPath)) {
+            let java = fs.readFileSync(javaPath, 'utf8');
+            java = java.replace(/^package\s+[^;]+;/m, 'package ' + appId + ';');
+            fs.writeFileSync(javaPath, java);
+          }
+
+          const mPath = 'android/app/src/main/AndroidManifest.xml';
+          if (fs.existsSync(mPath)) {
+            let m = fs.readFileSync(mPath, 'utf8');
+            const perms = [
+              'android.permission.INTERNET',
+              'android.permission.RECORD_AUDIO',
+              'android.permission.MODIFY_AUDIO_SETTINGS',
+              'android.permission.ACCESS_FINE_LOCATION',
+              'android.permission.ACCESS_COARSE_LOCATION'
+            ];
+            for (const p of perms) {
+              if (!m.includes(p)) {
+                m = m.replace('</manifest>', '    <uses-permission android:name="' + p + '" />\n</manifest>');
+              }
+            }
+            if (!m.includes('<queries>')) {
+              const q = [
+                '    <queries>',
+                '        <intent><action android:name="android.intent.action.DIAL" /><data android:scheme="tel" /></intent>',
+                '        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>',
+                '    </queries>',
+                '</manifest>'
+              ].join('\n');
+              m = m.replace('</manifest>', q);
+            }
+            fs.writeFileSync(mPath, m);
+          }
+
+          const vPath = 'android/variables.gradle';
+          if (targetSdk && fs.existsSync(vPath)) {
+            let v = fs.readFileSync(vPath, 'utf8');
+            v = v.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = ' + targetSdk);
+            v = v.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = ' + targetSdk);
+            fs.writeFileSync(vPath, v);
+          }
+
+          const gPath = 'android/app/build.gradle';
+          if (fs.existsSync(gPath)) {
+            let g = fs.readFileSync(gPath, 'utf8');
+            g = g.replace(/versionCode\s*=?\s*\d+/, 'versionCode ' + vCode);
+            g = g.replace(/versionName\s*=?\s*"[^"]*"/, 'versionName "' + fullVer + '"');
+            if (isRelease && !g.includes('signingConfigs')) {
+              const block = [
+                'signingConfigs {',
+                '        release {',
+                '            storeFile file("release.keystore")',
+                '            storePassword System.getenv("KEYSTORE_PASSWORD")',
+                '            keyAlias System.getenv("KEY_ALIAS")',
+                '            keyPassword System.getenv("KEY_PASSWORD")',
+                '        }',
+                '    }',
+                '    buildTypes {',
+                '        release {',
+                '            signingConfig signingConfigs.release'
+              ].join('\n');
+              g = g.replace(/buildTypes\s*\{\s*release\s*\{/, block);
+            }
+            fs.writeFileSync(gPath, g);
+          }
+          EOF
+
+          npx cap sync android
+
+      - name: Compilar APK e AAB
+        env:
+          IS_RELEASE: ${{ steps.cfg.outputs.is_release }}
+          FULL_VER: ${{ needs.preparar.outputs.full_ver }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p dist-android
+          cd android
+          chmod +x gradlew
+          if [ "$IS_RELEASE" = "true" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+            ./gradlew assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk "../dist-android/ZapNick-v${FULL_VER}-release.apk"
+            cp app/build/outputs/bundle/release/app-release.aab "../dist-android/ZapNick-v${FULL_VER}-playstore.aab"
+          else
+            ./gradlew assembleDebug bundleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../dist-android/ZapNick-v${FULL_VER}-debug.apk"
+            cp app/build/outputs/bundle/debug/app-debug.aab "../dist-android/ZapNick-v${FULL_VER}-debug.aab"
+          fi
+
+      - name: Anexar artefatos no Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZapNick-v${{ needs.preparar.outputs.full_ver }}-Android
+          path: dist-android/*
+
+      - name: Publicar nova Release como Latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.preparar.outputs.tag }}
+          name: ZapNick v${{ needs.preparar.outputs.full_ver }} NEXUS
+          make_latest: "true"
+          body: |
+            ## ZapNick v${{ needs.preparar.outputs.full_ver }} NEXUS
+            - Build automatico da branch `main` (versionCode `${{ needs.preparar.outputs.vcode }}`)
+            - Site PWA atualizado no GitHub Pages
+            - Pacotes Android (APK e AAB) anexados abaixo
+          files: dist-android/*
+          fail_on_unmatched_files: false
+
+      - name: Enviar AAB para Google Play (opcional)
+        if: ${{ steps.cfg.outputs.is_release == 'true' && secrets.PLAY_STORE_JSON != '' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON }}
+          packageName: ${{ steps.cfg.outputs.app_id }}
+          releaseFiles: dist-android/ZapNick-v${{ needs.preparar.outputs.full_ver }}-playstore.aab
+          track: internal
+          status: completed
