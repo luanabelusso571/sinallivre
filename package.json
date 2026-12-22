@@ -1,13 +1,8 @@
 {
-  "name": "zapnick-v11-ultra",
-  "version": "11.0.0",
-  "private": true,
-  "description": "ZapNick v11 ULTRA - SuperApp, Launcher Idoso e CadernoZ",
-  "dependencies": {
-    "@capacitor/android": "^9.0.0",
-    "@capacitor/core": "^9.0.0"
-  },
-  "devDependencies": {
-    "@capacitor/cli": "^9.0.0"
-  }
+  "app": "ZapNick",
+  "version": "12.0.0",
+  "edition": "v12 NEXUS",
+  "androidTargetSdk": 37,
+  "vipLifetimePriceBRL": "30,00",
+  "updatedAt": "2026-12-22"
 }
