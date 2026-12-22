@@ -1,9 +1,8 @@
 {
   "app": "ZapNick",
-  "version": "11.0.0",
-  "edition": "v11 ULTRA",
+  "version": "12.0.0",
+  "edition": "v12 NEXUS",
   "androidTargetSdk": 37,
-  "androidVersion": "Android 17",
   "vipLifetimePriceBRL": "30,00",
   "updatedAt": "2026-12-22"
 }
