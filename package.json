@@ -1,8 +1,13 @@
 {
-  "app": "ZapNick",
+  "name": "zapnick-v12-nexus",
   "version": "12.0.0",
-  "edition": "v12 NEXUS",
-  "androidTargetSdk": 37,
-  "vipLifetimePriceBRL": "30,00",
-  "updatedAt": "2026-12-22"
+  "private": true,
+  "description": "ZapNick v12 NEXUS - SuperApp, Saude e Estudio Offline",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
 }
