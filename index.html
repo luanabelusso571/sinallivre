@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b101b">
-<title>ZapNick v12 NEXUS</title>
+<title>ZapNick v12.1 NEXUS</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -113,7 +113,6 @@ nav.dock button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(
 .hide{display:none!important}
 .v-mark{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--grad);color:#fff;font-size:.6rem}
 
-/* 1. HUB / FEED */
 .nexus-grid{display:flex;justify-content:center;gap:18px;width:100%;max-width:1260px;margin:0 auto;padding:12px}
 .feed-main{width:100%;max-width:640px;display:flex;flex-direction:column;gap:13px}
 .side-dock{display:none;width:300px;flex-shrink:0;flex-direction:column;gap:13px;position:sticky;top:12px;align-self:flex-start}
@@ -139,7 +138,6 @@ nav.dock button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(
 .cmts{padding:9px 15px 13px;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:7px;background:rgba(0,0,0,.1)}
 .cmt{background:var(--card2);padding:7px 11px;border-radius:13px;font-size:.87em;word-break:break-word}
 
-/* 2. CHATS */
 #v-chat{overflow:hidden;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .chat-shell{display:flex;flex:1;min-height:0;width:100%;max-width:1360px;margin:0 auto;padding:8px;gap:10px}
 .chat-list-pane{width:100%;background:var(--card);border:1px solid var(--brd);border-radius:20px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -161,7 +159,6 @@ nav.dock button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(
 .c-bar{display:flex;gap:6px;align-items:center;padding:9px 10px;border-top:1px solid var(--brd);background:var(--glass);flex-shrink:0}
 .c-bar input{flex:1;border-radius:999px;padding:10px 14px;min-width:0}
 
-/* 3. VÍDEOS */
 .vid-bar{position:sticky;top:0;z-index:10;background:var(--glass);backdrop-filter:blur(16px);border-bottom:1px solid var(--brd);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .short-feed{width:100%;max-width:410px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:16px;scroll-snap-type:y mandatory}
 .short-card{position:relative;width:100%;aspect-ratio:9/16;max-height:74dvh;background:#000;border-radius:22px;overflow:hidden;border:1px solid var(--brd-hi);box-shadow:var(--sh);scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
@@ -180,7 +177,6 @@ nav.dock button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(
 .yt-thumb img{width:100%;height:100%;object-fit:cover}
 .yt-tag{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:7px}
 
-/* 4. SAÚDE & ESTÚDIO */
 .page-wrap{width:100%;max-width:1020px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:13px}
 .bento-2{display:grid;grid-template-columns:1fr;gap:13px}
 .tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,44%),1fr));gap:10px}
@@ -197,7 +193,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 #drawCanvas{width:100%;height:300px;background:#0f172a;border-radius:16px;border:1px solid var(--brd-hi);touch-action:none;cursor:crosshair;display:block}
 .pomo-clock{font-size:clamp(2.6rem,8vw,4rem);font-weight:800;letter-spacing:-1px;text-align:center;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 
-/* Modais, Disfarce & Toast */
 .modal{position:fixed;inset:0;background:rgba(4,7,14,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:60;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .modal.on{display:flex}
 .m-box{background:var(--solid);border:1px solid var(--brd-hi);border-radius:22px;padding:18px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 54px rgba(0,0,0,.5)}
@@ -250,7 +245,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<!-- MODO CAMUFLAGEM (Calculadora Secreta) -->
 <div id="disguise">
   <h3 class="mut" style="letter-spacing:1px">CALCULADORA</h3>
   <div class="calc-grid">
@@ -282,7 +276,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   <div class="brand" onclick="go('v-feed')">
     <span class="orb">⚡</span>
     <span class="brand-txt">ZapNick</span>
-    <span id="verBadge" class="chip ver">v12 NEXUS</span>
+    <span id="verBadge" class="chip ver">v12.1 NEXUS</span>
     <span id="vipBadge" class="chip vip hide">VIP</span>
     <span id="netBadge" class="chip">● Local</span>
     <span id="devBadge" class="chip">📱</span>
@@ -335,7 +329,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   </nav>
 
   <main>
-    <!-- 1. HUB SOCIAL BENTO -->
     <section id="v-feed" class="view on">
       <div class="nexus-grid">
         <div class="feed-main">
@@ -343,7 +336,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <div class="row between">
               <div>
                 <strong id="helloUser" style="font-size:1.05rem">Olá, Usuário</strong>
-                <div class="mut" id="heroSub">Tudo conectado no seu ritmo — offline ou nuvem</div>
+                <div class="mut" id="heroSub">ZapNick v12.1 NEXUS — offline ou nuvem</div>
               </div>
               <button type="button" class="btn-sm btn-d" onclick="triggerSOS()">🆘 SOS</button>
             </div>
@@ -408,7 +401,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       </div>
     </section>
 
-    <!-- 2. CHATS -->
     <section id="v-chat" class="view">
       <div id="chatShell" class="chat-shell">
         <aside class="chat-list-pane">
@@ -454,7 +446,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       </div>
     </section>
 
-    <!-- 3. VÍDEOS -->
     <section id="v-videos" class="view">
       <div class="vid-bar">
         <div class="seg">
@@ -473,7 +464,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       </div>
     </section>
 
-    <!-- 4. SAÚDE & LAUNCHER IDOSO -->
     <section id="v-senior" class="view">
       <div class="page-wrap">
         <div class="card">
@@ -541,7 +531,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       </div>
     </section>
 
-    <!-- 5. ESTÚDIO CADERNOZ -->
     <section id="v-tools" class="view">
       <div class="page-wrap">
         <div class="row between">
@@ -636,7 +625,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   </main>
 </div>
 
-<!-- PALETA DE COMANDOS (Ctrl+K) -->
 <div id="m-cmd" class="modal" onclick="if(event.target===this)closeM('m-cmd')">
   <div class="m-box">
     <h3>🔍 Comando Rápido</h3>
@@ -646,7 +634,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   </div>
 </div>
 
-<!-- MODAIS -->
 <div id="m-video" class="modal" onclick="if(event.target===this)closeM('m-video')">
   <div class="m-box">
     <h3>🎬 Publicar Vídeo</h3>
@@ -700,7 +687,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div id="m-age" class="modal" onclick="if(event.target===this)closeM('m-age')">
   <div class="m-box">
-    <h3>⚡ Bem-vindo ao ZapNick v12 NEXUS</h3>
+    <h3>⚡ Bem-vindo ao ZapNick v12.1 NEXUS</h3>
     <input id="nickIn" placeholder="Seu nome ou apelido">
     <span class="mut">Escolha como o app deve se adaptar ao seu perfil:</span>
     <button type="button" class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo</button>
@@ -789,8 +776,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 </div>
 
 <script>
-const APP_VERSION = '12.0.0';
-const APP_EDITION = 'v12 NEXUS';
+const APP_VERSION = '12.1.0';
+const APP_EDITION = 'v12.1 NEXUS';
 const FIREBASE_CFG = {
   apiKey: "SUA_API_KEY",
   authDomain: "SEU_PROJETO.firebaseapp.com",
@@ -806,9 +793,9 @@ const LEGACY_KEY = 'zapnick_v11_ultra';
 const THEME_COLORS = { dark:'#0b101b', light:'#eef3f9', gold:'#0d0a04', neon:'#05030d', aurora:'#041114' };
 
 const I18N = {
-  pt: { navFeed:'Hub', navChat:'Chats', navVid:'Vídeos', navSenior:'Saúde', navTools:'Estúdio', publish:'Publicar', chatsTitle:'Conversas', hello:'Olá', sub:'ZapNick v12 NEXUS — offline ou nuvem' },
-  en: { navFeed:'Hub', navChat:'Chats', navVid:'Videos', navSenior:'Care', navTools:'Studio', publish:'Post', chatsTitle:'Conversations', hello:'Hello', sub:'ZapNick v12 NEXUS — offline or cloud' },
-  es: { navFeed:'Inicio', navChat:'Chats', navVid:'Videos', navSenior:'Salud', navTools:'Estudio', publish:'Publicar', chatsTitle:'Conversaciones', hello:'Hola', sub:'ZapNick v12 NEXUS — offline o nube' }
+  pt: { navFeed:'Hub', navChat:'Chats', navVid:'Vídeos', navSenior:'Saúde', navTools:'Estúdio', publish:'Publicar', chatsTitle:'Conversas', hello:'Olá', sub:'ZapNick v12.1 NEXUS — offline ou nuvem' },
+  en: { navFeed:'Hub', navChat:'Chats', navVid:'Videos', navSenior:'Care', navTools:'Studio', publish:'Post', chatsTitle:'Conversations', hello:'Hello', sub:'ZapNick v12.1 NEXUS — offline or cloud' },
+  es: { navFeed:'Inicio', navChat:'Chats', navVid:'Videos', navSenior:'Salud', navTools:'Estudio', publish:'Publicar', chatsTitle:'Conversaciones', hello:'Hola', sub:'ZapNick v12.1 NEXUS — offline o nube' }
 };
 
 const DEF = {
@@ -823,11 +810,11 @@ const DEF = {
     { id:'namoro', name:'💘 Namoro', type:'adult', members:[] }
   ],
   activeRoom:'amizade',
-  msgs:{ amizade:[{ user:'ZapNick', text:'ZapNick v12 NEXUS ativo! Mensagens temporárias, lousa de desenho, enquetes, alarme de remédios e modo camuflagem prontos.', time:'Agora', type:'sys' }] },
-  stories:[{ id:1, user:'ZapNick', text:'⚡ ZapNick v12 NEXUS atualizado! Design Bento + Vidro Líquido.', img:'', time:'Agora' }],
+  msgs:{ amizade:[{ user:'ZapNick', text:'ZapNick v12.1 NEXUS ativo! Mensagens temporárias, lousa, enquetes, alarme de remédios e modo camuflagem prontos.', time:'Agora', type:'sys' }] },
+  stories:[{ id:1, user:'ZapNick', text:'⚡ ZapNick v12.1 NEXUS atualizado!', img:'', time:'Agora' }],
   posts:[{
     id:1, user:'ZapNick', verified:true,
-    text:'ZapNick v12 NEXUS publicado! Qual recurso novo você mais gostou?',
+    text:'ZapNick v12.1 NEXUS publicado! Qual recurso novo você mais gostou?',
     img:'', poll:[{ txt:'🥷 Modo Camuflagem', votes:7 },{ txt:'🎨 Lousa + Desenho no Chat', votes:5 },{ txt:'📊 Enquetes + Pomodoro', votes:4 }],
     voted:-1, likes:21, liked:false, comments:[], time:'Agora'
   }],
@@ -835,7 +822,7 @@ const DEF = {
     { id:101, type:'short', user:'ZapNick', verified:true, title:'Vídeos Curtos NEXUS', desc:'Envie vídeos da galeria (offline) ou links do YouTube Shorts.', url:'', localKey:'', likes:16, liked:false, comments:[], time:'Agora' },
     { id:102, type:'long', user:'ZapNick', verified:true, title:'Cinema 16:9 NEXUS', desc:'Cole links do YouTube, MP4 ou suba um vídeo do dispositivo.', url:'', localKey:'', likes:12, liked:false, comments:[], time:'Agora' }
   ],
-  notes:[{ id:1, title:'Nota Inicial', body:'Use o Estúdio v12 para salvar textos, planilhas, desenhos e backups offline.' }],
+  notes:[{ id:1, title:'Nota Inicial', body:'Use o Estúdio v12.1 para salvar textos, planilhas, desenhos e backups offline.' }],
   sheet:[['Item','Qtd','Valor','Total'],['Exemplo 1',2,15,''],['Exemplo 2',3,10,''],['',0,0,'']],
   meds:[{ id:1, name:'Vitamina', time:'08:00', done:false }],
   bp:[]
@@ -952,7 +939,6 @@ function fallbackCopy(text, msg) {
   document.body.removeChild(ta);
 }
 
-// === PALETA DE COMANDOS (Ctrl+K) ===
 function openCmd() { $('cmdIn').value = ''; openM('m-cmd'); renderCmd(); setTimeout(() => $('cmdIn').focus(), 60); }
 function renderCmd() {
   const q = ($('cmdIn').value || '').toLowerCase().trim();
@@ -982,7 +968,6 @@ window.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on'));
 });
 
-// === MODO CAMUFLAGEM ===
 function enterDisguise() { disgExp = ''; $('dDisp').textContent = '0'; $('disguise').classList.add('on'); }
 function dAct(k) {
   if (k === 'C') { disgExp = ''; $('dDisp').textContent = '0'; return; }
@@ -996,7 +981,6 @@ function dAct(k) {
   disgExp += k; $('dDisp').textContent = disgExp;
 }
 
-// === ALARME SONORO & SOS GPS ===
 function beepAlarm() {
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1043,7 +1027,6 @@ function triggerSOS() {
   } else send('');
 }
 
-// === SINCRONIZAÇÃO DE VERSÃO E AUTO-ATUALIZAÇÃO (v12) ===
 async function checkAutoUpdate(manual = false) {
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
     if (manual) toast('Versão local: ' + APP_EDITION);
@@ -1076,7 +1059,6 @@ async function checkAutoUpdate(manual = false) {
   }
 }
 
-// === INDEXEDDB VÍDEOS OFFLINE ===
 function openMediaDB() {
   return new Promise((res, rej) => {
     if (!('indexedDB' in window)) return rej(new Error('no-idb'));
@@ -1105,7 +1087,6 @@ async function hydrateLocalVideos() {
   } catch {}
 }
 
-// === COMPRESSOR DE IMAGEM ===
 function compressImage(file, cb) {
   if (!file) return;
   const r = new FileReader();
@@ -1124,7 +1105,6 @@ function compressImage(file, cb) {
   r.readAsDataURL(file);
 }
 
-// === STORIES ===
 function pickStoryImg(inp) { compressImage(inp.files?.[0], u => { pendingStoryImg = u; $('stPreview').src = u; $('stPreview').classList.remove('hide'); }); }
 function addStory() {
   const text = $('stText').value.trim();
@@ -1156,7 +1136,6 @@ function viewStory(i) {
 }
 function closeStory() { clearTimeout(storyTimer); $('m-story-view').classList.remove('on'); }
 
-// === FEED & ENQUETES ===
 function pickPostImg(inp) { compressImage(inp.files?.[0], u => { pendingPostImg = u; $('postPreview').src = u; $('postPreview').classList.remove('hide'); }); }
 function createPost() {
   const text = $('postIn').value.trim();
@@ -1241,7 +1220,6 @@ function renderFeed() {
   }).join('') || '<div class="card mut">Nenhuma publicação ainda.</div>';
 }
 
-// === CHATS ===
 function toggleEphemeral() {
   ephemeralMode = !ephemeralMode;
   $('btnEph').textContent = ephemeralMode ? '⏱️ 30s' : '⏱️ Off';
@@ -1358,7 +1336,6 @@ function createAgreement() {
   $('agTitle').value = $('agParty').value = $('agTerms').value = ''; closeM('m-agreement'); toast(`Acordo ${code} registrado!`);
 }
 
-// === VÍDEOS ===
 function parseVideoSrc(v) {
   if (v.localKey && blobCache[v.localKey]) return { kind:'file', src:blobCache[v.localKey], thumb:'' };
   const u = (v.url || '').trim(); if (!u) return { kind:'demo', src:'', thumb:'' };
@@ -1430,7 +1407,6 @@ function renderVideos() {
   }).join('');
 }
 
-// === SAÚDE & IDOSO ===
 function saveTiles() { ['call','guardian','meds','bp','scam'].forEach(k => { DB.tiles[k] = $('t-' + k).checked; }); save(); renderSenior(); }
 function renderSenior() {
   ['call','guardian','meds','bp','scam'].forEach(k => { $('t-' + k).checked = !!DB.tiles[k]; });
@@ -1476,7 +1452,6 @@ function checkScam() {
   $('scamOut').innerHTML = f.length ? `<b style="color:var(--dan)">🚨 ALTO RISCO:</b> ${f.join(', ')}. Não transfira!` : `<b style="color:var(--acc)">✅ Sem sinais óbvios</b> (sempre confirme por ligação).`;
 }
 
-// === ESTÚDIO ===
 function switchTool(t) {
   ['texto','folha','calc','draw','pomo'].forEach(k => {
     $('tool-' + k).classList.toggle('hide', k !== t);
@@ -1526,7 +1501,6 @@ function cAct(k) {
 }
 function savePin() { const p = $('pinIn').value.trim(); if (p.length < 4) return toast('Use pelo menos 4 dígitos'); DB.pin = p; $('pinIn').value = ''; save(); closeM('m-pin'); toast('PIN atualizado!'); }
 
-// Lousa Criativa
 function initDraw() {
   const cv = $('drawCanvas'); if (!cv) return;
   if (!drawReady) {
@@ -1556,7 +1530,6 @@ function sendDrawToChat() {
   toast('Desenho enviado no chat!');
 }
 
-// Pomodoro
 function renderPomo() {
   const m = String(Math.floor(pomoSecs / 60)).padStart(2, '0'), s = String(pomoSecs % 60).padStart(2, '0');
   $('pomoClock').textContent = `${m}:${s}`;
@@ -1571,7 +1544,6 @@ function pomoToggle() {
 }
 function pomoReset(min) { clearInterval(pomoTimer); pomoTimer = null; pomoSecs = min * 60; $('pomoBtn').textContent = '▶ Iniciar'; $('pomoLabel').textContent = min === 25 ? 'Sessão de Foco (25 min)' : 'Pausa Curta (5 min)'; renderPomo(); }
 
-// Backup JSON
 function exportBackup() { downloadBlob(new Blob([JSON.stringify(DB, null, 2)], { type:'application/json' }), 'zapnick-v12-backup.json'); toast('Backup exportado!'); }
 function importBackup(inp) {
   const f = inp.files?.[0]; if (!f) return;
@@ -1588,7 +1560,6 @@ function importBackup(inp) {
   r.readAsText(f);
 }
 
-// === FIREBASE OPCIONAL ===
 function initFirebase() {
   try {
     if (FIREBASE_CFG.apiKey !== "SUA_API_KEY" && typeof firebase !== 'undefined') {
@@ -1601,7 +1572,6 @@ function initFirebase() {
   } catch { fb = null; }
 }
 
-// === VIP & ADM ===
 function copyPix() { copyText(DB.adm.pix || '', 'Chave PIX copiada!'); }
 function sendWpp() {
   const num = String(DB.adm.wpp || '').replace(/\D/g, '');
@@ -1633,7 +1603,6 @@ function resetLocal() {
   }
 }
 
-// === PWA & SERVICE WORKER ===
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('btnInstall')?.classList.remove('hide'); });
 async function instalarPWA() {
   if (!deferredPrompt) return toast('Use o menu do Chrome (⋮) → Instalar aplicativo');
@@ -1647,7 +1616,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-// === BOOT ===
 function renderAll() {
   applyUI();
   setTheme(DB.theme);
