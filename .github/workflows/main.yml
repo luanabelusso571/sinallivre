@@ -37,7 +37,7 @@ jobs:
       - name: Extrair versao do index.html
         id: meta
         env:
-          INPUT_VER: ${{ inputs.versao_forcada }}
+          INPUT_VER: ${{ github.event.inputs.versao_forcada || '' }}
           RUN_NUM: ${{ github.run_number }}
           RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
