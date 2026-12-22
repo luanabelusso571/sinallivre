@@ -5,7 +5,9 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "8.1.0";
+  const APP_VERSION =
+    document.documentElement?.dataset.appVersion ||
+    "8.1.0";
   const STORAGE_KEY = "zapnick_v8";
   const ADMIN_FLAG_KEY = "zapnick_admin_on";
   const VIP_CFG_KEY = "zapnick_vip_cfg";

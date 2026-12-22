@@ -23,6 +23,7 @@ env:
 jobs:
   build:
     name: Preparar ZapNick v8.1 (main)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -120,6 +121,7 @@ jobs:
               let html = fs.readFileSync("_site/index.html", "utf8");
               html = html.replace(/data-app-version="[^"]*"/, `data-app-version="${verName}"`);
               html = html.replace(/\?v=[0-9.]+/g, `?v=${verName}`);
+              html = html.replace(/8\.1\.0/g, verName);
               fs.writeFileSync("_site/index.html", html);
             }
           '
