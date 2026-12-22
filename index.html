@@ -1,1538 +1,659 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>ZapNick v11 ULTRA — SuperApp &amp; Launcher</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <style>
-    :root{--bg:#f4f6fb;--card:#fff;--soft:#eef2f8;--text:#0f172a;--sub:#64748b;--bd:#e2e8f0;--pri:#4f46e5;--pri2:#2563eb;--red:#e11d48;--grn:#16a34a;--amb:#f59e0b;--sn:#ea580c;--sh:0 6px 24px rgba(15,23,42,.06)}
-    body.dark{--bg:#090d16;--card:#111827;--soft:#1b2436;--text:#f8fafc;--sub:#94a3b8;--bd:#243047;--sh:0 8px 28px rgba(0,0,0,.35)}
-    body.th-gold{--bg:#100d07;--card:#1b160d;--soft:#2a2214;--text:#fef3c7;--sub:#d6b877;--bd:#6b4f1b;--pri:#f59e0b;--pri2:#d97706;--amb:#fbbf24}
-    body.th-neon{--bg:#040a14;--card:#091526;--soft:#10233d;--text:#e0f2fe;--sub:#67e8f9;--bd:#0e7490;--pri:#06b6d4;--pri2:#0284c7;--amb:#f472b6}
-    body.th-aurora{--bg:#12061f;--card:#1e0d33;--soft:#2d154a;--text:#f5f3ff;--sub:#c4b5fd;--bd:#6d28d9;--pri:#a855f7;--pri2:#7c3aed;--amb:#facc15}
-    body.big-font{font-size:19px}body.big-font .btn{font-size:1rem;padding:12px 14px}body.big-font .in{font-size:1.05rem;padding:12px}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-    body{background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column}
-    header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);padding:10px 14px}
-    .row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:9px}.min0{min-width:0}.flex1{flex:1}
-    .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#f09433,#e11d48,#4f46e5);color:#fff;font-weight:900;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(79,70,229,.35)}
-    .bt{font-weight:800;font-size:.96rem;display:flex;align-items:center;gap:6px}.bsb{font-size:.71rem;color:var(--sub);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .pill{font-size:.61rem;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;padding:2px 7px;border-radius:99px;font-weight:800}
-    .tag{font-size:.62rem;background:var(--amb);color:#111;padding:2px 7px;border-radius:99px;font-weight:900}
-    .ib{background:var(--soft);border:1px solid var(--bd);color:var(--text);width:35px;height:35px;border-radius:11px;cursor:pointer;font-size:.92rem;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
-    .ib.sos{background:linear-gradient(135deg,#dc2626,#e11d48);color:#fff;border:0;font-weight:800;width:auto;padding:0 10px;font-size:.76rem}
-    .ib:active,.btn:active{transform:scale(.96)}
-    .barw{display:none;background:#9a3412;color:#fff;padding:7px 14px;font-size:.76rem;justify-content:space-between;align-items:center;gap:8px}.barw.show{display:flex}
-    #back-sl-bar{background:linear-gradient(90deg,#1d4ed8,#4f46e5)}#safe-bar{background:linear-gradient(90deg,#059669,#0284c7);font-weight:800}
-    main{flex:1;width:100%;max-width:920px;margin:0 auto;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
-    .view{display:none;animation:fi .15s ease}.view.active{display:block}@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-    .pad{padding:13px;display:flex;flex-direction:column;gap:11px}
-    .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:13px;box-shadow:var(--sh)}.card.hl{border:2px solid var(--amb);box-shadow:0 0 16px rgba(245,158,11,.22)}
-    .in,.txt,.sel{width:100%;background:var(--soft);color:var(--text);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:.88rem;outline:none}.in:focus,.txt:focus,.sel:focus{border-color:var(--pri)}.txt{min-height:64px;resize:vertical}
-    .btn{border:0;border-radius:12px;padding:9px 12px;font-weight:700;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;text-decoration:none}
-    .btn.big{padding:15px 14px;font-size:1rem;border-radius:15px;white-space:normal;text-align:center}
-    .bp{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}.bx{background:#0f172a;color:#fff}body.dark .bx,body.th-gold .bx,body.th-neon .bx,body.th-aurora .bx{background:#f8fafc;color:#0f172a}
-    .bg{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff}.by{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#111}.br{background:linear-gradient(135deg,#e11d48,#dc2626);color:#fff}.bs{background:var(--soft);color:var(--text);border:1px solid var(--bd)}.xs{padding:5px 8px;font-size:.72rem;border-radius:9px}
-    .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--pri),#ec4899);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}.av.lg{width:56px;height:56px;font-size:1.3rem}.av img{width:100%;height:100%;object-fit:cover}
-    .mimg,.vvid{width:100%;max-height:290px;object-fit:cover;border-radius:13px;background:#000}
-    .pacts{display:flex;gap:6px;border-top:1px solid var(--bd);padding-top:8px}.pact{flex:1;background:var(--soft);border:0;color:var(--text);padding:7px 4px;border-radius:10px;font-weight:700;font-size:.74rem;cursor:pointer}.pact.lk{color:var(--red)}
-    .cmtb{border-top:1px solid var(--bd);padding-top:8px;display:flex;flex-direction:column;gap:6px}.cmti{background:var(--soft);border-radius:10px;padding:7px 10px;font-size:.78rem}
-    .item{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}
-    .code{font-size:.72rem;background:var(--soft);border:1px solid var(--bd);padding:4px 8px;border-radius:8px;font-weight:700;word-break:break-all}
-    .chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--soft);border:1px solid var(--bd);color:var(--text);padding:6px 11px;border-radius:99px;font-size:.75rem;font-weight:700;cursor:pointer}.chip.on{background:var(--pri);color:#fff;border-color:transparent}
-    .st-bar{display:flex;gap:10px;overflow-x:auto;padding:3px 2px;scrollbar-width:none}.st-bar::-webkit-scrollbar{display:none}
-    .st-it{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;flex-shrink:0;width:64px}
-    .st-ring{width:56px;height:56px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#f09433,#e11d48,#4f46e5);display:flex;align-items:center;justify-content:center}.st-ring.add{background:var(--bd)}
-    .st-in{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-weight:900;overflow:hidden;border:2px solid var(--card)}.st-in img{width:100%;height:100%;object-fit:cover}
-    .st-nm{font-size:.66rem;font-weight:700;color:var(--sub);max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    #st-view{position:fixed;inset:0;z-index:205;background:#020617;color:#fff;display:none;flex-direction:column;justify-content:space-between;padding:24px 18px}.st-active{display:flex!important}
-    .tgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .tcard{border:0;border-radius:15px;padding:12px 11px;color:#fff;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;box-shadow:0 5px 14px rgba(0,0,0,.15)}.tcard strong{font-size:.87rem}.tcard span{font-size:.68rem;opacity:.92}
-    .topic-bar{background:linear-gradient(90deg,rgba(79,70,229,.14),rgba(225,29,72,.12));border-bottom:1px solid var(--bd);padding:6px 12px;font-size:.72rem;font-weight:700;display:none;align-items:center;justify-content:space-between;gap:8px}.topic-bar.show{display:flex}
-    .chead{background:var(--card);border-bottom:1px solid var(--bd);padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .ctools{display:flex;gap:5px;padding:6px 10px;background:var(--soft);border-bottom:1px solid var(--bd);overflow-x:auto;scrollbar-width:none}.ctools::-webkit-scrollbar{display:none}
-    .carea{display:flex;flex-direction:column;height:calc(100dvh - 210px);background-size:cover;background-position:center}
-    .msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-    .bub{max-width:86%;padding:9px 12px;border-radius:16px;font-size:.86rem;line-height:1.38;background:var(--card);border:1px solid var(--bd);align-self:flex-start}
-    .bub.me{align-self:flex-end;background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border-color:transparent}.bub.me .mmeta{color:rgba(255,255,255,.82)}
-    .mmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.67rem;color:var(--sub);margin-bottom:4px}
-    .scam-warn{margin-top:6px;background:#fef2f2;color:#b91c1c;border:1px solid #f87171;border-radius:10px;padding:6px 8px;font-size:.72rem;font-weight:800;line-height:1.35}
-    .blur-msg{filter:blur(7px);cursor:pointer;user-select:none;transition:.2s;background:rgba(0,0,0,.15);padding:4px 8px;border-radius:8px;display:inline-block}.blur-msg.rev{filter:none}
-    .xcard{background:rgba(15,23,42,.12);border:1.5px dashed currentColor;border-radius:12px;padding:9px 10px;margin-top:4px;font-size:.8rem;display:flex;flex-direction:column;gap:6px}
-    .cform{display:flex;gap:5px;padding:8px;background:var(--card);border-top:1px solid var(--bd)}
-    .sng{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
-    .snc{border-radius:17px;padding:12px;border:1px solid rgba(15,23,42,.1);color:#0f172a;display:flex;flex-direction:column;gap:5px;min-height:108px;cursor:pointer}
-    .snt{font-weight:800;font-size:.88rem}.snb{font-size:.75rem;color:#334155;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-    .fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:18px;border:0;background:linear-gradient(135deg,var(--sn),var(--red));color:#fff;font-size:1.7rem;box-shadow:0 8px 20px rgba(234,88,12,.4);cursor:pointer;z-index:55;display:none;align-items:center;justify-content:center}.fab.show{display:flex}
-    .sned{position:fixed;inset:0;z-index:135;display:none;flex-direction:column;color:#0f172a;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.sned.active{display:flex}
-    .snin{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;height:100%}
-    .sntop{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.1);gap:6px;flex-wrap:wrap}
-    .snbody{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-    .snbody.tpl-lined{background-image:repeating-linear-gradient(transparent,transparent 27px,rgba(15,23,42,.12) 28px);background-attachment:local}
-    .snbody.tpl-grid{background-image:linear-gradient(rgba(15,23,42,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(15,23,42,.08) 1px,transparent 1px);background-size:22px 22px;background-attachment:local}
-    .sntin{width:100%;border:0;background:transparent;font-size:1.25rem;font-weight:800;color:#0f172a;outline:none}
-    .snrich{width:100%;min-height:110px;outline:none;font-size:15px;line-height:1.6;color:#1e293b}.snrich:empty:before{content:attr(data-ph);color:#64748b}
-    .snbar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;border-top:1px solid rgba(0,0,0,.1);background:rgba(255,255,255,.94)}
-    .dot{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.22);cursor:pointer;flex-shrink:0}
-    .sncv{width:100%;height:170px;background:#fff;border-radius:12px;border:1px solid rgba(0,0,0,.15);touch-action:none;display:block}
-    .vhero{background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#fff;border-radius:18px;padding:14px;border:1.5px solid var(--amb)}
-    .vben{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:.69rem;line-height:1.35;max-height:185px;overflow-y:auto}
-    .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
-    .pbox{background:var(--soft);border:1.5px solid var(--bd);border-radius:15px;padding:11px;font-size:.75rem;display:flex;flex-direction:column;gap:5px}
-    .pbox.vip{border-color:var(--amb);background:linear-gradient(180deg,rgba(245,158,11,.18),var(--card))}
-    .oldp{font-size:.72rem;text-decoration:line-through;color:var(--sub)}.price{font-size:1.4rem;font-weight:900;color:var(--amb)}
-    .dpaper{background:#fff;color:#0f172a;min-height:160px;max-height:40dvh;overflow-y:auto;padding:12px;border-radius:12px;border:1px solid var(--bd);outline:none;line-height:1.6}
-    .shw{overflow:auto;border:1px solid var(--bd);border-radius:10px;max-height:38dvh}.sheet{border-collapse:collapse;width:100%;min-width:340px;font-size:.77rem}
-    .sheet th{background:var(--soft);color:var(--sub);padding:5px;border:1px solid var(--bd);position:sticky;top:0}.sheet td{border:1px solid var(--bd);padding:0;background:var(--card)}.sheet td:first-child{background:var(--soft);text-align:center;font-weight:700;width:28px}
-    .scell{width:100%;height:28px;border:0;background:transparent;color:var(--text);padding:2px 5px;outline:none}
-    .slst{aspect-ratio:16/9;width:100%;border-radius:14px;padding:15px;display:flex;flex-direction:column;justify-content:center;gap:8px}
-    .slt{font-size:1.18rem;font-weight:900;border:0;background:transparent;color:inherit;outline:none;width:100%}.slb{font-size:.9rem;border:0;background:transparent;color:inherit;outline:none;width:100%;min-height:60px;resize:none}
-    #sl-full{position:fixed;inset:0;z-index:190;display:none;flex-direction:column;justify-content:center;padding:8vw;gap:18px}#sl-full.active{display:flex}
-    .slc{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:rgba(0,0,0,.65);padding:8px 14px;border-radius:99px}
-    .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:320px;margin:0 auto;width:100%}.mcard{height:55px;border-radius:12px;border:1px solid var(--bd);background:var(--soft);font-size:1.4rem;cursor:pointer}
-    .vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:225px;margin:0 auto;width:100%}.vcell{height:62px;border-radius:12px;border:1px solid var(--bd);background:var(--soft);color:var(--text);font-size:1.5rem;font-weight:900;cursor:pointer}
-    .snkcv,.drwcv{width:100%;max-width:300px;margin:0 auto;display:block;border-radius:12px;border:1px solid var(--bd);background:#0f172a;touch-action:none}.drwcv{max-width:100%;background:#fff}
-    .spad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;justify-content:center}
-    .log{background:var(--soft);border-radius:12px;padding:9px 11px;font-size:.78rem;line-height:1.42}.chk{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;gap:8px}
-    .bnav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(6,1fr);padding:7px 2px calc(7px + env(safe-area-inset-bottom))}
-    body.kids-on .bnav{grid-template-columns:repeat(3,1fr)}body.kids-on .kh{display:none!important}
-    .btab{background:none;border:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.63rem;font-weight:700;cursor:pointer}.btab.active{color:var(--pri)}.btab .ic{font-size:1.12rem}
-    .modal{position:fixed;inset:0;background:rgba(2,6,23,.84);backdrop-filter:blur(4px);z-index:95;display:none;align-items:center;justify-content:center;padding:14px}.modal.active{display:flex}
-    #m-age,#m-applock,#m-vip-w{z-index:185;background:rgba(2,6,23,.94)}
-    .mbox{background:var(--card);border:1px solid var(--bd);border-radius:20px;width:100%;max-width:460px;max-height:92dvh;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:10px}.mbox.w{max-width:650px}
-    .toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 15px;border-radius:99px;font-size:.78rem;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:240;max-width:92vw;text-align:center}.toast.show{opacity:1}
-    #calc-mask{position:fixed;inset:0;background:#0f172a;color:#fff;z-index:150;display:none;flex-direction:column;padding:16px;gap:10px}#calc-mask.active{display:flex}
-    #calc-disp{background:#1e293b;border-radius:14px;padding:18px;text-align:right;font-size:2.2rem;font-weight:800;overflow:hidden}
-    .cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1}.ck{border:0;border-radius:14px;background:#334155;color:#fff;font-size:1.5rem;font-weight:800;cursor:pointer}.ck.op{background:#0284c7}.ck.z{grid-column:span 2}
-    .hint{font-size:.74rem;color:var(--sub)}.rec{background:var(--red)!important;color:#fff!important}
-    .vcst{position:relative;background:#020617;border-radius:14px;overflow:hidden;height:250px;display:flex;align-items:center;justify-content:center}
-    @keyframes flashRed{0%,100%{background:#dc2626}50%{background:#facc15}}.siren-on{animation:flashRed .35s infinite!important}
-    #senior-launcher{position:fixed;inset:0;z-index:85;display:none;flex-direction:column;overflow-y:auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom));gap:12px}
-    body.senior-on #senior-launcher{display:flex}
-    .sl-clock{text-align:center;padding:12px;border-radius:20px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.15)}
-    .sl-time{font-size:3.4rem;font-weight:900;line-height:1}.sl-date{font-size:1.05rem;font-weight:700;opacity:.92;margin-top:4px;text-transform:capitalize}
-    .sl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-    .sl-tile{border:0;border-radius:22px;padding:15px 10px;color:#fff;font-weight:900;font-size:.98rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;min-height:102px;box-shadow:0 6px 16px rgba(0,0,0,.25);text-align:center}
-    .sl-tile .ic{font-size:2.1rem}.sl-tile.wide{grid-column:span 2;min-height:80px;flex-direction:row;font-size:1.03rem;padding:14px}
-    #senior-launcher.sz-lg .sl-tile{min-height:120px;font-size:1.12rem}#senior-launcher.sz-lg .sl-tile .ic{font-size:2.5rem}
-    #senior-launcher.sz-xl .sl-grid{grid-template-columns:1fr}#senior-launcher.sz-xl .sl-tile{min-height:104px;font-size:1.24rem;flex-direction:row;justify-content:flex-start;padding:16px 20px;gap:16px}#senior-launcher.sz-xl .sl-tile.wide{grid-column:span 1}
-    #senior-launcher.hc-light{color:#000!important}#senior-launcher.hc-light .sl-clock{background:#e2e8f0;border-color:#0f172a;color:#000}
-    #torch-ov{position:fixed;inset:0;background:#fff;z-index:210;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding:30px}#torch-ov.active{display:flex}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f19">
+<title>ZapNick v11 ULTRA</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#0b0f19;--card:#131a2a;--card2:#1c253b;--txt:#f1f5f9;--mut:#94a3b8;--pri:#3b82f6;--acc:#22c55e;--dan:#ef4444;--brd:rgba(255,255,255,.1);--rad:14px;--fs:15px}
+[data-theme="light"]{--bg:#f1f5f9;--card:#fff;--card2:#e2e8f0;--txt:#0f172a;--mut:#475569;--pri:#2563eb;--brd:rgba(15,23,42,.12)}
+[data-theme="gold"]{--bg:#120f08;--card:#1e190d;--card2:#2c2413;--txt:#fef3c7;--mut:#d6b97b;--pri:#eab308;--acc:#f59e0b;--brd:rgba(234,179,8,.25)}
+[data-theme="neon"]{--bg:#070514;--card:#110d29;--card2:#1c1542;--txt:#f0f9ff;--mut:#a5b4fc;--pri:#d946ef;--acc:#06b6d4;--brd:rgba(217,70,239,.3)}
+[data-theme="aurora"]{--bg:#061318;--card:#0c222b;--card2:#123340;--txt:#ecfeff;--mut:#7dd3fc;--pri:#10b981;--acc:#38bdf8;--brd:rgba(16,185,129,.25)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);font-size:var(--fs);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body[data-mode="senior"]{--fs:18px}
+body[data-mode="senior"] button,body[data-mode="senior"] input{min-height:48px;font-size:1.05rem}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--brd);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.05rem}
+.badge{font-size:.7rem;padding:2px 7px;border-radius:99px;background:var(--pri);color:#fff;font-weight:700}
+.badge.vip{background:linear-gradient(90deg,#f59e0b,#eab308);color:#111}
+.h-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:10px;padding:8px 11px;font-size:.92rem;outline:none}
+button{cursor:pointer;font-weight:600;transition:.15s}
+button:active{transform:scale(.97)}
+.btn-p{background:var(--pri);border-color:transparent;color:#fff}
+.btn-g{background:var(--acc);border-color:transparent;color:#052e16}
+.btn-d{background:var(--dan);border-color:transparent;color:#fff}
+.btn-sm{padding:5px 9px;font-size:.8rem}
+.shell{flex:1;display:flex;overflow:hidden}
+nav{display:flex;background:var(--card);border-top:1px solid var(--brd);justify-content:space-around;padding:6px;flex-shrink:0}
+nav button{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;color:var(--mut);padding:6px 10px}
+nav button.on{color:var(--pri);background:var(--card2)}
+main{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.view{display:none;flex-direction:column;gap:12px;height:100%}
+.view.on{display:flex}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:12px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.big-tile{padding:18px 12px;font-size:1.05rem;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:16px;text-align:center}
+/* Chat */
+.rooms{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex-shrink:0}
+.room-btn{white-space:nowrap;border-radius:99px;padding:6px 12px;font-size:.85rem}
+.room-btn.on{background:var(--pri);color:#fff;border-color:transparent}
+.msgs{flex:1;min-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.msg{max-width:85%;padding:9px 12px;border-radius:14px;background:var(--card2);align-self:flex-start;word-break:break-word}
+.msg.me{background:var(--pri);color:#fff;align-self:flex-end}
+.msg.sys{align-self:center;font-size:.8rem;color:var(--mut);background:transparent;border:1px dashed var(--brd);text-align:center}
+.msg.agree{border:1px solid var(--acc);background:rgba(34,197,94,.12);max-width:95%}
+.msg small{display:block;font-size:.7rem;opacity:.75;margin-bottom:2px}
+.chat-bar{display:flex;gap:6px;flex-shrink:0}
+.chat-bar input{flex:1}
+/* Planilha & Calc */
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{border:1px solid var(--brd);padding:4px}
+td input{width:100%;border:none;background:transparent;padding:4px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;width:100%;margin:0 auto}
+.calc-disp{grid-column:1/-1;text-align:right;font-size:1.7rem;padding:14px;font-weight:700;background:var(--bg);border-radius:12px;border:1px solid var(--brd);overflow-x:auto}
+.calc-grid button{padding:16px;font-size:1.15rem}
+/* Modais & Toast */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal.on{display:flex}
+.m-box{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:99px;font-size:.85rem;font-weight:700;z-index:99;display:none}
+.mut{color:var(--mut);font-size:.84rem}
+.hide{display:none!important}
+@media(min-width:768px){
+  .shell{flex-direction:row}
+  nav{flex-direction:column;justify-content:flex-start;width:170px;border-top:none;border-right:1px solid var(--brd);gap:6px;padding:12px 8px}
+  nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.9rem;padding:10px 12px}
+}
+</style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-  <div id="torch-ov"><button type="button" class="btn bx big" data-act="torch-off">🔦 DESLIGAR LANTERNA</button></div>
 
-  <!-- VISUALIZADOR STORY 24H -->
-  <div id="st-view">
-    <div class="row between"><div class="row"><div class="av" id="stv-av">U</div><div><strong id="stv-nm">U</strong><div style="font-size:.72rem;opacity:.8" id="stv-tm">Agora</div></div></div><button type="button" class="btn br xs" data-act="stv-x">✕</button></div>
-    <div id="stv-bd" style="text-align:center;font-size:1.4rem;font-weight:800;display:flex;flex-direction:column;gap:14px;align-items:center"></div>
-    <div style="text-align:center;font-size:.74rem;opacity:.7">ZapNick Stories • 24h</div>
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="brand">
+    <span>⚡ ZapNick</span>
+    <span class="badge">v11 ULTRA</span>
+    <span id="vipBadge" class="badge vip hide">VIP</span>
+    <span id="netBadge" class="mut" style="font-size:.72rem">● Local</span>
   </div>
-
-  <!-- LAUNCHER DE CELULAR — MODO IDOSO CUSTOMIZÁVEL -->
-  <div id="senior-launcher" style="background:#0f172a;color:#fff">
-    <div class="row between wrap">
-      <button type="button" class="btn by" data-act="sl-speak" data-i18n="speak_time">🔊 Ouvir Hora</button>
-      <div class="row"><button type="button" class="btn bp" data-act="o-sncust" data-i18n="customize">⚙️ Customizar</button><button type="button" class="btn br" data-act="sl-exit" data-i18n="exit">Sair</button></div>
-    </div>
-    <div class="sl-clock"><div id="sl-clk" class="sl-time">00:00</div><div id="sl-dt" class="sl-date">...</div><div id="sl-stat" style="font-size:.82rem;margin-top:6px;opacity:.92"></div></div>
-    <div class="sl-grid">
-      <button type="button" class="sl-tile wide" style="background:#16a34a" data-act="call-on"><span class="ic">🌐</span><span id="sl-on-lbl">LIGAR FAMILIAR (COM INTERNET • GRÁTIS)</span></button>
-      <button type="button" class="sl-tile wide" style="background:#dc2626" data-act="call-off"><span class="ic">📡</span><span data-i18n="call_offline">LIGAR SEM INTERNET • LONGA DISTÂNCIA (VIP)</span></button>
-    </div>
-    <div id="sl-contacts" class="sl-grid"></div>
-    <div id="sl-tiles" class="sl-grid"></div>
+  <div class="h-acts">
+    <select id="themeSel" onchange="setTheme(this.value)" title="Tema">
+      <option value="dark">🌙 Escuro</option>
+      <option value="light">☀️ Claro</option>
+      <option value="gold">👑 Ouro</option>
+      <option value="neon">⚡ Neon</option>
+      <option value="aurora">🌌 Aurora</option>
+    </select>
+    <button class="btn-sm" onclick="openM('m-age')" title="Perfil/Idade">👤</button>
+    <button class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
+    <button class="btn-sm" onclick="openM('m-pin')" title="PIN">🔒</button>
+    <button class="btn-sm" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
   </div>
+</header>
 
-  <!-- MODAL DINÂMICO UNIVERSAL -->
-  <div id="m-tool" class="modal"><div class="mbox w" id="m-tool-box"></div></div>
-  <div id="sl-full"><h1 id="slf-t" style="font-size:clamp(1.8rem,5vw,3.2rem)"></h1><div id="slf-b" style="font-size:clamp(1.1rem,2.5vw,1.6rem);white-space:pre-wrap"></div><div class="slc"><button type="button" class="btn bs xs" data-act="sl-prev">◀</button><span id="slf-n" style="color:#fff;font-size:.8rem;font-weight:800">1/1</span><button type="button" class="btn bs xs" data-act="sl-next">▶</button><button type="button" class="btn br xs" data-act="slf-x">✕</button></div></div>
-
-  <!-- MODAIS CORE -->
-  <div id="m-applock" class="modal"><div class="mbox"><strong>🔒 App Protegido por PIN (VIP)</strong><input id="al-in" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" /><button type="button" class="btn bp" data-act="al-go">🔓 Desbloquear</button></div></div>
-
-  <div id="m-age" class="modal"><div class="mbox">
-    <div class="row between"><strong data-i18n="age_title">🎂 Qual é a sua idade?</strong><span class="pill" id="plat-pill">SITE / APK</span></div>
-    <div class="log" data-i18n="age_desc">O Site e o APK se adaptam à sua idade: Menos de 13 = Modo Kids Seguro • 13 a 59 = SuperApp Completo • 60+ = Launcher de Celular Idoso.</div>
-    <input id="age-in" class="in" type="number" min="4" max="110" placeholder="Ex.: 10, 25, 68" />
-    <div id="age-pbox" class="col" style="display:none">
-      <div class="log" style="border-left:4px solid var(--amb)"><strong>👨‍👩‍👧 Autorização dos Pais Obrigatória:</strong></div>
-      <input id="age-par" class="in" placeholder="@pais (ex.: @mae, @pai)" />
-      <input id="age-pin" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="PIN dos Pais (4 a 6 números)" />
-      <label class="chk"><span>Sou responsável e autorizo o uso</span><input type="checkbox" id="age-ok" /></label>
-    </div>
-    <button type="button" class="btn bp big" data-act="age-go" data-i18n="age_btn">Continuar e Adaptar</button>
-  </div></div>
-
-  <div id="m-vip-w" class="modal"><div class="mbox">
-    <div class="vhero col">
-      <div class="row between"><strong style="font-size:1.05rem" data-i18n="vip_title">👑 ZapNick v11 ULTRA Vitalício</strong><span class="tag">70% OFF</span></div>
-      <span class="hint" style="color:#cbd5e1" data-i18n="vip_sub">Sem anúncios. Grátis: Chats, Áudio, Anti-Golpe, Voz e Ligação Idoso c/ Internet. No VIP libere +50 funções:</span>
-      <div class="vben">
-        <span>✅ Guardião "Cheguei Bem"</span><span>✅ Acordo Verificado c/ Hash</span>
-        <span>✅ Mensagem Borrada 5s</span><span>✅ Divisor de Conta PIX</span>
-        <span>✅ Cápsula do Tempo</span><span>✅ Auto-Resposta Inteligente</span>
-        <span>✅ Pausa Anti-Arrepend.</span><span>✅ Launcher Idoso Custom</span>
-        <span>✅ Ligar SEM Internet</span><span>✅ SMS SOS + GPS Offline</span>
-        <span>✅ Ficha Médica + Voz</span><span>✅ Pressão, Glicemia &amp; Água</span>
-        <span>✅ Remédios &amp; Lupa 4x</span><span>✅ Sirene SOS &amp; Stories 24h</span>
-        <span>✅ TextoPro + FolhaCalc</span><span>✅ SlideShow + CorreioZ</span>
-        <span>✅ CofreZ + PIN do App</span><span>✅ Videochamada + AoVivo</span>
-        <span>✅ CadernoZ + CineZ</span><span>✅ Jogos + Rádio LoRa</span>
-      </div>
-    </div>
-    <div class="pgrid">
-      <div class="pbox"><strong data-i18n="plan_m">⭐ Mensal</strong><div class="price" id="w-pm">R$ 9,90</div><span class="hint">30 dias • Tudo liberado</span><button type="button" class="btn bp" data-act="buy-p" data-pl="mensal" data-i18n="buy_m">Assinar Mensal</button></div>
-      <div class="pbox vip"><div class="row between"><strong data-i18n="plan_v">👑 Vitalício</strong><span class="tag">MAIS VENDIDO</span></div><span class="oldp">De R$ 99,90</span><div class="price" id="w-pv">R$ 29,90</div><span class="hint">Pague 1x • Para sempre</span><button type="button" class="btn by" data-act="buy-p" data-pl="vitalicio" data-i18n="buy_v">Garantir Vitalício</button></div>
-    </div>
-    <div class="row wrap"><button type="button" class="btn bs flex1" data-act="vip-code" data-i18n="have_code">🔑 Inserir Código</button><button type="button" class="btn bs flex1" data-act="vip-skip" data-i18n="stay_free">Usar Grátis</button></div>
-  </div></div>
-
-  <div id="m-pay" class="modal"><div class="mbox">
-    <div class="row between"><strong id="py-t">💳 Finalizar VIP</strong><button type="button" class="btn bs xs" data-act="cls-m">✕</button></div>
-    <div class="vhero col"><span class="hint" style="color:#cbd5e1">Valor do plano:</span><div class="price" id="py-v">R$ 29,90</div><span style="font-size:.78rem">Faça o <strong>PIX</strong> abaixo e envie o comprovante para receber seu código de ativação VIP.</span></div>
-    <div class="row"><div id="py-pix" class="code flex1">sua-chave-pix@email.com</div><button type="button" class="btn bp xs" data-act="cp-pix">Copiar</button></div>
-    <div class="row wrap"><button type="button" class="btn bg flex1" data-act="py-send">📤 Enviar Comprovante</button><button type="button" class="btn by flex1" data-act="vip-code">🔑 Inserir Código</button></div>
-  </div></div>
-
-  <div id="m-sncust" class="modal"><div class="mbox">
-    <div class="row between"><strong>⚙️ Customizar Launcher Idoso</strong><button type="button" class="btn bs xs" data-act="cls-m">✕</button></div>
-    <div class="card col"><strong>Familiar Principal:</strong><input id="sc-pnm" class="in" placeholder="Nome" /><input id="sc-pph" class="in" type="tel" placeholder="Telefone c/ DDD" /><button type="button" class="btn bp xs" data-act="sc-psv">💾 Salvar</button></div>
-    <div class="col"><strong>Cor / Contraste (VIP):</strong><div class="row wrap"><button type="button" class="dot" data-slbg="#0f172a" style="background:#0f172a;width:30px;height:30px"></button><button type="button" class="dot" data-slbg="#000000" style="background:#000;width:30px;height:30px"></button><button type="button" class="dot" data-slbg="#064e3b" style="background:#064e3b;width:30px;height:30px"></button><button type="button" class="dot" data-slbg="#1e3a8a" style="background:#1e3a8a;width:30px;height:30px"></button><button type="button" class="dot" data-slbg="#f8fafc" style="background:#f8fafc;width:30px;height:30px"></button></div></div>
-    <div class="col"><strong>Tamanho (VIP):</strong><div class="chips"><button type="button" class="chip" data-slsz="md">Normal</button><button type="button" class="chip" data-slsz="lg">Grande</button><button type="button" class="chip" data-slsz="xl">Gigante</button></div></div>
-    <div class="col"><strong>Contatos 1-Toque (VIP):</strong><div class="row"><input id="sc-nm" class="in" placeholder="Nome" /><input id="sc-ph" class="in" type="tel" placeholder="DDD+Número" /><button type="button" class="btn bg" data-act="sc-add">+</button></div><div id="sc-lst" class="col"></div></div>
-    <div class="col"><strong>Blocos na tela inicial:</strong>
-      <label class="chk"><span>💬 Chats &amp; Áudio</span><input type="checkbox" class="sl-chk" data-k="chat" /></label>
-      <label class="chk"><span>🔦 Lanterna</span><input type="checkbox" class="sl-chk" data-k="torch" /></label>
-      <label class="chk"><span>📍 Guardião Cheguei Bem (VIP)</span><input type="checkbox" class="sl-chk" data-k="safe" /></label>
-      <label class="chk"><span>💊 Remédios (VIP)</span><input type="checkbox" class="sl-chk" data-k="meds" /></label>
-      <label class="chk"><span>🩺 Ficha Médica (VIP)</span><input type="checkbox" class="sl-chk" data-k="medcard" /></label>
-      <label class="chk"><span>❤️ Pressão/Glicemia (VIP)</span><input type="checkbox" class="sl-chk" data-k="health" /></label>
-      <label class="chk"><span>💧 Água (VIP)</span><input type="checkbox" class="sl-chk" data-k="water" /></label>
-      <label class="chk"><span>🔍 Lupa 4x (VIP)</span><input type="checkbox" class="sl-chk" data-k="lupa" /></label>
-      <label class="chk"><span>🚨 Sirene SOS (VIP)</span><input type="checkbox" class="sl-chk" data-k="siren" /></label>
-      <label class="chk"><span>🆘 SMS + GPS (VIP)</span><input type="checkbox" class="sl-chk" data-k="sms" /></label>
-      <label class="chk"><span>🛒 Compras (VIP)</span><input type="checkbox" class="sl-chk" data-k="shop" /></label>
-      <label class="chk"><span>🧮 Calculadora (VIP)</span><input type="checkbox" class="sl-chk" data-k="calc" /></label>
-    </div>
-    <div class="row"><input id="sc-pin" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="PIN sair (VIP)" /><button type="button" class="btn bp" data-act="sc-pinsv">Travar</button></div>
-  </div></div>
-
-  <div id="m-gadd" class="modal"><div class="mbox">
-    <div class="row between"><strong id="ga-title">👥 Membros do Grupo</strong><button type="button" class="btn bs xs" data-act="cls-m">✕</button></div>
-    <div id="ga-code-box" class="row between card" style="display:none;padding:8px 10px"><span class="hint">🔐 Código: <strong id="ga-code" class="code"></strong></span><button type="button" class="btn bp xs" data-act="ga-cp">📋 Copiar</button></div>
-    <div class="log">Adicione pessoas pelo <strong>@nickname</strong>. Telefone é opcional (libera convite no WhatsApp).</div>
-    <input id="ga-nk" class="in" placeholder="@nickname (ex.: @maria)" />
-    <input id="ga-ph" class="in" type="tel" placeholder="Telefone c/ DDD (opcional)" />
-    <button type="button" class="btn bg" data-act="ga-add">➕ Adicionar ao Grupo</button>
-    <strong style="font-size:.82rem">Participantes (<span id="ga-cnt">1</span>):</strong>
-    <div id="ga-lst" class="col"></div>
-  </div></div>
-
-  <div id="m-adm" class="modal"><div class="mbox">
-    <div class="row between"><strong>🛡️ Painel ADM • ZapNick v11</strong><button type="button" class="btn bs xs" data-act="cls-m">✕</button></div>
-    <div class="log">Você como ADM tem <strong>tudo 100% grátis</strong>. Usuários pagam via PIX para liberar código VIP.</div>
-    <div class="row wrap"><button type="button" class="btn by flex1" data-act="adm-vip">👑 Ativar Meu ADM Grátis</button><button type="button" class="btn bg flex1" data-act="adm-gen">🎟️ Gerar Código VIP</button></div>
-    <div id="adm-cd" class="code" style="text-align:center;display:none"></div>
-    <input id="adm-pix" class="in" placeholder="Sua Chave PIX" />
-    <input id="adm-wa" class="in" placeholder="WhatsApp c/ DDI (5554999999999)" />
-    <div class="row"><input id="adm-pm" class="in" placeholder="Mensal (R$ 9,90)" /><input id="adm-pv" class="in" placeholder="Vitalício (R$ 29,90)" /></div>
-    <input id="adm-pw" class="in" placeholder="Nova Senha ADM (padrão: ADMIN2026)" />
-    <button type="button" class="btn bp" data-act="adm-sv">💾 Salvar ADM</button>
-  </div></div>
-
-  <!-- EDITOR CADERNOZ & CALCULADORA -->
-  <div id="sn-ed" class="sned" style="background:#fff"><div class="snin"><div class="sntop"><button type="button" class="btn bs xs" data-act="sn-sv">← Salvar</button><div class="row"><button type="button" class="btn bs xs" data-act="sn-pin">📌</button><button type="button" class="btn bs xs" data-act="sn-lk">🔒</button><button type="button" class="btn bp xs" id="sn-sp" style="display:none" data-act="sn-sp">📤 Pais</button><button type="button" class="btn bs xs" data-act="sn-pdf">⤓</button><button type="button" class="btn br xs" data-act="sn-del">🗑</button></div></div><div id="sn-bd" class="snbody"><input id="sn-t" class="sntin" placeholder="Título" /><div class="row wrap"><select id="sn-cat" class="sel" style="flex:1;background:rgba(255,255,255,.7);color:#0f172a"></select><input id="sn-dt" class="in" type="date" style="max-width:140px;background:rgba(255,255,255,.7);color:#0f172a" /><select id="sn-tpl" class="sel" style="max-width:110px;background:rgba(255,255,255,.7);color:#0f172a"><option value="plain">Liso</option><option value="lined">Pautado</option><option value="grid">Grade</option></select></div><div id="sn-rc" class="snrich" contenteditable="true" data-ph="Escreva..."></div><div id="sn-aus" class="col"></div><div id="sn-drw" class="col" style="display:none"><div class="row between"><strong>✏️ Desenho</strong><div class="row"><input type="color" id="sn-pc" value="#0f172a" /><button type="button" class="btn br xs" data-act="sn-dc">Limpar</button></div></div><canvas id="sn-cv" class="sncv" width="600" height="170"></canvas></div></div><div class="snbar"><div class="row"><button type="button" class="btn bs xs" data-act="sn-td">✏️</button><button type="button" class="btn bs xs" id="sn-rb" data-act="sn-ra">🎤</button></div><div class="row"><button type="button" class="dot" data-snc="#ffffff" style="background:#fff"></button><button type="button" class="dot" data-snc="#fef9c3" style="background:#fef9c3"></button><button type="button" class="dot" data-snc="#dcfce7" style="background:#dcfce7"></button><button type="button" class="dot" data-snc="#e0f2fe" style="background:#e0f2fe"></button></div></div></div></div>
-  <button type="button" id="sn-fab" class="fab" data-act="sn-nw">+</button>
-  <div id="calc-mask"><div class="row between"><strong>🧮 Calculadora</strong><button type="button" class="btn br xs" data-act="calc-x">Fechar</button></div><div id="calc-disp">0</div><div class="cgrid"><button type="button" class="ck" data-ck="C">C</button><button type="button" class="ck" data-ck="(">(</button><button type="button" class="ck" data-ck=")">)</button><button type="button" class="ck op" data-ck="/">÷</button><button type="button" class="ck" data-ck="7">7</button><button type="button" class="ck" data-ck="8">8</button><button type="button" class="ck" data-ck="9">9</button><button type="button" class="ck op" data-ck="*">×</button><button type="button" class="ck" data-ck="4">4</button><button type="button" class="ck" data-ck="5">5</button><button type="button" class="ck" data-ck="6">6</button><button type="button" class="ck op" data-ck="-">−</button><button type="button" class="ck" data-ck="1">1</button><button type="button" class="ck" data-ck="2">2</button><button type="button" class="ck" data-ck="3">3</button><button type="button" class="ck op" data-ck="+">+</button><button type="button" class="ck z" data-ck="0">0</button><button type="button" class="ck" data-ck=".">.</button><button type="button" class="ck op" data-ck="=">=</button></div></div>
-
-  <!-- BARRAS DE STATUS ATIVAS -->
-  <div id="safe-bar" class="barw"><span id="safe-txt">🛡️ Guardião ativo</span><button type="button" class="btn by xs" data-act="sf-ok">✅ Estou Bem</button></div>
-  <div id="back-sl-bar" class="barw"><span>👴 Modo Idoso</span><button type="button" class="btn by xs" data-act="sl-enter">📱 Voltar ao Launcher</button></div>
-  <div id="kids-bar" class="barw"><span>🧒 Modo Kids • Pais, Agenda e Jogos</span><button type="button" class="btn bg xs" data-act="tool" data-t="kids">PIN Pais</button></div>
-  <div id="net-bar" class="barw"><span>📵 Sem Internet • Ligação Longa Distância (VIP)</span><button type="button" class="btn by xs" data-act="tool" data-t="senior">📞 Ligar</button></div>
-
-  <header>
-    <div class="row between">
-      <div class="row min0"><div class="logo" id="zn-logo" title="ZapNick (5x ADM)">Z</div><div class="min0"><div class="bt">ZapNick <span class="pill" id="hd-env">v11</span></div><span class="bsb" id="st-sub">v11 ULTRA • @usuario</span></div></div>
-      <div class="row">
-        <button type="button" class="ib sos" data-act="tool" data-t="senior" data-i18n="senior_btn">👴 Idoso</button>
-        <button type="button" class="ib kh" data-act="tool" data-t="safe" title="Guardião Cheguei Bem">🛡️</button>
-        <button type="button" class="ib kh" data-tab="profile" title="Perfil">👤</button>
-        <button type="button" class="ib" id="b-thm" data-act="thm" title="Tema">🌙</button>
-        <button type="button" class="ib" data-act="o-age" title="Idade">🎂</button>
-      </div>
-    </div>
-  </header>
-
-  <main>
-    <!-- 1. CHATS + GRUPOS OFICIAIS + CRIAR PÚBLICO/PRIVADO -->
-    <section id="view-people" class="view active">
-      <div class="pad">
-        <div id="kp-card" class="card col" style="display:none"><div class="row between"><strong>👨‍👩‍👧 Falar com os Pais</strong><button type="button" class="btn bs xs" data-act="tool" data-t="kids">PIN Pais</button></div><div id="kp-lst" class="col"></div></div>
-        <div class="row kh"><input id="n-q" class="in" placeholder="🔎 Buscar @apelido, tema ou grupo..." /><button type="button" class="btn bp" data-act="inv">🔗</button></div>
-
-        <div class="card col kh" style="background:linear-gradient(135deg,rgba(79,70,229,.1),rgba(22,163,74,.08))">
-          <div class="row between"><strong>⚡ Proteção &amp; Comunicação Exclusiva</strong><span class="tag">ULTRA</span></div>
-          <div class="chips">
-            <button type="button" class="chip" data-act="tool" data-t="safe">📍 Cheguei Bem</button>
-            <button type="button" class="chip" data-act="tool" data-t="away">🤖 Auto-Resposta</button>
-            <button type="button" class="chip" data-act="tog-cool" id="ch-cool">🧊 Pausa Calma</button>
-            <button type="button" class="chip on" data-act="tog-scam" id="ch-scam">🛡️ Anti-Golpe ON</button>
-          </div>
-        </div>
-
-        <div class="card col kh">
-          <div class="row between"><strong data-i18n="off_groups">⭐ Grupos Oficiais (Tema Exclusivo)</strong><span class="pill">MODERAÇÃO</span></div>
-          <div class="hint" data-i18n="off_sub">Só é permitido conversar sobre o tema oficial da sala.</div>
-          <div id="themed-bar" class="tgrid"></div>
-        </div>
-
-        <div class="card col kh"><strong data-i18n="pub_groups">🌍 Grupos Públicos da Comunidade</strong><div id="pub-bar" class="chips"></div></div>
-
-        <div class="card col kh">
-          <strong data-i18n="create_grp">👥 Criar Grupo (Público ou Privado)</strong>
-          <input id="g-nm" class="in" placeholder="Nome do grupo..." />
-          <div class="row wrap"><select id="g-tp" class="sel flex1"><option value="publico">🌍 Grupo Público (aberto)</option><option value="privado">🔐 Grupo Privado (código secreto)</option></select><button type="button" class="btn bg" data-act="nw-g">➕ Criar</button></div>
-          <div class="row"><input id="g-cd" class="in" maxlength="10" placeholder="Código de grupo privado (ex.: A7K9P2)" /><button type="button" class="btn bs" data-act="jn-g">Entrar</button></div>
-        </div>
-
-        <div class="card col kh"><strong data-i18n="new_dm">✈️ Nova Conversa Privada (Texto &amp; Áudio)</strong><div class="row"><input id="a-nm" class="in" placeholder="Nome" /><input id="a-nk" class="in" placeholder="@apelido" /><button type="button" class="btn bp" data-act="add-c">Abrir</button></div></div>
-        <div id="cv-lst" class="col kh"></div>
-      </div>
-    </section>
-
-    <!-- SALA DE CHAT ULTRA -->
-    <section id="view-chat" class="view">
-      <div class="chead">
-        <div class="row min0"><button type="button" class="btn bs xs" data-tab="people">←</button><div class="min0"><strong id="r-t" style="display:block;font-size:.9rem">Geral</strong><small id="r-s" class="hint">🔐 E2EE</small></div></div>
-        <div class="row">
-          <button type="button" class="btn bg xs kh" id="b-gadd" data-act="o-gadd" style="display:none">👥+</button>
-          <button type="button" class="btn by xs kh" data-act="tool" data-t="vc" title="Vídeo (VIP)">📹</button>
-          <button type="button" class="btn bs xs kh" data-act="c-gps" title="GPS">📍</button>
-          <button type="button" class="btn bs xs kh" data-act="c-tmp" id="b-tmp" title="Temp 15s">⏳</button>
-          <button type="button" class="btn bs xs kh" data-act="tool" data-t="wp" title="Papel Parede">🖼️</button>
-          <button type="button" class="btn bs xs kh" data-act="c-exp" title="Exportar">⤓</button>
-        </div>
-      </div>
-      <div id="topic-bar" class="topic-bar"><span id="topic-rule"></span><button type="button" class="btn bs xs" data-act="topic-help">?</button></div>
-      <div class="ctools kh">
-        <button type="button" class="btn bs xs" data-act="tool" data-t="secret">🙈 Borrada 5s</button>
-        <button type="button" class="btn bs xs" data-act="tool" data-t="deal">🤝 Acordo/Recibo</button>
-        <button type="button" class="btn bs xs" data-act="tool" data-t="split">💸 Dividir PIX</button>
-        <button type="button" class="btn bs xs" data-act="tool" data-t="sched">⏳ Agendar Msg</button>
-        <button type="button" class="btn bs xs" data-act="tool" data-t="safe">🛡️ Cheguei Bem</button>
-      </div>
-      <div id="c-area" class="carea">
-        <div id="msgs" class="msgs"></div>
-        <form id="c-form" class="cform">
-          <button type="button" class="btn bg xs" id="c-mic" data-act="c-aud" title="Gravar Áudio (Grátis)">🎤</button>
-          <button type="button" class="btn bs xs" id="c-stt" data-act="c-dict" title="Ditar por Voz (Grátis)">🗣️</button>
-          <input id="c-in" class="in" placeholder="Mensagem, 🎤 áudio ou 🗣️ ditar..." autocomplete="off" />
-          <button type="button" class="btn bs xs kh" data-act="c-img" title="Foto (VIP)">📷</button>
-          <input type="file" id="c-f" accept="image/*" hidden />
-          <button type="submit" class="btn bp">➤</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- 2. PULSO (STORIES 24H + FEED) -->
-    <section id="view-feed" class="view">
-      <div class="pad">
-        <div class="card" style="padding:10px 12px"><div id="st-bar" class="st-bar"></div></div>
-        <div class="card col">
-          <div class="row"><div class="av" id="c-av">U</div><input id="p-in" class="in" placeholder="Compartilhe no Pulso..." /></div>
-          <div id="p-pw" style="display:none;position:relative"><img id="p-pv" class="mimg" alt="" /><button type="button" class="btn br xs" data-act="c-p" style="position:absolute;top:8px;right:8px">✕</button></div>
-          <div class="row between wrap">
-            <div class="row">
-              <button type="button" class="btn bs xs" data-act="pk-p">📷 Foto (VIP)</button>
-              <label class="chk" style="font-size:.76rem"><input type="checkbox" id="p-hl" /><span>✨ Destacar (VIP)</span></label>
-            </div>
-            <button type="button" class="btn bp xs" data-act="pub-p">Publicar</button>
-          </div>
-          <input type="file" id="p-f" accept="image/*" hidden />
-        </div>
-        <div id="feed-lst" class="col"></div>
-      </div>
-    </section>
-
-    <!-- 3. CINEZ (VÍDEOS & LIVES) -->
-    <section id="view-video" class="view"><div class="pad">
-      <div class="card col">
-        <div class="row between"><strong>🎬 CineZ • Vídeos &amp; Ao Vivo</strong><button type="button" class="btn br xs" data-act="tool" data-t="aovivo">🔴 Abrir Live (VIP)</button></div>
-        <input id="v-t" class="in" placeholder="Título do vídeo..." />
-        <div class="row wrap"><button type="button" class="btn bs flex1" data-act="pk-v">📹 Escolher Vídeo (VIP)</button><button type="button" class="btn bp" data-act="pub-v">Publicar</button></div>
-        <input type="file" id="v-f" accept="video/*" hidden />
-        <div id="v-nm" class="hint"></div>
-      </div>
-      <div id="vid-lst" class="col"></div>
-    </div></section>
-
-    <!-- 4. CADERNOZ / AGENDA -->
-    <section id="view-notes" class="view"><div class="pad">
-      <div class="row"><input id="sn-q" class="in" placeholder="🔎 Buscar anotações ou agenda..." /><button type="button" class="btn bp" data-act="sn-nw">➕</button></div>
-      <div id="sn-cats" class="chips"></div>
-      <div id="sn-grid" class="sng"></div>
-    </div></section>
-
-    <!-- 5. JOGOS OFFLINE -->
-    <section id="view-games" class="view"><div class="pad">
-      <div class="card col">
-        <div class="row between"><strong>🎮 Jogos Offline</strong><span class="pill">SEM ANÚNCIOS</span></div>
-        <div class="chips" id="gm-tabs">
-          <button type="button" class="chip on" data-gm="mem">🧠 Memória</button>
-          <button type="button" class="chip" data-gm="velha">❌ Velha</button>
-          <button type="button" class="chip" data-gm="snake">🐍 Cobrinha</button>
-          <button type="button" class="chip" data-gm="draw">🎨 Desenho</button>
-        </div>
-      </div>
-      <div id="gm-stage" class="card col"></div>
-    </div></section>
-
-    <!-- 6. CENTRAL ULTRA -->
-    <section id="view-tools" class="view"><div class="pad">
-      <div class="vhero col">
-        <div class="row between"><strong>🧰 Central ZapNick v11 ULTRA</strong><button type="button" class="btn by xs" data-act="o-vip">👑 Planos VIP</button></div>
-        <span class="hint" style="color:#cbd5e1" id="hub-status">Plano Atual: Grátis</span>
-      </div>
-
-      <div class="card col">
-        <strong>📄 Suíte Produtividade Própria (VIP)</strong>
-        <div class="tgrid">
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)" data-act="tool" data-t="textopro"><strong>📝 TextoPro</strong><span>Editor de documentos rico</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#16a34a,#15803d)" data-act="tool" data-t="folhacalc"><strong>📊 FolhaCalc</strong><span>Planilhas com fórmulas</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#ea580c,#c2410c)" data-act="tool" data-t="slideshow"><strong>📽️ SlideShow</strong><span>Apresentações tela cheia</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#7c3aed,#5b21b6)" data-act="tool" data-t="correioz"><strong>✉️ CorreioZ</strong><span>Caixa de mensagens formais</span></button>
-        </div>
-      </div>
-
-      <div class="card col">
-        <strong>🩺 Saúde, Idoso &amp; Emergência</strong>
-        <div class="tgrid">
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#059669,#047857)" data-act="tool" data-t="senior"><strong>👴 Launcher Idoso</strong><span>Tela gigante customizável</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#dc2626,#b91c1c)" data-act="tool" data-t="medcard"><strong>🩺 Ficha Médica</strong><span>Tipo sanguíneo e voz</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#0284c7,#0369a1)" data-act="tool" data-t="meds"><strong>💊 Remédios</strong><span>Horários e controle</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#e11d48,#9f1239)" data-act="tool" data-t="health"><strong>❤️ Pressão &amp; Glicemia</strong><span>Diário de medições</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#06b6d4,#0891b2)" data-act="tool" data-t="water"><strong>💧 Meta de Água</strong><span>Contador diário</span></button>
-          <button type="button" class="tcard" style="background:linear-gradient(135deg,#ca8a04,#a16207)" data-act="tool" data-t="lupa"><strong>🔍 Lupa 4x &amp; Sirene</strong><span>Zoom câmera + SOS</span></button>
-        </div>
-      </div>
-
-      <div class="card col">
-        <strong>🔐 Privacidade, Rádio &amp; Extras</strong>
-        <div class="chips">
-          <button type="button" class="chip" data-act="tool" data-t="cofrez">🔐 CofreZ Senhas</button>
-          <button type="button" class="chip" data-act="tool" data-t="lora">📡 Rádio LoRa Offline</button>
-          <button type="button" class="chip" data-act="tool" data-t="shop">🛒 Lista Compras</button>
-          <button type="button" class="chip" data-act="tool" data-t="calc">🧮 Camuflagem Calc</button>
-          <button type="button" class="chip" data-act="tool" data-t="applock">🔒 PIN do App</button>
-          <button type="button" class="chip" data-act="tool" data-t="themes">🎨 Temas VIP</button>
-          <button type="button" class="chip" data-act="tool" data-t="firebase">☁️ Sync Firebase</button>
-        </div>
-      </div>
-    </div></section>
-
-    <!-- PERFIL & CONFIGURAÇÕES -->
-    <section id="view-profile" class="view"><div class="pad">
-      <div class="card col">
-        <div class="row">
-          <div class="av lg" id="pr-av">U</div>
-          <div class="col flex1" style="gap:4px">
-            <strong id="pr-nm">Usuário</strong>
-            <span class="hint" id="pr-nk">@usuario</span>
-            <div class="row wrap"><span class="pill" id="pr-pl">GRÁTIS</span><span class="tag" id="pr-age">ADULTO</span></div>
-          </div>
-          <button type="button" class="btn bs xs" data-act="pk-av">📷</button>
-          <input type="file" id="av-f" accept="image/*" hidden />
-        </div>
-        <input id="in-nm" class="in" placeholder="Seu nome" />
-        <input id="in-nk" class="in" placeholder="@nickname único" />
-        <input id="in-bio" class="in" placeholder="Bio curta..." />
-        <div class="row wrap">
-          <button type="button" class="btn bp flex1" data-act="sv-prof">💾 Salvar Perfil</button>
-          <button type="button" class="btn by" data-act="o-vip">👑 VIP</button>
-        </div>
-      </div>
-
-      <div class="card col">
-        <strong>⚙️ Preferências &amp; Acessibilidade</strong>
-        <label class="chk"><span>🔠 Fonte Grande</span><input type="checkbox" id="chk-big" /></label>
-        <div class="row between">
-          <span>🌐 Idioma</span>
-          <select id="sel-lang" class="sel" style="max-width:150px">
-            <option value="auto">Automático</option>
-            <option value="pt">Português</option>
-            <option value="en">English</option>
-            <option value="es">Español</option>
-            <option value="it">Italiano</option>
-          </select>
-        </div>
-        <div class="row wrap">
-          <button type="button" class="btn bs flex1" data-act="o-age">🎂 Mudar Idade/Modo</button>
-          <button type="button" class="btn bs flex1" data-act="bk-exp">⤓ Backup JSON</button>
-          <button type="button" class="btn br xs" data-act="rst-all">🗑️ Reset</button>
-        </div>
-      </div>
-    </div></section>
-  </main>
-
-  <nav class="bnav">
-    <button type="button" class="btab active" data-tab="people"><span class="ic">💬</span><span data-i18n="nav_chats">Chats</span></button>
-    <button type="button" class="btab kh" data-tab="feed"><span class="ic">⚡</span><span data-i18n="nav_feed">Pulso</span></button>
-    <button type="button" class="btab kh" data-tab="video"><span class="ic">🎬</span><span>CineZ</span></button>
-    <button type="button" class="btab" data-tab="notes"><span class="ic">📓</span><span data-i18n="nav_notes">CadernoZ</span></button>
-    <button type="button" class="btab" data-tab="games"><span class="ic">🎮</span><span data-i18n="nav_games">Jogos</span></button>
-    <button type="button" class="btab kh" data-tab="tools"><span class="ic">🧰</span><span data-i18n="nav_tools">Pro</span></button>
+<div class="shell">
+  <nav id="navBar">
+    <button class="on" data-v="v-chat" onclick="go('v-chat',this)">💬<span>Chats</span></button>
+    <button data-v="v-senior" onclick="go('v-senior',this)">🛡️<span>Idoso & Saúde</span></button>
+    <button data-v="v-tools" onclick="go('v-tools',this)">📓<span>CadernoZ</span></button>
+    <button data-v="v-calc" onclick="go('v-calc',this)">🧮<span>Calc</span></button>
   </nav>
 
+  <main>
+    <!-- 1. CHATS & GRUPOS -->
+    <section id="v-chat" class="view on">
+      <div class="row between">
+        <div id="roomList" class="rooms"></div>
+        <button class="btn-sm btn-p" onclick="openM('m-group')">+ Grupo</button>
+      </div>
+      <div class="row">
+        <button class="btn-sm btn-g" onclick="sendGuardian()">🛡️ Cheguei Bem</button>
+        <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo Verificado</button>
+        <span id="roomMeta" class="mut">🔒 E2EE Local</span>
+      </div>
+      <div id="msgBox" class="card msgs"></div>
+      <div class="chat-bar">
+        <button id="recBtn" onclick="toggleRec()" title="Gravar Áudio">🎙️</button>
+        <input id="msgIn" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="btn-p" onclick="sendMsg()">Enviar</button>
+      </div>
+    </section>
+
+    <!-- 2. LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE -->
+    <section id="v-senior" class="view">
+      <div class="card">
+        <div class="row between">
+          <strong>👵 Launcher Rápido Customizável</strong>
+          <button class="btn-sm" onclick="toggleEl('tileCfg')">Personalizar</button>
+        </div>
+        <div id="tileCfg" class="row hide">
+          <label><input type="checkbox" id="t-call" onchange="saveTiles()"> Ligar Família</label>
+          <label><input type="checkbox" id="t-guardian" onchange="saveTiles()"> Cheguei Bem</label>
+          <label><input type="checkbox" id="t-meds" onchange="saveTiles()"> Remédios</label>
+          <label><input type="checkbox" id="t-bp" onchange="saveTiles()"> Pressão</label>
+          <label><input type="checkbox" id="t-scam" onchange="saveTiles()"> Anti-Golpe</label>
+        </div>
+        <div id="seniorGrid" class="grid"></div>
+      </div>
+
+      <div id="box-meds" class="card">
+        <strong>💊 Controle de Remédios</strong>
+        <div class="row">
+          <input id="medName" placeholder="Nome do remédio" style="flex:1">
+          <input id="medTime" type="time" value="08:00">
+          <button class="btn-p" onclick="addMed()">+</button>
+        </div>
+        <div id="medList" class="row" style="flex-direction:column;align-items:stretch"></div>
+      </div>
+
+      <div id="box-bp" class="card">
+        <strong>❤️ Pressão Arterial</strong>
+        <div class="row">
+          <input id="bpSys" type="number" placeholder="Sistólica (12)" style="width:110px">
+          <input id="bpDia" type="number" placeholder="Diastólica (8)" style="width:110px">
+          <input id="bpPul" type="number" placeholder="Pulso" style="width:85px">
+          <button class="btn-p" onclick="addBP()">Registrar</button>
+        </div>
+        <div id="bpList" class="mut"></div>
+      </div>
+
+      <div id="box-scam" class="card">
+        <strong>🚨 Proteção Anti-Golpe</strong>
+        <textarea id="scamIn" rows="2" placeholder="Cole aqui a mensagem ou link suspeito para analisar..."></textarea>
+        <div class="row between">
+          <button class="btn-d" onclick="checkScam()">Verificar Risco</button>
+          <span id="scamOut" class="mut"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CADERNOZ: TEXTOPRO + FOLHACALC -->
+    <section id="v-tools" class="view">
+      <div class="row">
+        <button class="btn-p" onclick="switchTool('texto')">📝 TextoPro</button>
+        <button onclick="switchTool('folha')">📊 FolhaCalc</button>
+      </div>
+
+      <div id="tool-texto" class="card">
+        <div class="row between">
+          <input id="noteTitle" placeholder="Título do documento..." style="flex:1">
+          <button class="btn-g btn-sm" onclick="saveNote()">Salvar</button>
+          <button class="btn-sm" onclick="exportTxt()">Exportar .TXT</button>
+        </div>
+        <textarea id="noteBody" rows="7" placeholder="Escreva suas notas, tarefas ou textos aqui..."></textarea>
+        <div id="noteList" class="row"></div>
+      </div>
+
+      <div id="tool-folha" class="card hide">
+        <div class="row between">
+          <strong>📊 FolhaCalc (Qtd × Valor automático)</strong>
+          <div class="row">
+            <button class="btn-sm" onclick="addRow()">+ Linha</button>
+            <button class="btn-sm btn-g" onclick="exportCSV()">Exportar .CSV</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto"><table id="sheetTbl"></table></div>
+        <strong id="sheetTotal" style="text-align:right">Total Geral: R$ 0,00</strong>
+      </div>
+    </section>
+
+    <!-- 4. CALCULADORA (+ ATALHO PIN) -->
+    <section id="v-calc" class="view">
+      <div class="card" style="align-items:center">
+        <span class="mut">Calculadora Rápida (digite seu PIN + "=" para travar/destravar modo privado)</span>
+        <div class="calc-grid">
+          <div id="cDisp" class="calc-disp">0</div>
+          <button onclick="cAct('C')" class="btn-d">C</button>
+          <button onclick="cAct('(')">(</button>
+          <button onclick="cAct(')')">)</button>
+          <button onclick="cAct('/')">÷</button>
+          <button onclick="cAct('7')">7</button>
+          <button onclick="cAct('8')">8</button>
+          <button onclick="cAct('9')">9</button>
+          <button onclick="cAct('*')">×</button>
+          <button onclick="cAct('4')">4</button>
+          <button onclick="cAct('5')">5</button>
+          <button onclick="cAct('6')">6</button>
+          <button onclick="cAct('-')">−</button>
+          <button onclick="cAct('1')">1</button>
+          <button onclick="cAct('2')">2</button>
+          <button onclick="cAct('3')">3</button>
+          <button onclick="cAct('+')">+</button>
+          <button onclick="cAct('0')" style="grid-column:span 2">0</button>
+          <button onclick="cAct('.')">.</button>
+          <button onclick="cAct('=')" class="btn-p">=</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL PERFIL / IDADE -->
+<div id="m-age" class="modal">
+  <div class="m-box">
+    <h3>👋 Bem-vindo ao ZapNick v11 ULTRA</h3>
+    <input id="nickIn" placeholder="Seu apelido">
+    <span class="mut">Escolha como o app deve se adaptar:</span>
+    <button class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo (Adulto)</button>
+    <button class="btn-g" onclick="setMode('senior')">👵 Launcher Idoso (Letras grandes & Saúde)</button>
+    <button class="btn-sm" onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
+    <button class="btn-sm" onclick="closeM('m-age')">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL VIP / PIX -->
+<div id="m-vip" class="modal">
+  <div class="m-box">
+    <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
+    <p class="mut">Libera grupos privados ilimitados, backups, recursos offline avançados e prioridade. ADM tem acesso livre.</p>
+    <div class="card">
+      <strong>👑 Acesso Vitalício Único: R$ <span id="vPriceL">30,00</span></strong>
+      <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
+      <span class="mut">Chave PIX: <b id="vPix"></b></span>
+    </div>
+    <button class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
+    <button class="btn-g" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
+    <button onclick="closeM('m-vip')">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL PIN -->
+<div id="m-pin" class="modal">
+  <div class="m-box">
+    <h3>🔒 Segurança & PIN</h3>
+    <input id="pinIn" type="password" inputmode="numeric" placeholder="Digite o PIN atual ou novo (padrão: 1234)">
+    <div class="row">
+      <button class="btn-p" onclick="savePin()">Atualizar PIN</button>
+      <button onclick="closeM('m-pin')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MASTER ADM -->
+<div id="m-adm" class="modal">
+  <div class="m-box">
+    <h3>⚙️ Painel Master ADM</h3>
+    <div id="admLogin" class="row">
+      <input id="admPass" type="password" placeholder="Senha ADM (padrão: ADMIN2026)" style="flex:1">
+      <button class="btn-p" onclick="loginAdm()">Entrar</button>
+    </div>
+    <div id="admPanel" class="hide" style="display:flex;flex-direction:column;gap:8px">
+      <label class="mut">Chave PIX<input id="aPix" style="width:100%"></label>
+      <label class="mut">Valor Vitalício Único (R$)<input id="aPL" style="width:100%"></label>
+      <label class="mut">WhatsApp Suporte (DDI+DDD+Num)<input id="aWpp" style="width:100%"></label>
+      <label class="mut">Telefone Emergência/Família (Idoso)<input id="aFam" style="width:100%"></label>
+      <div class="row">
+        <button class="btn-g" onclick="saveAdm()">Salvar Config</button>
+        <button class="btn-p" onclick="toggleVipAdm()">Alternar Meu VIP</button>
+      </div>
+      <button class="btn-d btn-sm" onclick="resetLocal()">Limpar Dados Locais</button>
+    </div>
+    <button onclick="closeM('m-adm')">Fechar</button>
+  </div>
+</div>
+
+<!-- MODAL NOVO GRUPO PRIVADO -->
+<div id="m-group" class="modal">
+  <div class="m-box">
+    <h3>👥 Criar Grupo Privado</h3>
+    <input id="gName" placeholder="Nome do grupo">
+    <input id="gMem" placeholder="Membros (apelido ou telefone, separados por vírgula)">
+    <div class="row">
+      <button class="btn-p" onclick="createGroup()">Criar</button>
+      <button onclick="closeM('m-group')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ACORDO VERIFICADO -->
+<div id="m-agreement" class="modal">
+  <div class="m-box">
+    <h3>📜 Novo Acordo Verificado</h3>
+    <input id="agTitle" placeholder="Assunto (ex: Empréstimo / Entrega)">
+    <input id="agParty" placeholder="Envolvido (apelido ou nome)">
+    <textarea id="agTerms" rows="3" placeholder="Detalhes do combinado..."></textarea>
+    <div class="row">
+      <button class="btn-g" onclick="createAgreement()">Gerar & Enviar no Chat</button>
+      <button onclick="closeM('m-agreement')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <script>
-(() => {
-  const $ = (id) => document.getElementById(id);
-  const qs = (s, r = document) => r.querySelector(s);
-  const qsa = (s, r = document) => [...r.querySelectorAll(s)];
-  const SK = 'zapnick_v11_ultra_db';
-  const uid = () => Math.random().toString(36).slice(2, 9);
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const nowStr = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+// === CONFIG FIREBASE (Substitua pelos dados do seu projeto para ativar nuvem) ===
+const FIREBASE_CFG = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_PROJETO.firebaseapp.com",
+  databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
+  projectId: "SEU_PROJETO"
+};
 
-  const I18N = {
-    pt: { speak_time: '🔊 Ouvir Hora', customize: '⚙️ Customizar', exit: 'Sair', call_offline: 'LIGAR SEM INTERNET • LONGA DISTÂNCIA (VIP)', age_title: '🎂 Qual é a sua idade?', age_desc: 'O Site e o APK se adaptam à sua idade: Menos de 13 = Modo Kids Seguro • 13 a 59 = SuperApp Completo • 60+ = Launcher de Celular Idoso.', age_btn: 'Continuar e Adaptar', vip_title: '👑 ZapNick v11 ULTRA Vitalício', vip_sub: 'Sem anúncios. Grátis: Chats, Áudio, Anti-Golpe, Voz e Ligação Idoso c/ Internet. No VIP libere +50 funções:', plan_m: '⭐ Mensal', plan_v: '👑 Vitalício', buy_m: 'Assinar Mensal', buy_v: 'Garantir Vitalício', have_code: '🔑 Inserir Código', stay_free: 'Usar Grátis', senior_btn: '👴 Idoso', off_groups: '⭐ Grupos Oficiais (Tema Exclusivo)', off_sub: 'Só é permitido conversar sobre o tema oficial da sala.', pub_groups: '🌍 Grupos Públicos da Comunidade', create_grp: '👥 Criar Grupo (Público ou Privado)', new_dm: '✈️ Nova Conversa Privada (Texto & Áudio)', nav_chats: 'Chats', nav_feed: 'Pulso', nav_notes: 'CadernoZ', nav_games: 'Jogos', nav_tools: 'Pro' },
-    en: { speak_time: '🔊 Speak Time', customize: '⚙️ Customize', exit: 'Exit', call_offline: 'OFFLINE LONG-DISTANCE CALL (VIP)', age_title: '🎂 How old are you?', age_desc: 'Web & APK adapt to your age: Under 13 = Safe Kids Mode • 13–59 = Full SuperApp • 60+ = Senior Phone Launcher.', age_btn: 'Continue & Adapt', vip_title: '👑 ZapNick v11 ULTRA Lifetime', vip_sub: 'Ad-free. Free: Chats, Audio, Anti-Scam, Voice & Senior online call. Unlock +50 features with VIP:', plan_m: '⭐ Monthly', plan_v: '👑 Lifetime', buy_m: 'Subscribe Monthly', buy_v: 'Get Lifetime', have_code: '🔑 Enter Code', stay_free: 'Use Free', senior_btn: '👴 Senior', off_groups: '⭐ Official Groups (Topic-Locked)', off_sub: 'Only messages matching the room topic are allowed.', pub_groups: '🌍 Public Community Groups', create_grp: '👥 Create Group (Public or Private)', new_dm: '✈️ New Private Chat (Text & Audio)', nav_chats: 'Chats', nav_feed: 'Pulse', nav_notes: 'NotesZ', nav_games: 'Games', nav_tools: 'Pro' },
-    es: { speak_time: '🔊 Decir Hora', customize: '⚙️ Personalizar', exit: 'Salir', call_offline: 'LLAMAR SIN INTERNET • LARGA DISTANCIA (VIP)', age_title: '🎂 ¿Cuál es tu edad?', age_desc: 'Web y APK se adaptan a tu edad: Menos de 13 = Modo Kids • 13 a 59 = SuperApp • 60+ = Launcher para Mayores.', age_btn: 'Continuar y Adaptar', vip_title: '👑 ZapNick v11 ULTRA Vitalicio', vip_sub: 'Sin anuncios. Gratis: Chats, Audio, Anti-Estafa y Voz. Con VIP desbloquea +50 funciones:', plan_m: '⭐ Mensual', plan_v: '👑 Vitalicio', buy_m: 'Suscribir Mensual', buy_v: 'Obtener Vitalicio', have_code: '🔑 Ingresar Código', stay_free: 'Usar Gratis', senior_btn: '👴 Mayor', off_groups: '⭐ Grupos Oficiales (Tema Exclusivo)', off_sub: 'Solo se permite hablar sobre el tema oficial.', pub_groups: '🌍 Grupos Públicos', create_grp: '👥 Crear Grupo (Público o Privado)', new_dm: '✈️ Nuevo Chat Privado', nav_chats: 'Chats', nav_feed: 'Pulso', nav_notes: 'NotasZ', nav_games: 'Juegos', nav_tools: 'Pro' },
-    it: { speak_time: '🔊 Ascolta Ora', customize: '⚙️ Personalizza', exit: 'Esci', call_offline: 'CHIAMA SENZA INTERNET (VIP)', age_title: '🎂 Quanti anni hai?', age_desc: 'Web e APK si adattano alla tua età: Meno di 13 = Modalità Kids • 13–59 = SuperApp • 60+ = Launcher Senior.', age_btn: 'Continua e Adatta', vip_title: '👑 ZapNick v11 ULTRA A Vita', vip_sub: 'Senza pubblicità. Gratis: Chat, Audio, Anti-Truffa e Voce. Con VIP sblocca +50 funzioni:', plan_m: '⭐ Mensile', plan_v: '👑 A Vita', buy_m: 'Abbonati Mensile', buy_v: 'Ottieni A Vita', have_code: '🔑 Inserisci Codice', stay_free: 'Usa Gratis', senior_btn: '👴 Senior', off_groups: '⭐ Gruppi Ufficiali (Tema Fisso)', off_sub: 'Solo messaggi sul tema della stanza.', pub_groups: '🌍 Gruppi Pubblici', create_grp: '👥 Crea Gruppo', new_dm: '✈️ Nuova Chat Privata', nav_chats: 'Chat', nav_feed: 'Pulse', nav_notes: 'NoteZ', nav_games: 'Giochi', nav_tools: 'Pro' }
-  };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const KEY = 'zapnick_v11_ultra';
 
-  const OFFICIAL_GROUPS = [
-    { id: 'off_namoro', name: '💘 Namoro & Paquera', bg: 'linear-gradient(135deg,#e11d48,#be123c)', sub: 'Encontros, romance e respeito', rule: '💘 Tema exclusivo: Namoro, paquera, relacionamento e encontros.', words: ['namor', 'amor', 'crush', 'encontro', 'solteir', 'paquer', 'beijo', 'casal', 'coração', 'gost', 'lindo', 'linda', 'conhecer', 'date', 'romance', 'oi', 'olá', 'ola', 'tudo bem', 'bom dia', 'boa noite', 'boa tarde'] },
-    { id: 'off_amizade', name: '🤝 Amizade Sincera', bg: 'linear-gradient(135deg,#2563eb,#1d4ed8)', sub: 'Novos amigos e papo leve', rule: '🤝 Tema exclusivo: Amizade, hobbies, estudos e conversas saudáveis.', words: ['amig', 'amizade', 'papo', 'convers', 'hobby', 'música', 'filme', 'livro', 'estud', 'grupo', 'galera', 'pessoal', 'oi', 'olá', 'ola', 'tudo bem', 'bom dia', 'boa noite', 'boa tarde', 'junto', 'companhi'] },
-    { id: 'off_aliens', name: '🛸 Alienígenas & Ufologia', bg: 'linear-gradient(135deg,#7c3aed,#4c1d95)', sub: 'OVNIs, espaço e vida fora da Terra', rule: '🛸 Tema exclusivo: Alienígenas, OVNIs, galáxias, NASA e universo.', words: ['alien', 'ovni', 'ufo', 'et', 'espaço', 'universo', 'planeta', 'galáxia', 'estrela', 'nave', 'disco', 'marte', 'lua', 'nasa', 'cosmos', 'céu', 'avistamento', 'varginha', 'roswell', 'oi', 'olá'] },
-    { id: 'off_natureza', name: '🌿 Natureza & Ecologia', bg: 'linear-gradient(135deg,#16a34a,#15803d)', sub: 'Plantas, animais, trilhas e planeta', rule: '🌿 Tema exclusivo: Natureza, plantas, compostagem, animais, clima e trilhas.', words: ['natur', 'planta', 'árvore', 'floresta', 'animal', 'bicho', 'mar', 'rio', 'chuva', 'sol', 'flor', 'horta', 'compost', 'trilha', 'montanha', 'pássaro', 'cachorro', 'gato', 'verde', 'ecolog', 'terra', 'oi', 'olá'] }
-  ];
+const DEF = {
+  nick: 'Usuário', mode: '', theme: 'dark', vip: false, isAdm: false, pin: '1234',
+  adm: { pass: 'ADMIN2026', pix: 'seu-pix@email.com', priceL: '30,00', wpp: '5554999999999', familyTel: '192' },
+  tiles: { call: true, guardian: true, meds: true, bp: true, scam: true },
+  groups: [
+    { id: 'amizade', name: '🤝 Amizade', type: 'pub', members: [] },
+    { id: 'natureza', name: '🌿 Natureza', type: 'pub', members: [] },
+    { id: 'alienigenas', name: '👽 Alienígenas', type: 'pub', members: [] },
+    { id: 'namoro', name: '💘 Namoro', type: 'adult', members: [] }
+  ],
+  activeRoom: 'amizade',
+  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo ao ZapNick v11 ULTRA! Funciona offline e com Firebase.', time: 'Agora', type: 'sys' }] },
+  notes: [{ id: 1, title: 'Nota Inicial', body: 'Use o CadernoZ para salvar textos e planilhas offline.' }],
+  sheet: [['Item','Qtd','Valor','Total'],['Exemplo 1',2,15,''],['Exemplo 2',3,10,''],['',0,0,'']],
+  meds: [{ id: 1, name: 'Vitamina', time: '08:00', done: false }],
+  bp: []
+};
 
-  const SCAM_RX = /(pix urgente|me empresta|ganhe dinheiro fácil|clique no link|senha do banco|código sms|urubu do pix|dobrar seu pix|transferência imediata|bloqueio judicial)/i;
+let DB = JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(DEF);
+let fb = null, fbRef = null, recorder = null, chunks = [], calcExp = '';
 
-  const DEFAULT_STATE = {
-    user: { name: 'Visitante', nick: '@usuario' + Math.floor(100 + Math.random() * 899), bio: 'Usando ZapNick v11 ULTRA', avatar: '', age: null, mode: 'adult', parents: [], parentPin: '' },
-    vip: { active: false, plan: 'free', isAdmin: false, seenWelcome: false, codes: ['ZN11VIP', 'ULTRA2026'] },
-    adm: { pix: 'sua-chave-pix@email.com', wa: '5554999999999', pm: 'R$ 9,90', pv: 'R$ 29,90', pw: 'ADMIN2026' },
-    ui: { theme: 'light', bigFont: false, lang: 'auto', appPin: '', scamOn: true, coolOn: false, wp: '' },
-    away: { on: false, msg: 'Estou ocupado(a) agora, respondo assim que puder! 🤖' },
-    safe: { active: false, dest: '', endAt: 0, contact: '' },
-    senior: { bg: '#0f172a', sz: 'md', pin: '', primaryName: 'Família', primaryPhone: '', contacts: [], tiles: { chat: true, torch: true, safe: true, meds: true, medcard: true, health: true, water: true, lupa: true, siren: true, sms: true, shop: false, calc: false } },
-    medcard: { name: '', blood: 'O+', allergies: 'Nenhuma', meds: '', emergency: '' },
-    meds: [{ id: 'm1', name: 'Vitamina D', time: '08:00', taken: false }],
-    health: [],
-    water: { date: new Date().toDateString(), cups: 0, goal: 8 },
-    shop: [{ id: 's1', txt: 'Arroz e Feijão', done: false }],
-    rooms: [
-      ...OFFICIAL_GROUPS.map(g => ({ id: g.id, name: g.name, type: 'official', members: [{ nick: '@mod_zapnick', phone: '' }], msgs: [{ id: uid(), from: '@mod_zapnick', txt: g.rule, tm: 'Agora', sys: true }] })),
-      { id: 'pub_geral', name: '🌍 Comunidade Geral', type: 'publico', members: [{ nick: '@zapnick', phone: '' }], msgs: [{ id: uid(), from: '@zapnick', txt: 'Bem-vindo ao ZapNick v11 ULTRA! Conversas com texto, áudio e proteção anti-golpe.', tm: 'Agora' }] }
-    ],
-    stories: [{ id: 'st0', author: '@zapnick', txt: '⚡ Bem-vindo ao ZapNick v11 ULTRA! Stories de 24h ativos.', img: '', tm: Date.now() }],
-    feed: [{ id: 'p0', author: '@zapnick', txt: 'ZapNick v11 ULTRA no ar: chats, grupos temáticos, modo Kids, Launcher Idoso e Suíte Pro sem anúncios!', img: '', hl: true, likes: 1, liked: false, cmts: [], tm: 'Hoje' }],
-    videos: [],
-    notes: [{ id: 'n0', title: 'Bem-vindo ao CadernoZ', cat: 'Pessoal', date: new Date().toISOString().slice(0, 10), tpl: 'lined', color: '#fef9c3', html: 'Use o CadernoZ para agenda escolar, tarefas, áudios e desenhos.', pin: true, lock: false, draw: '', audios: [] }],
-    pro: { docTitle: 'Documento 1', docHtml: 'Comece a escrever no <b>TextoPro</b>...', sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['Exemplo', '2', '15', '=B2*C2'], ['', '', '', ''], ['', '', '', ''], ['', '', '', '']], slides: [{ t: 'Apresentação SlideShow', b: 'Crie slides rápidos direto do celular ou PC.', bg: '#1e1b4b', fg: '#ffffff' }], mails: [{ id: 'em1', from: 'equipe@zapnick.app', subj: 'Bem-vindo ao CorreioZ', body: 'Sua caixa de mensagens formais está pronta.', tm: 'Hoje' }], vault: [] },
-    fb: { url: '' },
-    takenNicks: ['@zapnick', '@mod_zapnick']
-  };
+function save() { localStorage.setItem(KEY, JSON.stringify(DB)); }
+function toast(t) { const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2600); }
+function openM(id) {
+  if (id === 'm-vip') { $('vPriceL').textContent=DB.adm.priceL; $('vPix').textContent=DB.adm.pix; }
+  if (id === 'm-age') $('nickIn').value = DB.nick;
+  $(id).classList.add('on');
+}
+function closeM(id) { $(id).classList.remove('on'); }
+function toggleEl(id) { $(id).classList.toggle('hide'); }
 
-  function deepMerge(base, saved) {
-    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return saved ?? base;
-    const out = Array.isArray(base) ? [...base] : { ...base };
-    for (const k of Object.keys(saved)) {
-      if (base && typeof base[k] === 'object' && base[k] !== null && !Array.isArray(base[k]) && typeof saved[k] === 'object' && saved[k] !== null && !Array.isArray(saved[k])) {
-        out[k] = deepMerge(base[k], saved[k]);
-      } else {
-        out[k] = saved[k];
-      }
-    }
-    return out;
-  }
+function go(viewId, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  $(viewId).classList.add('on');
+  document.querySelectorAll('#navBar button').forEach(b => b.classList.remove('on'));
+  (btn || document.querySelector(`[data-v="${viewId}"]`))?.classList.add('on');
+}
 
-  let S;
+function setTheme(t) { DB.theme = t; document.documentElement.dataset.theme = t; $('themeSel').value = t; save(); }
+function setMode(m) {
+  DB.nick = $('nickIn').value.trim() || DB.nick;
+  DB.mode = m;
+  document.body.dataset.mode = m;
+  if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
+  save(); closeM('m-age'); renderAll();
+  if (m === 'senior') go('v-senior');
+  toast(`Modo ${m.toUpperCase()} ativado!`);
+}
+
+// === FIREBASE OPCIONAL COM FALLBACK LOCAL ===
+function initFirebase() {
   try {
-    const raw = JSON.parse(localStorage.getItem(SK) || 'null');
-    S = raw ? deepMerge(JSON.parse(JSON.stringify(DEFAULT_STATE)), raw) : JSON.parse(JSON.stringify(DEFAULT_STATE));
-  } catch {
-    S = JSON.parse(JSON.stringify(DEFAULT_STATE));
-  }
-  const save = () => { try { localStorage.setItem(SK, JSON.stringify(S)); } catch {} };
-
-  let curTab = 'people', curRoom = 'pub_geral', curNoteId = null, curSlide = 0, logoClicks = 0, logoTimer = null;
-  let tempMode = false, recObj = null, recChunks = [], snRec = null, snChunks = [], feedImg = '', vidData = '';
-  let sirenCtx = null, sirenInt = null, lupaStream = null, liveStream = null, fbDb = null, fbRef = null, snakeInt = null;
-
-  const isVip = () => Boolean(S.vip.active || S.vip.isAdmin);
-  const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2700); };
-  const closeModals = () => { qsa('.modal').forEach(m => m.classList.remove('active')); stopStreams(); };
-  const openModal = (id) => { closeModals(); $(id).classList.add('active'); };
-
-  function stopStreams() {
-    if (lupaStream) { lupaStream.getTracks().forEach(t => t.stop()); lupaStream = null; }
-    if (liveStream) { liveStream.getTracks().forEach(t => t.stop()); liveStream = null; }
-    if (sirenInt) { clearInterval(sirenInt); sirenInt = null; document.body.classList.remove('siren-on'); }
-    if (sirenCtx) { try { sirenCtx.close(); } catch {} sirenCtx = null; }
-  }
-
-  function requireVip(featureName) {
-    if (isVip()) return true;
-    toast(`👑 "${featureName}" é recurso VIP! Desbloqueie na vitrine.`);
-    openVipWelcome();
-    return false;
-  }
-
-  /* ===== AMBIENTE (WEB / PWA / APK) ===== */
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || /wv|Capacitor/i.test(navigator.userAgent);
-  $('hd-env').textContent = isStandalone ? 'APK/APP' : 'WEB v11';
-  $('plat-pill').textContent = isStandalone ? 'APP / APK' : 'SITE WEB';
-
-  /* ===== IDIOMA & TEMA ===== */
-  function getLang() {
-    if (S.ui.lang && S.ui.lang !== 'auto') return S.ui.lang;
-    const nav = (navigator.language || 'pt').slice(0, 2).toLowerCase();
-    return I18N[nav] ? nav : 'pt';
-  }
-  function applyI18n() {
-    const d = I18N[getLang()] || I18N.pt;
-    qsa('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (d[k]) el.textContent = d[k]; });
-  }
-  function applyTheme() {
-    document.body.classList.remove('dark', 'th-gold', 'th-neon', 'th-aurora');
-    if (S.ui.theme === 'dark') document.body.classList.add('dark');
-    else if (['th-gold', 'th-neon', 'th-aurora'].includes(S.ui.theme)) document.body.classList.add('dark', S.ui.theme);
-    document.body.classList.toggle('big-font', Boolean(S.ui.bigFont));
-    $('b-thm').textContent = S.ui.theme === 'light' ? '🌙' : '☀️';
-  }
-
-  /* ===== ADAPTAÇÃO POR IDADE ===== */
-  function applyAgeMode() {
-    const m = S.user.mode;
-    document.body.classList.toggle('kids-on', m === 'kids');
-    $('kids-bar').classList.toggle('show', m === 'kids');
-    $('kp-card').style.display = m === 'kids' ? 'flex' : 'none';
-    $('sn-sp').style.display = m === 'kids' ? 'inline-flex' : 'none';
-    $('back-sl-bar').classList.toggle('show', m === 'senior' && !document.body.classList.contains('senior-on'));
-    $('st-sub').textContent = `v11 ULTRA • ${S.user.nick}${S.vip.isAdmin ? ' 🛡️ADM' : isVip() ? ' 👑VIP' : ''}`;
-    $('pr-nm').textContent = S.user.name;
-    $('pr-nk').textContent = S.user.nick;
-    $('pr-pl').textContent = S.vip.isAdmin ? 'ADM GRÁTIS' : isVip() ? 'VIP ATIVO' : 'GRÁTIS';
-    $('pr-age').textContent = m === 'kids' ? 'KIDS' : m === 'senior' ? 'IDOSO 60+' : 'ADULTO';
-    $('hub-status').textContent = S.vip.isAdmin ? 'Modo ADM Ativo — Tudo 100% liberado gratuitamente' : isVip() ? `Plano VIP (${S.vip.plan}) ativo — Todos os recursos liberados` : 'Plano Atual: Grátis (sem anúncios) • Assine VIP para liberar +50 funções';
-    const avHtml = S.user.avatar ? `<img src="${S.user.avatar}" alt="">` : esc((S.user.name || 'U')[0].toUpperCase());
-    $('c-av').innerHTML = avHtml; $('pr-av').innerHTML = avHtml;
-    $('in-nm').value = S.user.name; $('in-nk').value = S.user.nick; $('in-bio').value = S.user.bio || '';
-    $('chk-big').checked = Boolean(S.ui.bigFont); $('sel-lang').value = S.ui.lang || 'auto';
-    $('ch-scam').classList.toggle('on', S.ui.scamOn);
-    $('ch-scam').textContent = S.ui.scamOn ? '🛡️ Anti-Golpe ON' : '🛡️ Anti-Golpe OFF';
-    $('ch-cool').classList.toggle('on', S.ui.coolOn);
-    renderKidsParents();
-  }
-
-  function renderKidsParents() {
-    const box = $('kp-lst');
-    const pars = S.user.parents.length ? S.user.parents : ['@mae', '@pai'];
-    box.innerHTML = pars.map(p => `<div class="item" data-open-dm="${esc(p)}"><div class="row"><div class="av">👨‍👩‍👧</div><div><strong>${esc(p)}</strong><div class="hint">Conversa autorizada</div></div></div><span class="btn bp xs">Abrir</span></div>`).join('');
-  }
-
-  /* ===== NAVEGAÇÃO ===== */
-  function setTab(t) {
-    if (S.user.mode === 'kids' && !['people', 'notes', 'games', 'chat'].includes(t)) return toast('🧒 Modo Kids: acesso restrito a Pais, Agenda e Jogos.');
-    curTab = t;
-    qsa('.view').forEach(v => v.classList.remove('active'));
-    const el = $('view-' + t);
-    if (el) el.classList.add('active');
-    qsa('.btab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-    $('sn-fab').classList.toggle('show', t === 'notes');
-    if (t === 'people') renderPeople();
-    if (t === 'feed') { renderStories(); renderFeed(); }
-    if (t === 'video') renderVideos();
-    if (t === 'notes') renderNotes();
-    if (t === 'games') renderGame(qs('#gm-tabs .chip.on')?.dataset.gm || 'mem');
-  }
-
-  /* ===== VITRINE VIP & PIX ===== */
-  function openVipWelcome() {
-    $('w-pm').textContent = S.adm.pm;
-    $('w-pv').textContent = S.adm.pv;
-    openModal('m-vip-w');
-  }
-  function openPay(plan) {
-    const val = plan === 'mensal' ? S.adm.pm : S.adm.pv;
-    $('py-t').textContent = plan === 'mensal' ? '💳 VIP Mensal (30 dias)' : '👑 VIP Vitalício (1x)';
-    $('py-v').textContent = val;
-    $('py-pix').textContent = S.adm.pix;
-    $('m-pay').dataset.plan = plan;
-    openModal('m-pay');
-  }
-  function askVipCode() {
-    const code = (prompt('Digite seu código de ativação VIP:') || '').trim().toUpperCase();
-    if (!code) return;
-    if (code === S.adm.pw.toUpperCase()) {
-      S.vip.active = true; S.vip.isAdmin = true; S.vip.plan = 'admin'; save(); applyAgeMode(); closeModals();
-      return toast('🛡️ ADM ativado! Tudo liberado gratuitamente.');
+    if (FIREBASE_CFG.apiKey !== "SUA_API_KEY" && typeof firebase !== 'undefined') {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CFG);
+      fb = firebase.database();
+      $('netBadge').textContent = '● Nuvem';
+      $('netBadge').style.color = 'var(--acc)';
     }
-    if (S.vip.codes.includes(code) || /^ZN11-[A-Z0-9]{4,8}$/.test(code)) {
-      S.vip.active = true; S.vip.plan = 'vitalicio'; save(); applyAgeMode(); closeModals();
-      return toast('👑 Código aceito! ZapNick v11 ULTRA VIP ativado!');
-    }
-    toast('❌ Código inválido.');
-  }
+  } catch (e) { fb = null; }
+}
 
-  /* ===== LAUNCHER IDOSO ===== */
-  function updateSeniorClock() {
-    const d = new Date();
-    $('sl-clk').textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    $('sl-dt').textContent = d.toLocaleDateString(getLang() === 'en' ? 'en-US' : 'pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('sl-stat').textContent = (navigator.onLine ? '🌐 Conectado à Internet' : '📵 Sem Internet (use ligação offline)') + (S.senior.primaryName ? ` • Principal: ${S.senior.primaryName}` : '');
-  }
-  function renderSeniorLauncher() {
-    const sl = $('senior-launcher');
-    sl.style.background = S.senior.bg || '#0f172a';
-    sl.classList.toggle('hc-light', S.senior.bg === '#f8fafc');
-    sl.classList.remove('sz-lg', 'sz-xl');
-    if (S.senior.sz === 'lg') sl.classList.add('sz-lg');
-    if (S.senior.sz === 'xl') sl.classList.add('sz-xl');
-    $('sl-on-lbl').textContent = `LIGAR ${(S.senior.primaryName || 'FAMILIAR').toUpperCase()} (COM INTERNET • GRÁTIS)`;
-    $('sl-contacts').innerHTML = (S.senior.contacts || []).map(c => `<button type="button" class="sl-tile" style="background:#0284c7" data-call-ph="${esc(c.ph)}" data-call-nm="${esc(c.nm)}"><span class="ic">📞</span><span>${esc(c.nm)}</span></button>`).join('');
-    const defs = [
-      { k: 'chat', ic: '💬', lb: 'Chats & Áudio', bg: '#4f46e5', act: 'sl-go-chat' },
-      { k: 'torch', ic: '🔦', lb: 'Lanterna', bg: '#ca8a04', act: 'torch-on' },
-      { k: 'safe', ic: '🛡️', lb: 'Cheguei Bem', bg: '#059669', tool: 'safe' },
-      { k: 'meds', ic: '💊', lb: 'Remédios', bg: '#0891b2', tool: 'meds' },
-      { k: 'medcard', ic: '🩺', lb: 'Ficha Médica', bg: '#be123c', tool: 'medcard' },
-      { k: 'health', ic: '❤️', lb: 'Pressão/Glicemia', bg: '#e11d48', tool: 'health' },
-      { k: 'water', ic: '💧', lb: 'Beber Água', bg: '#0284c7', tool: 'water' },
-      { k: 'lupa', ic: '🔍', lb: 'Lupa 4x', bg: '#7c3aed', tool: 'lupa' },
-      { k: 'siren', ic: '🚨', lb: 'Sirene SOS', bg: '#dc2626', tool: 'siren' },
-      { k: 'sms', ic: '🆘', lb: 'SMS + GPS', bg: '#991b1b', tool: 'sms' },
-      { k: 'shop', ic: '🛒', lb: 'Compras', bg: '#15803d', tool: 'shop' },
-      { k: 'calc', ic: '🧮', lb: 'Calculadora', bg: '#334155', tool: 'calc' }
-    ];
-    $('sl-tiles').innerHTML = defs.filter(x => S.senior.tiles[x.k]).map(x => `<button type="button" class="sl-tile" style="background:${x.bg}" ${x.act ? `data-act="${x.act}"` : `data-act="tool" data-t="${x.tool}"`}><span class="ic">${x.ic}</span><span>${x.lb}</span></button>`).join('');
-    updateSeniorClock();
-  }
-  function enterSenior() { document.body.classList.add('senior-on'); $('back-sl-bar').classList.remove('show'); renderSeniorLauncher(); }
-  function exitSenior() {
-    if (S.senior.pin) { const p = prompt('Digite o PIN para sair do Launcher Idoso:'); if (p !== S.senior.pin) return toast('❌ PIN incorreto.'); }
-    document.body.classList.remove('senior-on');
-    applyAgeMode();
-  }
-  function openSeniorCust() {
-    $('sc-pnm').value = S.senior.primaryName || '';
-    $('sc-pph').value = S.senior.primaryPhone || '';
-    $('sc-pin').value = S.senior.pin || '';
-    qsa('.sl-chk').forEach(c => { c.checked = Boolean(S.senior.tiles[c.dataset.k]); });
-    qsa('[data-slsz]').forEach(c => c.classList.toggle('on', c.dataset.slsz === S.senior.sz));
-    $('sc-lst').innerHTML = (S.senior.contacts || []).map((c, i) => `<div class="item"><span>📞 <b>${esc(c.nm)}</b> (${esc(c.ph)})</span><button type="button" class="btn br xs" data-sc-del="${i}">✕</button></div>`).join('') || '<span class="hint">Nenhum contato extra.</span>';
-    openModal('m-sncust');
-  }
-
-  /* ===== CHATS & GRUPOS ===== */
-  function renderPeople() {
-    const q = ($('n-q').value || '').trim().toLowerCase();
-    $('themed-bar').innerHTML = OFFICIAL_GROUPS.map(g => `<button type="button" class="tcard" style="background:${g.bg}" data-room="${g.id}"><strong>${g.name}</strong><span>${g.sub}</span></button>`).join('');
-    const pubs = S.rooms.filter(r => r.type === 'publico' && (!q || r.name.toLowerCase().includes(q)));
-    $('pub-bar').innerHTML = pubs.map(r => `<button type="button" class="chip" data-room="${r.id}">${esc(r.name)} (${(r.members || []).length})</button>`).join('') || '<span class="hint">Nenhum grupo público encontrado.</span>';
-    const dmsAndPriv = S.rooms.filter(r => (r.type === 'dm' || r.type === 'privado') && (!q || r.name.toLowerCase().includes(q)));
-    $('cv-lst').innerHTML = dmsAndPriv.map(r => {
-      const last = r.msgs[r.msgs.length - 1];
-      return `<div class="item" data-room="${r.id}"><div class="row min0"><div class="av">${r.type === 'privado' ? '🔐' : esc(r.name[0].toUpperCase())}</div><div class="min0"><strong>${esc(r.name)}</strong><div class="bsb">${esc(last ? (last.txt || '📎 Mídia') : 'Sem mensagens')}</div></div></div><span class="pill">${r.type === 'privado' ? 'PRIVADO' : 'DM'}</span></div>`;
-    }).join('');
-  }
-
-  function openRoom(id) {
-    const r = S.rooms.find(x => x.id === id);
-    if (!r) return toast('Sala não encontrada.');
-    curRoom = id;
-    $('r-t').textContent = r.name;
-    $('r-s').textContent = r.type === 'official' ? '⭐ Grupo Oficial • Moderação Temática' : r.type === 'privado' ? `🔐 Privado • Código ${r.code || ''}` : r.type === 'publico' ? `🌍 Público • ${(r.members || []).length} membros` : '🔒 Conversa Privada E2EE';
-    $('b-gadd').style.display = r.type !== 'dm' ? 'inline-flex' : 'none';
-    const off = OFFICIAL_GROUPS.find(g => g.id === id);
-    $('topic-bar').classList.toggle('show', Boolean(off));
-    if (off) $('topic-rule').textContent = off.rule;
-    $('c-area').style.backgroundImage = S.ui.wp ? `url(${S.ui.wp})` : 'none';
-    renderMsgs();
-    setTab('chat');
-    syncRoomFirebase(id);
-  }
-
-  function renderMsgs() {
-    const r = S.rooms.find(x => x.id === curRoom);
-    if (!r) return;
-    const box = $('msgs');
-    box.innerHTML = r.msgs.map(m => {
-      const me = m.from === S.user.nick;
-      let body = '';
-      if (m.blur) body = `<span class="blur-msg" data-blur="${m.id}">🙈 Toque para revelar (5s): ${esc(m.txt)}</span>`;
-      else if (m.deal) body = `<div class="xcard"><strong>🤝 ACORDO VERIFICADO</strong><span>${esc(m.deal.txt)}</span><span>💰 Valor: <b>${esc(m.deal.val)}</b></span><small>Hash: ${esc(m.deal.hash)}</small></div>`;
-      else if (m.split) body = `<div class="xcard"><strong>💸 DIVISOR DE CONTA PIX</strong><span>Total: R$ ${m.split.tot.toFixed(2)} ÷ ${m.split.n} = <b>R$ ${(m.split.tot / m.split.n).toFixed(2)} cada</b></span><small>PIX: ${esc(m.split.pix)}</small></div>`;
-      else body = `<div>${esc(m.txt || '')}</div>`;
-      if (m.img) body += `<img src="${m.img}" class="mimg" style="margin-top:6px" alt="" />`;
-      if (m.aud) body += `<audio controls src="${m.aud}" style="width:100%;max-width:230px;margin-top:6px"></audio>`;
-      if (S.ui.scamOn && !me && m.txt && SCAM_RX.test(m.txt)) body += `<div class="scam-warn">⚠️ ALERTA ANTI-GOLPE: Possível pedido suspeito de PIX/senha. Confirme por voz antes de transferir!</div>`;
-      return `<div class="bub ${me ? 'me' : ''}"><div class="mmeta"><strong>${esc(m.from)}</strong><span>${esc(m.tm || '')}${m.tmp ? ' ⏳' : ''}</span></div>${body}</div>`;
-    }).join('');
-    box.scrollTop = box.scrollHeight;
-  }
-
-  function pushMsg(roomId, msgObj) {
-    const r = S.rooms.find(x => x.id === roomId);
-    if (!r) return;
-    const full = Object.assign({ id: uid(), from: S.user.nick, tm: nowStr() }, msgObj);
-    r.msgs.push(full);
-    if (r.msgs.length > 150) r.msgs.shift();
-    save();
-    if (roomId === curRoom) renderMsgs();
-    if (fbDb) { try { fbDb.ref('zapnick_rooms/' + roomId).push(full); } catch {} }
-    if (full.tmp) setTimeout(() => { r.msgs = r.msgs.filter(x => x.id !== full.id); save(); if (roomId === curRoom) renderMsgs(); }, 15000);
-    if (S.away.on && full.from !== S.user.nick && !full.auto) {
-      setTimeout(() => pushMsg(roomId, { from: S.user.nick + ' (Auto)', txt: S.away.msg, auto: true }), 900);
-    }
-  }
-
-  function openGroupMembers() {
-    const r = S.rooms.find(x => x.id === curRoom);
-    if (!r) return;
-    $('ga-title').textContent = `👥 ${r.name}`;
-    $('ga-code-box').style.display = r.type === 'privado' ? 'flex' : 'none';
-    if (r.code) $('ga-code').textContent = r.code;
-    r.members = r.members || [];
-    $('ga-cnt').textContent = r.members.length;
-    $('ga-lst').innerHTML = r.members.map((m, i) => `<div class="item"><div><strong>${esc(m.nick)}</strong>${m.phone ? `<div class="hint">📱 ${esc(m.phone)}</div>` : ''}</div><div class="row">${m.phone ? `<a class="btn bg xs" target="_blank" href="https://wa.me/${m.phone.replace(/\D/g, '')}?text=${encodeURIComponent('Entre no meu grupo ' + r.name + ' no ZapNick!' + (r.code ? ' Código: ' + r.code : ''))}">WhatsApp</a>` : ''}<button type="button" class="btn br xs" data-ga-del="${i}">✕</button></div></div>`).join('');
-    openModal('m-gadd');
-  }
-
-  /* ===== STORIES & PULSO ===== */
-  function renderStories() {
-    const cut = Date.now() - 86400000;
-    S.stories = (S.stories || []).filter(s => s.tm > cut);
-    $('st-bar').innerHTML = `<div class="st-it" data-act="add-st"><div class="st-ring add"><div class="st-in">➕</div></div><span class="st-nm">Seu Story</span></div>` +
-      S.stories.map(s => `<div class="st-it" data-st="${s.id}"><div class="st-ring"><div class="st-in">${s.img ? `<img src="${s.img}" alt="">` : esc(s.author.slice(1, 2).toUpperCase())}</div></div><span class="st-nm">${esc(s.author)}</span></div>`).join('');
-  }
-  function renderFeed() {
-    $('feed-lst').innerHTML = S.feed.map(p => `<div class="card col ${p.hl ? 'hl' : ''}"><div class="row between"><div class="row"><div class="av">${esc((p.author || 'U').slice(1, 2).toUpperCase())}</div><div><strong>${esc(p.author)}</strong><div class="hint">${esc(p.tm)}${p.hl ? ' • ✨ Destaque' : ''}</div></div></div></div><div>${esc(p.txt)}</div>${p.img ? `<img src="${p.img}" class="mimg" alt="">` : ''}<div class="pacts"><button type="button" class="pact ${p.liked ? 'lk' : ''}" data-lk="${p.id}">❤️ ${p.likes}</button><button type="button" class="pact" data-cm="${p.id}">💬 ${p.cmts.length}</button><button type="button" class="pact" data-sh="${p.id}">📤 Compartilhar</button></div>${p.cmts.length ? `<div class="cmtb">${p.cmts.map(c => `<div class="cmti"><b>${esc(c.from)}:</b> ${esc(c.txt)}</div>`).join('')}</div>` : ''}</div>`).join('');
-  }
-
-  /* ===== CINEZ ===== */
-  function renderVideos() {
-    $('vid-lst').innerHTML = S.videos.map(v => `<div class="card col"><div class="row between"><strong>${esc(v.title)}</strong><span class="hint">${esc(v.author)} • ${esc(v.tm)}</span></div><video class="vvid" controls src="${v.src}"></video></div>`).join('') || '<div class="card hint">Nenhum vídeo publicado ainda. Envie o primeiro no CineZ!</div>';
-  }
-
-  /* ===== CADERNOZ ===== */
-  const NOTE_CATS = ['Todas', 'Pessoal', 'Escola', 'Trabalho', 'Saúde', 'Ideias'];
-  let curNoteCat = 'Todas';
-  function renderNotes() {
-    $('sn-cats').innerHTML = NOTE_CATS.map(c => `<button type="button" class="chip ${c === curNoteCat ? 'on' : ''}" data-ncat="${c}">${c}</button>`).join('');
-    const q = ($('sn-q').value || '').toLowerCase();
-    const list = [...S.notes].sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0)).filter(n => (curNoteCat === 'Todas' || n.cat === curNoteCat) && (!q || n.title.toLowerCase().includes(q) || n.html.toLowerCase().includes(q)));
-    $('sn-grid').innerHTML = list.map(n => `<div class="snc" style="background:${n.color || '#fff'}" data-note="${n.id}"><div class="row between"><span class="snt">${n.pin ? '📌 ' : ''}${n.lock ? '🔒 ' : ''}${esc(n.title || 'Sem título')}</span></div><div class="snb">${n.lock ? 'Conteúdo protegido' : n.html.replace(/<[^>]+>/g, '')}</div><span style="font-size:.66rem;color:#475569;margin-top:auto">${esc(n.cat)} • ${esc(n.date || '')}</span></div>`).join('') || '<div class="hint">Toque no + para criar uma nota ou tarefa.</div>';
-  }
-  function openNote(id) {
-    let n = id ? S.notes.find(x => x.id === id) : null;
-    if (n && n.lock) {
-      const p = prompt('Nota trancada. Digite o PIN do App ou dos Pais (ou "1234" padrão):');
-      if (p !== (S.ui.appPin || S.user.parentPin || '1234')) return toast('❌ PIN incorreto.');
-    }
-    if (!n) {
-      n = { id: uid(), title: '', cat: S.user.mode === 'kids' ? 'Escola' : 'Pessoal', date: new Date().toISOString().slice(0, 10), tpl: 'plain', color: '#ffffff', html: '', pin: false, lock: false, draw: '', audios: [] };
-      S.notes.unshift(n);
-    }
-    curNoteId = n.id;
-    $('sn-cat').innerHTML = NOTE_CATS.slice(1).map(c => `<option value="${c}">${c}</option>`).join('');
-    $('sn-t').value = n.title; $('sn-cat').value = n.cat; $('sn-dt').value = n.date || ''; $('sn-tpl').value = n.tpl || 'plain';
-    $('sn-rc').innerHTML = n.html || '';
-    $('sn-ed').style.background = n.color || '#ffffff';
-    $('sn-bd').className = 'snbody' + (n.tpl === 'lined' ? ' tpl-lined' : n.tpl === 'grid' ? ' tpl-grid' : '');
-    $('sn-aus').innerHTML = (n.audios || []).map(a => `<audio controls src="${a}" style="width:100%"></audio>`).join('');
-    $('sn-drw').style.display = n.draw ? 'flex' : 'none';
-    const cv = $('sn-cv'), cx = cv.getContext('2d');
-    cx.clearRect(0, 0, cv.width, cv.height);
-    if (n.draw) { const im = new Image(); im.onload = () => cx.drawImage(im, 0, 0); im.src = n.draw; }
-    $('sn-ed').classList.add('active');
-  }
-  function saveNote(close = true) {
-    const n = S.notes.find(x => x.id === curNoteId);
-    if (!n) return;
-    n.title = $('sn-t').value.trim() || 'Nota sem título';
-    n.cat = $('sn-cat').value; n.date = $('sn-dt').value; n.tpl = $('sn-tpl').value;
-    n.html = $('sn-rc').innerHTML;
-    if ($('sn-drw').style.display !== 'none') n.draw = $('sn-cv').toDataURL();
-    save();
-    if (close) { $('sn-ed').classList.remove('active'); renderNotes(); toast('💾 Salvo no CadernoZ!'); }
-  }
-
-  /* ===== JOGOS OFFLINE ===== */
-  function renderGame(g) {
-    if (snakeInt) { clearInterval(snakeInt); snakeInt = null; }
-    qsa('#gm-tabs .chip').forEach(c => c.classList.toggle('on', c.dataset.gm === g));
-    const st = $('gm-stage');
-    st.onclick = null;
-    if (g === 'mem') {
-      const em = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🦄', '🐝'];
-      const deck = [...em, ...em].sort(() => Math.random() - .5);
-      let open = [], lock = false, pts = 0;
-      st.innerHTML = `<div class="row between"><strong>🧠 Jogo da Memória</strong><span id="m-sc" class="pill">0/8</span></div><div class="mgrid">${deck.map((_, i) => `<button type="button" class="mcard" data-mi="${i}">❓</button>`).join('')}</div>`;
-      st.onclick = (ev) => {
-        const b = ev.target.closest('[data-mi]'); if (!b || lock || b.dataset.done || open.includes(b)) return;
-        const idx = +b.dataset.mi; b.textContent = deck[idx]; open.push(b);
-        if (open.length === 2) {
-          lock = true;
-          if (deck[+open[0].dataset.mi] === deck[+open[1].dataset.mi]) {
-            open.forEach(x => x.dataset.done = '1'); pts++; $('m-sc').textContent = `${pts}/8`; open = []; lock = false;
-            if (pts === 8) toast('🎉 Você venceu a Memória!');
-          } else setTimeout(() => { open.forEach(x => x.textContent = '❓'); open = []; lock = false; }, 650);
-        }
-      };
-    } else if (g === 'velha') {
-      let bd = Array(9).fill(''), turn = 'X', over = false;
-      const win = (s) => [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(l => l.every(i => bd[i] === s));
-      st.innerHTML = `<div class="row between"><strong>❌ Jogo da Velha</strong><button type="button" class="btn bs xs" id="v-rst">Reiniciar</button></div><div class="vgrid">${bd.map((_, i) => `<button type="button" class="vcell" data-vi="${i}"></button>`).join('')}</div>`;
-      st.onclick = (ev) => {
-        if (ev.target.id === 'v-rst') return renderGame('velha');
-        const b = ev.target.closest('[data-vi]'); if (!b || over || bd[+b.dataset.vi]) return;
-        bd[+b.dataset.vi] = turn; b.textContent = turn;
-        if (win(turn)) { over = true; return toast(`🏆 ${turn} venceu!`); }
-        if (bd.every(Boolean)) { over = true; return toast('🤝 Empate!'); }
-        turn = turn === 'X' ? 'O' : 'X';
-      };
-    } else if (g === 'snake') {
-      st.innerHTML = `<div class="row between"><strong>🐍 Cobrinha</strong><span id="snk-s" class="pill">0 pts</span></div><canvas id="snk-c" class="snkcv" width="280" height="280"></canvas><div class="spad"><div></div><button type="button" class="btn bs" data-sd="0,-1">▲</button><div></div><button type="button" class="btn bs" data-sd="-1,0">◀</button><button type="button" class="btn bs" data-sd="0,1">▼</button><button type="button" class="btn bs" data-sd="1,0">▶</button></div>`;
-      const cx = $('snk-c').getContext('2d'), sz = 14;
-      let sn = [{ x: 10, y: 10 }], dir = { x: 1, y: 0 }, fd = { x: 5, y: 5 }, pts = 0;
-      st.onclick = (ev) => { const d = ev.target.closest('[data-sd]'); if (!d) return; const [x, y] = d.dataset.sd.split(',').map(Number); if (x !== -dir.x || y !== -dir.y) dir = { x, y }; };
-      snakeInt = setInterval(() => {
-        const h = { x: (sn[0].x + dir.x + 20) % 20, y: (sn[0].y + dir.y + 20) % 20 };
-        if (sn.some(p => p.x === h.x && p.y === h.y)) { toast(`Fim! ${pts} pontos`); return renderGame('snake'); }
-        sn.unshift(h);
-        if (h.x === fd.x && h.y === fd.y) { pts += 10; $('snk-s').textContent = pts + ' pts'; fd = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 20) }; } else sn.pop();
-        cx.fillStyle = '#0f172a'; cx.fillRect(0, 0, 280, 280);
-        cx.fillStyle = '#ef4444'; cx.fillRect(fd.x * sz, fd.y * sz, sz - 1, sz - 1);
-        cx.fillStyle = '#22c55e'; sn.forEach(p => cx.fillRect(p.x * sz, p.y * sz, sz - 1, sz - 1));
-      }, 150);
-    } else if (g === 'draw') {
-      st.innerHTML = `<div class="row between"><strong>🎨 Quadro Livre</strong><div class="row"><input type="color" id="gd-c" value="#4f46e5"><button type="button" class="btn br xs" id="gd-cl">Limpar</button></div></div><canvas id="gd-cv" class="drwcv" width="520" height="260"></canvas>`;
-      attachCanvasDraw($('gd-cv'), () => $('gd-c').value);
-      $('gd-cl').onclick = () => $('gd-cv').getContext('2d').clearRect(0, 0, 520, 260);
-    }
-  }
-
-  function attachCanvasDraw(cv, getColor) {
-    const cx = cv.getContext('2d'); let dn = false;
-    const pt = (e) => { const r = cv.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left) * (cv.width / r.width), y: (t.clientY - r.top) * (cv.height / r.height) }; };
-    const start = (e) => { dn = true; const p = pt(e); cx.beginPath(); cx.moveTo(p.x, p.y); };
-    const move = (e) => { if (!dn) return; e.preventDefault(); const p = pt(e); cx.strokeStyle = getColor(); cx.lineWidth = 3; cx.lineCap = 'round'; cx.lineTo(p.x, p.y); cx.stroke(); };
-    const stop = () => { dn = false; };
-    cv.onmousedown = start; cv.onmousemove = move; window.addEventListener('mouseup', stop);
-    cv.ontouchstart = start; cv.ontouchmove = move; cv.ontouchend = stop;
-  }
-
-  /* ===== MODAL DINÂMICO DE TODAS AS FERRAMENTAS ULTRA ===== */
-  function openTool(t) {
-    const box = $('m-tool-box');
-    const hdr = (title) => `<div class="row between"><strong>${title}</strong><button type="button" class="btn bs xs" data-act="cls-m">✕</button></div>`;
-
-    if (t === 'senior') { enterSenior(); return; }
-    if (t === 'calc') { $('calc-mask').classList.add('active'); return; }
-
-    if (t === 'kids') {
-      box.innerHTML = `${hdr('👨‍👩‍👧 Controle Parental (Modo Kids)')}
-        <div class="log">Pais autorizados: <b>${esc(S.user.parents.join(', ') || '@mae, @pai')}</b></div>
-        <input id="kp-add" class="in" placeholder="Adicionar @responsavel" />
-        <input id="kp-pin" class="in" type="password" inputmode="numeric" placeholder="Digite o PIN dos Pais para sair do Modo Kids" />
-        <div class="row wrap"><button type="button" class="btn bg flex1" id="t-kp-add">+ Adicionar Pai/Mãe</button><button type="button" class="btn br flex1" id="t-kp-exit">🔓 Sair do Modo Kids</button></div>`;
-      openModal('m-tool');
-      $('t-kp-add').onclick = () => { const v = $('kp-add').value.trim(); if (!v) return; S.user.parents.push(v.startsWith('@') ? v : '@' + v); save(); renderKidsParents(); toast('Responsável adicionado!'); closeModals(); };
-      $('t-kp-exit').onclick = () => { if ($('kp-pin').value !== (S.user.parentPin || '1234')) return toast('❌ PIN incorreto.'); S.user.mode = 'adult'; save(); applyAgeMode(); closeModals(); toast('Modo Adulto restaurado.'); };
-      return;
-    }
-
-    const vipOnly = ['safe', 'away', 'secret', 'deal', 'split', 'sched', 'vc', 'wp', 'meds', 'medcard', 'health', 'water', 'lupa', 'siren', 'sms', 'shop', 'textopro', 'folhacalc', 'slideshow', 'correioz', 'cofrez', 'aovivo', 'lora', 'applock', 'themes'];
-    if (vipOnly.includes(t) && !requireVip(t.toUpperCase())) return;
-
-    if (t === 'safe') {
-      box.innerHTML = `${hdr('🛡️ Guardião "Cheguei Bem"')}<div class="log">Defina destino e tempo. Se não confirmar chegada, dispara alerta de emergência.</div>
-        <input id="sf-dest" class="in" placeholder="Destino (ex.: Casa, Faculdade)" value="${esc(S.safe.dest)}" />
-        <input id="sf-min" class="in" type="number" value="30" placeholder="Minutos até chegar" />
-        <input id="sf-ct" class="in" placeholder="Telefone/Contato de aviso" value="${esc(S.safe.contact || S.senior.primaryPhone)}" />
-        <button type="button" class="btn bg" id="t-sf-go">🛡️ Ativar Guardião</button>`;
-      openModal('m-tool');
-      $('t-sf-go').onclick = () => {
-        const mins = Math.max(1, +$('sf-min').value || 30);
-        S.safe = { active: true, dest: $('sf-dest').value || 'Destino', endAt: Date.now() + mins * 60000, contact: $('sf-ct').value };
-        save(); updateSafeBar(); closeModals(); toast(`🛡️ Guardião ativo por ${mins} min!`);
-      };
-    } else if (t === 'away') {
-      box.innerHTML = `${hdr('🤖 Auto-Resposta Inteligente')}
-        <label class="chk"><span>Ativar resposta automática</span><input type="checkbox" id="aw-on" ${S.away.on ? 'checked' : ''}></label>
-        <textarea id="aw-txt" class="txt">${esc(S.away.msg)}</textarea>
-        <button type="button" class="btn bp" id="t-aw-sv">💾 Salvar</button>`;
-      openModal('m-tool');
-      $('t-aw-sv').onclick = () => { S.away.on = $('aw-on').checked; S.away.msg = $('aw-txt').value; save(); closeModals(); toast('🤖 Auto-resposta salva!'); };
-    } else if (t === 'secret') {
-      box.innerHTML = `${hdr('🙈 Mensagem Borrada (5 segundos)')}<textarea id="sc-tx" class="txt" placeholder="Escreva o segredo..."></textarea><button type="button" class="btn bp" id="t-sc-go">Enviar Borrada</button>`;
-      openModal('m-tool');
-      $('t-sc-go').onclick = () => { const v = $('sc-tx').value.trim(); if (!v) return; pushMsg(curRoom, { txt: v, blur: true }); closeModals(); };
-    } else if (t === 'deal') {
-      box.innerHTML = `${hdr('🤝 Acordo / Recibo Verificado')}<input id="dl-tx" class="in" placeholder="Descrição do combinado ou venda" /><input id="dl-vl" class="in" placeholder="Valor (ex.: R$ 150,00)" /><button type="button" class="btn bg" id="t-dl-go">Gerar Recibo com Hash</button>`;
-      openModal('m-tool');
-      $('t-dl-go').onclick = () => {
-        const txt = $('dl-tx').value.trim(), val = $('dl-vl').value.trim() || 'Combinado';
-        if (!txt) return;
-        const hash = 'ZN-' + Math.abs(Array.from(txt + val + Date.now()).reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)).toString(16).toUpperCase();
-        pushMsg(curRoom, { deal: { txt, val, hash } }); closeModals();
-      };
-    } else if (t === 'split') {
-      box.innerHTML = `${hdr('💸 Divisor de Conta PIX')}<input id="sp-tot" class="in" type="number" step="0.01" placeholder="Valor total (ex.: 120.00)" /><input id="sp-n" class="in" type="number" value="2" min="2" placeholder="Quantas pessoas?" /><input id="sp-pix" class="in" placeholder="Chave PIX" value="${esc(S.adm.pix)}" /><button type="button" class="btn bp" id="t-sp-go">Enviar Rateio no Chat</button>`;
-      openModal('m-tool');
-      $('t-sp-go').onclick = () => { const tot = +$('sp-tot').value, n = Math.max(2, +$('sp-n').value); if (!tot) return; pushMsg(curRoom, { split: { tot, n, pix: $('sp-pix').value } }); closeModals(); };
-    } else if (t === 'sched') {
-      box.innerHTML = `${hdr('⏳ Cápsula do Tempo / Agendar Msg')}<textarea id="sd-tx" class="txt" placeholder="Mensagem futura..."></textarea><input id="sd-sec" class="in" type="number" value="10" placeholder="Enviar em quantos segundos?" /><button type="button" class="btn bp" id="t-sd-go">⏳ Agendar</button>`;
-      openModal('m-tool');
-      $('t-sd-go').onclick = () => { const txt = $('sd-tx').value.trim(), sec = Math.max(2, +$('sd-sec').value || 10), rm = curRoom; if (!txt) return; closeModals(); toast(`⏳ Mensagem agendada para ${sec}s!`); setTimeout(() => pushMsg(rm, { txt: '⏳ [Cápsula] ' + txt }), sec * 1000); };
-    } else if (t === 'wp') {
-      box.innerHTML = `${hdr('🖼️ Papel de Parede do Chat')}<input id="wp-url" class="in" placeholder="URL da imagem (ou vazio p/ padrão)" value="${esc(S.ui.wp)}" /><button type="button" class="btn bp" id="t-wp-sv">Aplicar</button>`;
-      openModal('m-tool');
-      $('t-wp-sv').onclick = () => { S.ui.wp = $('wp-url').value.trim(); save(); $('c-area').style.backgroundImage = S.ui.wp ? `url(${S.ui.wp})` : 'none'; closeModals(); };
-    } else if (t === 'vc' || t === 'aovivo') {
-      box.innerHTML = `${hdr(t === 'vc' ? '📹 Videochamada P2P (VIP)' : '🔴 Transmissão Ao Vivo CineZ')}
-        <div class="vcst"><video id="vc-vid" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div>
-        <div class="row wrap"><button type="button" class="btn br flex1" data-act="cls-m">Encerrar</button></div>`;
-      openModal('m-tool');
-      navigator.mediaDevices?.getUserMedia({ video: true, audio: true }).then(st => { liveStream = st; $('vc-vid').srcObject = st; }).catch(() => toast('Permita câmera/microfone no aparelho.'));
-    } else if (t === 'medcard') {
-      box.innerHTML = `${hdr('🩺 Ficha Médica de Emergência')}
-        <input id="mc-nm" class="in" placeholder="Nome completo" value="${esc(S.medcard.name || S.user.name)}" />
-        <input id="mc-bl" class="in" placeholder="Tipo Sanguíneo (ex.: O+)" value="${esc(S.medcard.blood)}" />
-        <input id="mc-al" class="in" placeholder="Alergias" value="${esc(S.medcard.allergies)}" />
-        <input id="mc-md" class="in" placeholder="Medicamentos contínuos" value="${esc(S.medcard.meds)}" />
-        <input id="mc-em" class="in" placeholder="Contato de emergência" value="${esc(S.medcard.emergency || S.senior.primaryPhone)}" />
-        <div class="row wrap"><button type="button" class="btn bp flex1" id="t-mc-sv">💾 Salvar</button><button type="button" class="btn by" id="t-mc-sp">🔊 Ler em Voz Alta</button></div>`;
-      openModal('m-tool');
-      $('t-mc-sv').onclick = () => { S.medcard = { name: $('mc-nm').value, blood: $('mc-bl').value, allergies: $('mc-al').value, meds: $('mc-md').value, emergency: $('mc-em').value }; save(); toast('🩺 Ficha médica salva!'); };
-      $('t-mc-sp').onclick = () => speakText(`Ficha médica de ${$('mc-nm').value}. Tipo sanguíneo ${$('mc-bl').value}. Alergias: ${$('mc-al').value}. Remédios: ${$('mc-md').value}. Emergência: ${$('mc-em').value}.`);
-    } else if (t === 'meds') {
-      const drawMeds = () => {
-        box.innerHTML = `${hdr('💊 Controle de Remédios')}<div class="row"><input id="md-n" class="in" placeholder="Remédio"><input id="md-h" class="in" type="time" value="08:00" style="max-width:110px"><button type="button" class="btn bg" id="t-md-a">+</button></div><div class="col">${S.meds.map((m, i) => `<div class="item"><span>${m.taken ? '✅' : '⏰'} <b>${esc(m.name)}</b> (${esc(m.time)})</span><div class="row"><button type="button" class="btn bp xs" data-md-t="${i}">${m.taken ? 'Desfazer' : 'Tomei'}</button><button type="button" class="btn br xs" data-md-d="${i}">✕</button></div></div>`).join('')}</div>`;
-        $('t-md-a').onclick = () => { const n = $('md-n').value.trim(); if (!n) return; S.meds.push({ id: uid(), name: n, time: $('md-h').value, taken: false }); save(); drawMeds(); };
-        qsa('[data-md-t]', box).forEach(b => b.onclick = () => { S.meds[+b.dataset.mdT].taken = !S.meds[+b.dataset.mdT].taken; save(); drawMeds(); });
-        qsa('[data-md-d]', box).forEach(b => b.onclick = () => { S.meds.splice(+b.dataset.mdD, 1); save(); drawMeds(); });
-      };
-      openModal('m-tool'); drawMeds();
-    } else if (t === 'health') {
-      const drawH = () => {
-        box.innerHTML = `${hdr('❤️ Pressão & Glicemia')}<div class="row"><input id="hl-p" class="in" placeholder="Pressão (12x8)"><input id="hl-g" class="in" placeholder="Glicemia (mg/dL)"><button type="button" class="btn bg" id="t-hl-a">+</button></div><div class="col">${S.health.slice(0, 12).map(h => `<div class="item"><span>📅 ${esc(h.dt)}</span><strong>${esc(h.p || '-')} | ${esc(h.g || '-')} mg/dL</strong></div>`).join('') || '<span class="hint">Sem registros ainda.</span>'}</div>`;
-        $('t-hl-a').onclick = () => { S.health.unshift({ dt: new Date().toLocaleString(), p: $('hl-p').value, g: $('hl-g').value }); save(); drawH(); };
-      };
-      openModal('m-tool'); drawH();
-    } else if (t === 'water') {
-      if (S.water.date !== new Date().toDateString()) S.water = { date: new Date().toDateString(), cups: 0, goal: 8 };
-      const drawW = () => {
-        box.innerHTML = `${hdr('💧 Meta Diária de Água')}<div style="text-align:center;font-size:2.2rem;font-weight:900">💧 ${S.water.cups} / ${S.water.goal} copos</div><div class="row"><button type="button" class="btn bp big flex1" id="t-w-p">+ 1 Copo (250ml)</button><button type="button" class="btn bs" id="t-w-r">Zerar</button></div>`;
-        $('t-w-p').onclick = () => { S.water.cups++; save(); drawW(); if (S.water.cups === S.water.goal) toast('🎉 Meta de hidratação batida!'); };
-        $('t-w-r').onclick = () => { S.water.cups = 0; save(); drawW(); };
-      };
-      openModal('m-tool'); drawW();
-    } else if (t === 'lupa') {
-      box.innerHTML = `${hdr('🔍 Lupa 4x & Sirene SOS')}<div class="vcst"><video id="lp-v" autoplay playsinline style="width:100%;height:100%;object-fit:cover;transform:scale(2)"></video></div><div class="row"><span class="hint">Zoom:</span><input id="lp-z" type="range" min="1" max="4" step="0.2" value="2" class="flex1"><button type="button" class="btn br xs" data-act="tool" data-t="siren">🚨 Sirene</button></div>`;
-      openModal('m-tool');
-      $('lp-z').oninput = (e) => { $('lp-v').style.transform = `scale(${e.target.value})`; };
-      navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(st => { lupaStream = st; $('lp-v').srcObject = st; }).catch(() => toast('Câmera indisponível neste dispositivo.'));
-    } else if (t === 'siren') {
-      box.innerHTML = `${hdr('🚨 Sirene de Emergência SOS')}<div class="log">Som alto e tela piscante para pedir ajuda imediata.</div><button type="button" class="btn br big" id="t-sr-tog">🚨 LIGAR / DESLIGAR SIRENE</button>`;
-      openModal('m-tool');
-      $('t-sr-tog').onclick = () => {
-        if (sirenInt) return stopStreams();
-        document.body.classList.add('siren-on');
-        try {
-          sirenCtx = new (window.AudioContext || window.webkitAudioContext)();
-          let hi = true;
-          sirenInt = setInterval(() => {
-            const o = sirenCtx.createOscillator(), g = sirenCtx.createGain();
-            o.type = 'sawtooth'; o.frequency.value = hi ? 920 : 620; hi = !hi;
-            g.gain.value = 0.25; o.connect(g); g.connect(sirenCtx.destination);
-            o.start(); o.stop(sirenCtx.currentTime + 0.3);
-          }, 350);
-        } catch {}
-      };
-    } else if (t === 'sms') {
-      box.innerHTML = `${hdr('🆘 SMS SOS + GPS Offline')}<div class="log">Abre o SMS nativo do celular (funciona sem internet móvel) já com suas coordenadas.</div><input id="sm-ph" class="in" placeholder="Número de emergência" value="${esc(S.senior.primaryPhone)}" /><button type="button" class="btn br big" id="t-sm-go">📤 Abrir SMS com Localização</button>`;
-      openModal('m-tool');
-      $('t-sm-go').onclick = () => {
-        const ph = ($('sm-ph').value || '').replace(/\D/g, '');
-        const send = (loc) => { location.href = `sms:${ph}?body=${encodeURIComponent('🆘 PRECISO DE AJUDA! Minha localização: ' + loc)}`; };
-        if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => send(`https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`), () => send('GPS indisponível'), { timeout: 4000 });
-        else send('GPS indisponível');
-      };
-    } else if (t === 'shop') {
-      const drawS = () => {
-        box.innerHTML = `${hdr('🛒 Lista de Compras')}<div class="row"><input id="sh-i" class="in" placeholder="Novo item..."><button type="button" class="btn bg" id="t-sh-a">+</button></div><div class="col">${S.shop.map((x, i) => `<div class="item"><span style="${x.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(x.txt)}</span><div class="row"><button type="button" class="btn bs xs" data-sh-t="${i}">${x.done ? '↩' : '✓'}</button><button type="button" class="btn br xs" data-sh-d="${i}">✕</button></div></div>`).join('')}</div>`;
-        $('t-sh-a').onclick = () => { const v = $('sh-i').value.trim(); if (!v) return; S.shop.push({ id: uid(), txt: v, done: false }); save(); drawS(); };
-        qsa('[data-sh-t]', box).forEach(b => b.onclick = () => { S.shop[+b.dataset.shT].done = !S.shop[+b.dataset.shT].done; save(); drawS(); });
-        qsa('[data-sh-d]', box).forEach(b => b.onclick = () => { S.shop.splice(+b.dataset.shD, 1); save(); drawS(); });
-      };
-      openModal('m-tool'); drawS();
-    } else if (t === 'textopro') {
-      box.innerHTML = `${hdr('📝 TextoPro • Editor de Documentos')}<input id="tp-t" class="in" value="${esc(S.pro.docTitle)}" /><div class="row wrap"><button type="button" class="btn bs xs" onclick="document.execCommand('bold')"><b>B</b></button><button type="button" class="btn bs xs" onclick="document.execCommand('italic')"><i>I</i></button><button type="button" class="btn bs xs" onclick="document.execCommand('insertUnorderedList')">• Lista</button><button type="button" class="btn bp xs" id="t-tp-sv">💾 Salvar</button><button type="button" class="btn bg xs" id="t-tp-ex">⤓ Baixar HTML</button></div><div id="tp-ed" class="dpaper" contenteditable="true">${S.pro.docHtml}</div>`;
-      openModal('m-tool');
-      $('t-tp-sv').onclick = () => { S.pro.docTitle = $('tp-t').value; S.pro.docHtml = $('tp-ed').innerHTML; save(); toast('📝 Documento salvo!'); };
-      $('t-tp-ex').onclick = () => downloadFile(($('tp-t').value || 'doc') + '.html', `<!doctype html><meta charset="utf-8"><h1>${esc($('tp-t').value)}</h1>${$('tp-ed').innerHTML}`);
-    } else if (t === 'folhacalc') {
-      const evalCell = (v) => {
-        if (!String(v).startsWith('=')) return v;
-        try {
-          const expr = String(v).slice(1).toUpperCase().replace(/([A-D])(\d+)/g, (_, c, r) => Number(S.pro.sheet[+r - 1]?.[c.charCodeAt(0) - 65] || 0));
-          return Function('"use strict";return (' + expr + ')')();
-        } catch { return '#ERRO'; }
-      };
-      const drawSh = () => {
-        box.innerHTML = `${hdr('📊 FolhaCalc • Planilhas')}<div class="shw"><table class="sheet"><thead><tr><th>#</th><th>A</th><th>B</th><th>C</th><th>D</th></tr></thead><tbody>${S.pro.sheet.map((row, ri) => `<tr><td>${ri + 1}</td>${row.map((val, ci) => `<td><input class="scell" data-r="${ri}" data-c="${ci}" value="${esc(val)}" title="Resultado: ${esc(evalCell(val))}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="row wrap"><button type="button" class="btn bs xs" id="t-fc-row">+ Linha</button><button type="button" class="btn bp xs" id="t-fc-calc">🧮 Calcular Fórmulas</button><button type="button" class="btn bg xs" id="t-fc-csv">⤓ CSV</button></div><div id="fc-out" class="log">Dica: use fórmulas como <b>=B2*C2</b> ou <b>=A2+B2</b>.</div>`;
-        qsa('.scell', box).forEach(inp => inp.onchange = () => { S.pro.sheet[+inp.dataset.r][+inp.dataset.c] = inp.value; save(); });
-        $('t-fc-row').onclick = () => { S.pro.sheet.push(['', '', '', '']); save(); drawSh(); };
-        $('t-fc-calc').onclick = () => { $('fc-out').innerHTML = S.pro.sheet.map((r, i) => `Linha ${i + 1}: ${r.map(evalCell).join(' | ')}`).join('<br>'); };
-        $('t-fc-csv').onclick = () => downloadFile('folhacalc.csv', S.pro.sheet.map(r => r.map(evalCell).join(',')).join('\n'));
-      };
-      openModal('m-tool'); drawSh();
-    } else if (t === 'slideshow') {
-      const drawSl = () => {
-        const s = S.pro.slides[curSlide] || S.pro.slides[0];
-        box.innerHTML = `${hdr(`📽️ SlideShow (${curSlide + 1}/${S.pro.slides.length})`)}<div class="slst" style="background:${s.bg};color:${s.fg}"><input id="sl-t" class="slt" value="${esc(s.t)}" /><textarea id="sl-b" class="slb">${esc(s.b)}</textarea></div><div class="row wrap"><button type="button" class="btn bs xs" id="t-sl-p">◀</button><button type="button" class="btn bs xs" id="t-sl-n">▶</button><button type="button" class="btn bg xs" id="t-sl-a">+ Slide</button><button type="button" class="btn bp xs" id="t-sl-go">▶ Apresentar</button></div>`;
-        const svSl = () => { s.t = $('sl-t').value; s.b = $('sl-b').value; save(); };
-        $('sl-t').oninput = svSl; $('sl-b').oninput = svSl;
-        $('t-sl-p').onclick = () => { curSlide = Math.max(0, curSlide - 1); drawSl(); };
-        $('t-sl-n').onclick = () => { curSlide = Math.min(S.pro.slides.length - 1, curSlide + 1); drawSl(); };
-        $('t-sl-a').onclick = () => { S.pro.slides.push({ t: 'Novo Slide', b: 'Conteúdo...', bg: '#0f172a', fg: '#ffffff' }); curSlide = S.pro.slides.length - 1; save(); drawSl(); };
-        $('t-sl-go').onclick = () => { closeModals(); showSlideFull(); };
-      };
-      openModal('m-tool'); drawSl();
-    } else if (t === 'correioz') {
-      const drawEm = () => {
-        box.innerHTML = `${hdr('✉️ CorreioZ • Mensagens Formais')}<input id="cz-to" class="in" placeholder="Para (ex.: @contato ou email)" /><input id="cz-sb" class="in" placeholder="Assunto" /><textarea id="cz-bd" class="txt" placeholder="Mensagem formal..."></textarea><button type="button" class="btn bp" id="t-cz-s">📤 Enviar / Salvar na Caixa</button><div class="col">${S.pro.mails.map(m => `<div class="card col" style="padding:9px"><div class="row between"><strong>${esc(m.subj)}</strong><span class="hint">${esc(m.tm)}</span></div><span class="hint">De/Para: ${esc(m.from)}</span><div style="font-size:.82rem">${esc(m.body)}</div></div>`).join('')}</div>`;
-        $('t-cz-s').onclick = () => { if (!$('cz-sb').value.trim()) return; S.pro.mails.unshift({ id: uid(), from: $('cz-to').value || S.user.nick, subj: $('cz-sb').value, body: $('cz-bd').value, tm: nowStr() }); save(); drawEm(); toast('✉️ Enviado no CorreioZ!'); };
-      };
-      openModal('m-tool'); drawEm();
-    } else if (t === 'cofrez') {
-      const drawV = () => {
-        box.innerHTML = `${hdr('🔐 CofreZ • Senhas Locais')}<div class="row"><input id="cf-s" class="in" placeholder="Serviço"><input id="cf-p" class="in" placeholder="Senha/Nota"><button type="button" class="btn bg" id="t-cf-a">+</button></div><div class="col">${S.pro.vault.map((v, i) => `<div class="item"><div><strong>${esc(v.s)}</strong><div class="hint">${esc(v.p)}</div></div><button type="button" class="btn br xs" data-cf-d="${i}">✕</button></div>`).join('') || '<span class="hint">Cofre vazio.</span>'}</div>`;
-        $('t-cf-a').onclick = () => { if (!$('cf-s').value.trim()) return; S.pro.vault.push({ s: $('cf-s').value, p: $('cf-p').value }); save(); drawV(); };
-        qsa('[data-cf-d]', box).forEach(b => b.onclick = () => { S.pro.vault.splice(+b.dataset.cfD, 1); save(); drawV(); });
-      };
-      openModal('m-tool'); drawV();
-    } else if (t === 'lora') {
-      box.innerHTML = `${hdr('📡 Rádio LoRa / Mesh Offline')}<div class="log">Canal de emergência local (433/915 MHz simulado para rede local / WebRTC offline).</div><input id="lr-tx" class="in" placeholder="Transmitir sinal de texto curto..." /><button type="button" class="btn by" id="t-lr-s">📡 Emitir Sinal</button><div id="lr-log" class="log">Aguardando transmissão...</div>`;
-      openModal('m-tool');
-      $('t-lr-s').onclick = () => { const v = $('lr-tx').value.trim(); if (!v) return; $('lr-log').innerHTML = `📡 [${nowStr()}] TX (${S.user.nick}): ${esc(v)}<br>` + $('lr-log').innerHTML; $('lr-tx').value = ''; };
-    } else if (t === 'applock') {
-      box.innerHTML = `${hdr('🔒 PIN de Bloqueio do App')}<input id="ap-in" class="in" type="password" inputmode="numeric" maxlength="6" placeholder="Novo PIN (vazio para remover)" value="${esc(S.ui.appPin)}" /><button type="button" class="btn bp" id="t-ap-sv">💾 Salvar PIN</button>`;
-      openModal('m-tool');
-      $('t-ap-sv').onclick = () => { S.ui.appPin = $('ap-in').value.trim(); save(); closeModals(); toast(S.ui.appPin ? '🔒 PIN ativado!' : '🔓 PIN removido.'); };
-    } else if (t === 'themes') {
-      box.innerHTML = `${hdr('🎨 Temas Exclusivos VIP')}<div class="chips"><button type="button" class="chip" data-th="light">☀️ Claro</button><button type="button" class="chip" data-th="dark">🌙 Escuro</button><button type="button" class="chip" data-th="th-gold">👑 Ouro</button><button type="button" class="chip" data-th="th-neon">⚡ Neon</button><button type="button" class="chip" data-th="th-aurora">🌌 Aurora</button></div>`;
-      openModal('m-tool');
-      qsa('[data-th]', box).forEach(b => b.onclick = () => { S.ui.theme = b.dataset.th; save(); applyTheme(); closeModals(); });
-    } else if (t === 'firebase') {
-      box.innerHTML = `${hdr('☁️ Sincronização Firebase Realtime DB')}<div class="log">Cole a URL do seu Firebase Realtime Database (ex.: https://seu-app.firebaseio.com) para sincronizar grupos em tempo real.</div><input id="fb-u" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" value="${esc(S.fb.url)}" /><button type="button" class="btn bp" id="t-fb-sv">☁️ Conectar</button>`;
-      openModal('m-tool');
-      $('t-fb-sv').onclick = () => { S.fb.url = $('fb-u').value.trim(); save(); initFirebase(); closeModals(); };
-    }
-  }
-
-  function showSlideFull() {
-    const s = S.pro.slides[curSlide] || S.pro.slides[0];
-    const f = $('sl-full');
-    f.style.background = s.bg; f.style.color = s.fg;
-    $('slf-t').textContent = s.t; $('slf-b').textContent = s.b;
-    $('slf-n').textContent = `${curSlide + 1}/${S.pro.slides.length}`;
-    f.classList.add('active');
-  }
-
-  function speakText(txt) {
-    if (!('speechSynthesis' in window)) return toast('Voz não suportada neste navegador.');
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(txt);
-    u.lang = getLang() === 'en' ? 'en-US' : 'pt-BR';
-    speechSynthesis.speak(u);
-  }
-
-  function downloadFile(name, content) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
-    a.download = name; a.click();
-  }
-
-  /* ===== FIREBASE OPCIONAL ===== */
-  function initFirebase() {
-    if (!S.fb.url || typeof firebase === 'undefined') return;
-    try {
-      if (!firebase.apps.length) firebase.initializeApp({ databaseURL: S.fb.url });
-      fbDb = firebase.database();
-      toast('☁️ Firebase conectado!');
-    } catch { toast('Não foi possível conectar ao Firebase.'); }
-  }
-  function syncRoomFirebase(roomId) {
-    if (!fbDb) return;
-    if (fbRef) fbRef.off();
-    fbRef = fbDb.ref('zapnick_rooms/' + roomId).limitToLast(40);
-    fbRef.on('child_added', (snap) => {
-      const m = snap.val();
-      const r = S.rooms.find(x => x.id === roomId);
-      if (r && m && !r.msgs.some(x => x.id === m.id)) { r.msgs.push(m); if (roomId === curRoom) renderMsgs(); }
+function bindRoom(id) {
+  if (fbRef) fbRef.off();
+  DB.activeRoom = id; save();
+  renderRooms();
+  if (fb) {
+    fbRef = fb.ref('rooms/' + id).limitToLast(60);
+    fbRef.on('value', snap => {
+      const val = snap.val();
+      DB.msgs[id] = val ? Object.values(val) : [];
+      renderMsgs();
     });
+  } else renderMsgs();
+}
+
+// === CHATS, GRUPOS, ÁUDIO, GUARDIÃO & ACORDOS ===
+function renderRooms() {
+  const list = DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult'));
+  $('roomList').innerHTML = list.map(g =>
+    `<button class="room-btn ${g.id===DB.activeRoom?'on':''}" onclick="bindRoom('${esc(g.id)}')">${esc(g.name)}</button>`
+  ).join('');
+  const cur = DB.groups.find(g => g.id === DB.activeRoom);
+  $('roomMeta').textContent = cur?.members?.length ? `👥 ${cur.members.join(', ')}` : '🔒 Sala Ativa';
+}
+
+function renderMsgs() {
+  const list = DB.msgs[DB.activeRoom] || [];
+  $('msgBox').innerHTML = list.map(m => {
+    const cls = m.type==='sys' ? 'sys' : m.type==='agree' ? 'agree' : (m.user===DB.nick ? 'me' : '');
+    const body = m.audio ? `<audio controls src="${m.audio}" style="max-width:210px"></audio>` : esc(m.text);
+    return `<div class="msg ${cls}"><small>${esc(m.user)} • ${esc(m.time)}</small>${body}</div>`;
+  }).join('') || '<div class="msg sys">Nenhuma mensagem ainda.</div>';
+  $('msgBox').scrollTop = $('msgBox').scrollHeight;
+}
+
+function pushMsg(payload) {
+  const msg = { user: DB.nick, time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), ...payload };
+  if (fb) { fb.ref('rooms/' + DB.activeRoom).push(msg); }
+  else { (DB.msgs[DB.activeRoom] ||= []).push(msg); save(); renderMsgs(); }
+}
+
+function sendMsg() {
+  const t = $('msgIn').value.trim(); if (!t) return;
+  $('msgIn').value = '';
+  pushMsg({ text: t });
+}
+
+function createGroup() {
+  const name = $('gName').value.trim(); if (!name) return toast('Informe o nome do grupo');
+  const members = $('gMem').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const id = 'priv_' + Date.now();
+  DB.groups.push({ id, name: '🔐 ' + name, type: 'priv', members });
+  $('gName').value = $('gMem').value = '';
+  save(); closeM('m-group'); bindRoom(id);
+  toast('Grupo privado criado!');
+}
+
+async function toggleRec() {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); $('recBtn').textContent='🎙️'; return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recorder = new MediaRecorder(stream); chunks = [];
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => {
+      const r = new FileReader();
+      r.onload = () => pushMsg({ audio: r.result, text: 'Áudio' });
+      r.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
+      stream.getTracks().forEach(t => t.stop());
+    };
+    recorder.start(); $('recBtn').textContent = '⏹️'; toast('Gravando áudio...');
+  } catch { toast('Permissão de microfone indisponível'); }
+}
+
+function sendGuardian() {
+  const send = loc => { pushMsg({ type: 'agree', text: `🛡️ GUARDIÃO CHEGUEI BEM: ${DB.nick} confirmou segurança agora${loc}.` }); toast('Alerta Cheguei Bem enviado!'); };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      p => send(` (GPS: ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`),
+      () => send(' (sem GPS)'), { timeout: 4000 }
+    );
+  } else send('');
+}
+
+function createAgreement() {
+  const title = $('agTitle').value.trim(), party = $('agParty').value.trim(), terms = $('agTerms').value.trim();
+  if (!title || !terms) return toast('Preencha assunto e detalhes');
+  const raw = `${title}|${party}|${terms}|${Date.now()}`;
+  let h = 0; for (let i=0;i<raw.length;i++) h = ((h<<5)-h+raw.charCodeAt(i))|0;
+  const code = 'ZN-' + Math.abs(h).toString(36).toUpperCase().slice(0,6);
+  pushMsg({ type: 'agree', text: `📜 ACORDO VERIFICADO [${code}] • ${title} (com ${party||'—'}): ${terms}` });
+  $('agTitle').value = $('agParty').value = $('agTerms').value = '';
+  closeM('m-agreement'); toast(`Acordo ${code} registrado!`);
+}
+
+// === LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE ===
+function saveTiles() {
+  ['call','guardian','meds','bp','scam'].forEach(k => DB.tiles[k] = $('t-'+k).checked);
+  save(); renderSenior();
+}
+function renderSenior() {
+  ['call','guardian','meds','bp','scam'].forEach(k => $('t-'+k).checked = !!DB.tiles[k]);
+  const tiles = [
+    DB.tiles.call && `<button class="big-tile btn-g" onclick="location.href='tel:${esc(DB.adm.familyTel)}'">📞<span>Ligar Família</span></button>`,
+    DB.tiles.guardian && `<button class="big-tile btn-p" onclick="sendGuardian()">🛡️<span>Cheguei Bem</span></button>`,
+    DB.tiles.meds && `<button class="big-tile" onclick="$('box-meds').scrollIntoView({behavior:'smooth'})">💊<span>Remédios</span></button>`,
+    DB.tiles.bp && `<button class="big-tile" onclick="$('box-bp').scrollIntoView({behavior:'smooth'})">❤️<span>Pressão</span></button>`,
+    DB.tiles.scam && `<button class="big-tile btn-d" onclick="$('box-scam').scrollIntoView({behavior:'smooth'})">🚨<span>Anti-Golpe</span></button>`,
+    `<button class="big-tile" onclick="go('v-chat')">💬<span>Abrir Chats</span></button>`
+  ].filter(Boolean);
+  $('seniorGrid').innerHTML = tiles.join('');
+  $('box-meds').classList.toggle('hide', !DB.tiles.meds);
+  $('box-bp').classList.toggle('hide', !DB.tiles.bp);
+  $('box-scam').classList.toggle('hide', !DB.tiles.scam);
+  renderMeds(); renderBP();
+}
+
+function addMed() {
+  const name = $('medName').value.trim(); if (!name) return;
+  DB.meds.push({ id: Date.now(), name, time: $('medTime').value || '08:00', done: false });
+  $('medName').value = ''; save(); renderMeds();
+}
+function toggleMed(id) { const m=DB.meds.find(x=>x.id===id); if(m) m.done=!m.done; save(); renderMeds(); }
+function delMed(id) { DB.meds = DB.meds.filter(x=>x.id!==id); save(); renderMeds(); }
+function renderMeds() {
+  $('medList').innerHTML = DB.meds.map(m =>
+    `<div class="row between" style="padding:6px;background:var(--card2);border-radius:10px">
+      <label style="cursor:pointer;${m.done?'text-decoration:line-through;opacity:.6':''}">
+        <input type="checkbox" ${m.done?'checked':''} onchange="toggleMed(${m.id})"> ⏰ ${esc(m.time)} — ${esc(m.name)}
+      </label>
+      <button class="btn-sm" onclick="delMed(${m.id})">✕</button>
+    </div>`
+  ).join('') || '<span class="mut">Sem remédios cadastrados.</span>';
+}
+
+function addBP() {
+  const s=+$('bpSys').value, d=+$('bpDia').value, p=+$('bpPul').value;
+  if (!s || !d) return toast('Informe sistólica e diastólica');
+  const normS = s < 30 ? s*10 : s, normD = d < 20 ? d*10 : d;
+  const st = (normS>=140||normD>=90) ? '⚠️ Alta' : (normS<90||normD<60) ? '⚠️ Baixa' : '✅ Normal';
+  DB.bp.unshift({ s, d, p: p||'—', st, dt: new Date().toLocaleDateString('pt-BR') });
+  DB.bp = DB.bp.slice(0,8); $('bpSys').value=$('bpDia').value=$('bpPul').value='';
+  save(); renderBP();
+}
+function renderBP() {
+  $('bpList').innerHTML = DB.bp.map(b => `<div>${b.dt}: <b>${b.s}/${b.d}</b> (Pulso: ${b.p}) — ${b.st}</div>`).join('') || 'Nenhum registro ainda.';
+}
+
+function checkScam() {
+  const t = $('scamIn').value.toLowerCase(); if (!t.trim()) return;
+  const flags = [];
+  if (/(troquei|mudei) de n[uú]mero|pix urgente|paga pra mim|empresta/.test(t)) flags.push('Pedido de PIX/novo número');
+  if (/c[oó]digo|6 d[ií]gitos|sms|verificar conta/.test(t)) flags.push('Tentativa de roubar código');
+  if (/bit\.ly|tinyurl|http:\/\/|\.xyz|\.top|pix-premiado|resgate/.test(t)) flags.push('Link suspeito/encurtado');
+  if (/central de seguran|compra aprovada|0800|cart[aã]o bloqueado/.test(t)) flags.push('Falsa central bancária');
+  $('scamOut').innerHTML = flags.length
+    ? `<b style="color:var(--dan)">🚨 ALTO RISCO:</b> ${flags.join(', ')}. Não transfira nem clique!`
+    : `<b style="color:var(--acc)">✅ Sem sinais óbvios</b> (confirme sempre por ligação antes de enviar dinheiro).`;
+}
+
+// === CADERNOZ: TEXTOPRO + FOLHACALC ===
+function switchTool(t) { $('tool-texto').classList.toggle('hide', t!=='texto'); $('tool-folha').classList.toggle('hide', t!=='folha'); }
+function saveNote() {
+  const title = $('noteTitle').value.trim() || 'Sem título', body = $('noteBody').value;
+  DB.notes.unshift({ id: Date.now(), title, body });
+  save(); renderNotes(); toast('Nota salva!');
+}
+function loadNote(id) { const n=DB.notes.find(x=>x.id===id); if(!n)return; $('noteTitle').value=n.title; $('noteBody').value=n.body; }
+function renderNotes() {
+  $('noteList').innerHTML = DB.notes.slice(0,8).map(n => `<button class="btn-sm" onclick="loadNote(${n.id})">📄 ${esc(n.title)}</button>`).join('');
+}
+function exportTxt() {
+  const blob = new Blob([`${$('noteTitle').value}\n\n${$('noteBody').value}`], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ($('noteTitle').value||'nota')+'.txt'; a.click();
+}
+
+function renderSheet() {
+  let grand = 0;
+  $('sheetTbl').innerHTML = DB.sheet.map((row, r) => {
+    if (r > 0) {
+      const q = parseFloat(row[1])||0, v = parseFloat(row[2])||0, tot = q*v;
+      row[3] = tot ? tot.toFixed(2) : ''; grand += tot;
+    }
+    return `<tr>${row.map((c, col) =>
+      r===0 ? `<th>${esc(c)}</th>` :
+      col===3 ? `<td style="text-align:right;font-weight:700">${esc(c)}</td>` :
+      `<td><input value="${esc(c)}" onchange="updCell(${r},${col},this.value)"></td>`
+    ).join('')}</tr>`;
+  }).join('');
+  $('sheetTotal').textContent = 'Total Geral: R$ ' + grand.toFixed(2).replace('.',',');
+}
+function updCell(r, c, v) { DB.sheet[r][c] = v; save(); renderSheet(); }
+function addRow() { DB.sheet.push(['',0,0,'']); save(); renderSheet(); }
+function exportCSV() {
+  const csv = DB.sheet.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='FolhaCalc.csv'; a.click();
+}
+
+// === CALCULADORA & PIN ===
+function cAct(k) {
+  if (k === 'C') { calcExp = ''; $('cDisp').textContent = '0'; return; }
+  if (k === '=') {
+    if (calcExp === DB.pin) { calcExp=''; $('cDisp').textContent='🔓 OK'; toast('PIN reconhecido!'); go('v-chat'); return; }
+    try {
+      if (/^[0-9+\-*/().\s]+$/.test(calcExp)) {
+        const r = Function('return (' + calcExp + ')')();
+        calcExp = String(Number.isFinite(r) ? +r.toFixed(6) : 0);
+        $('cDisp').textContent = calcExp;
+      }
+    } catch { $('cDisp').textContent = 'Erro'; calcExp = ''; }
+    return;
   }
+  calcExp += k; $('cDisp').textContent = calcExp;
+}
+function savePin() {
+  const p = $('pinIn').value.trim(); if (p.length < 4) return toast('Use pelo menos 4 dígitos');
+  DB.pin = p; $('pinIn').value = ''; save(); closeM('m-pin'); toast('PIN atualizado!');
+}
 
-  /* ===== GUARDIÃO CHEGUEI BEM ===== */
-  function updateSafeBar() {
-    if (!S.safe.active) { $('safe-bar').classList.remove('show'); return; }
-    $('safe-bar').classList.add('show');
-    const rem = Math.max(0, Math.ceil((S.safe.endAt - Date.now()) / 60000));
-    $('safe-txt').textContent = rem > 0 ? `🛡️ Guardião: ${S.safe.dest} (${rem} min)` : `🚨 TEMPO ESGOTADO: ${S.safe.dest}!`;
-  }
-  setInterval(() => { updateSafeBar(); updateSeniorClock(); }, 15000);
+// === VIP & MASTER ADM ===
+function copyPix() { navigator.clipboard?.writeText(DB.adm.pix); toast('Chave PIX copiada!'); }
+function sendWpp() {
+  const txt = encodeURIComponent(`Olá! Quero ativar meu ZapNick VIP Vitalício (${DB.nick}) — pagamento único de R$ ${DB.adm.priceL}. Segue o comprovante PIX.`);
+  window.open(`https://wa.me/${DB.adm.wpp.replace(/\D/g,'')}?text=${txt}`, '_blank');
+}
+function loginAdm() {
+  if ($('admPass').value === DB.adm.pass) {
+    DB.isAdm = true; DB.vip = true; save();
+    $('admLogin').classList.add('hide'); $('admPanel').classList.remove('hide');
+    $('aPix').value=DB.adm.pix; $('aPL').value=DB.adm.priceL;
+    $('aWpp').value=DB.adm.wpp; $('aFam').value=DB.adm.familyTel;
+    renderAll(); toast('Acesso Master ADM liberado!');
+  } else toast('Senha incorreta');
+}
+function saveAdm() {
+  DB.adm.pix=$('aPix').value.trim(); DB.adm.priceL=$('aPL').value.trim();
+  DB.adm.wpp=$('aWpp').value.trim(); DB.adm.familyTel=$('aFam').value.trim();
+  delete DB.adm.priceM;
+  save(); toast('Configurações ADM salvas!');
+}
+function toggleVipAdm() { DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip?'VIP Ativado':'VIP Desativado'); }
+function resetLocal() { if (confirm('Apagar dados locais?')) { localStorage.removeItem(KEY); location.reload(); } }
 
-  /* ===== EVENTOS GLOBAIS ===== */
-  let calcBuf = '';
-  document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('modal') && !['m-age', 'm-applock', 'm-vip-w'].includes(e.target.id)) {
-      return closeModals();
-    }
+function renderAll() {
+  setTheme(DB.theme);
+  document.body.dataset.mode = DB.mode || 'superapp';
+  $('vipBadge').classList.toggle('hide', !(DB.vip || DB.isAdm));
+  renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet();
+}
 
-    const tab = e.target.closest('[data-tab]');
-    if (tab) return setTab(tab.dataset.tab);
-
-    const rm = e.target.closest('[data-room]');
-    if (rm) return openRoom(rm.dataset.room);
-
-    const dm = e.target.closest('[data-open-dm]');
-    if (dm) {
-      const nk = dm.dataset.openDm;
-      let r = S.rooms.find(x => x.type === 'dm' && x.name === nk);
-      if (!r) { r = { id: 'dm_' + uid(), name: nk, type: 'dm', members: [{ nick: nk, phone: '' }], msgs: [] }; S.rooms.unshift(r); save(); }
-      return openRoom(r.id);
-    }
-
-    const stEl = e.target.closest('[data-st]');
-    if (stEl) {
-      const s = S.stories.find(x => x.id === stEl.dataset.st); if (!s) return;
-      $('stv-av').textContent = s.author.slice(1, 2).toUpperCase(); $('stv-nm').textContent = s.author;
-      $('stv-tm').textContent = new Date(s.tm).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      $('stv-bd').innerHTML = (s.img ? `<img src="${s.img}" class="mimg" style="max-height:55dvh" alt="">` : '') + `<div>${esc(s.txt)}</div>`;
-      $('st-view').classList.add('st-active'); return;
-    }
-
-    const nEl = e.target.closest('[data-note]'); if (nEl) return openNote(nEl.dataset.note);
-    const nc = e.target.closest('[data-ncat]'); if (nc) { curNoteCat = nc.dataset.ncat; return renderNotes(); }
-    const gm = e.target.closest('[data-gm]'); if (gm) return renderGame(gm.dataset.gm);
-
-    const lk = e.target.closest('[data-lk]');
-    if (lk) { const p = S.feed.find(x => x.id === lk.dataset.lk); if (p) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; save(); renderFeed(); } return; }
-    const cm = e.target.closest('[data-cm]');
-    if (cm) { const p = S.feed.find(x => x.id === cm.dataset.cm); const t = prompt('Seu comentário:'); if (p && t) { p.cmts.push({ from: S.user.nick, txt: t }); save(); renderFeed(); } return; }
-    const sh = e.target.closest('[data-sh]');
-    if (sh) { const p = S.feed.find(x => x.id === sh.dataset.sh); if (p) navigator.clipboard?.writeText(p.txt).then(() => toast('📋 Post copiado!')); return; }
-
-    const bl = e.target.closest('[data-blur]');
-    if (bl) { bl.classList.add('rev'); setTimeout(() => bl.classList.remove('rev'), 5000); return; }
-
-    const cph = e.target.closest('[data-call-ph]');
-    if (cph) { location.href = 'tel:' + cph.dataset.callPh.replace(/\D/g, ''); return; }
-
-    const slbg = e.target.closest('[data-slbg]');
-    if (slbg) { if (!requireVip('Cor do Launcher')) return; S.senior.bg = slbg.dataset.slbg; save(); renderSeniorLauncher(); toast('Cor aplicada!'); return; }
-    const slsz = e.target.closest('[data-slsz]');
-    if (slsz) { if (!requireVip('Tamanho do Launcher')) return; S.senior.sz = slsz.dataset.slsz; save(); renderSeniorLauncher(); openSeniorCust(); return; }
-    const scd = e.target.closest('[data-sc-del]');
-    if (scd) { S.senior.contacts.splice(+scd.dataset.scDel, 1); save(); renderSeniorLauncher(); openSeniorCust(); return; }
-    const gad = e.target.closest('[data-ga-del]');
-    if (gad) { const r = S.rooms.find(x => x.id === curRoom); if (r) { r.members.splice(+gad.dataset.gaDel, 1); save(); openGroupMembers(); } return; }
-    const snc = e.target.closest('[data-snc]');
-    if (snc) { const n = S.notes.find(x => x.id === curNoteId); if (n) { n.color = snc.dataset.snc; $('sn-ed').style.background = n.color; save(); } return; }
-
-    const ck = e.target.closest('[data-ck]');
-    if (ck) {
-      const k = ck.dataset.ck;
-      if (k === 'C') calcBuf = '';
-      else if (k === '=') { try { calcBuf = String(Function('"use strict";return (' + calcBuf + ')')()); } catch { calcBuf = 'Erro'; } }
-      else calcBuf += k;
-      $('calc-disp').textContent = calcBuf || '0'; return;
-    }
-
-    const actEl = e.target.closest('[data-act]');
-    if (!actEl) return;
-    const a = actEl.dataset.act;
-
-    if (a === 'cls-m') return closeModals();
-    if (a === 'stv-x') return $('st-view').classList.remove('st-active');
-    if (a === 'torch-on') return $('torch-ov').classList.add('active');
-    if (a === 'torch-off') return $('torch-ov').classList.remove('active');
-    if (a === 'calc-x') return $('calc-mask').classList.remove('active');
-    if (a === 'tool') return openTool(actEl.dataset.t);
-    if (a === 'o-age') { $('age-in').value = S.user.age || ''; openModal('m-age'); return; }
-    if (a === 'o-vip') return openVipWelcome();
-    if (a === 'o-sncust') return openSeniorCust();
-    if (a === 'o-gadd') return openGroupMembers();
-    if (a === 'sl-enter') return enterSenior();
-    if (a === 'sl-exit') return exitSenior();
-    if (a === 'sl-go-chat') { document.body.classList.remove('senior-on'); applyAgeMode(); setTab('people'); return; }
-    if (a === 'sl-speak') return speakText(`Agora são ${$('sl-clk').textContent}, ${$('sl-dt').textContent}.`);
-    if (a === 'call-on') {
-      if (!S.senior.primaryPhone) return toast('Configure o telefone do familiar em ⚙️ Customizar.');
-      if (navigator.onLine) window.open(`https://wa.me/${S.senior.primaryPhone.replace(/\D/g, '')}`, '_blank');
-      else toast('Sem internet! Use o botão vermelho de ligação offline.');
-      return;
-    }
-    if (a === 'call-off') {
-      if (!requireVip('Ligação Sem Internet')) return;
-      if (!S.senior.primaryPhone) return toast('Configure o telefone do familiar em ⚙️ Customizar.');
-      location.href = 'tel:' + S.senior.primaryPhone.replace(/\D/g, '');
-      return;
-    }
-    if (a === 'sc-psv') { S.senior.primaryName = $('sc-pnm').value.trim() || 'Família'; S.senior.primaryPhone = $('sc-pph').value.trim(); save(); renderSeniorLauncher(); toast('Familiar principal salvo!'); return; }
-    if (a === 'sc-add') {
-      if (!requireVip('Contatos 1-Toque')) return;
-      const nm = $('sc-nm').value.trim(), ph = $('sc-ph').value.trim();
-      if (!nm || !ph) return;
-      S.senior.contacts.push({ nm, ph }); $('sc-nm').value = ''; $('sc-ph').value = ''; save(); renderSeniorLauncher(); openSeniorCust(); return;
-    }
-    if (a === 'sc-pinsv') { if (!requireVip('Trava PIN Launcher')) return; S.senior.pin = $('sc-pin').value.trim(); save(); toast('PIN do Launcher atualizado!'); return; }
-
-    if (a === 'age-go') {
-      const age = +$('age-in').value;
-      if (!age || age < 4 || age > 110) return toast('Digite uma idade válida.');
-      if (age < 13) {
-        if (!$('age-ok').checked || $('age-pin').value.length < 4) return toast('Responsável precisa autorizar e definir PIN (4-6 dígitos).');
-        S.user.mode = 'kids';
-        S.user.parents = ($('age-par').value || '@mae').split(',').map(x => x.trim()).filter(Boolean);
-        S.user.parentPin = $('age-pin').value.trim();
-      } else if (age >= 60) S.user.mode = 'senior';
-      else S.user.mode = 'adult';
-      S.user.age = age; save(); closeModals(); applyAgeMode();
-      if (S.user.mode === 'senior') enterSenior();
-      else if (!S.vip.seenWelcome && !isVip()) { S.vip.seenWelcome = true; save(); openVipWelcome(); }
-      return;
-    }
-
-    if (a === 'buy-p') return openPay(actEl.dataset.pl);
-    if (a === 'vip-code') return askVipCode();
-    if (a === 'vip-skip') { S.vip.seenWelcome = true; save(); closeModals(); return; }
-    if (a === 'cp-pix') { navigator.clipboard?.writeText(S.adm.pix); return toast('📋 Chave PIX copiada!'); }
-    if (a === 'py-send') {
-      const plan = $('m-pay').dataset.plan || 'vitalicio';
-      window.open(`https://wa.me/${S.adm.wa.replace(/\D/g, '')}?text=${encodeURIComponent(`Olá! Fiz o PIX do ZapNick v11 ULTRA (${plan}) para ${S.user.nick}. Segue comprovante:`)}`, '_blank');
-      return;
-    }
-
-    if (a === 'adm-vip') { S.vip.active = true; S.vip.isAdmin = true; S.vip.plan = 'admin'; save(); applyAgeMode(); toast('👑 Acesso ADM 100% grátis ativado!'); return; }
-    if (a === 'adm-gen') { const cd = 'ZN11-' + Math.random().toString(36).slice(2, 8).toUpperCase(); S.vip.codes.push(cd); save(); $('adm-cd').style.display = 'block'; $('adm-cd').textContent = cd; navigator.clipboard?.writeText(cd); toast('🎟️ Código gerado e copiado!'); return; }
-    if (a === 'adm-sv') { S.adm.pix = $('adm-pix').value.trim() || S.adm.pix; S.adm.wa = $('adm-wa').value.trim() || S.adm.wa; S.adm.pm = $('adm-pm').value.trim() || S.adm.pm; S.adm.pv = $('adm-pv').value.trim() || S.adm.pv; if ($('adm-pw').value.trim()) S.adm.pw = $('adm-pw').value.trim(); save(); closeModals(); toast('🛡️ Configurações ADM salvas!'); return; }
-
-    if (a === 'thm') { S.ui.theme = S.ui.theme === 'light' ? 'dark' : 'light'; save(); applyTheme(); return; }
-    if (a === 'tog-scam') { S.ui.scamOn = !S.ui.scamOn; save(); applyAgeMode(); return; }
-    if (a === 'tog-cool') { if (!requireVip('Pausa Anti-Arrependimento')) return; S.ui.coolOn = !S.ui.coolOn; save(); applyAgeMode(); toast(S.ui.coolOn ? '🧊 Pausa Calma ativada (confirma antes de enviar).' : 'Pausa Calma desativada.'); return; }
-    if (a === 'sf-ok') { S.safe.active = false; save(); updateSafeBar(); toast('✅ Que bom que chegou bem! Guardião encerrado.'); return; }
-    if (a === 'inv') { navigator.clipboard?.writeText(`Me chama no ZapNick v11 ULTRA: ${S.user.nick}`); return toast('🔗 Convite copiado!'); }
-
-    if (a === 'nw-g') {
-      const nm = $('g-nm').value.trim(), tp = $('g-tp').value;
-      if (!nm) return toast('Digite o nome do grupo.');
-      const code = tp === 'privado' ? Math.random().toString(36).slice(2, 8).toUpperCase() : '';
-      const r = { id: 'grp_' + uid(), name: nm, type: tp, code, members: [{ nick: S.user.nick, phone: '' }], msgs: [{ id: uid(), from: S.user.nick, txt: `Grupo "${nm}" criado!${code ? ' Código secreto: ' + code : ''}`, tm: nowStr() }] };
-      S.rooms.unshift(r); $('g-nm').value = ''; save(); renderPeople(); openRoom(r.id); return;
-    }
-    if (a === 'jn-g') {
-      const cd = $('g-cd').value.trim().toUpperCase();
-      const r = S.rooms.find(x => x.type === 'privado' && x.code === cd);
-      if (!r) return toast('❌ Código de grupo privado não encontrado.');
-      if (!r.members.some(m => m.nick === S.user.nick)) r.members.push({ nick: S.user.nick, phone: '' });
-      save(); openRoom(r.id); return;
-    }
-    if (a === 'add-c') {
-      const nm = $('a-nm').value.trim(), nk = $('a-nk').value.trim();
-      if (!nm && !nk) return toast('Informe nome ou @apelido.');
-      const label = nm || nk;
-      const r = { id: 'dm_' + uid(), name: label, type: 'dm', members: [{ nick: nk || '@' + nm.toLowerCase(), phone: '' }], msgs: [] };
-      S.rooms.unshift(r); $('a-nm').value = ''; $('a-nk').value = ''; save(); renderPeople(); openRoom(r.id); return;
-    }
-    if (a === 'ga-cp') { navigator.clipboard?.writeText($('ga-code').textContent); return toast('📋 Código copiado!'); }
-    if (a === 'ga-add') {
-      const r = S.rooms.find(x => x.id === curRoom), nk = $('ga-nk').value.trim(), ph = $('ga-ph').value.trim();
-      if (!r || !nk) return toast('Informe o @nickname.');
-      r.members.push({ nick: nk.startsWith('@') ? nk : '@' + nk, phone: ph });
-      $('ga-nk').value = ''; $('ga-ph').value = ''; save(); openGroupMembers(); toast('👥 Membro adicionado!'); return;
-    }
-
-    if (a === 'topic-help') return toast($('topic-rule').textContent);
-    if (a === 'c-tmp') { tempMode = !tempMode; $('b-tmp').classList.toggle('by', tempMode); toast(tempMode ? '⏳ Mensagens temporárias (15s) ON' : 'Mensagens normais'); return; }
-    if (a === 'c-gps') {
-      if (!navigator.geolocation) return toast('GPS indisponível.');
-      navigator.geolocation.getCurrentPosition(p => pushMsg(curRoom, { txt: `📍 Localização: https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}` }), () => toast('Permita o GPS.'));
-      return;
-    }
-    if (a === 'c-exp') { const r = S.rooms.find(x => x.id === curRoom); if (r) downloadFile(r.name + '.txt', r.msgs.map(m => `[${m.tm}] ${m.from}: ${m.txt || '(mídia)'}`).join('\n')); return; }
-    if (a === 'c-img') { if (!requireVip('Enviar Foto no Chat')) return; $('c-f').click(); return; }
-    if (a === 'c-aud') {
-      if (recObj) { recObj.stop(); return; }
-      navigator.mediaDevices?.getUserMedia({ audio: true }).then(st => {
-        recChunks = []; recObj = new MediaRecorder(st);
-        recObj.ondataavailable = ev => recChunks.push(ev.data);
-        recObj.onstop = () => {
-          st.getTracks().forEach(t => t.stop()); $('c-mic').classList.remove('rec'); recObj = null;
-          const fr = new FileReader(); fr.onload = () => pushMsg(curRoom, { txt: '🎤 Mensagem de áudio', aud: fr.result, tmp: tempMode });
-          fr.readAsDataURL(new Blob(recChunks, { type: 'audio/webm' }));
-        };
-        recObj.start(); $('c-mic').classList.add('rec'); toast('🎤 Gravando... toque de novo para enviar.');
-      }).catch(() => toast('Permita o microfone para gravar áudio.'));
-      return;
-    }
-    if (a === 'c-dict') {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return toast('Ditado por voz não suportado neste navegador.');
-      const sr = new SR(); sr.lang = getLang() === 'en' ? 'en-US' : 'pt-BR';
-      sr.onresult = (ev) => { $('c-in').value += (ev.results[0][0].transcript + ' '); };
-      sr.start(); toast('🗣️ Pode falar...'); return;
-    }
-
-    if (a === 'add-st') { if (!requireVip('Publicar Story 24h')) return; const t = prompt('Texto do seu Story (dura 24h):'); if (!t) return; S.stories.unshift({ id: uid(), author: S.user.nick, txt: t, img: '', tm: Date.now() }); save(); renderStories(); return; }
-    if (a === 'pk-p') { if (!requireVip('Foto no Pulso')) return; $('p-f').click(); return; }
-    if (a === 'c-p') { feedImg = ''; $('p-pw').style.display = 'none'; return; }
-    if (a === 'pub-p') {
-      const txt = $('p-in').value.trim(); if (!txt && !feedImg) return toast('Escreva algo ou anexe foto.');
-      const hl = $('p-hl').checked && isVip();
-      S.feed.unshift({ id: uid(), author: S.user.nick, txt, img: feedImg, hl, likes: 0, liked: false, cmts: [], tm: nowStr() });
-      $('p-in').value = ''; feedImg = ''; $('p-pw').style.display = 'none'; $('p-hl').checked = false; save(); renderFeed(); return;
-    }
-
-    if (a === 'pk-v') { if (!requireVip('Publicar no CineZ')) return; $('v-f').click(); return; }
-    if (a === 'pub-v') {
-      if (!vidData) return toast('Escolha um vídeo primeiro.');
-      S.videos.unshift({ id: uid(), title: $('v-t').value.trim() || 'Vídeo CineZ', author: S.user.nick, src: vidData, tm: nowStr() });
-      vidData = ''; $('v-t').value = ''; $('v-nm').textContent = ''; save(); renderVideos(); return;
-    }
-
-    if (a === 'sn-nw') return openNote(null);
-    if (a === 'sn-sv') return saveNote(true);
-    if (a === 'sn-pin') { const n = S.notes.find(x => x.id === curNoteId); if (n) { n.pin = !n.pin; save(); toast(n.pin ? '📌 Nota fixada!' : 'Nota desafixada'); } return; }
-    if (a === 'sn-lk') { const n = S.notes.find(x => x.id === curNoteId); if (n) { n.lock = !n.lock; save(); toast(n.lock ? '🔒 Nota trancada!' : '🔓 Nota destrancada'); } return; }
-    if (a === 'sn-sp') { saveNote(false); const n = S.notes.find(x => x.id === curNoteId); toast(`📤 Tarefa "${n?.title}" enviada aos pais!`); return; }
-    if (a === 'sn-pdf') { saveNote(false); const n = S.notes.find(x => x.id === curNoteId); if (n) downloadFile((n.title || 'nota') + '.txt', `${n.title}\n${n.date}\n\n${n.html.replace(/<[^>]+>/g, '')}`); return; }
-    if (a === 'sn-del') { S.notes = S.notes.filter(x => x.id !== curNoteId); save(); $('sn-ed').classList.remove('active'); renderNotes(); toast('🗑️ Nota apagada.'); return; }
-    if (a === 'sn-td') { $('sn-drw').style.display = $('sn-drw').style.display === 'none' ? 'flex' : 'none'; return; }
-    if (a === 'sn-dc') { $('sn-cv').getContext('2d').clearRect(0, 0, 600, 170); return; }
-    if (a === 'sn-ra') {
-      if (snRec) { snRec.stop(); return; }
-      navigator.mediaDevices?.getUserMedia({ audio: true }).then(st => {
-        snChunks = []; snRec = new MediaRecorder(st);
-        snRec.ondataavailable = ev => snChunks.push(ev.data);
-        snRec.onstop = () => {
-          st.getTracks().forEach(t => t.stop()); $('sn-rb').classList.remove('rec'); snRec = null;
-          const fr = new FileReader(); fr.onload = () => {
-            const n = S.notes.find(x => x.id === curNoteId);
-            if (n) { n.audios = n.audios || []; n.audios.push(fr.result); $('sn-aus').innerHTML += `<audio controls src="${fr.result}" style="width:100%"></audio>`; save(); }
-          };
-          fr.readAsDataURL(new Blob(snChunks, { type: 'audio/webm' }));
-        };
-        snRec.start(); $('sn-rb').classList.add('rec');
-      }).catch(() => toast('Permita o microfone.'));
-      return;
-    }
-
-    if (a === 'sl-prev') { curSlide = Math.max(0, curSlide - 1); return showSlideFull(); }
-    if (a === 'sl-next') { curSlide = Math.min(S.pro.slides.length - 1, curSlide + 1); return showSlideFull(); }
-    if (a === 'slf-x') return $('sl-full').classList.remove('active');
-
-    if (a === 'pk-av') return $('av-f').click();
-    if (a === 'sv-prof') {
-      const rawNk = $('in-nk').value.trim().toLowerCase().replace(/\s+/g, '');
-      const nk = rawNk ? (rawNk.startsWith('@') ? rawNk : '@' + rawNk) : S.user.nick;
-      S.takenNicks = S.takenNicks || [];
-      if (nk !== S.user.nick && S.takenNicks.includes(nk)) return toast('❌ Esse @nickname já está em uso! Escolha outro.');
-      S.user.name = $('in-nm').value.trim() || 'Usuário';
-      S.user.nick = nk;
-      if (!S.takenNicks.includes(nk)) S.takenNicks.push(nk);
-      S.user.bio = $('in-bio').value.trim();
-      save(); applyAgeMode(); toast('💾 Perfil atualizado!'); return;
-    }
-    if (a === 'bk-exp') return downloadFile('zapnick-v11-backup.json', JSON.stringify(S, null, 2));
-    if (a === 'rst-all') { if (confirm('Apagar todos os dados locais do ZapNick?')) { localStorage.removeItem(SK); location.reload(); } return; }
-    if (a === 'al-go') { if ($('al-in').value === S.ui.appPin) closeModals(); else toast('❌ PIN incorreto.'); }
-  });
-
-  /* ===== INPUTS & FORMULÁRIOS ===== */
-  $('age-in').oninput = (e) => { const v = +e.target.value; $('age-pbox').style.display = (v > 0 && v < 13) ? 'flex' : 'none'; };
-  $('n-q').oninput = renderPeople;
-  $('sn-q').oninput = renderNotes;
-  $('sn-tpl').onchange = (e) => { $('sn-bd').className = 'snbody' + (e.target.value === 'lined' ? ' tpl-lined' : e.target.value === 'grid' ? ' tpl-grid' : ''); };
-  $('chk-big').onchange = (e) => { S.ui.bigFont = e.target.checked; save(); applyTheme(); };
-  $('sel-lang').onchange = (e) => { S.ui.lang = e.target.value; save(); applyI18n(); };
-
-  qsa('.sl-chk').forEach(c => c.onchange = () => {
-    const k = c.dataset.k;
-    if (!['chat', 'torch'].includes(k) && c.checked && !requireVip('Bloco Launcher')) { c.checked = false; return; }
-    S.senior.tiles[k] = c.checked; save(); renderSeniorLauncher();
-  });
-
-  $('c-form').onsubmit = (e) => {
-    e.preventDefault();
-    const txt = $('c-in').value.trim();
-    if (!txt) return;
-    const off = OFFICIAL_GROUPS.find(g => g.id === curRoom);
-    if (off && !off.words.some(w => txt.toLowerCase().includes(w))) {
-      return toast(`⚠️ Fora do tema! ${off.rule}`);
-    }
-    if (S.ui.coolOn && !confirm(`🧊 Pausa Calma: tem certeza que deseja enviar?\n\n"${txt}"`)) return;
-    pushMsg(curRoom, { txt, tmp: tempMode });
-    $('c-in').value = '';
-  };
-
-  const readImg = (inp, cb) => inp.addEventListener('change', (e) => {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader(); r.onload = () => cb(r.result, f.name); r.readAsDataURL(f); inp.value = '';
-  });
-  readImg($('c-f'), (src) => pushMsg(curRoom, { txt: '', img: src, tmp: tempMode }));
-  readImg($('p-f'), (src) => { feedImg = src; $('p-pv').src = src; $('p-pw').style.display = 'block'; });
-  readImg($('v-f'), (src, nm) => { vidData = src; $('v-nm').textContent = '✅ Vídeo pronto: ' + nm; });
-  readImg($('av-f'), (src) => { S.user.avatar = src; save(); applyAgeMode(); toast('Foto atualizada!'); });
-
-  /* ===== ACESSO SECRETO ADM (5 TOQUES NO LOGO) ===== */
-  $('zn-logo').onclick = () => {
-    logoClicks++; clearTimeout(logoTimer);
-    logoTimer = setTimeout(() => { logoClicks = 0; }, 1600);
-    if (logoClicks >= 5) {
-      logoClicks = 0;
-      const pw = prompt('🛡️ Senha do Painel ADM:');
-      if (pw !== S.adm.pw) return toast('❌ Senha ADM incorreta.');
-      $('adm-pix').value = S.adm.pix; $('adm-wa').value = S.adm.wa;
-      $('adm-pm').value = S.adm.pm; $('adm-pv').value = S.adm.pv; $('adm-pw').value = '';
-      openModal('m-adm');
-    }
-  };
-
-  /* ===== REDE & INICIALIZAÇÃO ===== */
-  const updNet = () => $('net-bar').classList.toggle('show', !navigator.onLine);
-  window.addEventListener('online', updNet); window.addEventListener('offline', updNet);
-
-  attachCanvasDraw($('sn-cv'), () => $('sn-pc').value);
-  applyTheme();
-  applyI18n();
-  applyAgeMode();
-  updNet();
-  updateSafeBar();
-  renderPeople();
-  initFirebase();
-
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  if (S.ui.appPin) openModal('m-applock');
-  else if (!S.user.age) openModal('m-age');
-  else if (S.user.mode === 'senior') enterSenior();
-})();
+initFirebase();
+renderAll();
+if (!DB.mode) openM('m-age');
+else bindRoom(DB.activeRoom);
 </script>
 </body>
 </html>
