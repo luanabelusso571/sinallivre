@@ -3,85 +3,188 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0f19">
+<meta name="theme-color" content="#000000">
 <title>ZapNick v11 ULTRA</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root{
-  --bg:#0b0f19;--card:#131a2a;--card2:#1c253b;--txt:#f1f5f9;--mut:#94a3b8;
-  --pri:#3b82f6;--acc:#22c55e;--dan:#ef4444;--brd:rgba(255,255,255,.1);
-  --rad:14px;--scale:1;--icon-sz:1.65rem;
-  --fs:calc(clamp(14px, 1.8vw + 11px, 16px) * var(--scale));
+  --bg:#000000;--surf:#12151a;--card:#16191f;--card2:#20242c;--txt:#f3f4f6;--mut:#8b949e;
+  --pri:#1d9bf0;--wa:#00a884;--wa-out:#005c4b;--wa-in:#202c33;--wa-bg:#0b141a;
+  --ig:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+  --yt:#ff0033;--acc:#22c55e;--dan:#f4212e;--brd:rgba(255,255,255,.1);
+  --rad:16px;--scale:1;--icon-sz:1.65rem;
+  --fs:calc(clamp(14px,1.5vw + 11px,15.5px) * var(--scale));
 }
-[data-theme="light"]{--bg:#f1f5f9;--card:#fff;--card2:#e2e8f0;--txt:#0f172a;--mut:#475569;--pri:#2563eb;--brd:rgba(15,23,42,.12)}
-[data-theme="gold"]{--bg:#120f08;--card:#1e190d;--card2:#2c2413;--txt:#fef3c7;--mut:#d6b97b;--pri:#eab308;--acc:#f59e0b;--brd:rgba(234,179,8,.25)}
-[data-theme="neon"]{--bg:#070514;--card:#110d29;--card2:#1c1542;--txt:#f0f9ff;--mut:#a5b4fc;--pri:#d946ef;--acc:#06b6d4;--brd:rgba(217,70,239,.3)}
-[data-theme="aurora"]{--bg:#061318;--card:#0c222b;--card2:#123340;--txt:#ecfeff;--mut:#7dd3fc;--pri:#10b981;--acc:#38bdf8;--brd:rgba(16,185,129,.25)}
+[data-theme="light"]{
+  --bg:#f0f2f5;--surf:#ffffff;--card:#ffffff;--card2:#f0f2f5;--txt:#0f1419;--mut:#536471;
+  --pri:#1877f2;--wa:#00a884;--wa-out:#d9fdd3;--wa-in:#ffffff;--wa-bg:#efeae2;--brd:rgba(15,20,25,.12)
+}
+[data-theme="gold"]{
+  --bg:#0e0b05;--surf:#171209;--card:#1e180c;--card2:#2c2312;--txt:#fef3c7;--mut:#d6b97b;
+  --pri:#eab308;--wa:#d97706;--wa-out:#713f12;--wa-in:#261e0e;--wa-bg:#120e07;--brd:rgba(234,179,8,.22)
+}
+[data-theme="neon"]{
+  --bg:#05030d;--surf:#0d091f;--card:#130e2b;--card2:#1f1645;--txt:#f0f9ff;--mut:#a5b4fc;
+  --pri:#d946ef;--wa:#06b6d4;--wa-out:#4c1d95;--wa-in:#1b133d;--wa-bg:#080518;--brd:rgba(217,70,239,.25)
+}
+[data-theme="aurora"]{
+  --bg:#041014;--surf:#091c24;--card:#0d252f;--card2:#133542;--txt:#ecfeff;--mut:#7dd3fc;
+  --pri:#10b981;--wa:#10b981;--wa-out:#065f46;--wa-in:#102c38;--wa-bg:#06171e;--brd:rgba(16,185,129,.22)
+}
 
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;overflow:hidden}
 body{background:var(--bg);color:var(--txt);font-size:var(--fs);height:100dvh;display:flex;flex-direction:column}
-body[data-mode="senior"]{--fs:calc(clamp(17px, 2vw + 13px, 19px) * var(--scale))}
+body[data-mode="senior"]{--fs:calc(clamp(17px,1.8vw + 13px,19px) * var(--scale))}
 body[data-mode="senior"] button,body[data-mode="senior"] input,body[data-mode="senior"] select{min-height:48px;font-size:1.04em}
 
+/* Top Bar */
 header{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
-  background:var(--card);border-bottom:1px solid var(--brd);flex-shrink:0
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));
+  background:var(--surf);border-bottom:1px solid var(--brd);flex-shrink:0;z-index:20
 }
-.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:clamp(.95rem,2.4vw,1.1rem);min-width:0}
-.badge{font-size:.68rem;padding:2px 7px;border-radius:99px;background:var(--pri);color:#fff;font-weight:700;white-space:nowrap}
-.badge.vip{background:linear-gradient(90deg,#f59e0b,#eab308);color:#111}
-.h-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:clamp(1.02rem,2.6vw,1.25rem);letter-spacing:-.4px;min-width:0}
+.logo-grad{background:var(--ig);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pill{font-size:.66rem;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--mut);font-weight:700;white-space:nowrap}
+.pill.vip{background:linear-gradient(90deg,#f59e0b,#eab308);color:#111}
+.h-acts{display:flex;gap:5px;align-items:center;margin-left:auto}
 
-button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:10px;padding:8px 11px;font-size:.92em;outline:none;max-width:100%}
-button{cursor:pointer;font-weight:600;transition:transform .12s,opacity .12s;min-height:38px}
-button:active{transform:scale(.97)}
-.btn-p{background:var(--pri);border-color:transparent;color:#fff}
-.btn-g{background:var(--acc);border-color:transparent;color:#052e16}
-.btn-d{background:var(--dan);border-color:transparent;color:#fff}
-.btn-sm{padding:6px 10px;font-size:.82em;min-height:34px}
+button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:12px;padding:8px 12px;font-size:.92em;outline:none;max-width:100%}
+button{cursor:pointer;font-weight:600;transition:transform .12s,background .15s;min-height:36px}
+button:active{transform:scale(.96)}
+.icon-btn{width:34px;height:34px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card2);border:1px solid var(--brd);font-size:.92rem}
+.btn-p{background:var(--pri);border-color:transparent;color:#fff;border-radius:999px}
+.btn-wa{background:var(--wa);border-color:transparent;color:#fff;border-radius:999px}
+.btn-yt{background:var(--yt);border-color:transparent;color:#fff;border-radius:999px}
+.btn-d{background:var(--dan);border-color:transparent;color:#fff;border-radius:999px}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--mut)}
+.btn-sm{padding:5px 10px;font-size:.82em;min-height:32px}
 
+/* Shell & Navigation */
 .shell{flex:1;display:flex;flex-direction:column-reverse;overflow:hidden;min-height:0}
 nav{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-  background:var(--card);border-top:1px solid var(--brd);
-  padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
-  flex-shrink:0
+  display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+  background:var(--surf);border-top:1px solid var(--brd);
+  padding:5px calc(4px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));
+  flex-shrink:0;z-index:20
 }
-nav button{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.74rem;color:var(--mut);padding:6px 4px;border-radius:10px}
-nav button.on{color:var(--pri);background:var(--card2)}
+nav button{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.7rem;color:var(--mut);padding:5px 2px;border-radius:12px;font-weight:600}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--pri)}
+nav button.on svg{stroke-width:2.5}
+.nav-post-cta{display:none}
 
-main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:clamp(10px,2vw,20px);display:flex;flex-direction:column;min-height:0}
-.wrap{width:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
-.view{display:none;flex-direction:column;gap:12px;flex:1;min-height:0}
-.view.on{display:flex}
+main{flex:1;overflow:hidden;display:flex;min-height:0}
+.view{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.view.on{display:flex;flex-direction:column}
 
-.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(10px,2vw,16px);display:flex;flex-direction:column;gap:10px}
+/* ===== 1. FEED (Instagram Stories + Facebook + X) ===== */
+.feed-layout{display:flex;justify-content:center;gap:20px;width:100%;max-width:1100px;margin:0 auto;padding:12px}
+.feed-col{width:100%;max-width:600px;display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+.right-rail{display:none;width:300px;flex-shrink:0;flex-direction:column;gap:12px;position:sticky;top:12px;align-self:flex-start}
+
+.stories{display:flex;gap:12px;overflow-x:auto;padding:10px 12px;background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0;width:68px;background:none;border:none;padding:0;color:var(--txt)}
+.story-ring{width:62px;height:62px;border-radius:50%;padding:2.5px;background:var(--ig);display:flex;align-items:center;justify-content:center;position:relative}
+.story-ring.add{background:var(--brd)}
+.story-av{width:100%;height:100%;border-radius:50%;background:var(--card2);border:2.5px solid var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;overflow:hidden}
+.story-av img{width:100%;height:100%;object-fit:cover}
+.story-plus{position:absolute;right:0;bottom:0;width:20px;height:20px;border-radius:50%;background:var(--pri);color:#fff;font-size:.9rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+.story-item span{font-size:.72rem;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:14px;display:flex;flex-direction:column;gap:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--ig);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.95rem}
+.composer-top{display:flex;gap:10px;align-items:flex-start}
+.composer-top textarea{flex:1;background:transparent;border:none;resize:none;padding:6px 4px;font-size:1em;min-height:48px}
+.composer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--brd);flex-wrap:wrap}
+.post-card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);overflow:hidden}
+.post-head{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.post-author{display:flex;flex-direction:column;min-width:0;flex:1}
+.post-author strong{display:flex;align-items:center;gap:5px;font-size:.95em}
+.verified{color:var(--pri);font-size:.9em}
+.post-body{padding:0 14px 10px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.post-img{width:100%;max-height:420px;object-fit:cover;display:block;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd)}
+.post-actions{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--brd);padding:4px 6px}
+.post-actions button{background:transparent;border:none;color:var(--mut);font-size:.82em;display:flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;padding:7px 4px}
+.post-actions button:hover{background:var(--card2);color:var(--txt)}
+.post-actions button.liked{color:var(--dan)}
+.post-actions button.reposted{color:var(--acc)}
+.post-comments{padding:8px 14px 12px;border-top:1px solid var(--brd);background:var(--surf);display:flex;flex-direction:column;gap:6px}
+.cmt{font-size:.86em;background:var(--card2);padding:6px 10px;border-radius:12px}
+
+/* ===== 2. VÍDEOS (Reels/Shorts + YouTube Longos) ===== */
+.vid-topbar{position:sticky;top:0;z-index:10;background:var(--surf);border-bottom:1px solid var(--brd);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.short-feed{
+  width:100%;max-width:430px;margin:0 auto;padding:12px;
+  display:flex;flex-direction:column;gap:16px;
+  scroll-snap-type:y mandatory
+}
+.short-card{
+  position:relative;width:100%;aspect-ratio:9/16;max-height:76dvh;
+  background:#090b10;border-radius:20px;overflow:hidden;border:1px solid var(--brd);
+  scroll-snap-align:start;display:flex;align-items:center;justify-content:center
+}
+.short-media{width:100%;height:100%;object-fit:cover;border:none;background:#000}
+.short-demo{padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;background:radial-gradient(circle at top,#27174d,#0b0f19 72%);width:100%;height:100%;justify-content:center}
+.short-rail{position:absolute;right:10px;bottom:74px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.short-act{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.7rem;padding:0;backdrop-filter:blur(4px)}
+.short-act.liked{color:#ff4d6d;border-color:#ff4d6d}
+.short-overlay{position:absolute;left:0;right:64px;bottom:0;padding:16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff;z-index:2;pointer-events:none}
+.short-overlay h4{font-size:.98rem;margin-bottom:3px}
+.short-overlay p{font-size:.82rem;opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.long-wrap{width:100%;max-width:1120px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:14px}
+.yt-player-box{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--brd);display:flex;align-items:center;justify-content:center}
+.yt-player-box video,.yt-player-box iframe{width:100%;height:100%;border:none;object-fit:contain;background:#000}
+.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:12px}
+.yt-card{background:var(--card);border:1px solid var(--brd);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .12s}
+.yt-card:active{transform:scale(.98)}
+.yt-thumb{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1e293b,#0f172a);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.yt-thumb img{width:100%;height:100%;object-fit:cover}
+.yt-dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;font-size:.72rem;font-weight:700;padding:2px 6px;border-radius:6px}
+.yt-meta{padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+
+/* ===== 3. CHATS (WhatsApp / WhatsApp Web) ===== */
+#v-chat{overflow:hidden}
+.wa-shell{display:flex;flex:1;min-height:0;width:100%;max-width:1280px;margin:0 auto}
+.wa-sidebar{display:none;width:300px;background:var(--surf);border-right:1px solid var(--brd);flex-direction:column;flex-shrink:0}
+.wa-side-head{padding:12px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wa-side-list{flex:1;overflow-y:auto}
+.wa-chat-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--brd);cursor:pointer;background:transparent;border-left:none;border-right:none;border-top:none;width:100%;text-align:left;border-radius:0}
+.wa-chat-row:hover,.wa-chat-row.on{background:var(--card2)}
+.wa-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--wa-bg);background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:18px 18px}
+[data-theme="light"] .wa-main{background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px)}
+.wa-top{background:var(--surf);border-bottom:1px solid var(--brd);padding:8px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.wa-mobile-rooms{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.wa-mobile-rooms::-webkit-scrollbar{display:none}
+.room-chip{white-space:nowrap;border-radius:999px;padding:5px 12px;font-size:.82em;background:var(--card2);border:1px solid var(--brd)}
+.room-chip.on{background:var(--wa);color:#fff;border-color:transparent}
+.wa-header-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:min(82%,540px);padding:8px 11px 6px;border-radius:12px;background:var(--wa-in);color:var(--txt);align-self:flex-start;word-break:break-word;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.msg.me{background:var(--wa-out);align-self:flex-end;border-top-right-radius:3px}
+[data-theme="light"] .msg.me{color:#111b21}
+.msg:not(.me):not(.sys){border-top-left-radius:3px}
+.msg.sys{align-self:center;font-size:.78em;color:var(--mut);background:var(--card);border:1px solid var(--brd);border-radius:999px;padding:4px 12px;text-align:center}
+.msg.agree{border:1px solid var(--wa);background:rgba(0,168,132,.14);max-width:min(94%,640px)}
+.msg-name{font-size:.73em;font-weight:700;color:var(--wa);margin-bottom:2px}
+.msg-meta{display:flex;justify-content:flex-end;gap:4px;font-size:.68em;opacity:.7;margin-top:3px}
+.wa-input-bar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--surf);border-top:1px solid var(--brd);flex-shrink:0}
+.wa-input-bar input{flex:1;border-radius:999px;padding:10px 16px;min-width:0}
+.wa-fab{width:42px;height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem}
+
+/* ===== 4. IDOSO, CADERNOZ & CALC ===== */
+.page-wrap{width:100%;max-width:960px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .senior-cards{display:grid;grid-template-columns:1fr;gap:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,44%),1fr));gap:10px}
 .big-tile{padding:clamp(14px,2.5vw,22px) 10px;font-size:1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;text-align:center}
 .big-tile .ico{font-size:var(--icon-sz);line-height:1.1}
-
-/* Chat */
-.rooms{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex:1;min-width:0;scrollbar-width:none}
-.rooms::-webkit-scrollbar{display:none}
-.room-btn{white-space:nowrap;border-radius:99px;padding:6px 12px;font-size:.85em}
-.room-btn.on{background:var(--pri);color:#fff;border-color:transparent}
-.msgs{flex:1;min-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px}
-.msg{max-width:min(86%,620px);padding:9px 12px;border-radius:14px;background:var(--card2);align-self:flex-start;word-break:break-word}
-.msg.me{background:var(--pri);color:#fff;align-self:flex-end}
-.msg.sys{align-self:center;font-size:.82em;color:var(--mut);background:transparent;border:1px dashed var(--brd);text-align:center}
-.msg.agree{border:1px solid var(--acc);background:rgba(34,197,94,.12);max-width:min(96%,720px)}
-.msg small{display:block;font-size:.72em;opacity:.75;margin-bottom:2px}
-.chat-bar{display:flex;gap:6px;flex-shrink:0;align-items:center}
-.chat-bar input{flex:1;min-width:0}
-
-/* Planilha & Calc */
 table{width:100%;border-collapse:collapse;font-size:.88em;min-width:320px}
 th,td{border:1px solid var(--brd);padding:4px}
 td input{width:100%;border:none;background:transparent;padding:4px;min-height:32px}
@@ -89,47 +192,48 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
 .calc-disp{grid-column:1/-1;text-align:right;font-size:clamp(1.4rem,4vw,1.9rem);padding:14px;font-weight:700;background:var(--bg);border-radius:12px;border:1px solid var(--brd);overflow-x:auto}
 .calc-grid button{padding:clamp(12px,2.8vw,18px);font-size:1.15em}
 
-/* Modais & Toast */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+/* Modais, Story Viewer & Toast */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:50;backdrop-filter:blur(4px)}
 .modal.on{display:flex}
-.m-box{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:16px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:99px;font-size:.85rem;font-weight:700;z-index:99;display:none;max-width:90vw;text-align:center}
+.m-box{background:var(--card);border:1px solid var(--brd);border-radius:20px;padding:18px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.story-viewer{width:100%;max-width:400px;height:min(82dvh,680px);border-radius:20px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:#fff;background:var(--ig)}
+.story-prog{height:3px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden}
+.story-prog-fill{height:100%;background:#fff;width:0;transition:width 5s linear}
+.story-viewer-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.story-viewer > *:not(.story-viewer-img){position:relative;z-index:1}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:999px;font-size:.85rem;font-weight:700;z-index:99;display:none;max-width:90vw;text-align:center}
 .mut{color:var(--mut);font-size:.84em}
 .hide{display:none!important}
 
-/* Celulares estreitos (< 420px) */
-@media(max-width:420px){
+/* Responsividade */
+@media(max-width:430px){
   #netBadge{display:none}
-  .h-acts{gap:4px}
-  .h-acts select{max-width:108px;padding:6px 6px;font-size:.8rem}
-  .btn-sm{padding:5px 8px}
+  .h-acts select{max-width:86px;padding:5px;font-size:.76rem}
+  .icon-btn{width:32px;height:32px;font-size:.85rem}
 }
-
-/* Celular deitado (paisagem com altura curta) */
 @media(max-height:500px) and (orientation:landscape){
-  header{padding-top:6px;padding-bottom:6px}
-  nav{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-  nav button{flex-direction:row;gap:6px;padding:4px}
-  .msgs{min-height:110px}
+  header{padding-top:5px;padding-bottom:5px}
+  nav{padding-top:3px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+  nav button{flex-direction:row;gap:5px;padding:4px}
 }
-
-/* Tablets (768px+) */
 @media(min-width:768px){
   .shell{flex-direction:row}
   nav{
     display:flex;flex-direction:column;justify-content:flex-start;
-    width:185px;border-top:none;border-right:1px solid var(--brd);
-    gap:6px;padding:12px 10px calc(12px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))
+    width:210px;border-top:none;border-right:1px solid var(--brd);
+    gap:6px;padding:14px 12px calc(14px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))
   }
-  nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.92rem;padding:11px 12px}
+  nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.98rem;padding:11px 14px;border-radius:999px}
+  nav button:hover{background:var(--card2)}
+  nav button.on{background:var(--card2);font-weight:700}
+  .nav-post-cta{display:block;margin-top:8px;padding:12px;font-size:.95rem}
+  .wa-sidebar{display:flex}
+  .wa-mobile-rooms{display:none}
   .senior-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   #box-scam{grid-column:1/-1}
 }
-
-/* Desktop / Telas largas (1200px+) */
-@media(min-width:1200px){
-  nav{width:220px}
-  .grid{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+@media(min-width:1120px){
+  .right-rail{display:flex}
 }
 </style>
 <script src="force-update.js"></script>
@@ -141,9 +245,9 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
 
 <header>
   <div class="brand">
-    <span>⚡ ZapNick</span>
-    <span class="badge">v11 ULTRA</span>
-    <span id="vipBadge" class="badge vip hide">VIP</span>
+    <span class="logo-grad">ZapNick</span>
+    <span class="pill">v11</span>
+    <span id="vipBadge" class="pill vip hide">VIP</span>
     <span id="netBadge" class="mut" style="font-size:.72rem">● Local</span>
   </div>
   <div class="h-acts">
@@ -154,50 +258,168 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
       <option value="neon">⚡ Neon</option>
       <option value="aurora">🌌 Aurora</option>
     </select>
-    <button class="btn-sm" onclick="openM('m-age')" title="Perfil/Idade">👤</button>
+    <button class="icon-btn" onclick="go('v-tools');switchTool('calc')" title="Calculadora & PIN">🧮</button>
+    <button class="icon-btn" onclick="openM('m-age')" title="Perfil/Modo">👤</button>
     <button class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
-    <button class="btn-sm" onclick="openM('m-pin')" title="PIN">🔒</button>
-    <button class="btn-sm" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
+    <button class="icon-btn" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
   </div>
 </header>
 
 <div class="shell">
   <nav id="navBar">
-    <button class="on" data-v="v-chat" onclick="go('v-chat',this)">💬<span>Chats</span></button>
-    <button data-v="v-senior" onclick="go('v-senior',this)">🛡️<span>Idoso</span></button>
-    <button data-v="v-tools" onclick="go('v-tools',this)">📓<span>CadernoZ</span></button>
-    <button data-v="v-calc" onclick="go('v-calc',this)">🧮<span>Calc</span></button>
+    <button class="on" data-v="v-feed" onclick="go('v-feed',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Feed</span>
+    </button>
+    <button data-v="v-videos" onclick="go('v-videos',this)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+      <span>Vídeos</span>
+    </button>
+    <button data-v="v-chat" onclick="go('v-chat',this)">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+      <span>Chats</span>
+    </button>
+    <button data-v="v-senior" onclick="go('v-senior',this)">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span>Idoso</span>
+    </button>
+    <button data-v="v-tools" onclick="go('v-tools',this)">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>CadernoZ</span>
+    </button>
+    <button class="btn-p nav-post-cta" onclick="openM('m-video')">+ Novo Vídeo</button>
   </nav>
 
   <main>
-    <div class="wrap">
-      <!-- 1. CHATS & GRUPOS -->
-      <section id="v-chat" class="view on">
-        <div class="row between">
-          <div id="roomList" class="rooms"></div>
-          <button class="btn-sm btn-p" onclick="openM('m-group')">+ Grupo</button>
-        </div>
-        <div class="row">
-          <button class="btn-sm btn-g" onclick="sendGuardian()">🛡️ Cheguei Bem</button>
-          <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo Verificado</button>
-          <span id="roomMeta" class="mut">🔒 E2EE Local</span>
-        </div>
-        <div id="msgBox" class="card msgs"></div>
-        <div class="chat-bar">
-          <button id="recBtn" onclick="toggleRec()" title="Gravar Áudio">🎙️</button>
-          <input id="msgIn" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
-          <button class="btn-p" onclick="sendMsg()">Enviar</button>
-        </div>
-      </section>
+    <!-- 1. FEED SOCIAL (Instagram Stories + Facebook + X) -->
+    <section id="v-feed" class="view on">
+      <div class="feed-layout">
+        <div class="feed-col">
+          <div id="storyBar" class="stories"></div>
 
-      <!-- 2. LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE -->
-      <section id="v-senior" class="view">
+          <div class="card">
+            <div class="composer-top">
+              <div id="meAv" class="avatar">U</div>
+              <textarea id="postIn" rows="2" placeholder="No que você está pensando? / O que está acontecendo?"></textarea>
+            </div>
+            <img id="postPreview" class="post-img hide" style="border-radius:12px">
+            <div class="composer-bar">
+              <div class="row">
+                <label class="btn-sm" style="cursor:pointer;border-radius:999px">
+                  🖼️ Foto<input id="postImgIn" type="file" accept="image/*" class="hide" onchange="pickPostImg(this)">
+                </label>
+                <button class="btn-sm" style="border-radius:999px" onclick="openM('m-video')">🎬 Vídeo</button>
+                <select id="postTag" class="btn-sm" style="border-radius:999px">
+                  <option value="#Geral">#Geral</option>
+                  <option value="#Amizade">#Amizade</option>
+                  <option value="#Natureza">#Natureza</option>
+                  <option value="#Novidades">#Novidades</option>
+                </select>
+              </div>
+              <button class="btn-p btn-sm" onclick="createPost()">Publicar</button>
+            </div>
+          </div>
+
+          <div id="feedList" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+
+        <aside class="right-rail">
+          <div class="card">
+            <strong>🎬 Vídeos em Destaque</strong>
+            <span class="mut">Assista Reels/Shorts verticais ou vídeos longos em tela cheia.</span>
+            <div class="row">
+              <button class="btn-sm btn-yt" onclick="go('v-videos');switchVidTab('short')">Curtos</button>
+              <button class="btn-sm" onclick="go('v-videos');switchVidTab('long')">Longos</button>
+            </div>
+          </div>
+          <div class="card">
+            <strong>🔥 Salas Ativas</strong>
+            <div id="railRooms" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+          <div class="card">
+            <strong>💎 ZapNick VIP</strong>
+            <span class="mut">Acesso vitalício sem anúncios por pagamento único de <b>R$ <span id="railPrice">30,00</span></b>.</span>
+            <button class="btn-p btn-sm" onclick="openM('m-vip')">Ver Benefícios</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. VÍDEOS CURTOS (Reels/Shorts) E LONGOS (YouTube) -->
+    <section id="v-videos" class="view">
+      <div class="vid-topbar">
+        <div class="row">
+          <button id="btnShort" class="btn-sm btn-yt" onclick="switchVidTab('short')">📱 Curtos (Reels)</button>
+          <button id="btnLong" class="btn-sm" onclick="switchVidTab('long')">📺 Longos (YouTube)</button>
+        </div>
+        <button class="btn-sm btn-p" onclick="openM('m-video')">+ Enviar Vídeo</button>
+      </div>
+
+      <div id="vidShortWrap">
+        <div id="shortFeed" class="short-feed"></div>
+      </div>
+
+      <div id="vidLongWrap" class="hide">
+        <div class="long-wrap">
+          <div id="longPlayerCard" class="card"></div>
+          <strong style="padding:0 4px">Mais Vídeos Longos</strong>
+          <div id="longGrid" class="yt-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CHATS & GRUPOS (WhatsApp / WhatsApp Web) -->
+    <section id="v-chat" class="view">
+      <div class="wa-shell">
+        <aside class="wa-sidebar">
+          <div class="wa-side-head">
+            <strong>Conversas</strong>
+            <button class="btn-sm btn-wa" onclick="openM('m-group')">+ Grupo</button>
+          </div>
+          <div id="waSideList" class="wa-side-list"></div>
+        </aside>
+
+        <div class="wa-main">
+          <div class="wa-top">
+            <div class="wa-mobile-rooms">
+              <div id="roomList" style="display:flex;gap:6px"></div>
+              <button class="room-chip" style="background:var(--pri);color:#fff;border:none" onclick="openM('m-group')">+ Grupo</button>
+            </div>
+            <div class="wa-header-bar">
+              <div class="row" style="gap:8px">
+                <div id="chatAv" class="avatar" style="width:36px;height:36px;background:var(--wa)">💬</div>
+                <div>
+                  <strong id="roomTitle" style="display:block;font-size:.95em">Amizade</strong>
+                  <span id="roomMeta" class="mut" style="font-size:.76em">🔒 Sala Ativa</span>
+                </div>
+              </div>
+              <div class="row">
+                <button class="btn-sm btn-wa" onclick="sendGuardian()">🛡️ Cheguei Bem</button>
+                <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="msgBox" class="msgs"></div>
+
+          <div class="wa-input-bar">
+            <button id="recBtn" class="wa-fab" onclick="toggleRec()" title="Gravar Áudio">🎙️</button>
+            <input id="msgIn" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
+            <button class="wa-fab btn-wa" onclick="sendMsg()" title="Enviar">➤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE -->
+    <section id="v-senior" class="view">
+      <div class="page-wrap">
         <div class="card">
           <div class="row between">
             <strong>👵 Launcher Rápido Customizável</strong>
             <button class="btn-sm" onclick="toggleEl('tileCfg')">Personalizar</button>
           </div>
-          <div id="tileCfg" class="hide" style="display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--brd)">
+          <div id="tileCfg" class="hide" style="display:flex;flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--brd)">
             <div class="row">
               <span class="mut">Texto:</span>
               <button class="btn-sm" onclick="adjScale('font',-0.1)">A−</button>
@@ -248,19 +470,25 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
             </div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- 3. CADERNOZ: TEXTOPRO + FOLHACALC -->
-      <section id="v-tools" class="view">
-        <div class="row">
-          <button id="btnTexto" class="btn-p" onclick="switchTool('texto')">📝 TextoPro</button>
-          <button id="btnFolha" onclick="switchTool('folha')">📊 FolhaCalc</button>
+    <!-- 5. CADERNOZ: TEXTOPRO + FOLHACALC + CALCULADORA/PIN -->
+    <section id="v-tools" class="view">
+      <div class="page-wrap">
+        <div class="row between">
+          <div class="row">
+            <button id="btnTexto" class="btn-p btn-sm" onclick="switchTool('texto')">📝 TextoPro</button>
+            <button id="btnFolha" class="btn-sm" onclick="switchTool('folha')">📊 FolhaCalc</button>
+            <button id="btnCalc" class="btn-sm" onclick="switchTool('calc')">🧮 Calculadora</button>
+          </div>
+          <button class="btn-sm" onclick="openM('m-pin')">🔒 Alterar PIN</button>
         </div>
 
         <div id="tool-texto" class="card">
           <div class="row between">
             <input id="noteTitle" placeholder="Título do documento..." style="flex:1;min-width:140px">
-            <button class="btn-g btn-sm" onclick="saveNote()">Salvar</button>
+            <button class="btn-wa btn-sm" onclick="saveNote()">Salvar</button>
             <button class="btn-sm" onclick="exportTxt()">Exportar .TXT</button>
           </div>
           <textarea id="noteBody" rows="8" placeholder="Escreva suas notas, tarefas ou textos aqui..."></textarea>
@@ -272,17 +500,14 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
             <strong>📊 FolhaCalc (Qtd × Valor automático)</strong>
             <div class="row">
               <button class="btn-sm" onclick="addRow()">+ Linha</button>
-              <button class="btn-sm btn-g" onclick="exportCSV()">Exportar .CSV</button>
+              <button class="btn-sm btn-wa" onclick="exportCSV()">Exportar .CSV</button>
             </div>
           </div>
           <div style="overflow-x:auto"><table id="sheetTbl"></table></div>
           <strong id="sheetTotal" style="text-align:right">Total Geral: R$ 0,00</strong>
         </div>
-      </section>
 
-      <!-- 4. CALCULADORA (+ ATALHO PIN) -->
-      <section id="v-calc" class="view">
-        <div class="card" style="align-items:center">
+        <div id="tool-calc" class="card hide" style="align-items:center">
           <span class="mut" style="text-align:center">Calculadora Rápida (digite seu PIN + "=" para acesso rápido)</span>
           <div class="calc-grid">
             <div id="cDisp" class="calc-disp">0</div>
@@ -307,9 +532,64 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
             <button onclick="cAct('=')" class="btn-p">=</button>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
+</div>
+
+<!-- MODAL ENVIAR VÍDEO CURTO OU LONGO -->
+<div id="m-video" class="modal">
+  <div class="m-box">
+    <h3>🎬 Publicar Vídeo</h3>
+    <select id="vType">
+      <option value="short">📱 Vídeo Curto (Vertical — Reels / Shorts)</option>
+      <option value="long">📺 Vídeo Longo (Horizontal — YouTube)</option>
+    </select>
+    <input id="vTitle" placeholder="Título do vídeo">
+    <textarea id="vDesc" rows="2" placeholder="Descrição ou legenda..."></textarea>
+    <input id="vUrl" placeholder="Link do YouTube, Shorts ou .mp4 (sincroniza na nuvem)">
+    <span class="mut" style="text-align:center">— ou escolha direto da galeria do aparelho —</span>
+    <label class="btn-sm" style="cursor:pointer;text-align:center">
+      📁 Selecionar vídeo do dispositivo<input id="vFile" type="file" accept="video/*" class="hide" onchange="pickVideoFile(this)">
+    </label>
+    <span id="vFileStatus" class="mut" style="text-align:center"></span>
+    <div class="row">
+      <button class="btn-yt" style="flex:1" onclick="publishVideo()">Publicar Vídeo</button>
+      <button onclick="closeM('m-video')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO STORY -->
+<div id="m-story" class="modal">
+  <div class="m-box">
+    <h3>📸 Publicar Story (24h)</h3>
+    <textarea id="stText" rows="3" placeholder="Escreva algo para seu Story..."></textarea>
+    <label class="btn-sm" style="cursor:pointer;text-align:center">
+      🖼️ Escolher foto (opcional)<input id="stImgIn" type="file" accept="image/*" class="hide" onchange="pickStoryImg(this)">
+    </label>
+    <img id="stPreview" class="post-img hide" style="border-radius:12px;max-height:180px">
+    <div class="row">
+      <button class="btn-p" style="flex:1" onclick="addStory()">Postar Story</button>
+      <button onclick="closeM('m-story')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- VISUALIZADOR DE STORY -->
+<div id="m-story-view" class="modal" onclick="closeStory()">
+  <div id="svBox" class="story-viewer" onclick="event.stopPropagation()">
+    <img id="svImg" class="story-viewer-img hide">
+    <div>
+      <div class="story-prog"><div id="svFill" class="story-prog-fill"></div></div>
+      <div class="row between" style="margin-top:10px">
+        <strong id="svUser" style="text-shadow:0 1px 4px #000"></strong>
+        <button class="icon-btn" style="background:rgba(0,0,0,.45);color:#fff;border:none" onclick="closeStory()">✕</button>
+      </div>
+    </div>
+    <p id="svText" style="font-size:1.35rem;font-weight:700;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.85);padding:12px"></p>
+    <span id="svTime" style="font-size:.8rem;opacity:.85;text-align:center;text-shadow:0 1px 4px #000"></span>
+  </div>
 </div>
 
 <!-- MODAL PERFIL / IDADE -->
@@ -318,10 +598,10 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
     <h3>👋 Bem-vindo ao ZapNick v11 ULTRA</h3>
     <input id="nickIn" placeholder="Seu apelido">
     <span class="mut">Escolha como o app deve se adaptar:</span>
-    <button class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo (Adulto)</button>
-    <button class="btn-g" onclick="setMode('senior')">👵 Launcher Idoso (Letras grandes & Saúde)</button>
-    <button onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
-    <button class="btn-sm" onclick="closeM('m-age')">Fechar</button>
+    <button class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo (Feed + Vídeos + Chats)</button>
+    <button class="btn-wa" onclick="setMode('senior')">👵 Launcher Idoso (Letras grandes & Saúde)</button>
+    <button class="btn-sm" onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
+    <button class="btn-ghost" onclick="closeM('m-age')">Fechar</button>
   </div>
 </div>
 
@@ -329,15 +609,15 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
 <div id="m-vip" class="modal">
   <div class="m-box">
     <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
-    <p class="mut">Libera grupos privados ilimitados, backups, recursos offline avançados e prioridade. ADM tem acesso livre.</p>
+    <p class="mut">Libera grupos privados ilimitados, backups, recursos offline avançados e selo verificado. ADM tem acesso livre.</p>
     <div class="card">
       <strong>👑 Acesso Vitalício Único: R$ <span id="vPriceL">30,00</span></strong>
       <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
       <span class="mut">Chave PIX: <b id="vPix"></b></span>
     </div>
     <button class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
-    <button class="btn-g" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
-    <button onclick="closeM('m-vip')">Fechar</button>
+    <button class="btn-wa" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
+    <button class="btn-ghost" onclick="closeM('m-vip')">Fechar</button>
   </div>
 </div>
 
@@ -367,12 +647,12 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
       <label class="mut">WhatsApp Suporte (DDI+DDD+Num)<input id="aWpp" style="width:100%"></label>
       <label class="mut">Telefone Emergência/Família (Idoso)<input id="aFam" style="width:100%"></label>
       <div class="row">
-        <button class="btn-g" onclick="saveAdm()">Salvar Config</button>
+        <button class="btn-wa" onclick="saveAdm()">Salvar Config</button>
         <button class="btn-p" onclick="toggleVipAdm()">Alternar Meu VIP</button>
       </div>
       <button class="btn-d btn-sm" onclick="resetLocal()">Limpar Dados Locais</button>
     </div>
-    <button onclick="closeM('m-adm')">Fechar</button>
+    <button class="btn-ghost" onclick="closeM('m-adm')">Fechar</button>
   </div>
 </div>
 
@@ -383,7 +663,7 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
     <input id="gName" placeholder="Nome do grupo">
     <input id="gMem" placeholder="Membros (apelido ou telefone, separados por vírgula)">
     <div class="row">
-      <button class="btn-p" onclick="createGroup()">Criar</button>
+      <button class="btn-wa" onclick="createGroup()">Criar</button>
       <button onclick="closeM('m-group')">Cancelar</button>
     </div>
   </div>
@@ -397,7 +677,7 @@ td input{width:100%;border:none;background:transparent;padding:4px;min-height:32
     <input id="agParty" placeholder="Envolvido (apelido ou nome)">
     <textarea id="agTerms" rows="3" placeholder="Detalhes do combinado..."></textarea>
     <div class="row">
-      <button class="btn-g" onclick="createAgreement()">Gerar & Enviar no Chat</button>
+      <button class="btn-wa" onclick="createAgreement()">Gerar & Enviar no Chat</button>
       <button onclick="closeM('m-agreement')">Cancelar</button>
     </div>
   </div>
@@ -428,7 +708,13 @@ const DEF = {
     { id: 'namoro', name: '💘 Namoro', type: 'adult', members: [] }
   ],
   activeRoom: 'amizade',
-  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo ao ZapNick v11 ULTRA! Layout adaptativo e pronto para rodar offline ou na nuvem.', time: 'Agora', type: 'sys' }] },
+  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo ao ZapNick v11 ULTRA! Feed, Vídeos Curtos e Longos + Chats estilo WhatsApp.', time: 'Agora', type: 'sys' }] },
+  stories: [{ id: 1, user: 'ZapNick', text: '⚡ Novo ZapNick v11 ULTRA: Stories, Vídeos Curtos, Vídeos Longos e Chats!', img: '', time: 'Agora' }],
+  posts: [{ id: 1, user: 'ZapNick', verified: true, tag: '#Novidades', text: 'Novo Feed estilo Facebook/X + aba Vídeos (Reels e YouTube) pronta! Toque em 🎬 Vídeo para publicar.', img: '', likes: 12, liked: false, reposts: 3, reposted: false, comments: [], time: 'Agora' }],
+  videos: [
+    { id: 101, type: 'short', user: 'ZapNick', verified: true, title: 'Reels & Shorts no ZapNick', desc: 'Toque em "+ Enviar Vídeo" para postar vídeos curtos da sua galeria ou links do YouTube Shorts.', url: '', localKey: '', likes: 15, liked: false, comments: [], time: 'Agora' },
+    { id: 102, type: 'long', user: 'ZapNick', verified: true, title: 'Vídeos Longos em Tela Larga (16:9)', desc: 'Cole um link do YouTube, MP4 ou suba um arquivo do celular para assistir aqui no estilo YouTube.', url: '', localKey: '', likes: 9, liked: false, comments: [], time: 'Agora' }
+  ],
   notes: [{ id: 1, title: 'Nota Inicial', body: 'Use o CadernoZ para salvar textos e planilhas offline.' }],
   sheet: [['Item','Qtd','Valor','Total'],['Exemplo 1',2,15,''],['Exemplo 2',3,10,''],['',0,0,'']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00', done: false }],
@@ -440,10 +726,16 @@ let DB = saved ? {
   ...structuredClone(DEF), ...saved,
   adm: { ...DEF.adm, ...(saved.adm || {}) },
   tiles: { ...DEF.tiles, ...(saved.tiles || {}) },
-  ui: { ...DEF.ui, ...(saved.ui || {}) }
+  ui: { ...DEF.ui, ...(saved.ui || {}) },
+  stories: Array.isArray(saved.stories) ? saved.stories : structuredClone(DEF.stories),
+  posts: Array.isArray(saved.posts) ? saved.posts : structuredClone(DEF.posts),
+  videos: Array.isArray(saved.videos) ? saved.videos : structuredClone(DEF.videos)
 } : structuredClone(DEF);
 
 let fb = null, fbRef = null, recorder = null, chunks = [], calcExp = '';
+let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
+let vidTab = 'short', activeLongId = null;
+const blobCache = {};
 
 function save() { localStorage.setItem(KEY, JSON.stringify(DB)); }
 function toast(t) { const e=$('toast'); e.textContent=t; e.style.display='block'; clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2600); }
@@ -458,8 +750,9 @@ function toggleEl(id) { $(id).classList.toggle('hide'); }
 function go(viewId, btn) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   $(viewId).classList.add('on');
-  document.querySelectorAll('#navBar button').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('#navBar button[data-v]').forEach(b => b.classList.remove('on'));
   (btn || document.querySelector(`[data-v="${viewId}"]`))?.classList.add('on');
+  if (viewId !== 'v-videos') document.querySelectorAll('#v-videos video').forEach(v => v.pause());
 }
 
 function applyUI() {
@@ -483,6 +776,329 @@ function setMode(m) {
   toast(`Modo ${m.toUpperCase()} ativado!`);
 }
 
+// === INDEXEDDB LEVE PARA VÍDEOS LOCAIS OFFLINE ===
+function openMediaDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('zapnick_media_db', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('blobs');
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function idbPut(key, blob) {
+  try {
+    const db = await openMediaDB();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('blobs', 'readwrite');
+      tx.objectStore('blobs').put(blob, key);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  } catch {}
+}
+async function hydrateLocalVideos() {
+  try {
+    const db = await openMediaDB();
+    const keys = DB.videos.map(v => v.localKey).filter(Boolean);
+    if (!keys.length) return;
+    await Promise.all(keys.map(k => new Promise(res => {
+      const tx = db.transaction('blobs', 'readonly');
+      const req = tx.objectStore('blobs').get(k);
+      req.onsuccess = () => { if (req.result) blobCache[k] = URL.createObjectURL(req.result); res(); };
+      req.onerror = res;
+    })));
+    renderVideos();
+  } catch {}
+}
+
+// === VÍDEOS CURTOS (REELS/SHORTS) & LONGOS (YOUTUBE) ===
+function parseVideoSrc(v) {
+  if (v.localKey && blobCache[v.localKey]) return { kind: 'file', src: blobCache[v.localKey], thumb: '' };
+  const u = (v.url || '').trim();
+  if (!u) return { kind: 'demo', src: '', thumb: '' };
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+  if (yt) return { kind: 'yt', src: `https://www.youtube.com/embed/${yt[1]}?rel=0&playsinline=1`, thumb: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
+  return { kind: 'file', src: u, thumb: '' };
+}
+
+function switchVidTab(tab) {
+  vidTab = tab;
+  $('vidShortWrap').classList.toggle('hide', tab !== 'short');
+  $('vidLongWrap').classList.toggle('hide', tab !== 'long');
+  $('btnShort').classList.toggle('btn-yt', tab === 'short');
+  $('btnLong').classList.toggle('btn-yt', tab === 'long');
+  document.querySelectorAll('#v-videos video').forEach(v => v.pause());
+  renderVideos();
+}
+
+function pickVideoFile(inp) {
+  pendingVideoFile = inp.files[0] || null;
+  $('vFileStatus').textContent = pendingVideoFile
+    ? `✅ Selecionado: ${pendingVideoFile.name} (${(pendingVideoFile.size/1048576).toFixed(1)} MB)`
+    : '';
+}
+
+async function publishVideo() {
+  const type = $('vType').value;
+  const title = $('vTitle').value.trim() || (type === 'short' ? 'Vídeo Curto' : 'Vídeo Longo');
+  const desc = $('vDesc').value.trim();
+  const url = $('vUrl').value.trim();
+  if (!url && !pendingVideoFile) return toast('Cole um link ou selecione um vídeo');
+
+  const id = Date.now();
+  let localKey = '';
+  if (pendingVideoFile) {
+    localKey = 'vid_' + id;
+    blobCache[localKey] = URL.createObjectURL(pendingVideoFile);
+    await idbPut(localKey, pendingVideoFile);
+  }
+
+  const item = {
+    id, type, user: DB.nick, verified: !!(DB.vip || DB.isAdm),
+    title, desc, url, localKey, likes: 0, liked: false, comments: [],
+    time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  };
+
+  if (fb && url && !localKey) fb.ref('videos').push(item);
+  else { DB.videos.unshift(item); DB.videos = DB.videos.slice(0, 50); save(); }
+
+  $('vTitle').value = $('vDesc').value = $('vUrl').value = '';
+  $('vFile').value = ''; $('vFileStatus').textContent = ''; pendingVideoFile = null;
+  closeM('m-video');
+  go('v-videos');
+  if (type === 'long') activeLongId = id;
+  switchVidTab(type);
+  toast('Vídeo publicado!');
+}
+
+function toggleVidLike(id) {
+  const v = DB.videos.find(x => x.id === id); if (!v) return;
+  v.liked = !v.liked; v.likes = Math.max(0, (v.likes||0) + (v.liked ? 1 : -1));
+  save(); renderVideos();
+}
+function addVidComment(id) {
+  const inp = $('vcmt-' + id); const t = inp?.value.trim(); if (!t) return;
+  const v = DB.videos.find(x => x.id === id); if (!v) return;
+  (v.comments ||= []).push({ user: DB.nick, text: t });
+  inp.value = ''; save(); renderVideos();
+}
+function shareVideo(id) {
+  const v = DB.videos.find(x => x.id === id); if (!v) return;
+  const txt = `${v.title} — por ${v.user} no ZapNick ${v.url || ''}`.trim();
+  if (navigator.share) navigator.share({ title: v.title, text: txt }).catch(()=>{});
+  else { navigator.clipboard?.writeText(txt); toast('Link do vídeo copiado!'); }
+}
+function selectLong(id) { activeLongId = id; renderVideos(); $('longPlayerCard').scrollIntoView({ behavior: 'smooth' }); }
+
+function renderVideos() {
+  const shorts = DB.videos.filter(v => v.type === 'short');
+  $('shortFeed').innerHTML = shorts.map(v => {
+    const m = parseVideoSrc(v);
+    const media = m.kind === 'yt'
+      ? `<iframe class="short-media" src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : m.kind === 'file'
+      ? `<video class="short-media" src="${esc(m.src)}" controls playsinline loop preload="metadata"></video>`
+      : `<div class="short-demo"><span style="font-size:3rem">🎬</span><h3>${esc(v.title)}</h3><p class="mut">${esc(v.desc)}</p><button class="btn-yt btn-sm" onclick="$('vType').value='short';openM('m-video')">+ Postar Meu Curto</button></div>`;
+    return `<div>
+      <div class="short-card">
+        ${media}
+        <div class="short-rail">
+          <button class="short-act ${v.liked?'liked':''}" onclick="toggleVidLike(${v.id})">${v.liked?'❤️':'🤍'}<span>${v.likes||0}</span></button>
+          <button class="short-act" onclick="toggleEl('vcmts-${v.id}')">💬<span>${(v.comments||[]).length}</span></button>
+          <button class="short-act" onclick="shareVideo(${v.id})">↗️<span>Enviar</span></button>
+        </div>
+        <div class="short-overlay">
+          <h4>@${esc(v.user)} ${v.verified?'<span class="verified">✔</span>':''} • ${esc(v.title)}</h4>
+          ${v.desc ? `<p>${esc(v.desc)}</p>` : ''}
+        </div>
+      </div>
+      <div id="vcmts-${v.id}" class="post-comments hide" style="border-radius:14px;margin-top:6px;border:1px solid var(--brd)">
+        ${(v.comments||[]).map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('') || '<span class="mut">Sem comentários ainda.</span>'}
+        <div class="row">
+          <input id="vcmt-${v.id}" placeholder="Comentar no vídeo..." style="flex:1;padding:6px 10px" onkeydown="if(event.key==='Enter')addVidComment(${v.id})">
+          <button class="btn-sm btn-p" onclick="addVidComment(${v.id})">Enviar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="card">Nenhum vídeo curto ainda.</div>';
+
+  const longs = DB.videos.filter(v => v.type === 'long');
+  const cur = longs.find(v => v.id === activeLongId) || longs[0];
+  if (cur) {
+    activeLongId = cur.id;
+    const m = parseVideoSrc(cur);
+    const player = m.kind === 'yt'
+      ? `<iframe src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+      : m.kind === 'file'
+      ? `<video src="${esc(m.src)}" controls playsinline preload="metadata"></video>`
+      : `<div class="short-demo" style="background:linear-gradient(135deg,#1e293b,#090d16)"><span style="font-size:3rem">📺</span><h3>${esc(cur.title)}</h3><p class="mut">${esc(cur.desc)}</p><button class="btn-yt btn-sm" onclick="$('vType').value='long';openM('m-video')">+ Postar Vídeo Longo</button></div>`;
+    $('longPlayerCard').innerHTML = `
+      <div class="yt-player-box">${player}</div>
+      <h3 style="font-size:1.1rem">${esc(cur.title)}</h3>
+      <div class="row between">
+        <div class="row">
+          <div class="avatar" style="width:36px;height:36px">${esc((cur.user||'Z')[0].toUpperCase())}</div>
+          <div>
+            <strong>${esc(cur.user)} ${cur.verified?'<span class="verified">✔</span>':''}</strong>
+            <div class="mut" style="font-size:.76em">${esc(cur.time)} • ${cur.localKey?'Salvo no aparelho':'Online'}</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn-sm ${cur.liked?'btn-d':''}" onclick="toggleVidLike(${cur.id})">${cur.liked?'❤️':'🤍'} ${cur.likes||0}</button>
+          <button class="btn-sm" onclick="shareVideo(${cur.id})">↗️ Compartilhar</button>
+        </div>
+      </div>
+      ${cur.desc ? `<p class="mut" style="background:var(--card2);padding:10px;border-radius:12px">${esc(cur.desc)}</p>` : ''}
+      <div class="post-comments" style="border-radius:12px;border:1px solid var(--brd)">
+        <strong style="font-size:.86em">Comentários (${(cur.comments||[]).length})</strong>
+        ${(cur.comments||[]).map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}
+        <div class="row">
+          <input id="vcmt-${cur.id}" placeholder="Adicione um comentário..." style="flex:1;padding:6px 10px" onkeydown="if(event.key==='Enter')addVidComment(${cur.id})">
+          <button class="btn-sm btn-p" onclick="addVidComment(${cur.id})">Enviar</button>
+        </div>
+      </div>`;
+  }
+
+  $('longGrid').innerHTML = longs.map(v => {
+    const m = parseVideoSrc(v);
+    return `<div class="yt-card" onclick="selectLong(${v.id})">
+      <div class="yt-thumb">
+        ${m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(v.title)}">` : `<span style="font-size:2.3rem">▶️</span>`}
+        <span class="yt-dur">${v.localKey ? 'LOCAL' : (m.kind==='yt'?'YOUTUBE':'16:9')}</span>
+      </div>
+      <div class="yt-meta">
+        <div class="avatar" style="width:34px;height:34px;font-size:.82rem">${esc((v.user||'Z')[0].toUpperCase())}</div>
+        <div style="min-width:0">
+          <strong style="display:block;font-size:.9em;line-height:1.25">${esc(v.title)}</strong>
+          <span class="mut" style="font-size:.76em">${esc(v.user)} • ${v.likes||0} curtidas</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// === COMPRESSOR DE IMAGEM LEVE ===
+function compressImage(file, cb) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 640, ratio = Math.min(1, max / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.68));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+// === STORIES ===
+function pickStoryImg(inp) {
+  compressImage(inp.files[0], url => { pendingStoryImg = url; $('stPreview').src = url; $('stPreview').classList.remove('hide'); });
+}
+function addStory() {
+  const text = $('stText').value.trim();
+  if (!text && !pendingStoryImg) return toast('Escreva um texto ou escolha uma foto');
+  const st = { id: Date.now(), user: DB.nick, text, img: pendingStoryImg, time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
+  if (fb) fb.ref('stories').push(st);
+  else { DB.stories.unshift(st); DB.stories = DB.stories.slice(0,20); save(); renderStories(); }
+  $('stText').value = ''; pendingStoryImg = ''; $('stPreview').classList.add('hide'); $('stImgIn').value = '';
+  closeM('m-story'); toast('Story publicado!');
+}
+function renderStories() {
+  const mine = `<button class="story-item" onclick="openM('m-story')">
+    <div class="story-ring add"><div class="story-av">${esc(DB.nick[0]?.toUpperCase()||'U')}</div><div class="story-plus">+</div></div>
+    <span>Seu Story</span>
+  </button>`;
+  const items = DB.stories.map((s, i) => `
+    <button class="story-item" onclick="viewStory(${i})">
+      <div class="story-ring"><div class="story-av">${s.img ? `<img src="${s.img}">` : esc(s.user[0]?.toUpperCase()||'Z')}</div></div>
+      <span>${esc(s.user)}</span>
+    </button>`).join('');
+  $('storyBar').innerHTML = mine + items;
+}
+function viewStory(idx) {
+  const s = DB.stories[idx]; if (!s) return;
+  $('svUser').textContent = s.user; $('svText').textContent = s.text || ''; $('svTime').textContent = s.time || '';
+  if (s.img) { $('svImg').src = s.img; $('svImg').classList.remove('hide'); } else $('svImg').classList.add('hide');
+  $('svFill').style.transition = 'none'; $('svFill').style.width = '0%';
+  $('m-story-view').classList.add('on');
+  requestAnimationFrame(() => { $('svFill').style.transition = 'width 5s linear'; $('svFill').style.width = '100%'; });
+  clearTimeout(storyTimer); storyTimer = setTimeout(closeStory, 5100);
+}
+function closeStory() { clearTimeout(storyTimer); $('m-story-view').classList.remove('on'); }
+
+// === FEED ===
+function pickPostImg(inp) {
+  compressImage(inp.files[0], url => { pendingPostImg = url; $('postPreview').src = url; $('postPreview').classList.remove('hide'); });
+}
+function createPost() {
+  const text = $('postIn').value.trim();
+  if (!text && !pendingPostImg) return toast('Digite algo ou anexe uma foto');
+  const post = {
+    id: Date.now(), user: DB.nick, verified: !!(DB.vip || DB.isAdm), tag: $('postTag').value,
+    text, img: pendingPostImg, likes: 0, liked: false, reposts: 0, reposted: false, comments: [],
+    time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  };
+  if (fb) fb.ref('posts').push(post);
+  else { DB.posts.unshift(post); DB.posts = DB.posts.slice(0,40); save(); renderFeed(); }
+  $('postIn').value = ''; pendingPostImg = ''; $('postPreview').classList.add('hide'); $('postImgIn').value = '';
+  toast('Publicado no Feed!');
+}
+function toggleLike(id) {
+  const p = DB.posts.find(x => x.id === id); if (!p) return;
+  p.liked = !p.liked; p.likes = Math.max(0, (p.likes||0) + (p.liked ? 1 : -1));
+  save(); renderFeed();
+}
+function toggleRepost(id) {
+  const p = DB.posts.find(x => x.id === id); if (!p) return;
+  p.reposted = !p.reposted; p.reposts = Math.max(0, (p.reposts||0) + (p.reposted ? 1 : -1));
+  save(); renderFeed(); toast(p.reposted ? 'Repostado!' : 'Repost removido');
+}
+function addComment(id) {
+  const inp = $('cmt-' + id); const t = inp?.value.trim(); if (!t) return;
+  const p = DB.posts.find(x => x.id === id); if (!p) return;
+  (p.comments ||= []).push({ user: DB.nick, text: t });
+  inp.value = ''; save(); renderFeed();
+}
+function sharePost(id) {
+  const p = DB.posts.find(x => x.id === id); if (!p) return;
+  const txt = `${p.user} no ZapNick: ${p.text}`;
+  if (navigator.share) navigator.share({ text: txt }).catch(()=>{});
+  else { navigator.clipboard?.writeText(txt); toast('Post copiado para compartilhar!'); }
+}
+function renderFeed() {
+  $('meAv').textContent = (DB.nick[0] || 'U').toUpperCase();
+  $('railPrice').textContent = DB.adm.priceL;
+  $('feedList').innerHTML = DB.posts.map(p => `
+    <article class="post-card">
+      <div class="post-head">
+        <div class="avatar">${esc((p.user||'Z')[0].toUpperCase())}</div>
+        <div class="post-author">
+          <strong>${esc(p.user)} ${p.verified ? '<span class="verified" title="VIP Verificado">✔</span>' : ''}</strong>
+          <span class="mut" style="font-size:.76em">${esc(p.time)} • ${esc(p.tag||'#Geral')}</span>
+        </div>
+      </div>
+      ${p.text ? `<div class="post-body">${esc(p.text)}</div>` : ''}
+      ${p.img ? `<img class="post-img" src="${p.img}" alt="Foto do post">` : ''}
+      <div class="post-actions">
+        <button class="${p.liked?'liked':''}" onclick="toggleLike(${p.id})">${p.liked?'❤️':'🤍'} ${p.likes||0}</button>
+        <button onclick="toggleEl('cmts-${p.id}')">💬 ${(p.comments||[]).length}</button>
+        <button class="${p.reposted?'reposted':''}" onclick="toggleRepost(${p.id})">🔁 ${p.reposts||0}</button>
+        <button onclick="sharePost(${p.id})">↗️ Enviar</button>
+      </div>
+      <div id="cmts-${p.id}" class="post-comments ${(p.comments||[]).length ? '' : 'hide'}">
+        ${(p.comments||[]).map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}
+        <div class="row">
+          <input id="cmt-${p.id}" placeholder="Escreva um comentário..." style="flex:1;padding:6px 10px" onkeydown="if(event.key==='Enter')addComment(${p.id})">
+          <button class="btn-sm btn-p" onclick="addComment(${p.id})">Enviar</button>
+        </div>
+      </div>
+    </article>`).join('');
+}
+
 // === FIREBASE OPCIONAL COM FALLBACK LOCAL ===
 function initFirebase() {
   try {
@@ -491,6 +1107,16 @@ function initFirebase() {
       fb = firebase.database();
       $('netBadge').textContent = '● Nuvem';
       $('netBadge').style.color = 'var(--acc)';
+      fb.ref('posts').limitToLast(30).on('value', s => { const v=s.val(); if(v){ DB.posts=Object.values(v).reverse(); renderFeed(); } });
+      fb.ref('stories').limitToLast(20).on('value', s => { const v=s.val(); if(v){ DB.stories=Object.values(v).reverse(); renderStories(); } });
+      fb.ref('videos').limitToLast(40).on('value', s => {
+        const v = s.val();
+        if (v) {
+          const locals = DB.videos.filter(x => x.localKey);
+          DB.videos = [...locals, ...Object.values(v).reverse()];
+          renderVideos();
+        }
+      });
     }
   } catch (e) { fb = null; }
 }
@@ -501,45 +1127,59 @@ function bindRoom(id) {
   renderRooms();
   if (fb) {
     fbRef = fb.ref('rooms/' + id).limitToLast(60);
-    fbRef.on('value', snap => {
-      const val = snap.val();
-      DB.msgs[id] = val ? Object.values(val) : [];
-      renderMsgs();
-    });
+    fbRef.on('value', snap => { const val = snap.val(); DB.msgs[id] = val ? Object.values(val) : []; renderMsgs(); });
   } else renderMsgs();
 }
 
-// === CHATS, GRUPOS, ÁUDIO, GUARDIÃO & ACORDOS ===
+// === CHATS (WhatsApp) ===
 function renderRooms() {
   const list = DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult'));
   $('roomList').innerHTML = list.map(g =>
-    `<button class="room-btn ${g.id===DB.activeRoom?'on':''}" onclick="bindRoom('${esc(g.id)}')">${esc(g.name)}</button>`
+    `<button class="room-chip ${g.id===DB.activeRoom?'on':''}" onclick="bindRoom('${esc(g.id)}')">${esc(g.name)}</button>`
   ).join('');
-  const cur = DB.groups.find(g => g.id === DB.activeRoom);
-  $('roomMeta').textContent = cur?.members?.length ? `👥 ${cur.members.join(', ')}` : '🔒 Sala Ativa';
+  $('waSideList').innerHTML = list.map(g => {
+    const last = (DB.msgs[g.id]||[]).slice(-1)[0];
+    return `<button class="wa-chat-row ${g.id===DB.activeRoom?'on':''}" onclick="bindRoom('${esc(g.id)}')">
+      <div class="avatar" style="width:42px;height:42px;background:var(--wa)">${esc([...g.name][0]||'💬')}</div>
+      <div style="min-width:0;flex:1">
+        <strong style="display:block;font-size:.92em">${esc(g.name)}</strong>
+        <span class="mut" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78em">${esc(last?.text || 'Toque para conversar')}</span>
+      </div>
+    </button>`;
+  }).join('');
+  $('railRooms').innerHTML = list.slice(0,5).map(g =>
+    `<button class="btn-sm" style="text-align:left;justify-content:flex-start" onclick="go('v-chat');bindRoom('${esc(g.id)}')">${esc(g.name)}</button>`
+  ).join('');
+  const cur = DB.groups.find(g => g.id === DB.activeRoom) || list[0];
+  if (cur) {
+    $('roomTitle').textContent = cur.name;
+    $('chatAv').textContent = [...cur.name][0] || '💬';
+    $('roomMeta').textContent = cur.members?.length ? `👥 ${cur.members.join(', ')}` : '🔒 Criptografia local ativa';
+  }
 }
 
 function renderMsgs() {
   const list = DB.msgs[DB.activeRoom] || [];
   $('msgBox').innerHTML = list.map(m => {
-    const cls = m.type==='sys' ? 'sys' : m.type==='agree' ? 'agree' : (m.user===DB.nick ? 'me' : '');
-    const body = m.audio ? `<audio controls src="${m.audio}" style="max-width:210px"></audio>` : esc(m.text);
-    return `<div class="msg ${cls}"><small>${esc(m.user)} • ${esc(m.time)}</small>${body}</div>`;
-  }).join('') || '<div class="msg sys">Nenhuma mensagem ainda.</div>';
+    const isMe = m.user === DB.nick && m.type !== 'sys';
+    const cls = m.type==='sys' ? 'sys' : m.type==='agree' ? 'agree' : (isMe ? 'me' : '');
+    const body = m.audio ? `<audio controls src="${m.audio}" style="max-width:220px"></audio>` : esc(m.text);
+    if (m.type === 'sys') return `<div class="msg sys">${body}</div>`;
+    return `<div class="msg ${cls}">
+      ${!isMe ? `<div class="msg-name">${esc(m.user)}</div>` : ''}
+      <div>${body}</div>
+      <div class="msg-meta"><span>${esc(m.time)}</span>${isMe ? '<span style="color:#53bdeb">✓✓</span>' : ''}</div>
+    </div>`;
+  }).join('') || '<div class="msg sys">Envie a primeira mensagem nesta sala.</div>';
   $('msgBox').scrollTop = $('msgBox').scrollHeight;
 }
 
 function pushMsg(payload) {
   const msg = { user: DB.nick, time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), ...payload };
-  if (fb) { fb.ref('rooms/' + DB.activeRoom).push(msg); }
-  else { (DB.msgs[DB.activeRoom] ||= []).push(msg); save(); renderMsgs(); }
+  if (fb) fb.ref('rooms/' + DB.activeRoom).push(msg);
+  else { (DB.msgs[DB.activeRoom] ||= []).push(msg); save(); renderMsgs(); renderRooms(); }
 }
-
-function sendMsg() {
-  const t = $('msgIn').value.trim(); if (!t) return;
-  $('msgIn').value = '';
-  pushMsg({ text: t });
-}
+function sendMsg() { const t = $('msgIn').value.trim(); if (!t) return; $('msgIn').value = ''; pushMsg({ text: t }); }
 
 function createGroup() {
   const name = $('gName').value.trim(); if (!name) return toast('Informe o nome do grupo');
@@ -559,7 +1199,7 @@ async function toggleRec() {
     recorder.ondataavailable = e => chunks.push(e.data);
     recorder.onstop = () => {
       const r = new FileReader();
-      r.onload = () => pushMsg({ audio: r.result, text: 'Áudio' });
+      r.onload = () => pushMsg({ audio: r.result, text: '🎙️ Áudio' });
       r.readAsDataURL(new Blob(chunks, { type: 'audio/webm' }));
       stream.getTracks().forEach(t => t.stop());
     };
@@ -589,15 +1229,12 @@ function createAgreement() {
 }
 
 // === LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE ===
-function saveTiles() {
-  ['call','guardian','meds','bp','scam'].forEach(k => DB.tiles[k] = $('t-'+k).checked);
-  save(); renderSenior();
-}
+function saveTiles() { ['call','guardian','meds','bp','scam'].forEach(k => DB.tiles[k] = $('t-'+k).checked); save(); renderSenior(); }
 function renderSenior() {
   ['call','guardian','meds','bp','scam'].forEach(k => $('t-'+k).checked = !!DB.tiles[k]);
   const tiles = [
-    DB.tiles.call && `<button class="big-tile btn-g" onclick="location.href='tel:${esc(DB.adm.familyTel)}'"><span class="ico">📞</span><span>Ligar Família</span></button>`,
-    DB.tiles.guardian && `<button class="big-tile btn-p" onclick="sendGuardian()"><span class="ico">🛡️</span><span>Cheguei Bem</span></button>`,
+    DB.tiles.call && `<button class="big-tile btn-wa" onclick="location.href='tel:${esc(DB.adm.familyTel)}'"><span class="ico">📞</span><span>Ligar Família</span></button>`,
+    DB.tiles.guardian && `<button class="big-tile btn-p" onclick="go('v-chat');sendGuardian()"><span class="ico">🛡️</span><span>Cheguei Bem</span></button>`,
     DB.tiles.meds && `<button class="big-tile" onclick="$('box-meds').scrollIntoView({behavior:'smooth'})"><span class="ico">💊</span><span>Remédios</span></button>`,
     DB.tiles.bp && `<button class="big-tile" onclick="$('box-bp').scrollIntoView({behavior:'smooth'})"><span class="ico">❤️</span><span>Pressão</span></button>`,
     DB.tiles.scam && `<button class="big-tile btn-d" onclick="$('box-scam').scrollIntoView({behavior:'smooth'})"><span class="ico">🚨</span><span>Anti-Golpe</span></button>`,
@@ -609,7 +1246,6 @@ function renderSenior() {
   $('box-scam').classList.toggle('hide', !DB.tiles.scam);
   renderMeds(); renderBP();
 }
-
 function addMed() {
   const name = $('medName').value.trim(); if (!name) return;
   DB.meds.push({ id: Date.now(), name, time: $('medTime').value || '08:00', done: false });
@@ -619,7 +1255,7 @@ function toggleMed(id) { const m=DB.meds.find(x=>x.id===id); if(m) m.done=!m.don
 function delMed(id) { DB.meds = DB.meds.filter(x=>x.id!==id); save(); renderMeds(); }
 function renderMeds() {
   $('medList').innerHTML = DB.meds.map(m =>
-    `<div class="row between" style="padding:6px;background:var(--card2);border-radius:10px">
+    `<div class="row between" style="padding:6px 10px;background:var(--card2);border-radius:10px">
       <label style="cursor:pointer;${m.done?'text-decoration:line-through;opacity:.6':''}">
         <input type="checkbox" ${m.done?'checked':''} onchange="toggleMed(${m.id})"> ⏰ ${esc(m.time)} — ${esc(m.name)}
       </label>
@@ -627,7 +1263,6 @@ function renderMeds() {
     </div>`
   ).join('') || '<span class="mut">Sem remédios cadastrados.</span>';
 }
-
 function addBP() {
   const s=+$('bpSys').value, d=+$('bpDia').value, p=+$('bpPul').value;
   if (!s || !d) return toast('Informe sistólica e diastólica');
@@ -640,7 +1275,6 @@ function addBP() {
 function renderBP() {
   $('bpList').innerHTML = DB.bp.map(b => `<div>${b.dt}: <b>${b.s}/${b.d}</b> (Pulso: ${b.p}) — ${b.st}</div>`).join('') || 'Nenhum registro ainda.';
 }
-
 function checkScam() {
   const t = $('scamIn').value.toLowerCase(); if (!t.trim()) return;
   const flags = [];
@@ -653,12 +1287,12 @@ function checkScam() {
     : `<b style="color:var(--acc)">✅ Sem sinais óbvios</b> (confirme sempre por ligação antes de enviar dinheiro).`;
 }
 
-// === CADERNOZ: TEXTOPRO + FOLHACALC ===
+// === CADERNOZ: TEXTOPRO + FOLHACALC + CALCULADORA ===
 function switchTool(t) {
-  $('tool-texto').classList.toggle('hide', t!=='texto');
-  $('tool-folha').classList.toggle('hide', t!=='folha');
-  $('btnTexto').classList.toggle('btn-p', t==='texto');
-  $('btnFolha').classList.toggle('btn-p', t==='folha');
+  ['texto','folha','calc'].forEach(k => $('tool-' + k).classList.toggle('hide', k !== t));
+  $('btnTexto').classList.toggle('btn-p', t === 'texto');
+  $('btnFolha').classList.toggle('btn-p', t === 'folha');
+  $('btnCalc').classList.toggle('btn-p', t === 'calc');
 }
 function saveNote() {
   const title = $('noteTitle').value.trim() || 'Sem título', body = $('noteBody').value;
@@ -673,7 +1307,6 @@ function exportTxt() {
   const blob = new Blob([`${$('noteTitle').value}\n\n${$('noteBody').value}`], {type:'text/plain'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ($('noteTitle').value||'nota')+'.txt'; a.click();
 }
-
 function renderSheet() {
   let grand = 0;
   $('sheetTbl').innerHTML = DB.sheet.map((row, r) => {
@@ -696,7 +1329,6 @@ function exportCSV() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='FolhaCalc.csv'; a.click();
 }
 
-// === CALCULADORA & PIN ===
 function cAct(k) {
   if (k === 'C') { calcExp = ''; $('cDisp').textContent = '0'; return; }
   if (k === '=') {
@@ -736,21 +1368,28 @@ function saveAdm() {
   DB.adm.pix=$('aPix').value.trim(); DB.adm.priceL=$('aPL').value.trim();
   DB.adm.wpp=$('aWpp').value.trim(); DB.adm.familyTel=$('aFam').value.trim();
   delete DB.adm.priceM;
-  save(); toast('Configurações ADM salvas!');
+  save(); renderAll(); toast('Configurações ADM salvas!');
 }
 function toggleVipAdm() { DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip?'VIP Ativado':'VIP Desativado'); }
-function resetLocal() { if (confirm('Apagar dados locais?')) { localStorage.removeItem(KEY); location.reload(); } }
+function resetLocal() {
+  if (confirm('Apagar dados locais?')) {
+    localStorage.removeItem(KEY);
+    indexedDB.deleteDatabase('zapnick_media_db');
+    location.reload();
+  }
+}
 
 function renderAll() {
   applyUI();
   setTheme(DB.theme);
   document.body.dataset.mode = DB.mode || 'superapp';
   $('vipBadge').classList.toggle('hide', !(DB.vip || DB.isAdm));
-  renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet();
+  renderStories(); renderFeed(); renderVideos(); renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet();
 }
 
 initFirebase();
 renderAll();
+hydrateLocalVideos();
 if (!DB.mode) openM('m-age');
 else bindRoom(DB.activeRoom);
 </script>
