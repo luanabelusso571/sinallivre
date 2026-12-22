@@ -96,7 +96,7 @@ jobs:
           RUN_NUM: ${{ github.run_number }}
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon.svg icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           [ -d icons ] && cp -r icons www/ || true
@@ -190,7 +190,7 @@ jobs:
           RUN_NUM: ${{ github.run_number }}
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon.svg icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           [ -d icons ] && cp -r icons www/ || true
@@ -235,8 +235,10 @@ jobs:
           HAS_KS_PASS: ${{ secrets.KEYSTORE_PASSWORD != '' }}
           HAS_KEY_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
           HAS_KEY_PASS: ${{ secrets.KEY_PASSWORD != '' }}
+          HAS_PLAY_STORE_JSON: ${{ secrets.PLAY_STORE_JSON != '' }}
         run: |
           IS_RELEASE="false"
+          echo "has_play_store_json=$HAS_PLAY_STORE_JSON" >> "$GITHUB_OUTPUT"
           if [ "$HAS_KS_B64" = "true" ] && [ "$HAS_KS_PASS" = "true" ] && [ "$HAS_KEY_ALIAS" = "true" ] && [ "$HAS_KEY_PASS" = "true" ]; then
             IS_RELEASE="true"
           fi
@@ -374,7 +376,7 @@ jobs:
           fail_on_unmatched_files: false
 
       - name: Enviar AAB para Google Play (opcional)
-        if: ${{ steps.cfg.outputs.is_release == 'true' && secrets.PLAY_STORE_JSON != '' }}
+        if: ${{ steps.cfg.outputs.is_release == 'true' && steps.cfg.outputs.has_play_store_json == 'true' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON }}

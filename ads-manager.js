@@ -1,11 +1,11 @@
 /* ==========================================================================
-   ZapNick Ads v8.1.0 — Google AdSense (Web) + AdMob (Android) + Patrocinados
+   ZapNick Ads v12.1.0 — Google AdSense (Web) + AdMob (Android) + Patrocinados
    Bloqueado automaticamente para VIP, Modo Kids e aba Jogos
    ========================================================================== */
 (function () {
   "use strict";
 
-  const APP_VERSION = "8.1.0";
+  const APP_VERSION = "12.1.0";
   const CFG_KEY = "zapnick_ads_cfg_v1";
   const TEST = {
     banner: "ca-app-pub-3940256099942544/6300978111",

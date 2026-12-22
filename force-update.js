@@ -4,7 +4,7 @@
     const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return;
     const info = await res.json();
-    const nova = `${info.version || '11.0.0'}-${info.build || 0}`;
+    const nova = `${info.version || '12.1.0'}-${info.build || 0}`;
     const atual = localStorage.getItem(CHAVE);
 
     if (!atual) {

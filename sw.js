@@ -1,4 +1,4 @@
-const CACHE = 'zapnick-v11-ultra-cache-v1';
+const CACHE = 'zapnick-v12.1-nexus-cache-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {

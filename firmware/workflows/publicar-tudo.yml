@@ -38,7 +38,7 @@ jobs:
           RUN_NUM: ${{ github.run_number }}
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon.svg icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           touch www/.nojekyll
@@ -49,12 +49,12 @@ jobs:
           const build = Number(process.env.RUN_NUM || 1);
 
           const vPath = 'www/version.json';
-          let v = { app: 'ZapNick', version: '12.0.0', edition: 'v12 NEXUS' };
+          let v = { app: 'ZapNick', version: '12.1.0', edition: 'v12.1 NEXUS' };
           if (fs.existsSync(vPath)) {
             try { v = JSON.parse(fs.readFileSync(vPath, 'utf8')); } catch {}
           }
-          v.version = '12.0.' + build;
-          v.edition = 'v12 NEXUS';
+          v.version = '12.1.' + build;
+          v.edition = 'v12.1 NEXUS';
           v.build = build;
           v.updatedAt = new Date().toISOString();
           fs.writeFileSync(vPath, JSON.stringify(v, null, 2));
@@ -120,7 +120,7 @@ jobs:
       - name: Preparar www, Capacitor e projeto Android limpo
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js force-update.js version.json banner.png gemini-svg.svg icon.svg icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           touch www/.nojekyll
@@ -156,8 +156,10 @@ jobs:
           HAS_KS_PASS: ${{ secrets.KEYSTORE_PASSWORD != '' }}
           HAS_KEY_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
           HAS_KEY_PASS: ${{ secrets.KEY_PASSWORD != '' }}
+          HAS_PLAY_STORE_JSON: ${{ secrets.PLAY_STORE_JSON != '' }}
         run: |
           IS_RELEASE="false"
+          echo "has_play_store_json=$HAS_PLAY_STORE_JSON" >> "$GITHUB_OUTPUT"
           if [ "$HAS_KS_B64" = "true" ] && [ "$HAS_KS_PASS" = "true" ] && [ "$HAS_KEY_ALIAS" = "true" ] && [ "$HAS_KEY_PASS" = "true" ]; then
             IS_RELEASE="true"
           fi
@@ -175,7 +177,7 @@ jobs:
           IS_RELEASE="$IS_RELEASE" APP_ID="$APP_ID" PKG_DIR="$PKG_DIR" node << 'EOF'
           const fs = require('fs');
           const runNum = Number(process.env.RUN_NUM || 1);
-          const vCode = 1200 + runNum;
+          const vCode = 120100 + runNum;
           const appId = process.env.APP_ID;
           const pkgDir = process.env.PKG_DIR;
           const targetSdk = process.env.TARGET_SDK;
@@ -228,7 +230,7 @@ jobs:
           if (fs.existsSync(gPath)) {
             let g = fs.readFileSync(gPath, 'utf8');
             g = g.replace(/versionCode\s*=?\s*\d+/, 'versionCode ' + vCode);
-            g = g.replace(/versionName\s*=?\s*"[^"]*"/, 'versionName "12.0.' + runNum + '"');
+            g = g.replace(/versionName\s*=?\s*"[^"]*"/, 'versionName "12.1.' + runNum + '"');
             if (isRelease && !g.includes('signingConfigs')) {
               const block = [
                 'signingConfigs {',
@@ -248,7 +250,7 @@ jobs:
             fs.writeFileSync(gPath, g);
           }
 
-          console.log('ZapNick v12 pronto | appId:', appId, '| versionCode:', vCode, '| release:', isRelease);
+          console.log('ZapNick v12.1 pronto | appId:', appId, '| versionCode:', vCode, '| release:', isRelease);
           EOF
 
           npx cap sync android
@@ -284,14 +286,14 @@ jobs:
       - name: Publicar APK e AAB na aba Releases (Latest)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v12.0.${{ github.run_number }}-${{ github.run_attempt }}
-          name: ZapNick v12.0.${{ github.run_number }} NEXUS
+          tag_name: v12.1.${{ github.run_number }}-${{ github.run_attempt }}
+          name: ZapNick v12.1.${{ github.run_number }} NEXUS
           make_latest: true
           files: dist-android/*
           fail_on_unmatched_files: false
 
       - name: Enviar AAB para Google Play (Teste Interno)
-        if: ${{ steps.cfg.outputs.is_release == 'true' && secrets.PLAY_STORE_JSON != '' }}
+        if: ${{ steps.cfg.outputs.is_release == 'true' && steps.cfg.outputs.has_play_store_json == 'true' }}
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON }}
