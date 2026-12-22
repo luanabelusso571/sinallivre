@@ -3,281 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07090e">
+<meta name="theme-color" content="#242526">
 <title>ZapNick v11 ULTRA</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 :root{
-  --bg:#07090e;--glow:radial-gradient(circle at 12% 0%,rgba(29,155,240,.14),transparent 42%),radial-gradient(circle at 88% 10%,rgba(188,24,136,.12),transparent 38%);
-  --surf:rgba(16,20,28,.86);--card:#121722;--card2:#1a2130;--txt:#f5f7fa;--mut:#8d99ae;
-  --pri:#1d9bf0;--pri-soft:rgba(29,155,240,.16);
-  --wa:#00a884;--wa-out:linear-gradient(135deg,#006b57,#005344);--wa-in:#1e2934;--wa-bg:#0a1218;
-  --ig:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);
-  --yt:#ff1e42;--acc:#22c55e;--dan:#f4212e;
-  --brd:rgba(255,255,255,.09);--brd-hi:rgba(255,255,255,.16);
-  --sh:0 8px 28px rgba(0,0,0,.28);--rad:18px;--scale:1;--icon-sz:1.7rem;
-  --fs:calc(clamp(14px,1.2vw + 11.5px,15.5px) * var(--scale));
+  /* Facebook Dark + WhatsApp Dark */
+  --bg:#18191a;--surf:#242526;--card:#242526;--card2:#3a3b3c;--hover:#323436;
+  --txt:#e4e6eb;--mut:#b0b3b8;--fb:#1877f2;--fb-soft:rgba(24,119,242,.18);
+  --wa:#00a884;--wa-head:#202c33;--wa-side:#111b21;--wa-bg:#0b141a;--wa-out:#005c4b;--wa-in:#202c33;
+  --dan:#f02849;--acc:#45bd62;--gold:#f7b928;
+  --brd:rgba(255,255,255,.1);--sh:0 2px 10px rgba(0,0,0,.28);
+  --rad:12px;--scale:1;--icon-sz:1.7rem;
+  --fs:calc(clamp(14px,1vw + 11.5px,15px) * var(--scale));
 }
 [data-theme="light"]{
-  --bg:#eef2f7;--glow:radial-gradient(circle at 12% 0%,rgba(24,119,242,.12),transparent 45%),radial-gradient(circle at 88% 10%,rgba(221,42,123,.09),transparent 40%);
-  --surf:rgba(255,255,255,.88);--card:#ffffff;--card2:#f1f4f9;--txt:#0f172a;--mut:#5b677a;
-  --pri:#1877f2;--pri-soft:rgba(24,119,242,.12);
-  --wa:#00a884;--wa-out:linear-gradient(135deg,#d9fdd3,#c9f7c1);--wa-in:#ffffff;--wa-bg:#ebe5dc;
-  --brd:rgba(15,23,42,.09);--brd-hi:rgba(15,23,42,.15);--sh:0 6px 22px rgba(15,23,42,.07)
+  /* Facebook Light + WhatsApp Light */
+  --bg:#f0f2f5;--surf:#ffffff;--card:#ffffff;--card2:#f0f2f5;--hover:#e4e6eb;
+  --txt:#050505;--mut:#65676b;--fb:#1877f2;--fb-soft:rgba(24,119,242,.12);
+  --wa:#008069;--wa-head:#f0f2f5;--wa-side:#ffffff;--wa-bg:#efeae2;--wa-out:#d9fdd3;--wa-in:#ffffff;
+  --brd:rgba(0,0,0,.1);--sh:0 1px 4px rgba(0,0,0,.1)
 }
 [data-theme="gold"]{
-  --bg:#0d0a04;--glow:radial-gradient(circle at 15% 0%,rgba(234,179,8,.18),transparent 46%);
-  --surf:rgba(24,18,8,.88);--card:#1a1409;--card2:#261e0e;--txt:#fef3c7;--mut:#d4b779;
-  --pri:#eab308;--pri-soft:rgba(234,179,8,.16);--wa:#d97706;--wa-out:linear-gradient(135deg,#854d0e,#613709);--wa-in:#231b0c;--wa-bg:#110d05;
-  --brd:rgba(234,179,8,.2);--brd-hi:rgba(234,179,8,.34)
+  --bg:#120e07;--surf:#1d170c;--card:#1d170c;--card2:#2e2412;--hover:#382c16;
+  --txt:#fef3c7;--mut:#d4b779;--fb:#eab308;--fb-soft:rgba(234,179,8,.18);
+  --wa:#d97706;--wa-head:#261d0e;--wa-side:#171209;--wa-bg:#100c05;--wa-out:#713f12;--wa-in:#261d0e;
+  --brd:rgba(234,179,8,.22)
 }
 [data-theme="neon"]{
-  --bg:#05030d;--glow:radial-gradient(circle at 10% 0%,rgba(217,70,239,.22),transparent 44%),radial-gradient(circle at 90% 10%,rgba(6,182,212,.18),transparent 42%);
-  --surf:rgba(13,9,31,.86);--card:#120d29;--card2:#1c1440;--txt:#f0f9ff;--mut:#a5b4fc;
-  --pri:#d946ef;--pri-soft:rgba(217,70,239,.18);--wa:#06b6d4;--wa-out:linear-gradient(135deg,#6d28d9,#4c1d95);--wa-in:#1b133d;--wa-bg:#070416;
-  --brd:rgba(217,70,239,.24);--brd-hi:rgba(6,182,212,.35)
+  --bg:#090614;--surf:#120d26;--card:#120d26;--card2:#211842;--hover:#2a1f54;
+  --txt:#f0f9ff;--mut:#a5b4fc;--fb:#d946ef;--fb-soft:rgba(217,70,239,.2);
+  --wa:#06b6d4;--wa-head:#181136;--wa-side:#0e0a21;--wa-bg:#070412;--wa-out:#5b21b6;--wa-in:#1c143d;
+  --brd:rgba(217,70,239,.25)
 }
 [data-theme="aurora"]{
-  --bg:#041014;--glow:radial-gradient(circle at 12% 0%,rgba(16,185,129,.2),transparent 46%),radial-gradient(circle at 88% 8%,rgba(56,189,248,.16),transparent 42%);
-  --surf:rgba(8,26,34,.86);--card:#0c222b;--card2:#12323f;--txt:#ecfeff;--mut:#7dd3fc;
-  --pri:#10b981;--pri-soft:rgba(16,185,129,.18);--wa:#10b981;--wa-out:linear-gradient(135deg,#047857,#065f46);--wa-in:#102b36;--wa-bg:#05151c;
-  --brd:rgba(16,185,129,.22);--brd-hi:rgba(56,189,248,.34)
+  --bg:#061318;--surf:#0c222b;--card:#0c222b;--card2:#143642;--hover:#1a4252;
+  --txt:#ecfeff;--mut:#7dd3fc;--fb:#10b981;--fb-soft:rgba(16,185,129,.2);
+  --wa:#10b981;--wa-head:#0f2b36;--wa-side:#081a21;--wa-bg:#05141a;--wa-out:#065f46;--wa-in:#112e3a;
+  --brd:rgba(16,185,129,.22)
 }
 
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Roboto,-apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;overflow:hidden}
-body{background:var(--bg);background-image:var(--glow);color:var(--txt);font-size:var(--fs);height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
-body[data-mode="senior"]{--fs:calc(clamp(17px,1.6vw + 13px,19px) * var(--scale))}
-body[data-mode="senior"] button,body[data-mode="senior"] input,body[data-mode="senior"] select{min-height:48px;font-size:1.03em}
+body{background:var(--bg);color:var(--txt);font-size:var(--fs);height:100dvh;display:flex;flex-direction:column}
+body[data-mode="senior"]{--fs:calc(clamp(17px,1.5vw + 13px,19px) * var(--scale))}
+body[data-mode="senior"] button,body[data-mode="senior"] input,body[data-mode="senior"] select{min-height:48px;font-size:1.04em}
 
 ::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-thumb{background:var(--brd-hi);border-radius:99px}
-::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:99px}
 
-/* Glass Top Bar */
+/* ===== TOP BAR (Facebook Header) ===== */
 header{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:calc(9px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 9px calc(12px + env(safe-area-inset-left));
-  background:var(--surf);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--brd);flex-shrink:0;z-index:25
+  padding:calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left));
+  background:var(--surf);border-bottom:1px solid var(--brd);box-shadow:0 1px 3px rgba(0,0,0,.12);
+  flex-shrink:0;z-index:30;min-height:54px
 }
-.brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:clamp(1.06rem,2.4vw,1.28rem);letter-spacing:-.5px;min-width:0}
-.logo-dot{width:28px;height:28px;border-radius:9px;background:var(--ig);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;box-shadow:0 4px 14px rgba(221,42,123,.35);flex-shrink:0}
-.logo-grad{background:var(--ig);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.pill{font-size:.66rem;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mut);font-weight:700;border:1px solid var(--brd);white-space:nowrap}
-.pill.vip{background:linear-gradient(90deg,#f59e0b,#facc15);color:#111;border:none}
-.h-acts{display:flex;gap:6px;align-items:center;margin-left:auto}
+.brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:clamp(1.18rem,2.5vw,1.42rem);letter-spacing:-.6px;color:var(--fb);cursor:pointer;flex-shrink:0}
+.brand-ic{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--fb),var(--wa));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:1rem}
+.pill{font-size:.66rem;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--mut);font-weight:700}
+.pill.vip{background:linear-gradient(90deg,#f59e0b,#facc15);color:#111}
+.top-tabs{display:none;align-items:center;gap:4px;height:100%}
+.top-tabs button{background:transparent;border:none;color:var(--mut);padding:8px 24px;border-radius:10px;position:relative;display:flex;align-items:center;gap:7px;font-size:.9rem;min-height:42px}
+.top-tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top-tabs button.on{color:var(--fb)}
+.top-tabs button.on::after{content:"";position:absolute;left:6px;right:6px;bottom:-7px;height:3px;border-radius:3px 3px 0 0;background:var(--fb)}
+.h-acts{display:flex;gap:6px;align-items:center}
 
-/* Controls & Buttons */
-button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:13px;padding:8px 12px;font-size:.92em;outline:none;max-width:100%;transition:border-color .15s,background .15s,transform .12s,box-shadow .15s}
-input:focus,textarea:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+/* Controles & Botões */
+button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid transparent;border-radius:10px;padding:8px 12px;font-size:.92em;outline:none;max-width:100%;transition:background .15s,transform .1s}
+input:focus,textarea:focus,select:focus{border-color:var(--fb)}
 button{cursor:pointer;font-weight:600;min-height:36px}
-button:active{transform:scale(.96)}
-.icon-btn{width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card2);border:1px solid var(--brd);font-size:.94rem}
-.btn-p{background:linear-gradient(135deg,var(--pri),#2563eb);border-color:transparent;color:#fff;border-radius:999px;box-shadow:0 4px 14px rgba(29,155,240,.28)}
-.btn-wa{background:linear-gradient(135deg,#00b891,#009474);border-color:transparent;color:#fff;border-radius:999px;box-shadow:0 4px 14px rgba(0,168,132,.25)}
-.btn-yt{background:linear-gradient(135deg,#ff2e55,#e11d48);border-color:transparent;color:#fff;border-radius:999px;box-shadow:0 4px 14px rgba(255,30,66,.26)}
-.btn-d{background:linear-gradient(135deg,#ef4444,#dc2626);border-color:transparent;color:#fff;border-radius:999px}
-.btn-ghost{background:transparent;border-color:transparent;color:var(--mut)}
-.btn-sm{padding:5px 11px;font-size:.82em;min-height:32px}
+button:active{transform:scale(.97)}
+.fb-circle{width:36px;height:36px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--card2);color:var(--txt);font-size:1rem}
+.btn-fb{background:var(--fb);color:#fff;border-radius:8px}
+.btn-wa{background:var(--wa);color:#fff;border-radius:999px}
+.btn-d{background:var(--dan);color:#fff;border-radius:8px}
+.btn-sm{padding:6px 11px;font-size:.83em;min-height:32px}
+.btn-ghost{background:transparent;color:var(--mut)}
 
-/* Segmented Pill Switchers */
-.seg{display:inline-flex;background:var(--card2);padding:3px;border-radius:999px;border:1px solid var(--brd);gap:3px}
-.seg button{background:transparent;border:none;color:var(--mut);border-radius:999px;padding:6px 13px;min-height:32px;font-size:.83em}
-.seg button.active{background:var(--pri);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.22)}
-.seg button.active.yt{background:var(--yt)}
-
-/* Shell & Navigation */
+/* Shell & Navegação Mobile */
 .shell{flex:1;display:flex;flex-direction:column-reverse;overflow:hidden;min-height:0}
-nav{
-  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
-  background:var(--surf);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border-top:1px solid var(--brd);
-  padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+nav.mob-nav{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--surf);border-top:1px solid var(--brd);
+  padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));
   flex-shrink:0;z-index:25
 }
-nav button{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.69rem;color:var(--mut);padding:6px 2px;border-radius:14px;font-weight:600;position:relative}
-nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
-nav button.on{color:var(--pri);background:var(--pri-soft)}
-nav button.on svg{stroke-width:2.4;transform:translateY(-1px)}
-.nav-post-cta{display:none}
+nav.mob-nav button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.69rem;padding:6px 2px;border-radius:8px;position:relative}
+nav.mob-nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.mob-nav button.on{color:var(--fb)}
+nav.mob-nav button.on[data-v="v-chat"]{color:var(--wa)}
+nav.mob-nav button.on::before{content:"";position:absolute;top:-4px;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:currentColor}
 
 main{flex:1;overflow:hidden;display:flex;min-height:0}
 .view{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.view.on{display:flex;flex-direction:column;animation:fadeUp .18s ease-out}
-@keyframes fadeUp{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.view.on{display:flex;flex-direction:column}
 
-/* Cards & Common */
-.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:15px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh)}
-.avatar{width:40px;height:40px;border-radius:50%;background:var(--ig);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.95rem;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+/* Utilitários */
+.card{background:var(--card);border-radius:var(--rad);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh);border:1px solid var(--brd)}
+.avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--fb),var(--wa));color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.98rem;position:relative}
+.avatar.online::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .mut{color:var(--mut);font-size:.84em}
 .hide{display:none!important}
+.verified{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--fb);color:#fff;font-size:.62rem}
 
-/* ===== 1. FEED (Instagram + Facebook + X) ===== */
-.feed-layout{display:flex;justify-content:center;gap:22px;width:100%;max-width:1140px;margin:0 auto;padding:14px}
-.feed-col{width:100%;max-width:610px;display:flex;flex-direction:column;gap:14px;padding-bottom:28px}
-.right-rail{display:none;width:310px;flex-shrink:0;flex-direction:column;gap:14px;position:sticky;top:14px;align-self:flex-start}
+/* ===== 1. FEED (Facebook 3 Colunas) ===== */
+.fb-layout{display:flex;justify-content:center;gap:18px;width:100%;max-width:1360px;margin:0 auto;padding:12px}
+.fb-left,.fb-right{display:none;width:270px;flex-shrink:0;flex-direction:column;gap:6px;position:sticky;top:12px;align-self:flex-start}
+.fb-menu-btn{display:flex;align-items:center;gap:11px;padding:9px 10px;background:transparent;border-radius:10px;text-align:left;width:100%;font-size:.94rem;color:var(--txt)}
+.fb-center{width:100%;max-width:610px;display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
 
-.stories{display:flex;gap:13px;overflow-x:auto;padding:12px 14px;background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);box-shadow:var(--sh);scrollbar-width:none}
+/* Facebook Stories (Cartões Retangulares) */
+.stories{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
 .stories::-webkit-scrollbar{display:none}
-.story-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;width:68px;background:none;border:none;padding:0;color:var(--txt)}
-.story-ring{width:64px;height:64px;border-radius:50%;padding:2.5px;background:var(--ig);display:flex;align-items:center;justify-content:center;position:relative;transition:transform .15s}
-.story-item:active .story-ring{transform:scale(.94)}
-.story-ring.add{background:var(--brd-hi)}
-.story-av{width:100%;height:100%;border-radius:50%;background:var(--card2);border:3px solid var(--card);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;overflow:hidden}
-.story-av img{width:100%;height:100%;object-fit:cover}
-.story-plus{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;background:var(--pri);color:#fff;font-size:.95rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--card)}
-.story-item span{font-size:.73rem;max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut);font-weight:500}
+.fb-story{
+  width:104px;height:172px;border-radius:14px;overflow:hidden;position:relative;flex-shrink:0;
+  background:linear-gradient(155deg,#1877f2,#00a884);border:1px solid var(--brd);box-shadow:var(--sh);
+  cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:9px;text-align:left;color:#fff
+}
+.fb-story img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.fb-story::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.78));z-index:1}
+.fb-story > *{position:relative;z-index:2}
+.fb-story-av{width:34px;height:34px;border-radius:50%;background:var(--card2);border:3px solid var(--fb);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;color:var(--txt)}
+.fb-story-name{font-size:.76rem;font-weight:700;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.8);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fb-story.create{background:var(--card);padding:0;color:var(--txt)}
+.fb-story.create::after{display:none}
+.fb-story-top{flex:1;background:linear-gradient(135deg,var(--fb-soft),var(--card2));display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;color:var(--fb)}
+.fb-story-bot{padding:18px 6px 10px;text-align:center;font-size:.76rem;font-weight:700;position:relative;background:var(--card)}
+.fb-story-plus{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;background:var(--fb);color:#fff;border:3px solid var(--card);display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800}
 
-.composer-top{display:flex;gap:11px;align-items:flex-start}
-.composer-top textarea{flex:1;background:transparent;border:none;box-shadow:none;resize:none;padding:6px 4px;font-size:1.02em;min-height:50px}
-.composer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid var(--brd);flex-wrap:wrap}
+/* Facebook Composer */
+.fb-comp-row{display:flex;gap:10px;align-items:flex-start}
+.fb-comp-row textarea{flex:1;border-radius:20px;padding:10px 15px;resize:none;min-height:42px;line-height:1.35}
+.fb-comp-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:8px;border-top:1px solid var(--brd)}
+.fb-comp-acts button,.fb-comp-acts label{background:transparent;border:none;border-radius:8px;padding:7px 4px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:.84em;font-weight:600;color:var(--mut);cursor:pointer}
 
-.post-card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);overflow:hidden;box-shadow:var(--sh)}
-.post-head{display:flex;align-items:center;gap:10px;padding:13px 15px 9px}
-.post-author{display:flex;flex-direction:column;min-width:0;flex:1}
-.post-author strong{display:flex;align-items:center;gap:5px;font-size:.96em}
-.verified{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--pri);color:#fff;font-size:.65rem}
-.post-tag{font-size:.74em;color:var(--pri);font-weight:700}
-.post-body{padding:0 15px 12px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+/* Facebook Post Card */
+.post-card{background:var(--card);border-radius:var(--rad);border:1px solid var(--brd);box-shadow:var(--sh);overflow:hidden}
+.post-head{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.post-body{padding:2px 14px 10px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .post-img{width:100%;max-height:460px;object-fit:cover;display:block;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd)}
-.post-actions{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--brd);padding:5px 8px;gap:4px}
-.post-actions button{background:transparent;border:none;color:var(--mut);font-size:.84em;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:11px;padding:8px 4px}
-.post-actions button.liked{color:var(--dan);background:rgba(244,33,46,.1)}
-.post-actions button.reposted{color:var(--acc);background:rgba(34,197,94,.1)}
-.post-comments{padding:10px 15px 14px;border-top:1px solid var(--brd);background:var(--surf);display:flex;flex-direction:column;gap:7px}
-.cmt{font-size:.87em;background:var(--card2);padding:7px 11px;border-radius:13px}
+.post-stats{display:flex;justify-content:space-between;padding:7px 14px;font-size:.8em;color:var(--mut);border-bottom:1px solid var(--brd)}
+.post-acts{display:grid;grid-template-columns:repeat(3,1fr);padding:4px 8px;gap:4px}
+.post-acts button{background:transparent;border:none;color:var(--mut);border-radius:8px;padding:7px 4px;font-size:.86em;display:flex;align-items:center;justify-content:center;gap:6px}
+.post-acts button.liked{color:var(--fb)}
+.post-cmts{padding:8px 14px 12px;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:7px}
+.cmt-row{display:flex;gap:8px;align-items:flex-start}
+.cmt-bubble{background:var(--card2);padding:7px 12px;border-radius:16px;font-size:.88em;max-width:100%}
 
-/* ===== 2. VÍDEOS (Reels/Shorts + YouTube) ===== */
-.vid-topbar{position:sticky;top:0;z-index:12;background:var(--surf);backdrop-filter:blur(16px);border-bottom:1px solid var(--brd);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.short-feed{width:100%;max-width:420px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:18px;scroll-snap-type:y mandatory}
-.short-card{position:relative;width:100%;aspect-ratio:9/16;max-height:77dvh;background:#080a0f;border-radius:22px;overflow:hidden;border:1px solid var(--brd-hi);box-shadow:var(--sh);scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
-.short-media{width:100%;height:100%;object-fit:cover;border:none;background:#000}
-.short-demo{padding:26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;background:radial-gradient(circle at 20% 10%,#3b1c6e,#0b0f1a 72%);width:100%;height:100%;justify-content:center;color:#fff}
-.short-rail{position:absolute;right:11px;bottom:76px;display:flex;flex-direction:column;gap:11px;z-index:3}
-.short-act{width:48px;height:48px;border-radius:50%;background:rgba(12,15,22,.62);color:#fff;border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.68rem;padding:0;backdrop-filter:blur(8px)}
-.short-act.liked{color:#ff4d6d;border-color:#ff4d6d;background:rgba(255,77,109,.18)}
-.short-overlay{position:absolute;left:0;right:68px;bottom:0;padding:24px 15px 15px;background:linear-gradient(transparent,rgba(0,0,0,.9));color:#fff;z-index:2;pointer-events:none}
-.short-overlay h4{font-size:.98rem;margin-bottom:4px}
-.short-overlay p{font-size:.82rem;opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-
-.long-wrap{width:100%;max-width:1160px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:16px}
-.yt-player-box{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--brd);display:flex;align-items:center;justify-content:center}
-.yt-player-box video,.yt-player-box iframe{width:100%;height:100%;border:none;object-fit:contain;background:#000}
-.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:14px}
-.yt-card{background:var(--card);border:1px solid var(--brd);border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:var(--sh);transition:transform .15s,border-color .15s}
-.yt-card:active{transform:scale(.98)}
-.yt-thumb{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1e293b,#0f172a);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.yt-thumb img{width:100%;height:100%;object-fit:cover}
-.yt-dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;font-size:.7rem;font-weight:700;padding:3px 7px;border-radius:7px}
-.yt-meta{padding:11px 12px;display:flex;gap:10px;align-items:flex-start}
-
-/* ===== 3. CHATS (WhatsApp / WhatsApp Web) ===== */
+/* ===== 2. CHATS (WhatsApp Mobile -> WhatsApp Web Desktop) ===== */
 #v-chat{overflow:hidden}
-.wa-shell{display:flex;flex:1;min-height:0;width:100%;max-width:1320px;margin:0 auto}
-.wa-sidebar{display:none;width:315px;background:var(--surf);border-right:1px solid var(--brd);flex-direction:column;flex-shrink:0}
-.wa-side-head{padding:13px 14px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:8px}
-.wa-side-list{flex:1;overflow-y:auto;padding:6px}
-.wa-chat-row{display:flex;align-items:center;gap:11px;padding:10px 11px;margin-bottom:4px;cursor:pointer;background:transparent;border:none;width:100%;text-align:left;border-radius:14px}
-.wa-chat-row.on{background:var(--card2)}
-.wa-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--wa-bg);background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);background-size:20px 20px}
-[data-theme="light"] .wa-main{background-image:radial-gradient(rgba(0,0,0,.06) 1px,transparent 1px)}
-.wa-top{background:var(--surf);backdrop-filter:blur(14px);border-bottom:1px solid var(--brd);padding:9px 13px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
-.wa-mobile-rooms{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
-.wa-mobile-rooms::-webkit-scrollbar{display:none}
-.room-chip{white-space:nowrap;border-radius:999px;padding:6px 13px;font-size:.82em;background:var(--card2);border:1px solid var(--brd)}
-.room-chip.on{background:var(--wa);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(0,168,132,.3)}
-.wa-header-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:4px}
-.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:7px}
-.msg{max-width:min(82%,540px);padding:9px 12px 6px;border-radius:15px;background:var(--wa-in);color:var(--txt);align-self:flex-start;word-break:break-word;box-shadow:0 2px 6px rgba(0,0,0,.16)}
-.msg.me{background:var(--wa-out);align-self:flex-end;border-top-right-radius:4px}
+.wa-shell{display:flex;flex:1;min-height:0;width:100%;max-width:1400px;margin:0 auto;position:relative}
+.wa-list-pane{width:100%;background:var(--wa-side);border-right:1px solid var(--brd);display:flex;flex-direction:column;min-height:0}
+.wa-list-head{background:var(--wa-head);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--brd)}
+.wa-search-box{padding:8px 12px;border-bottom:1px solid var(--brd);display:flex;flex-direction:column;gap:8px}
+.wa-search-box input{border-radius:10px;padding:8px 12px;font-size:.88em}
+.wa-filters{display:flex;gap:6px}
+.wa-chip{padding:5px 12px;border-radius:999px;font-size:.78em;background:var(--card2);color:var(--mut);min-height:28px}
+.wa-chip.on{background:rgba(0,168,132,.2);color:var(--wa)}
+.wa-chats{flex:1;overflow-y:auto}
+.wa-item{display:flex;align-items:center;gap:12px;padding:11px 14px;width:100%;background:transparent;border:none;border-bottom:1px solid var(--brd);text-align:left;border-radius:0}
+.wa-item.on{background:var(--card2)}
+.wa-item-info{flex:1;min-width:0}
+.wa-item-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.wa-item-prev{font-size:.82em;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+
+.wa-chat-pane{
+  display:none;flex:1;flex-direction:column;min-width:0;min-height:0;
+  background:var(--wa-bg);background-image:radial-gradient(rgba(134,150,160,.14) 1px,transparent 1px);background-size:20px 20px
+}
+.wa-shell.chat-open .wa-list-pane{display:none}
+.wa-shell.chat-open .wa-chat-pane{display:flex}
+
+.wa-chat-head{background:var(--wa-head);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.wa-back{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:transparent;color:var(--txt);font-size:1.2rem;padding:0}
+.msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:min(82%,520px);padding:8px 11px 6px;border-radius:10px;background:var(--wa-in);color:var(--txt);align-self:flex-start;word-break:break-word;box-shadow:0 1px 1.5px rgba(0,0,0,.18)}
+.msg.me{background:var(--wa-out);align-self:flex-end;border-top-right-radius:2px}
 [data-theme="light"] .msg.me{color:#111b21}
-.msg:not(.me):not(.sys){border-top-left-radius:4px}
-.msg.sys{align-self:center;font-size:.78em;color:var(--mut);background:var(--card);border:1px solid var(--brd);border-radius:999px;padding:5px 14px;text-align:center}
-.msg.agree{border:1px solid var(--wa);background:rgba(0,168,132,.15);max-width:min(94%,640px)}
-.msg-name{font-size:.74em;font-weight:700;color:var(--wa);margin-bottom:3px}
-.msg-meta{display:flex;justify-content:flex-end;gap:4px;font-size:.68em;opacity:.72;margin-top:3px}
-.wa-input-bar{display:flex;gap:8px;align-items:center;padding:9px 11px;background:var(--surf);border-top:1px solid var(--brd);flex-shrink:0}
-.wa-input-bar input{flex:1;border-radius:999px;padding:10px 16px;min-width:0}
+.msg:not(.me):not(.sys){border-top-left-radius:2px}
+.msg.sys{align-self:center;font-size:.78em;color:var(--mut);background:var(--card);border-radius:8px;padding:5px 12px;text-align:center;box-shadow:var(--sh)}
+.msg.agree{border:1px solid var(--wa);background:rgba(0,168,132,.15);max-width:min(94%,620px)}
+.msg-name{font-size:.74em;font-weight:700;color:var(--wa);margin-bottom:2px}
+.msg-meta{display:flex;justify-content:flex-end;gap:4px;font-size:.68em;opacity:.7;margin-top:3px}
+.wa-bar{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--wa-head);border-top:1px solid var(--brd);flex-shrink:0}
+.wa-bar input{flex:1;border-radius:999px;padding:10px 16px;min-width:0;background:var(--card)}
 .wa-fab{width:42px;height:42px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.1rem}
 
-/* ===== 4. IDOSO, CADERNOZ & CALCULADORA ===== */
-.page-wrap{width:100%;max-width:980px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px;padding-bottom:26px}
-.senior-cards{display:grid;grid-template-columns:1fr;gap:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,44%),1fr));gap:11px}
-.big-tile{padding:clamp(16px,2.5vw,22px) 10px;font-size:1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:18px;text-align:center;box-shadow:var(--sh)}
+/* ===== 3. VÍDEOS (Facebook Reels & Watch) ===== */
+.vid-bar{position:sticky;top:0;z-index:10;background:var(--surf);border-bottom:1px solid var(--brd);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--card2);padding:3px;border-radius:999px;gap:3px}
+.seg button{background:transparent;color:var(--mut);border-radius:999px;padding:6px 14px;min-height:30px;font-size:.84em}
+.seg button.on{background:var(--fb);color:#fff}
+.short-feed{width:100%;max-width:410px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:16px;scroll-snap-type:y mandatory}
+.short-card{position:relative;width:100%;aspect-ratio:9/16;max-height:76dvh;background:#000;border-radius:18px;overflow:hidden;box-shadow:var(--sh);scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
+.short-media{width:100%;height:100%;object-fit:cover;border:none}
+.short-demo{padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;background:linear-gradient(160deg,#1877f2,#0b141a 70%);width:100%;height:100%;justify-content:center;color:#fff}
+.short-rail{position:absolute;right:10px;bottom:76px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.short-act{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.68rem;padding:0}
+.short-act.liked{color:#ff4d6d;border-color:#ff4d6d}
+.short-ov{position:absolute;left:0;right:64px;bottom:0;padding:22px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff;z-index:2;pointer-events:none}
+
+.long-wrap{width:100%;max-width:1100px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.yt-box{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.yt-box video,.yt-box iframe{width:100%;height:100%;border:none;object-fit:contain}
+.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.yt-card{background:var(--card);border:1px solid var(--brd);border-radius:12px;overflow:hidden;cursor:pointer;box-shadow:var(--sh)}
+.yt-thumb{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1e293b,#0b141a);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.yt-thumb img{width:100%;height:100%;object-fit:cover}
+.yt-tag{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;font-size:.7rem;font-weight:700;padding:2px 6px;border-radius:6px}
+
+/* ===== 4. IDOSO, CADERNOZ & CALC ===== */
+.page-wrap{width:100%;max-width:960px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:26px}
+.senior-cards{display:grid;grid-template-columns:1fr;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,44%),1fr));gap:10px}
+.big-tile{padding:clamp(16px,2.4vw,22px) 10px;font-size:1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:14px;text-align:center;box-shadow:var(--sh)}
 .big-tile .ico{font-size:var(--icon-sz);line-height:1.1}
 table{width:100%;border-collapse:collapse;font-size:.89em;min-width:320px}
-th{background:var(--card2);font-weight:700;padding:7px 6px;border:1px solid var(--brd);text-align:left}
+th{background:var(--card2);padding:7px 6px;border:1px solid var(--brd);text-align:left}
 td{border:1px solid var(--brd);padding:4px}
-td input{width:100%;border:none;background:transparent;padding:5px;min-height:34px;box-shadow:none}
-.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%;max-width:340px;margin:0 auto}
-.calc-disp{grid-column:1/-1;text-align:right;font-size:clamp(1.6rem,4.5vw,2.1rem);padding:16px 14px;font-weight:700;background:var(--bg);border-radius:16px;border:1px solid var(--brd);overflow-x:auto;letter-spacing:-.5px}
-.calc-grid button{padding:clamp(13px,2.8vw,17px);font-size:1.18em;border-radius:16px}
-.calc-op{background:var(--pri-soft);color:var(--pri);border-color:transparent}
+td input{width:100%;background:transparent;padding:5px;min-height:34px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;margin:0 auto}
+.calc-disp{grid-column:1/-1;text-align:right;font-size:clamp(1.6rem,4vw,2rem);padding:15px 14px;font-weight:700;background:var(--bg);border-radius:12px;border:1px solid var(--brd);overflow-x:auto}
+.calc-grid button{padding:clamp(13px,2.6vw,17px);font-size:1.16em;border-radius:12px}
+.calc-op{background:var(--fb-soft);color:var(--fb)}
 
 /* Modais, Story Viewer & Toast */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;padding:14px;z-index:50;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.modal.on{display:flex;animation:fadeUp .16s ease-out}
-.m-box{background:var(--card);border:1px solid var(--brd-hi);border-radius:22px;padding:20px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:11px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.story-viewer{width:100%;max-width:400px;height:min(84dvh,700px);border-radius:24px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:15px;color:#fff;background:var(--ig);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px;z-index:50;backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.m-box{background:var(--card);border:1px solid var(--brd);border-radius:16px;padding:18px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 44px rgba(0,0,0,.4)}
+.story-viewer{width:100%;max-width:390px;height:min(82dvh,680px);border-radius:18px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:15px;color:#fff;background:linear-gradient(155deg,#1877f2,#00a884)}
 .story-prog{height:3.5px;background:rgba(255,255,255,.32);border-radius:99px;overflow:hidden}
 .story-prog-fill{height:100%;background:#fff;width:0;transition:width 5s linear}
 .story-viewer-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .story-viewer > *:not(.story-viewer-img){position:relative;z-index:1}
-.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:9px 18px;border-radius:999px;font-size:.85rem;font-weight:700;z-index:99;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--fb);color:#fff;padding:8px 18px;border-radius:999px;font-size:.85rem;font-weight:700;z-index:99;display:none;max-width:90vw;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 
 /* Hover apenas em dispositivos com mouse */
 @media(hover:hover){
-  .post-actions button:hover,.wa-chat-row:hover,nav button:hover,.icon-btn:hover{background:var(--card2);color:var(--txt)}
-  .yt-card:hover{transform:translateY(-2px);border-color:var(--brd-hi)}
+  .fb-menu-btn:hover,.post-acts button:hover,.fb-comp-acts button:hover,.fb-comp-acts label:hover,.wa-item:hover,.top-tabs button:hover,.fb-circle:hover{background:var(--hover)}
 }
 
 /* Celular estreito */
 @media(max-width:430px){
-  #netBadge,.logo-dot{display:none}
-  .h-acts select{max-width:86px;padding:5px 6px;font-size:.76rem}
-  .icon-btn{width:33px;height:33px;font-size:.86rem}
-  .feed-layout,.long-wrap,.page-wrap{padding:10px}
+  #netBadge,.brand-ic{display:none}
+  .h-acts select{max-width:86px;padding:5px;font-size:.76rem}
+  .fb-circle{width:33px;height:33px;font-size:.9rem}
+  .fb-layout,.page-wrap,.long-wrap{padding:10px}
 }
 
 /* Celular deitado (paisagem) */
 @media(max-height:500px) and (orientation:landscape){
-  header{padding-top:5px;padding-bottom:5px}
-  nav{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
-  nav button{flex-direction:row;gap:6px;padding:4px 6px}
+  header{min-height:44px;padding-top:4px;padding-bottom:4px}
+  nav.mob-nav button{flex-direction:row;gap:5px;padding:4px}
+  .fb-story{height:132px;width:90px}
 }
 
-/* Tablets (768px+) */
+/* Tablet (768px+): WhatsApp Web dividido + 2 colunas em Saúde */
 @media(min-width:768px){
-  .shell{flex-direction:row}
-  nav{
-    display:flex;flex-direction:column;justify-content:flex-start;
-    width:215px;border-top:none;border-right:1px solid var(--brd);
-    gap:6px;padding:16px 12px calc(16px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))
-  }
-  nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.96rem;padding:11px 15px;border-radius:999px}
-  nav button.on{font-weight:700}
-  .nav-post-cta{display:block;margin-top:10px;padding:12px;font-size:.95rem}
-  .wa-sidebar{display:flex}
-  .wa-mobile-rooms{display:none}
+  .wa-list-pane{width:330px;flex-shrink:0;display:flex!important}
+  .wa-chat-pane{display:flex!important}
+  .wa-back{display:none}
   .senior-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   #box-scam{grid-column:1/-1}
 }
 
-/* Desktop / Telas largas (1120px+) */
-@media(min-width:1120px){
-  nav{width:230px}
-  .right-rail{display:flex}
+/* Tablet Largo / Notebook (900px+): Abas estilo Facebook no topo */
+@media(min-width:900px){
+  .top-tabs{display:flex}
+  nav.mob-nav{display:none}
+  .fb-right{display:flex}
 }
 
-@media(prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
+/* Desktop (1200px+): Facebook completo em 3 colunas */
+@media(min-width:1200px){
+  .fb-left{display:flex}
 }
 </style>
 <script src="force-update.js"></script>
@@ -288,13 +293,32 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
 <div id="toast" class="toast"></div>
 
 <header>
-  <div class="brand">
-    <span class="logo-dot">⚡</span>
-    <span class="logo-grad">ZapNick</span>
-    <span class="pill">v11</span>
+  <div class="brand" onclick="go('v-feed')">
+    <span class="brand-ic">⚡</span>
+    <span>ZapNick</span>
     <span id="vipBadge" class="pill vip hide">VIP</span>
-    <span id="netBadge" class="mut" style="font-size:.72rem">● Local</span>
+    <span id="netBadge" class="pill">● Local</span>
   </div>
+
+  <!-- Navegação Superior estilo Facebook (Desktop / Tablet Largo) -->
+  <div class="top-tabs" id="topTabs">
+    <button class="on" data-v="v-feed" onclick="go('v-feed')" title="Feed">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    </button>
+    <button data-v="v-videos" onclick="go('v-videos')" title="Vídeos">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button data-v="v-chat" onclick="go('v-chat')" title="Chats WhatsApp">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+    </button>
+    <button data-v="v-senior" onclick="go('v-senior')" title="Launcher Idoso">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </button>
+    <button data-v="v-tools" onclick="go('v-tools')" title="CadernoZ">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </button>
+  </div>
+
   <div class="h-acts">
     <select id="themeSel" onchange="setTheme(this.value)" title="Tema">
       <option value="dark">🌙 Escuro</option>
@@ -303,155 +327,169 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
       <option value="neon">⚡ Neon</option>
       <option value="aurora">🌌 Aurora</option>
     </select>
-    <button class="icon-btn" onclick="go('v-tools');switchTool('calc')" title="Calculadora & PIN">🧮</button>
-    <button class="icon-btn" onclick="openM('m-age')" title="Perfil/Modo">👤</button>
-    <button class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
-    <button class="icon-btn" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
+    <button class="fb-circle" onclick="go('v-tools');switchTool('calc')" title="Calculadora & PIN">🧮</button>
+    <button class="btn-sm btn-fb" onclick="openM('m-vip')">💎 VIP</button>
+    <button class="fb-circle" onclick="openM('m-age')" title="Perfil/Modo">👤</button>
+    <button class="fb-circle" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
   </div>
 </header>
 
 <div class="shell">
-  <nav id="navBar">
-    <button class="on" data-v="v-feed" onclick="go('v-feed',this)">
+  <!-- Navegação Inferior Mobile -->
+  <nav class="mob-nav" id="mobNav">
+    <button class="on" data-v="v-feed" onclick="go('v-feed')">
       <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span>Feed</span>
     </button>
-    <button data-v="v-videos" onclick="go('v-videos',this)">
-      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
-      <span>Vídeos</span>
-    </button>
-    <button data-v="v-chat" onclick="go('v-chat',this)">
+    <button data-v="v-chat" onclick="go('v-chat')">
       <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
       <span>Chats</span>
     </button>
-    <button data-v="v-senior" onclick="go('v-senior',this)">
+    <button data-v="v-videos" onclick="go('v-videos')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+      <span>Vídeos</span>
+    </button>
+    <button data-v="v-senior" onclick="go('v-senior')">
       <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       <span>Idoso</span>
     </button>
-    <button data-v="v-tools" onclick="go('v-tools',this)">
+    <button data-v="v-tools" onclick="go('v-tools')">
       <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>CadernoZ</span>
     </button>
-    <button class="btn-p nav-post-cta" onclick="openM('m-video')">+ Novo Vídeo</button>
   </nav>
 
   <main>
-    <!-- 1. FEED SOCIAL -->
+    <!-- 1. FEED ESTILO FACEBOOK -->
     <section id="v-feed" class="view on">
-      <div class="feed-layout">
-        <div class="feed-col">
+      <div class="fb-layout">
+        <!-- Coluna Esquerda (Atalhos Facebook - Desktop) -->
+        <aside class="fb-left">
+          <button class="fb-menu-btn" onclick="openM('m-age')">
+            <div id="leftAv" class="avatar" style="width:36px;height:36px">U</div>
+            <strong id="leftName">Usuário</strong>
+          </button>
+          <button class="fb-menu-btn" onclick="go('v-chat')"><span>💬</span><span>Conversas (WhatsApp)</span></button>
+          <button class="fb-menu-btn" onclick="go('v-videos');switchVidTab('short')"><span>📱</span><span>Reels & Curtos</span></button>
+          <button class="fb-menu-btn" onclick="go('v-videos');switchVidTab('long')"><span>📺</span><span>Watch (Vídeos Longos)</span></button>
+          <button class="fb-menu-btn" onclick="go('v-senior')"><span>👵</span><span>Launcher Idoso & Saúde</span></button>
+          <button class="fb-menu-btn" onclick="go('v-tools')"><span>📓</span><span>CadernoZ & Planilhas</span></button>
+          <button class="fb-menu-btn" onclick="openM('m-vip')"><span>💎</span><span>VIP Vitalício (R$ <span id="leftPrice">30,00</span>)</span></button>
+        </aside>
+
+        <!-- Feed Central -->
+        <div class="fb-center">
+          <!-- Stories estilo Facebook -->
           <div id="storyBar" class="stories"></div>
 
+          <!-- Publicador estilo Facebook -->
           <div class="card">
-            <div class="composer-top">
+            <div class="fb-comp-row">
               <div id="meAv" class="avatar">U</div>
-              <textarea id="postIn" rows="2" placeholder="No que você está pensando? / O que está acontecendo?"></textarea>
+              <textarea id="postIn" rows="2" placeholder="No que você está pensando?"></textarea>
             </div>
-            <img id="postPreview" class="post-img hide" style="border-radius:13px">
-            <div class="composer-bar">
-              <div class="row">
-                <label class="btn-sm" style="cursor:pointer;border-radius:999px">
-                  🖼️ Foto<input id="postImgIn" type="file" accept="image/*" class="hide" onchange="pickPostImg(this)">
-                </label>
-                <button class="btn-sm" style="border-radius:999px" onclick="openM('m-video')">🎬 Vídeo</button>
-                <select id="postTag" class="btn-sm" style="border-radius:999px">
-                  <option value="#Geral">#Geral</option>
-                  <option value="#Amizade">#Amizade</option>
-                  <option value="#Natureza">#Natureza</option>
-                  <option value="#Novidades">#Novidades</option>
-                </select>
-              </div>
-              <button class="btn-p btn-sm" onclick="createPost()">Publicar</button>
+            <img id="postPreview" class="post-img hide" style="border-radius:10px">
+            <div class="fb-comp-acts">
+              <label>
+                <span style="color:var(--acc);font-size:1.15em">🖼️</span> Foto
+                <input id="postImgIn" type="file" accept="image/*" class="hide" onchange="pickPostImg(this)">
+              </label>
+              <button onclick="openM('m-video')"><span style="color:var(--dan);font-size:1.15em">🎬</span> Vídeo</button>
+              <button class="btn-fb" style="color:#fff" onclick="createPost()">Publicar</button>
             </div>
           </div>
 
-          <div id="feedList" style="display:flex;flex-direction:column;gap:13px"></div>
+          <!-- Timeline -->
+          <div id="feedList" style="display:flex;flex-direction:column;gap:12px"></div>
         </div>
 
-        <aside class="right-rail">
+        <!-- Coluna Direita (Contatos/Salas estilo Facebook) -->
+        <aside class="fb-right">
           <div class="card">
-            <strong>🎬 Vídeos em Destaque</strong>
-            <span class="mut">Assista Reels/Shorts verticais ou vídeos longos em 16:9.</span>
-            <div class="row">
-              <button class="btn-sm btn-yt" onclick="go('v-videos');switchVidTab('short')">Curtos</button>
-              <button class="btn-sm" onclick="go('v-videos');switchVidTab('long')">Longos</button>
+            <strong class="mut">PATROCINADO / VIP</strong>
+            <div>
+              <strong>💎 ZapNick VIP Vitalício</strong>
+              <p class="mut" style="margin-top:3px">Sem anúncios, selo verificado e grupos privados por apenas <b>R$ <span id="railPrice">30,00</span></b> único.</p>
             </div>
+            <button class="btn-fb btn-sm" onclick="openM('m-vip')">Ativar via PIX</button>
           </div>
+
           <div class="card">
-            <strong>🔥 Salas Ativas</strong>
-            <div id="railRooms" style="display:flex;flex-direction:column;gap:6px"></div>
-          </div>
-          <div class="card" style="background:linear-gradient(145deg,var(--card),var(--pri-soft))">
-            <strong>💎 ZapNick VIP</strong>
-            <span class="mut">Acesso vitalício sem anúncios por pagamento único de <b>R$ <span id="railPrice">30,00</span></b>.</span>
-            <button class="btn-p btn-sm" onclick="openM('m-vip')">Desbloquear VIP</button>
+            <div class="row between">
+              <strong class="mut">SALAS NO WHATSAPP</strong>
+              <button class="btn-sm btn-ghost" onclick="openM('m-group')">+ Grupo</button>
+            </div>
+            <div id="railRooms" style="display:flex;flex-direction:column;gap:4px"></div>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- 2. VÍDEOS CURTOS & LONGOS -->
-    <section id="v-videos" class="view">
-      <div class="vid-topbar">
-        <div class="seg">
-          <button id="btnShort" class="active yt" onclick="switchVidTab('short')">📱 Curtos</button>
-          <button id="btnLong" onclick="switchVidTab('long')">📺 Longos</button>
+    <!-- 2. CHATS ESTILO WHATSAPP / WHATSAPP WEB -->
+    <section id="v-chat" class="view">
+      <div id="waShell" class="wa-shell">
+        <!-- Lista de Conversas -->
+        <aside class="wa-list-pane">
+          <div class="wa-list-head">
+            <strong style="font-size:1.15rem">Conversas</strong>
+            <button class="btn-sm btn-wa" onclick="openM('m-group')">+ Novo Grupo</button>
+          </div>
+          <div class="wa-search-box">
+            <input id="waSearch" placeholder="🔍 Pesquisar conversa ou sala..." oninput="renderRooms()">
+            <div class="wa-filters">
+              <button class="wa-chip on" id="wf-all" onclick="setWaFilter('all')">Todas</button>
+              <button class="wa-chip" id="wf-pub" onclick="setWaFilter('pub')">Públicas</button>
+              <button class="wa-chip" id="wf-priv" onclick="setWaFilter('priv')">Privadas</button>
+            </div>
+          </div>
+          <div id="waList" class="wa-chats"></div>
+        </aside>
+
+        <!-- Área da Conversa -->
+        <div class="wa-chat-pane">
+          <div class="wa-chat-head">
+            <div class="row" style="gap:8px;min-width:0;flex:1">
+              <button class="wa-back" onclick="$('waShell').classList.remove('chat-open')" title="Voltar">←</button>
+              <div id="chatAv" class="avatar online" style="width:38px;height:38px;background:var(--wa)">💬</div>
+              <div style="min-width:0">
+                <strong id="roomTitle" style="display:block;font-size:.96em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Amizade</strong>
+                <span id="roomMeta" class="mut" style="font-size:.76em">online</span>
+              </div>
+            </div>
+            <div class="row" style="gap:6px">
+              <button class="btn-sm btn-wa" onclick="sendGuardian()">🛡️ Cheguei Bem</button>
+              <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
+            </div>
+          </div>
+
+          <div id="msgBox" class="msgs"></div>
+
+          <div class="wa-bar">
+            <button id="recBtn" class="wa-fab" onclick="toggleRec()" title="Gravar Áudio">🎙️</button>
+            <input id="msgIn" placeholder="Mensagem" onkeydown="if(event.key==='Enter')sendMsg()">
+            <button class="wa-fab btn-wa" onclick="sendMsg()" title="Enviar">➤</button>
+          </div>
         </div>
-        <button class="btn-sm btn-p" onclick="openM('m-video')">+ Enviar Vídeo</button>
+      </div>
+    </section>
+
+    <!-- 3. VÍDEOS CURTOS (REELS) & LONGOS (WATCH) -->
+    <section id="v-videos" class="view">
+      <div class="vid-bar">
+        <div class="seg">
+          <button id="btnShort" class="on" onclick="switchVidTab('short')">📱 Curtos (Reels)</button>
+          <button id="btnLong" onclick="switchVidTab('long')">📺 Longos (Watch)</button>
+        </div>
+        <button class="btn-sm btn-fb" onclick="openM('m-video')">+ Enviar Vídeo</button>
       </div>
 
-      <div id="vidShortWrap">
-        <div id="shortFeed" class="short-feed"></div>
-      </div>
+      <div id="vidShortWrap"><div id="shortFeed" class="short-feed"></div></div>
 
       <div id="vidLongWrap" class="hide">
         <div class="long-wrap">
           <div id="longPlayerCard" class="card"></div>
           <strong style="padding:0 4px">Mais Vídeos Longos</strong>
           <div id="longGrid" class="yt-grid"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. CHATS & GRUPOS (WhatsApp) -->
-    <section id="v-chat" class="view">
-      <div class="wa-shell">
-        <aside class="wa-sidebar">
-          <div class="wa-side-head">
-            <strong>Conversas</strong>
-            <button class="btn-sm btn-wa" onclick="openM('m-group')">+ Grupo</button>
-          </div>
-          <div id="waSideList" class="wa-side-list"></div>
-        </aside>
-
-        <div class="wa-main">
-          <div class="wa-top">
-            <div class="wa-mobile-rooms">
-              <div id="roomList" style="display:flex;gap:6px"></div>
-              <button class="room-chip" style="background:var(--pri);color:#fff;border:none" onclick="openM('m-group')">+ Grupo</button>
-            </div>
-            <div class="wa-header-bar">
-              <div class="row" style="gap:9px">
-                <div id="chatAv" class="avatar" style="width:38px;height:38px;background:var(--wa)">💬</div>
-                <div>
-                  <strong id="roomTitle" style="display:block;font-size:.96em">Amizade</strong>
-                  <span id="roomMeta" class="mut" style="font-size:.76em"><span class="online-dot"></span>Sala Ativa</span>
-                </div>
-              </div>
-              <div class="row">
-                <button class="btn-sm btn-wa" onclick="sendGuardian()">🛡️ Cheguei Bem</button>
-                <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="msgBox" class="msgs"></div>
-
-          <div class="wa-input-bar">
-            <button id="recBtn" class="wa-fab" onclick="toggleRec()" title="Gravar Áudio">🎙️</button>
-            <input id="msgIn" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
-            <button class="wa-fab btn-wa" onclick="sendMsg()" title="Enviar">➤</button>
-          </div>
         </div>
       </div>
     </section>
@@ -490,7 +528,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
             <div class="row">
               <input id="medName" placeholder="Nome do remédio" style="flex:1;min-width:120px">
               <input id="medTime" type="time" value="08:00">
-              <button class="btn-p" onclick="addMed()">+</button>
+              <button class="btn-fb" onclick="addMed()">+</button>
             </div>
             <div id="medList" class="row" style="flex-direction:column;align-items:stretch"></div>
           </div>
@@ -501,7 +539,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
               <input id="bpSys" type="number" placeholder="Sistólica (12)" style="flex:1;min-width:85px">
               <input id="bpDia" type="number" placeholder="Diastólica (8)" style="flex:1;min-width:85px">
               <input id="bpPul" type="number" placeholder="Pulso" style="width:82px">
-              <button class="btn-p" onclick="addBP()">Registrar</button>
+              <button class="btn-fb" onclick="addBP()">Registrar</button>
             </div>
             <div id="bpList" class="mut"></div>
           </div>
@@ -518,12 +556,12 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
       </div>
     </section>
 
-    <!-- 5. CADERNOZ: TEXTOPRO + FOLHACALC + CALCULADORA -->
+    <!-- 5. CADERNOZ: TEXTOPRO + FOLHACALC + CALCULADORA/PIN -->
     <section id="v-tools" class="view">
       <div class="page-wrap">
         <div class="row between">
           <div class="seg">
-            <button id="btnTexto" class="active" onclick="switchTool('texto')">📝 TextoPro</button>
+            <button id="btnTexto" class="on" onclick="switchTool('texto')">📝 TextoPro</button>
             <button id="btnFolha" onclick="switchTool('folha')">📊 FolhaCalc</button>
             <button id="btnCalc" onclick="switchTool('calc')">🧮 Calc</button>
           </div>
@@ -553,7 +591,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
         </div>
 
         <div id="tool-calc" class="card hide" style="align-items:center">
-          <span class="mut" style="text-align:center">Calculadora Rápida (digite seu PIN + "=" para acesso rápido)</span>
+          <span class="mut" style="text-align:center">Calculadora Rápida (digite seu PIN + "=" para ir aos chats)</span>
           <div class="calc-grid">
             <div id="cDisp" class="calc-disp">0</div>
             <button onclick="cAct('C')" class="btn-d">C</button>
@@ -574,7 +612,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
             <button onclick="cAct('+')" class="calc-op">+</button>
             <button onclick="cAct('0')" style="grid-column:span 2">0</button>
             <button onclick="cAct('.')">.</button>
-            <button onclick="cAct('=')" class="btn-p">=</button>
+            <button onclick="cAct('=')" class="btn-fb">=</button>
           </div>
         </div>
       </div>
@@ -587,19 +625,19 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
   <div class="m-box">
     <h3>🎬 Publicar Vídeo</h3>
     <select id="vType">
-      <option value="short">📱 Vídeo Curto (Vertical — Reels / Shorts)</option>
-      <option value="long">📺 Vídeo Longo (Horizontal — YouTube)</option>
+      <option value="short">📱 Vídeo Curto (Vertical — Reels)</option>
+      <option value="long">📺 Vídeo Longo (Horizontal — Watch/YouTube)</option>
     </select>
     <input id="vTitle" placeholder="Título do vídeo">
     <textarea id="vDesc" rows="2" placeholder="Descrição ou legenda..."></textarea>
     <input id="vUrl" placeholder="Link do YouTube, Shorts ou .mp4 (sincroniza na nuvem)">
-    <span class="mut" style="text-align:center">— ou escolha direto da galeria do aparelho —</span>
+    <span class="mut" style="text-align:center">— ou selecione do aparelho (salvo offline) —</span>
     <label class="btn-sm" style="cursor:pointer;text-align:center">
-      📁 Selecionar vídeo do dispositivo<input id="vFile" type="file" accept="video/*" class="hide" onchange="pickVideoFile(this)">
+      📁 Escolher vídeo da galeria<input id="vFile" type="file" accept="video/*" class="hide" onchange="pickVideoFile(this)">
     </label>
     <span id="vFileStatus" class="mut" style="text-align:center"></span>
     <div class="row">
-      <button class="btn-yt" style="flex:1" onclick="publishVideo()">Publicar Vídeo</button>
+      <button class="btn-fb" style="flex:1" onclick="publishVideo()">Publicar Vídeo</button>
       <button onclick="closeM('m-video')">Cancelar</button>
     </div>
   </div>
@@ -608,14 +646,14 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
 <!-- MODAL NOVO STORY -->
 <div id="m-story" class="modal">
   <div class="m-box">
-    <h3>📸 Publicar Story (24h)</h3>
+    <h3>📸 Criar Story</h3>
     <textarea id="stText" rows="3" placeholder="Escreva algo para seu Story..."></textarea>
     <label class="btn-sm" style="cursor:pointer;text-align:center">
       🖼️ Escolher foto (opcional)<input id="stImgIn" type="file" accept="image/*" class="hide" onchange="pickStoryImg(this)">
     </label>
-    <img id="stPreview" class="post-img hide" style="border-radius:12px;max-height:180px">
+    <img id="stPreview" class="post-img hide" style="border-radius:10px;max-height:180px">
     <div class="row">
-      <button class="btn-p" style="flex:1" onclick="addStory()">Postar Story</button>
+      <button class="btn-fb" style="flex:1" onclick="addStory()">Compartilhar Story</button>
       <button onclick="closeM('m-story')">Cancelar</button>
     </div>
   </div>
@@ -623,16 +661,16 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
 
 <!-- VISUALIZADOR DE STORY -->
 <div id="m-story-view" class="modal" onclick="closeStory()">
-  <div id="svBox" class="story-viewer" onclick="event.stopPropagation()">
+  <div class="story-viewer" onclick="event.stopPropagation()">
     <img id="svImg" class="story-viewer-img hide">
     <div>
       <div class="story-prog"><div id="svFill" class="story-prog-fill"></div></div>
       <div class="row between" style="margin-top:10px">
         <strong id="svUser" style="text-shadow:0 1px 4px #000"></strong>
-        <button class="icon-btn" style="background:rgba(0,0,0,.45);color:#fff;border:none" onclick="closeStory()">✕</button>
+        <button class="fb-circle" style="background:rgba(0,0,0,.45);color:#fff" onclick="closeStory()">✕</button>
       </div>
     </div>
-    <p id="svText" style="font-size:1.35rem;font-weight:700;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.85);padding:12px"></p>
+    <p id="svText" style="font-size:1.3rem;font-weight:700;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.85);padding:12px"></p>
     <span id="svTime" style="font-size:.8rem;opacity:.85;text-align:center;text-shadow:0 1px 4px #000"></span>
   </div>
 </div>
@@ -641,9 +679,9 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
 <div id="m-age" class="modal">
   <div class="m-box">
     <h3>👋 Bem-vindo ao ZapNick v11 ULTRA</h3>
-    <input id="nickIn" placeholder="Seu apelido">
+    <input id="nickIn" placeholder="Seu nome ou apelido">
     <span class="mut">Escolha como o app deve se adaptar:</span>
-    <button class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo (Feed + Vídeos + Chats)</button>
+    <button class="btn-fb" onclick="setMode('superapp')">🚀 SuperApp Completo (Facebook + WhatsApp)</button>
     <button class="btn-wa" onclick="setMode('senior')">👵 Launcher Idoso (Letras grandes & Saúde)</button>
     <button class="btn-sm" onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
     <button class="btn-ghost" onclick="closeM('m-age')">Fechar</button>
@@ -660,7 +698,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
       <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
       <span class="mut">Chave PIX: <b id="vPix"></b></span>
     </div>
-    <button class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
+    <button class="btn-fb" onclick="copyPix()">📋 Copiar Chave PIX</button>
     <button class="btn-wa" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
     <button class="btn-ghost" onclick="closeM('m-vip')">Fechar</button>
   </div>
@@ -672,7 +710,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
     <h3>🔒 Segurança & PIN</h3>
     <input id="pinIn" type="password" inputmode="numeric" placeholder="Digite o novo PIN (padrão: 1234)">
     <div class="row">
-      <button class="btn-p" onclick="savePin()">Atualizar PIN</button>
+      <button class="btn-fb" onclick="savePin()">Atualizar PIN</button>
       <button onclick="closeM('m-pin')">Fechar</button>
     </div>
   </div>
@@ -684,7 +722,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
     <h3>⚙️ Painel Master ADM</h3>
     <div id="admLogin" class="row">
       <input id="admPass" type="password" placeholder="Senha ADM (padrão: ADMIN2026)" style="flex:1">
-      <button class="btn-p" onclick="loginAdm()">Entrar</button>
+      <button class="btn-fb" onclick="loginAdm()">Entrar</button>
     </div>
     <div id="admPanel" class="hide" style="display:flex;flex-direction:column;gap:8px">
       <label class="mut">Chave PIX<input id="aPix" style="width:100%"></label>
@@ -693,7 +731,7 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
       <label class="mut">Telefone Emergência/Família (Idoso)<input id="aFam" style="width:100%"></label>
       <div class="row">
         <button class="btn-wa" onclick="saveAdm()">Salvar Config</button>
-        <button class="btn-p" onclick="toggleVipAdm()">Alternar Meu VIP</button>
+        <button class="btn-fb" onclick="toggleVipAdm()">Alternar Meu VIP</button>
       </div>
       <button class="btn-d btn-sm" onclick="resetLocal()">Limpar Dados Locais</button>
     </div>
@@ -704,11 +742,11 @@ td input{width:100%;border:none;background:transparent;padding:5px;min-height:34
 <!-- MODAL NOVO GRUPO PRIVADO -->
 <div id="m-group" class="modal">
   <div class="m-box">
-    <h3>👥 Criar Grupo Privado</h3>
+    <h3>👥 Novo Grupo no WhatsApp</h3>
     <input id="gName" placeholder="Nome do grupo">
     <input id="gMem" placeholder="Membros (apelido ou telefone, separados por vírgula)">
     <div class="row">
-      <button class="btn-wa" onclick="createGroup()">Criar</button>
+      <button class="btn-wa" onclick="createGroup()">Criar Grupo</button>
       <button onclick="closeM('m-group')">Cancelar</button>
     </div>
   </div>
@@ -753,12 +791,12 @@ const DEF = {
     { id: 'namoro', name: '💘 Namoro', type: 'adult', members: [] }
   ],
   activeRoom: 'amizade',
-  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo ao ZapNick v11 ULTRA! Visual renovado e adaptável para qualquer tela.', time: 'Agora', type: 'sys' }] },
-  stories: [{ id: 1, user: 'ZapNick', text: '⚡ ZapNick v11 ULTRA: Feed, Vídeos Curtos e Longos + Chats rápidos!', img: '', time: 'Agora' }],
-  posts: [{ id: 1, user: 'ZapNick', verified: true, tag: '#Novidades', text: 'Interface renovada e adaptável para celular, tablet e computador! Publique fotos, vídeos ou converse nas salas em tempo real.', img: '', likes: 12, liked: false, reposts: 3, reposted: false, comments: [], time: 'Agora' }],
+  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo ao ZapNick! Conversas no estilo WhatsApp com modo offline e nuvem.', time: 'Agora', type: 'sys' }] },
+  stories: [{ id: 1, user: 'ZapNick', text: '⚡ Novo visual Facebook + WhatsApp pronto para qualquer tela!', img: '', time: 'Agora' }],
+  posts: [{ id: 1, user: 'ZapNick', verified: true, text: 'Interface atualizada no estilo Facebook e WhatsApp! Publique fotos, vídeos curtos/longos, stories e converse em tempo real.', img: '', likes: 18, liked: false, comments: [], time: 'Agora' }],
   videos: [
-    { id: 101, type: 'short', user: 'ZapNick', verified: true, title: 'Reels & Shorts no ZapNick', desc: 'Toque em "+ Enviar Vídeo" para postar vídeos curtos da galeria ou links do YouTube Shorts.', url: '', localKey: '', likes: 15, liked: false, comments: [], time: 'Agora' },
-    { id: 102, type: 'long', user: 'ZapNick', verified: true, title: 'Vídeos Longos em Tela Larga (16:9)', desc: 'Cole um link do YouTube, MP4 ou suba um arquivo do celular para assistir aqui.', url: '', localKey: '', likes: 9, liked: false, comments: [], time: 'Agora' }
+    { id: 101, type: 'short', user: 'ZapNick', verified: true, title: 'Reels no ZapNick', desc: 'Toque em "+ Enviar Vídeo" para postar vídeos curtos da galeria ou links do YouTube Shorts.', url: '', localKey: '', likes: 14, liked: false, comments: [], time: 'Agora' },
+    { id: 102, type: 'long', user: 'ZapNick', verified: true, title: 'Vídeos Longos (Watch 16:9)', desc: 'Cole um link do YouTube, MP4 ou escolha um vídeo do dispositivo para assistir em tela larga.', url: '', localKey: '', likes: 11, liked: false, comments: [], time: 'Agora' }
   ],
   notes: [{ id: 1, title: 'Nota Inicial', body: 'Use o CadernoZ para salvar textos e planilhas offline.' }],
   sheet: [['Item','Qtd','Valor','Total'],['Exemplo 1',2,15,''],['Exemplo 2',3,10,''],['',0,0,'']],
@@ -779,7 +817,7 @@ let DB = saved ? {
 
 let fb = null, fbRef = null, recorder = null, chunks = [], calcExp = '';
 let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
-let vidTab = 'short', activeLongId = null;
+let vidTab = 'short', activeLongId = null, waFilter = 'all';
 const blobCache = {};
 
 function save() { localStorage.setItem(KEY, JSON.stringify(DB)); }
@@ -792,11 +830,10 @@ function openM(id) {
 function closeM(id) { $(id).classList.remove('on'); }
 function toggleEl(id) { $(id).classList.toggle('hide'); }
 
-function go(viewId, btn) {
+function go(viewId) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   $(viewId).classList.add('on');
-  document.querySelectorAll('#navBar button[data-v]').forEach(b => b.classList.remove('on'));
-  (btn || document.querySelector(`[data-v="${viewId}"]`))?.classList.add('on');
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === viewId));
   if (viewId !== 'v-videos') document.querySelectorAll('#v-videos video').forEach(v => v.pause());
 }
 
@@ -811,40 +848,32 @@ function adjScale(kind, delta) {
 }
 
 function setTheme(t) {
-  DB.theme = t;
-  document.documentElement.dataset.theme = t;
-  $('themeSel').value = t;
+  DB.theme = t; document.documentElement.dataset.theme = t; $('themeSel').value = t;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = t === 'light' ? '#ffffff' : '#07090e';
+  if (meta) meta.content = t === 'light' ? '#ffffff' : '#242526';
   save();
 }
 function setMode(m) {
   DB.nick = $('nickIn').value.trim() || DB.nick;
-  DB.mode = m;
-  document.body.dataset.mode = m;
+  DB.mode = m; document.body.dataset.mode = m;
   if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
   save(); closeM('m-age'); renderAll();
   if (m === 'senior') go('v-senior');
   toast(`Modo ${m.toUpperCase()} ativado!`);
 }
 
-// === INDEXEDDB PARA VÍDEOS LOCAIS OFFLINE ===
+// === INDEXEDDB PARA VÍDEOS OFFLINE ===
 function openMediaDB() {
   return new Promise((res, rej) => {
     const req = indexedDB.open('zapnick_media_db', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('blobs');
-    req.onsuccess = () => res(req.result);
-    req.onerror = () => rej(req.error);
+    req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
   });
 }
 async function idbPut(key, blob) {
   try {
     const db = await openMediaDB();
-    await new Promise((res, rej) => {
-      const tx = db.transaction('blobs', 'readwrite');
-      tx.objectStore('blobs').put(blob, key);
-      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
-    });
+    await new Promise((res, rej) => { const tx=db.transaction('blobs','readwrite'); tx.objectStore('blobs').put(blob,key); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
   } catch {}
 }
 async function hydrateLocalVideos() {
@@ -853,8 +882,7 @@ async function hydrateLocalVideos() {
     const keys = DB.videos.map(v => v.localKey).filter(Boolean);
     if (!keys.length) return;
     await Promise.all(keys.map(k => new Promise(res => {
-      const tx = db.transaction('blobs', 'readonly');
-      const req = tx.objectStore('blobs').get(k);
+      const req = db.transaction('blobs','readonly').objectStore('blobs').get(k);
       req.onsuccess = () => { if (req.result) blobCache[k] = URL.createObjectURL(req.result); res(); };
       req.onerror = res;
     })));
@@ -862,173 +890,7 @@ async function hydrateLocalVideos() {
   } catch {}
 }
 
-// === VÍDEOS CURTOS & LONGOS ===
-function parseVideoSrc(v) {
-  if (v.localKey && blobCache[v.localKey]) return { kind: 'file', src: blobCache[v.localKey], thumb: '' };
-  const u = (v.url || '').trim();
-  if (!u) return { kind: 'demo', src: '', thumb: '' };
-  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
-  if (yt) return { kind: 'yt', src: `https://www.youtube.com/embed/${yt[1]}?rel=0&playsinline=1`, thumb: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
-  return { kind: 'file', src: u, thumb: '' };
-}
-
-function switchVidTab(tab) {
-  vidTab = tab;
-  $('vidShortWrap').classList.toggle('hide', tab !== 'short');
-  $('vidLongWrap').classList.toggle('hide', tab !== 'long');
-  $('btnShort').className = tab === 'short' ? 'active yt' : '';
-  $('btnLong').className = tab === 'long' ? 'active yt' : '';
-  document.querySelectorAll('#v-videos video').forEach(v => v.pause());
-  renderVideos();
-}
-
-function pickVideoFile(inp) {
-  pendingVideoFile = inp.files[0] || null;
-  $('vFileStatus').textContent = pendingVideoFile
-    ? `✅ Selecionado: ${pendingVideoFile.name} (${(pendingVideoFile.size/1048576).toFixed(1)} MB)`
-    : '';
-}
-
-async function publishVideo() {
-  const type = $('vType').value;
-  const title = $('vTitle').value.trim() || (type === 'short' ? 'Vídeo Curto' : 'Vídeo Longo');
-  const desc = $('vDesc').value.trim();
-  const url = $('vUrl').value.trim();
-  if (!url && !pendingVideoFile) return toast('Cole um link ou selecione um vídeo');
-
-  const id = Date.now();
-  let localKey = '';
-  if (pendingVideoFile) {
-    localKey = 'vid_' + id;
-    blobCache[localKey] = URL.createObjectURL(pendingVideoFile);
-    await idbPut(localKey, pendingVideoFile);
-  }
-
-  const item = {
-    id, type, user: DB.nick, verified: !!(DB.vip || DB.isAdm),
-    title, desc, url, localKey, likes: 0, liked: false, comments: [],
-    time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
-  };
-
-  if (fb && url && !localKey) fb.ref('videos').push(item);
-  else { DB.videos.unshift(item); DB.videos = DB.videos.slice(0, 50); save(); }
-
-  $('vTitle').value = $('vDesc').value = $('vUrl').value = '';
-  $('vFile').value = ''; $('vFileStatus').textContent = ''; pendingVideoFile = null;
-  closeM('m-video');
-  go('v-videos');
-  if (type === 'long') activeLongId = id;
-  switchVidTab(type);
-  toast('Vídeo publicado!');
-}
-
-function toggleVidLike(id) {
-  const v = DB.videos.find(x => x.id === id); if (!v) return;
-  v.liked = !v.liked; v.likes = Math.max(0, (v.likes||0) + (v.liked ? 1 : -1));
-  save(); renderVideos();
-}
-function addVidComment(id) {
-  const inp = $('vcmt-' + id); const t = inp?.value.trim(); if (!t) return;
-  const v = DB.videos.find(x => x.id === id); if (!v) return;
-  (v.comments ||= []).push({ user: DB.nick, text: t });
-  inp.value = ''; save(); renderVideos();
-}
-function shareVideo(id) {
-  const v = DB.videos.find(x => x.id === id); if (!v) return;
-  const txt = `${v.title} — por ${v.user} no ZapNick ${v.url || ''}`.trim();
-  if (navigator.share) navigator.share({ title: v.title, text: txt }).catch(()=>{});
-  else { navigator.clipboard?.writeText(txt); toast('Link do vídeo copiado!'); }
-}
-function selectLong(id) { activeLongId = id; renderVideos(); $('longPlayerCard').scrollIntoView({ behavior: 'smooth' }); }
-
-function renderVideos() {
-  const shorts = DB.videos.filter(v => v.type === 'short');
-  $('shortFeed').innerHTML = shorts.map(v => {
-    const m = parseVideoSrc(v);
-    const media = m.kind === 'yt'
-      ? `<iframe class="short-media" src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
-      : m.kind === 'file'
-      ? `<video class="short-media" src="${esc(m.src)}" controls playsinline loop preload="metadata"></video>`
-      : `<div class="short-demo"><span style="font-size:3rem">🎬</span><h3>${esc(v.title)}</h3><p style="opacity:.82;font-size:.9em">${esc(v.desc)}</p><button class="btn-yt btn-sm" onclick="$('vType').value='short';openM('m-video')">+ Postar Meu Curto</button></div>`;
-    return `<div>
-      <div class="short-card">
-        ${media}
-        <div class="short-rail">
-          <button class="short-act ${v.liked?'liked':''}" onclick="toggleVidLike(${v.id})">${v.liked?'❤️':'🤍'}<span>${v.likes||0}</span></button>
-          <button class="short-act" onclick="toggleEl('vcmts-${v.id}')">💬<span>${(v.comments||[]).length}</span></button>
-          <button class="short-act" onclick="shareVideo(${v.id})">↗️<span>Enviar</span></button>
-        </div>
-        <div class="short-overlay">
-          <h4>@${esc(v.user)} ${v.verified?'<span class="verified">✓</span>':''} • ${esc(v.title)}</h4>
-          ${v.desc ? `<p>${esc(v.desc)}</p>` : ''}
-        </div>
-      </div>
-      <div id="vcmts-${v.id}" class="post-comments hide" style="border-radius:16px;margin-top:8px;border:1px solid var(--brd)">
-        ${(v.comments||[]).map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('') || '<span class="mut">Sem comentários ainda.</span>'}
-        <div class="row">
-          <input id="vcmt-${v.id}" placeholder="Comentar no vídeo..." style="flex:1;padding:7px 11px" onkeydown="if(event.key==='Enter')addVidComment(${v.id})">
-          <button class="btn-sm btn-p" onclick="addVidComment(${v.id})">Enviar</button>
-        </div>
-      </div>
-    </div>`;
-  }).join('') || '<div class="card">Nenhum vídeo curto ainda.</div>';
-
-  const longs = DB.videos.filter(v => v.type === 'long');
-  const cur = longs.find(v => v.id === activeLongId) || longs[0];
-  if (cur) {
-    activeLongId = cur.id;
-    const m = parseVideoSrc(cur);
-    const player = m.kind === 'yt'
-      ? `<iframe src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-      : m.kind === 'file'
-      ? `<video src="${esc(m.src)}" controls playsinline preload="metadata"></video>`
-      : `<div class="short-demo" style="background:linear-gradient(135deg,#1e293b,#090d16)"><span style="font-size:3rem">📺</span><h3>${esc(cur.title)}</h3><p style="opacity:.82;font-size:.9em">${esc(cur.desc)}</p><button class="btn-yt btn-sm" onclick="$('vType').value='long';openM('m-video')">+ Postar Vídeo Longo</button></div>`;
-    $('longPlayerCard').innerHTML = `
-      <div class="yt-player-box">${player}</div>
-      <h3 style="font-size:1.12rem">${esc(cur.title)}</h3>
-      <div class="row between">
-        <div class="row">
-          <div class="avatar" style="width:38px;height:38px">${esc((cur.user||'Z')[0].toUpperCase())}</div>
-          <div>
-            <strong>${esc(cur.user)} ${cur.verified?'<span class="verified">✓</span>':''}</strong>
-            <div class="mut" style="font-size:.76em">${esc(cur.time)} • ${cur.localKey?'Salvo no aparelho':'Online'}</div>
-          </div>
-        </div>
-        <div class="row">
-          <button class="btn-sm ${cur.liked?'btn-d':''}" onclick="toggleVidLike(${cur.id})">${cur.liked?'❤️':'🤍'} ${cur.likes||0}</button>
-          <button class="btn-sm" onclick="shareVideo(${cur.id})">↗️ Compartilhar</button>
-        </div>
-      </div>
-      ${cur.desc ? `<p class="mut" style="background:var(--card2);padding:11px;border-radius:13px">${esc(cur.desc)}</p>` : ''}
-      <div class="post-comments" style="border-radius:14px;border:1px solid var(--brd)">
-        <strong style="font-size:.86em">Comentários (${(cur.comments||[]).length})</strong>
-        ${(cur.comments||[]).map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}
-        <div class="row">
-          <input id="vcmt-${cur.id}" placeholder="Adicione um comentário..." style="flex:1;padding:7px 11px" onkeydown="if(event.key==='Enter')addVidComment(${cur.id})">
-          <button class="btn-sm btn-p" onclick="addVidComment(${cur.id})">Enviar</button>
-        </div>
-      </div>`;
-  }
-
-  $('longGrid').innerHTML = longs.map(v => {
-    const m = parseVideoSrc(v);
-    return `<div class="yt-card" onclick="selectLong(${v.id})">
-      <div class="yt-thumb">
-        ${m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(v.title)}">` : `<span style="font-size:2.3rem">▶️</span>`}
-        <span class="yt-dur">${v.localKey ? 'LOCAL' : (m.kind==='yt'?'YOUTUBE':'16:9')}</span>
-      </div>
-      <div class="yt-meta">
-        <div class="avatar" style="width:34px;height:34px;font-size:.82rem">${esc((v.user||'Z')[0].toUpperCase())}</div>
-        <div style="min-width:0">
-          <strong style="display:block;font-size:.9em;line-height:1.28">${esc(v.title)}</strong>
-          <span class="mut" style="font-size:.76em">${esc(v.user)} • ${v.likes||0} curtidas</span>
-        </div>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-// === COMPRESSOR DE IMAGEM LEVE ===
+// === COMPRESSOR DE IMAGEM ===
 function compressImage(file, cb) {
   if (!file) return;
   const r = new FileReader();
@@ -1046,7 +908,7 @@ function compressImage(file, cb) {
   r.readAsDataURL(file);
 }
 
-// === STORIES ===
+// === STORIES (Estilo Facebook) ===
 function pickStoryImg(inp) {
   compressImage(inp.files[0], url => { pendingStoryImg = url; $('stPreview').src = url; $('stPreview').classList.remove('hide'); });
 }
@@ -1060,16 +922,17 @@ function addStory() {
   closeM('m-story'); toast('Story publicado!');
 }
 function renderStories() {
-  const mine = `<button class="story-item" onclick="openM('m-story')">
-    <div class="story-ring add"><div class="story-av">${esc(DB.nick[0]?.toUpperCase()||'U')}</div><div class="story-plus">+</div></div>
-    <span>Seu Story</span>
+  const createCard = `<button class="fb-story create" onclick="openM('m-story')">
+    <div class="fb-story-top">${esc((DB.nick||'U')[0].toUpperCase())}</div>
+    <div class="fb-story-bot"><div class="fb-story-plus">+</div>Criar story</div>
   </button>`;
-  const items = DB.stories.map((s, i) => `
-    <button class="story-item" onclick="viewStory(${i})">
-      <div class="story-ring"><div class="story-av">${s.img ? `<img src="${s.img}">` : esc(s.user[0]?.toUpperCase()||'Z')}</div></div>
-      <span>${esc(s.user)}</span>
+  const cards = DB.stories.map((s, i) => `
+    <button class="fb-story" onclick="viewStory(${i})">
+      ${s.img ? `<img src="${s.img}" alt="Story">` : ''}
+      <div class="fb-story-av">${esc((s.user||'Z')[0].toUpperCase())}</div>
+      <div class="fb-story-name">${esc(s.user)}</div>
     </button>`).join('');
-  $('storyBar').innerHTML = mine + items;
+  $('storyBar').innerHTML = createCard + cards;
 }
 function viewStory(idx) {
   const s = DB.stories[idx]; if (!s) return;
@@ -1082,7 +945,7 @@ function viewStory(idx) {
 }
 function closeStory() { clearTimeout(storyTimer); $('m-story-view').classList.remove('on'); }
 
-// === FEED ===
+// === FEED (Estilo Facebook) ===
 function pickPostImg(inp) {
   compressImage(inp.files[0], url => { pendingPostImg = url; $('postPreview').src = url; $('postPreview').classList.remove('hide'); });
 }
@@ -1090,8 +953,8 @@ function createPost() {
   const text = $('postIn').value.trim();
   if (!text && !pendingPostImg) return toast('Digite algo ou anexe uma foto');
   const post = {
-    id: Date.now(), user: DB.nick, verified: !!(DB.vip || DB.isAdm), tag: $('postTag').value,
-    text, img: pendingPostImg, likes: 0, liked: false, reposts: 0, reposted: false, comments: [],
+    id: Date.now(), user: DB.nick, verified: !!(DB.vip || DB.isAdm),
+    text, img: pendingPostImg, likes: 0, liked: false, comments: [],
     time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
   };
   if (fb) fb.ref('posts').push(post);
@@ -1103,11 +966,6 @@ function toggleLike(id) {
   const p = DB.posts.find(x => x.id === id); if (!p) return;
   p.liked = !p.liked; p.likes = Math.max(0, (p.likes||0) + (p.liked ? 1 : -1));
   save(); renderFeed();
-}
-function toggleRepost(id) {
-  const p = DB.posts.find(x => x.id === id); if (!p) return;
-  p.reposted = !p.reposted; p.reposts = Math.max(0, (p.reposts||0) + (p.reposted ? 1 : -1));
-  save(); renderFeed(); toast(p.reposted ? 'Repostado!' : 'Repost removido');
 }
 function addComment(id) {
   const inp = $('cmt-' + id); const t = inp?.value.trim(); if (!t) return;
@@ -1122,57 +980,52 @@ function sharePost(id) {
   else { navigator.clipboard?.writeText(txt); toast('Post copiado para compartilhar!'); }
 }
 function renderFeed() {
-  $('meAv').textContent = (DB.nick[0] || 'U').toUpperCase();
-  $('railPrice').textContent = DB.adm.priceL;
+  const ini = (DB.nick[0] || 'U').toUpperCase();
+  $('meAv').textContent = $('leftAv').textContent = ini;
+  $('leftName').textContent = DB.nick;
+  $('railPrice').textContent = $('leftPrice').textContent = DB.adm.priceL;
+  $('postIn').placeholder = `No que você está pensando, ${DB.nick}?`;
+
   $('feedList').innerHTML = DB.posts.map(p => `
     <article class="post-card">
       <div class="post-head">
         <div class="avatar">${esc((p.user||'Z')[0].toUpperCase())}</div>
-        <div class="post-author">
-          <strong>${esc(p.user)} ${p.verified ? '<span class="verified" title="VIP Verificado">✓</span>' : ''}</strong>
-          <span class="mut" style="font-size:.76em">${esc(p.time)} • <span class="post-tag">${esc(p.tag||'#Geral')}</span></span>
+        <div style="min-width:0;flex:1">
+          <strong style="display:flex;align-items:center;gap:5px">${esc(p.user)} ${p.verified?'<span class="verified">✓</span>':''}</strong>
+          <span class="mut" style="font-size:.76em">${esc(p.time)} • 🌎 Público</span>
         </div>
       </div>
       ${p.text ? `<div class="post-body">${esc(p.text)}</div>` : ''}
-      ${p.img ? `<img class="post-img" src="${p.img}" alt="Foto do post">` : ''}
-      <div class="post-actions">
-        <button class="${p.liked?'liked':''}" onclick="toggleLike(${p.id})">${p.liked?'❤️':'🤍'} ${p.likes||0}</button>
-        <button onclick="toggleEl('cmts-${p.id}')">💬 ${(p.comments||[]).length}</button>
-        <button class="${p.reposted?'reposted':''}" onclick="toggleRepost(${p.id})">🔁 ${p.reposts||0}</button>
-        <button onclick="sharePost(${p.id})">↗️ Enviar</button>
+      ${p.img ? `<img class="post-img" src="${p.img}" alt="Foto">` : ''}
+      <div class="post-stats">
+        <span>👍 ${p.likes||0} curtidas</span>
+        <span>${(p.comments||[]).length} comentários</span>
       </div>
-      <div id="cmts-${p.id}" class="post-comments ${(p.comments||[]).length ? '' : 'hide'}">
-        ${(p.comments||[]).map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}
+      <div class="post-acts">
+        <button class="${p.liked?'liked':''}" onclick="toggleLike(${p.id})">👍 ${p.liked?'Curtiu':'Curtir'}</button>
+        <button onclick="toggleEl('cmts-${p.id}')">💬 Comentar</button>
+        <button onclick="sharePost(${p.id})">↗️ Compartilhar</button>
+      </div>
+      <div id="cmts-${p.id}" class="post-cmts ${(p.comments||[]).length ? '' : 'hide'}">
+        ${(p.comments||[]).map(c => `<div class="cmt-row"><div class="avatar" style="width:28px;height:28px;font-size:.74rem">${esc((c.user||'U')[0].toUpperCase())}</div><div class="cmt-bubble"><b>${esc(c.user)}</b><br>${esc(c.text)}</div></div>`).join('')}
         <div class="row">
-          <input id="cmt-${p.id}" placeholder="Escreva um comentário..." style="flex:1;padding:7px 11px" onkeydown="if(event.key==='Enter')addComment(${p.id})">
-          <button class="btn-sm btn-p" onclick="addComment(${p.id})">Enviar</button>
+          <input id="cmt-${p.id}" placeholder="Escreva um comentário..." style="flex:1;border-radius:999px;padding:7px 13px" onkeydown="if(event.key==='Enter')addComment(${p.id})">
+          <button class="btn-sm btn-fb" onclick="addComment(${p.id})">Enviar</button>
         </div>
       </div>
     </article>`).join('');
 }
 
-// === FIREBASE OPCIONAL ===
-function initFirebase() {
-  try {
-    if (FIREBASE_CFG.apiKey !== "SUA_API_KEY" && typeof firebase !== 'undefined') {
-      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CFG);
-      fb = firebase.database();
-      $('netBadge').textContent = '● Nuvem';
-      $('netBadge').style.color = 'var(--acc)';
-      fb.ref('posts').limitToLast(30).on('value', s => { const v=s.val(); if(v){ DB.posts=Object.values(v).reverse(); renderFeed(); } });
-      fb.ref('stories').limitToLast(20).on('value', s => { const v=s.val(); if(v){ DB.stories=Object.values(v).reverse(); renderStories(); } });
-      fb.ref('videos').limitToLast(40).on('value', s => {
-        const v = s.val();
-        if (v) {
-          const locals = DB.videos.filter(x => x.localKey);
-          DB.videos = [...locals, ...Object.values(v).reverse()];
-          renderVideos();
-        }
-      });
-    }
-  } catch (e) { fb = null; }
+// === CHATS (WhatsApp Mobile + WhatsApp Web) ===
+function setWaFilter(f) {
+  waFilter = f;
+  ['all','pub','priv'].forEach(k => $('wf-' + k).classList.toggle('on', k === f));
+  renderRooms();
 }
-
+function openChat(id) {
+  bindRoom(id);
+  $('waShell').classList.add('chat-open');
+}
 function bindRoom(id) {
   if (fbRef) fbRef.off();
   DB.activeRoom = id; save();
@@ -1182,33 +1035,41 @@ function bindRoom(id) {
     fbRef.on('value', snap => { const val = snap.val(); DB.msgs[id] = val ? Object.values(val) : []; renderMsgs(); });
   } else renderMsgs();
 }
-
-// === CHATS (WhatsApp) ===
 function renderRooms() {
-  const list = DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult'));
-  $('roomList').innerHTML = list.map(g =>
-    `<button class="room-chip ${g.id===DB.activeRoom?'on':''}" onclick="bindRoom('${esc(g.id)}')">${esc(g.name)}</button>`
-  ).join('');
-  $('waSideList').innerHTML = list.map(g => {
+  const q = ($('waSearch')?.value || '').toLowerCase().trim();
+  const base = DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult'));
+  const list = base.filter(g => {
+    if (waFilter === 'pub' && g.type === 'priv') return false;
+    if (waFilter === 'priv' && g.type !== 'priv') return false;
+    return !q || g.name.toLowerCase().includes(q);
+  });
+
+  $('waList').innerHTML = list.map(g => {
     const last = (DB.msgs[g.id]||[]).slice(-1)[0];
-    return `<button class="wa-chat-row ${g.id===DB.activeRoom?'on':''}" onclick="bindRoom('${esc(g.id)}')">
-      <div class="avatar" style="width:42px;height:42px;background:var(--wa)">${esc([...g.name][0]||'💬')}</div>
-      <div style="min-width:0;flex:1">
-        <strong style="display:block;font-size:.92em">${esc(g.name)}</strong>
-        <span class="mut" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78em">${esc(last?.text || 'Toque para conversar')}</span>
+    return `<button class="wa-item ${g.id===DB.activeRoom?'on':''}" onclick="openChat('${esc(g.id)}')">
+      <div class="avatar online" style="width:46px;height:46px;background:var(--wa);font-size:1.15rem">${esc([...g.name][0]||'💬')}</div>
+      <div class="wa-item-info">
+        <div class="wa-item-top">
+          <strong>${esc(g.name)}</strong>
+          <span class="mut" style="font-size:.72em">${esc(last?.time || '')}</span>
+        </div>
+        <div class="wa-item-prev">${esc(last?.text || 'Toque para abrir a conversa')}</div>
       </div>
     </button>`;
-  }).join('');
-  $('railRooms').innerHTML = list.slice(0,5).map(g =>
-    `<button class="btn-sm" style="text-align:left;justify-content:flex-start" onclick="go('v-chat');bindRoom('${esc(g.id)}')">${esc(g.name)}</button>`
+  }).join('') || '<p class="mut" style="padding:16px;text-align:center">Nenhuma conversa encontrada.</p>';
+
+  $('railRooms').innerHTML = base.slice(0,6).map(g =>
+    `<button class="fb-menu-btn" onclick="go('v-chat');openChat('${esc(g.id)}')">
+      <div class="avatar online" style="width:32px;height:32px;background:var(--wa);font-size:.9rem">${esc([...g.name][0]||'💬')}</div>
+      <span style="font-size:.9rem">${esc(g.name)}</span>
+    </button>`
   ).join('');
-  const cur = DB.groups.find(g => g.id === DB.activeRoom) || list[0];
+
+  const cur = DB.groups.find(g => g.id === DB.activeRoom) || base[0];
   if (cur) {
     $('roomTitle').textContent = cur.name;
     $('chatAv').textContent = [...cur.name][0] || '💬';
-    $('roomMeta').innerHTML = cur.members?.length
-      ? `<span class="online-dot"></span>${esc(cur.members.join(', '))}`
-      : `<span class="online-dot"></span>Criptografia local ativa`;
+    $('roomMeta').textContent = cur.members?.length ? cur.members.join(', ') : 'online • criptografia local';
   }
 }
 
@@ -1224,7 +1085,7 @@ function renderMsgs() {
       <div>${body}</div>
       <div class="msg-meta"><span>${esc(m.time)}</span>${isMe ? '<span style="color:#53bdeb">✓✓</span>' : ''}</div>
     </div>`;
-  }).join('') || '<div class="msg sys">Envie a primeira mensagem nesta sala.</div>';
+  }).join('') || '<div class="msg sys">Envie a primeira mensagem nesta conversa.</div>';
   $('msgBox').scrollTop = $('msgBox').scrollHeight;
 }
 
@@ -1241,7 +1102,7 @@ function createGroup() {
   const id = 'priv_' + Date.now();
   DB.groups.push({ id, name: '🔐 ' + name, type: 'priv', members });
   $('gName').value = $('gMem').value = '';
-  save(); closeM('m-group'); bindRoom(id);
+  save(); closeM('m-group'); go('v-chat'); openChat(id);
   toast('Grupo privado criado!');
 }
 
@@ -1282,13 +1143,167 @@ function createAgreement() {
   closeM('m-agreement'); toast(`Acordo ${code} registrado!`);
 }
 
+// === VÍDEOS CURTOS & LONGOS ===
+function parseVideoSrc(v) {
+  if (v.localKey && blobCache[v.localKey]) return { kind: 'file', src: blobCache[v.localKey], thumb: '' };
+  const u = (v.url || '').trim();
+  if (!u) return { kind: 'demo', src: '', thumb: '' };
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+  if (yt) return { kind: 'yt', src: `https://www.youtube.com/embed/${yt[1]}?rel=0&playsinline=1`, thumb: `https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
+  return { kind: 'file', src: u, thumb: '' };
+}
+function switchVidTab(tab) {
+  vidTab = tab;
+  $('vidShortWrap').classList.toggle('hide', tab !== 'short');
+  $('vidLongWrap').classList.toggle('hide', tab !== 'long');
+  $('btnShort').classList.toggle('on', tab === 'short');
+  $('btnLong').classList.toggle('on', tab === 'long');
+  document.querySelectorAll('#v-videos video').forEach(v => v.pause());
+  renderVideos();
+}
+function pickVideoFile(inp) {
+  pendingVideoFile = inp.files[0] || null;
+  $('vFileStatus').textContent = pendingVideoFile ? `✅ ${pendingVideoFile.name} (${(pendingVideoFile.size/1048576).toFixed(1)} MB)` : '';
+}
+async function publishVideo() {
+  const type = $('vType').value;
+  const title = $('vTitle').value.trim() || (type === 'short' ? 'Vídeo Curto' : 'Vídeo Longo');
+  const desc = $('vDesc').value.trim(), url = $('vUrl').value.trim();
+  if (!url && !pendingVideoFile) return toast('Cole um link ou selecione um vídeo');
+  const id = Date.now(); let localKey = '';
+  if (pendingVideoFile) {
+    localKey = 'vid_' + id;
+    blobCache[localKey] = URL.createObjectURL(pendingVideoFile);
+    await idbPut(localKey, pendingVideoFile);
+  }
+  const item = { id, type, user: DB.nick, verified: !!(DB.vip||DB.isAdm), title, desc, url, localKey, likes: 0, liked: false, comments: [], time: new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
+  if (fb && url && !localKey) fb.ref('videos').push(item);
+  else { DB.videos.unshift(item); DB.videos = DB.videos.slice(0,50); save(); }
+  $('vTitle').value = $('vDesc').value = $('vUrl').value = ''; $('vFile').value = ''; $('vFileStatus').textContent = ''; pendingVideoFile = null;
+  closeM('m-video'); go('v-videos');
+  if (type === 'long') activeLongId = id;
+  switchVidTab(type); toast('Vídeo publicado!');
+}
+function toggleVidLike(id) { const v=DB.videos.find(x=>x.id===id); if(!v)return; v.liked=!v.liked; v.likes=Math.max(0,(v.likes||0)+(v.liked?1:-1)); save(); renderVideos(); }
+function addVidComment(id) { const inp=$('vcmt-'+id), t=inp?.value.trim(); if(!t)return; const v=DB.videos.find(x=>x.id===id); if(!v)return; (v.comments||=[]).push({user:DB.nick,text:t}); inp.value=''; save(); renderVideos(); }
+function shareVideo(id) {
+  const v=DB.videos.find(x=>x.id===id); if(!v)return;
+  const txt=`${v.title} — ${v.user} no ZapNick ${v.url||''}`.trim();
+  if (navigator.share) navigator.share({title:v.title,text:txt}).catch(()=>{});
+  else { navigator.clipboard?.writeText(txt); toast('Link copiado!'); }
+}
+function selectLong(id) { activeLongId = id; renderVideos(); $('longPlayerCard').scrollIntoView({ behavior: 'smooth' }); }
+
+function renderVideos() {
+  const shorts = DB.videos.filter(v => v.type === 'short');
+  $('shortFeed').innerHTML = shorts.map(v => {
+    const m = parseVideoSrc(v);
+    const media = m.kind === 'yt'
+      ? `<iframe class="short-media" src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : m.kind === 'file'
+      ? `<video class="short-media" src="${esc(m.src)}" controls playsinline loop preload="metadata"></video>`
+      : `<div class="short-demo"><span style="font-size:3rem">🎬</span><h3>${esc(v.title)}</h3><p style="opacity:.85;font-size:.9em">${esc(v.desc)}</p><button class="btn-fb btn-sm" onclick="$('vType').value='short';openM('m-video')">+ Postar Curto</button></div>`;
+    return `<div>
+      <div class="short-card">
+        ${media}
+        <div class="short-rail">
+          <button class="short-act ${v.liked?'liked':''}" onclick="toggleVidLike(${v.id})">${v.liked?'❤️':'🤍'}<span>${v.likes||0}</span></button>
+          <button class="short-act" onclick="toggleEl('vcmts-${v.id}')">💬<span>${(v.comments||[]).length}</span></button>
+          <button class="short-act" onclick="shareVideo(${v.id})">↗️<span>Enviar</span></button>
+        </div>
+        <div class="short-ov">
+          <h4 style="font-size:.95rem">${esc(v.user)} ${v.verified?'<span class="verified">✓</span>':''} • ${esc(v.title)}</h4>
+          ${v.desc ? `<p style="font-size:.82rem;opacity:.88">${esc(v.desc)}</p>` : ''}
+        </div>
+      </div>
+      <div id="vcmts-${v.id}" class="post-cmts hide card" style="margin-top:6px">
+        ${(v.comments||[]).map(c => `<div class="cmt-bubble"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('') || '<span class="mut">Sem comentários ainda.</span>'}
+        <div class="row">
+          <input id="vcmt-${v.id}" placeholder="Comentar..." style="flex:1;border-radius:999px;padding:7px 12px" onkeydown="if(event.key==='Enter')addVidComment(${v.id})">
+          <button class="btn-sm btn-fb" onclick="addVidComment(${v.id})">Enviar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<div class="card">Nenhum vídeo curto ainda.</div>';
+
+  const longs = DB.videos.filter(v => v.type === 'long');
+  const cur = longs.find(v => v.id === activeLongId) || longs[0];
+  if (cur) {
+    activeLongId = cur.id;
+    const m = parseVideoSrc(cur);
+    const player = m.kind === 'yt'
+      ? `<iframe src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+      : m.kind === 'file'
+      ? `<video src="${esc(m.src)}" controls playsinline preload="metadata"></video>`
+      : `<div class="short-demo" style="background:linear-gradient(135deg,#1877f2,#18191a)"><span style="font-size:3rem">📺</span><h3>${esc(cur.title)}</h3><p style="opacity:.85;font-size:.9em">${esc(cur.desc)}</p><button class="btn-fb btn-sm" onclick="$('vType').value='long';openM('m-video')">+ Postar Vídeo Longo</button></div>`;
+    $('longPlayerCard').innerHTML = `
+      <div class="yt-box">${player}</div>
+      <h3>${esc(cur.title)}</h3>
+      <div class="row between">
+        <div class="row">
+          <div class="avatar" style="width:36px;height:36px">${esc((cur.user||'Z')[0].toUpperCase())}</div>
+          <div>
+            <strong>${esc(cur.user)} ${cur.verified?'<span class="verified">✓</span>':''}</strong>
+            <div class="mut" style="font-size:.76em">${esc(cur.time)} • ${cur.localKey?'Offline no aparelho':'Online'}</div>
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn-sm ${cur.liked?'btn-fb':''}" onclick="toggleVidLike(${cur.id})">👍 ${cur.likes||0}</button>
+          <button class="btn-sm" onclick="shareVideo(${cur.id})">↗️ Compartilhar</button>
+        </div>
+      </div>
+      ${cur.desc ? `<p class="mut" style="background:var(--card2);padding:10px;border-radius:10px">${esc(cur.desc)}</p>` : ''}
+      <div class="post-cmts" style="padding:8px 0 0">
+        ${(cur.comments||[]).map(c => `<div class="cmt-bubble"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}
+        <div class="row">
+          <input id="vcmt-${cur.id}" placeholder="Escreva um comentário..." style="flex:1;border-radius:999px;padding:7px 12px" onkeydown="if(event.key==='Enter')addVidComment(${cur.id})">
+          <button class="btn-sm btn-fb" onclick="addVidComment(${cur.id})">Enviar</button>
+        </div>
+      </div>`;
+  }
+
+  $('longGrid').innerHTML = longs.map(v => {
+    const m = parseVideoSrc(v);
+    return `<div class="yt-card" onclick="selectLong(${v.id})">
+      <div class="yt-thumb">
+        ${m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(v.title)}">` : `<span style="font-size:2.2rem">▶️</span>`}
+        <span class="yt-tag">${v.localKey?'LOCAL':(m.kind==='yt'?'YOUTUBE':'WATCH')}</span>
+      </div>
+      <div class="row" style="padding:10px 12px;align-items:flex-start">
+        <div class="avatar" style="width:34px;height:34px;font-size:.82rem">${esc((v.user||'Z')[0].toUpperCase())}</div>
+        <div style="min-width:0;flex:1">
+          <strong style="display:block;font-size:.9em;line-height:1.25">${esc(v.title)}</strong>
+          <span class="mut" style="font-size:.76em">${esc(v.user)} • ${v.likes||0} curtidas</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// === FIREBASE OPCIONAL ===
+function initFirebase() {
+  try {
+    if (FIREBASE_CFG.apiKey !== "SUA_API_KEY" && typeof firebase !== 'undefined') {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CFG);
+      fb = firebase.database();
+      $('netBadge').textContent = '● Nuvem';
+      $('netBadge').style.color = 'var(--acc)';
+      fb.ref('posts').limitToLast(30).on('value', s => { const v=s.val(); if(v){ DB.posts=Object.values(v).reverse(); renderFeed(); } });
+      fb.ref('stories').limitToLast(20).on('value', s => { const v=s.val(); if(v){ DB.stories=Object.values(v).reverse(); renderStories(); } });
+      fb.ref('videos').limitToLast(40).on('value', s => {
+        const v=s.val(); if(v){ const loc=DB.videos.filter(x=>x.localKey); DB.videos=[...loc,...Object.values(v).reverse()]; renderVideos(); }
+      });
+    }
+  } catch (e) { fb = null; }
+}
+
 // === LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE ===
 function saveTiles() { ['call','guardian','meds','bp','scam'].forEach(k => DB.tiles[k] = $('t-'+k).checked); save(); renderSenior(); }
 function renderSenior() {
   ['call','guardian','meds','bp','scam'].forEach(k => $('t-'+k).checked = !!DB.tiles[k]);
   const tiles = [
     DB.tiles.call && `<button class="big-tile btn-wa" onclick="location.href='tel:${esc(DB.adm.familyTel)}'"><span class="ico">📞</span><span>Ligar Família</span></button>`,
-    DB.tiles.guardian && `<button class="big-tile btn-p" onclick="go('v-chat');sendGuardian()"><span class="ico">🛡️</span><span>Cheguei Bem</span></button>`,
+    DB.tiles.guardian && `<button class="big-tile btn-fb" onclick="go('v-chat');openChat(DB.activeRoom);sendGuardian()"><span class="ico">🛡️</span><span>Cheguei Bem</span></button>`,
     DB.tiles.meds && `<button class="big-tile" onclick="$('box-meds').scrollIntoView({behavior:'smooth'})"><span class="ico">💊</span><span>Remédios</span></button>`,
     DB.tiles.bp && `<button class="big-tile" onclick="$('box-bp').scrollIntoView({behavior:'smooth'})"><span class="ico">❤️</span><span>Pressão</span></button>`,
     DB.tiles.scam && `<button class="big-tile btn-d" onclick="$('box-scam').scrollIntoView({behavior:'smooth'})"><span class="ico">🚨</span><span>Anti-Golpe</span></button>`,
@@ -1309,7 +1324,7 @@ function toggleMed(id) { const m=DB.meds.find(x=>x.id===id); if(m) m.done=!m.don
 function delMed(id) { DB.meds = DB.meds.filter(x=>x.id!==id); save(); renderMeds(); }
 function renderMeds() {
   $('medList').innerHTML = DB.meds.map(m =>
-    `<div class="row between" style="padding:7px 11px;background:var(--card2);border-radius:12px">
+    `<div class="row between" style="padding:7px 11px;background:var(--card2);border-radius:10px">
       <label style="cursor:pointer;${m.done?'text-decoration:line-through;opacity:.6':''}">
         <input type="checkbox" ${m.done?'checked':''} onchange="toggleMed(${m.id})"> ⏰ ${esc(m.time)} — ${esc(m.name)}
       </label>
@@ -1341,12 +1356,12 @@ function checkScam() {
     : `<b style="color:var(--acc)">✅ Sem sinais óbvios</b> (confirme sempre por ligação antes de enviar dinheiro).`;
 }
 
-// === CADERNOZ: TEXTOPRO + FOLHACALC + CALCULADORA ===
+// === CADERNOZ + CALCULADORA ===
 function switchTool(t) {
   ['texto','folha','calc'].forEach(k => $('tool-' + k).classList.toggle('hide', k !== t));
-  $('btnTexto').classList.toggle('active', t === 'texto');
-  $('btnFolha').classList.toggle('active', t === 'folha');
-  $('btnCalc').classList.toggle('active', t === 'calc');
+  $('btnTexto').classList.toggle('on', t === 'texto');
+  $('btnFolha').classList.toggle('on', t === 'folha');
+  $('btnCalc').classList.toggle('on', t === 'calc');
 }
 function saveNote() {
   const title = $('noteTitle').value.trim() || 'Sem título', body = $('noteBody').value;
@@ -1382,7 +1397,6 @@ function exportCSV() {
   const csv = DB.sheet.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='FolhaCalc.csv'; a.click();
 }
-
 function cAct(k) {
   if (k === 'C') { calcExp = ''; $('cDisp').textContent = '0'; return; }
   if (k === '=') {
