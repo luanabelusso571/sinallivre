@@ -1,47 +1,48 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Política de Privacidade — ZapNick v8.1</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-    body{background:#0f172a;color:#e2e8f0;line-height:1.6;padding:20px 14px}
-    main{max-width:740px;margin:0 auto;background:#111827;border:1px solid #243044;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
-    h1{font-size:1.45rem;color:#fff}
-    h2{font-size:1.05rem;color:#38bdf8;margin-top:6px}
-    p,li{font-size:.9rem;color:#cbd5e1}
-    ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
-    a{color:#38bdf8;font-weight:700;text-decoration:none}
-    .btn{display:inline-block;background:#2aabee;color:#fff;padding:9px 16px;border-radius:99px;width:fit-content;margin-top:8px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Política de Privacidade — ZapNick</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b0f19;color:#f1f5f9;max-width:760px;margin:0 auto;padding:24px;line-height:1.6}
+h1,h2{color:#3b82f6}
+a{color:#22c55e}
+.card{background:#131a2a;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px;margin:16px 0}
+</style>
 </head>
 <body>
-  <main>
-    <h1>🔒 Política de Privacidade — ZapNick v8.1</h1>
-    <p>Última atualização: 17 de dezembro de 2026.</p>
+<h1>Política de Privacidade — ZapNick</h1>
+<p>Última atualização: 22 de dezembro de 2026</p>
 
-    <h2>1. Dados informados pelo usuário</h2>
-    <ul>
-      <li><strong>Apelido (@nick) e Nome:</strong> usados para identificar você no feed, stories e conversas.</li>
-      <li><strong>Número de telefone (opcional):</strong> o preenchimento é totalmente voluntário e você escolhe se deseja exibi-lo no perfil.</li>
-      <li><strong>Armazenamento local:</strong> preferências de tema, papéis de parede da galeria, chaves de criptografia e histórico ficam armazenados no próprio aparelho.</li>
-    </ul>
+<div class="card">
+<h2>1. Dados armazenados localmente</h2>
+<p>O ZapNick armazena diretamente no seu dispositivo (<code>localStorage</code>) suas preferências de tema, perfil de uso (SuperApp, Launcher Idoso ou Modo Kids), apelido, PIN local, anotações do CadernoZ, planilhas FolhaCalc e registros de saúde (lembretes de remédios e pressão arterial). Você pode apagar todos os dados locais a qualquer momento nas configurações do app ou limpando os dados do aplicativo no Android.</p>
+</div>
 
-    <h2>2. Criptografia de Ponta a Ponta (E2EE)</h2>
-    <p>Mensagens de texto, imagens e áudios de voz enviados nas salas são protegidos por criptografia ECDH P-256 e AES-GCM 256 bits no dispositivo antes de qualquer envio online.</p>
+<div class="card">
+<h2>2. Permissões do dispositivo</h2>
+<ul>
+  <li><strong>Microfone (RECORD_AUDIO):</strong> usado exclusivamente quando o usuário aciona a gravação de áudio nos chats.</li>
+  <li><strong>Localização (GPS):</strong> usada opcionalmente quando o usuário aciona o botão <em>Guardião Cheguei Bem</em> para compartilhar sua posição com a sala escolhida.</li>
+  <li><strong>Internet:</strong> necessária para sincronização opcional de mensagens via Firebase Realtime Database.</li>
+</ul>
+</div>
 
-    <h2>3. Localização (Radar VIP)</h2>
-    <p>A localização GPS só é coletada quando você ativa manualmente o recurso no Radar VIP e concede permissão no navegador ou sistema operacional.</p>
+<div class="card">
+<h2>3. Mensagens, Modo Kids e Terceiros</h2>
+<p>Quando o modo nuvem está ativo, as mensagens enviadas nas salas são transmitidas pelo Google Firebase Realtime Database. No <strong>Modo Kids</strong>, salas voltadas ao público adulto são ocultadas automaticamente. O aplicativo não vende dados pessoais a terceiros.</p>
+</div>
 
-    <h2>4. Anúncios e Modo Kids</h2>
-    <p>O ZapNick pode exibir anúncios via Google AdSense (Web), Google AdMob (Android) ou banners patrocinados. Todos os anúncios são desativados automaticamente para assinantes VIP, na aba de Jogos Offline e quando o Modo Kids está ativo.</p>
+<div class="card">
+<h2>4. Acesso VIP</h2>
+<p>O ZapNick oferece acesso VIP vitalício opcional (pagamento único de R$ 30,00 via PIX ou loja oficial) para remoção de anúncios e recursos extras, sem cobrança recorrente automática pelo aplicativo.</p>
+</div>
 
-    <h2>5. Contato</h2>
-    <p>Dúvidas ou solicitações de remoção de dados podem ser enviadas para a equipe do ZapNick pelo repositório oficial do projeto.</p>
-
-    <a href="./index.html" class="btn">← Voltar ao ZapNick</a>
-  </main>
+<div class="card">
+<h2>5. Contato e Exclusão de Dados</h2>
+<p>Para dúvidas ou solicitação de exclusão de dados em nuvem, entre em contato pelo e-mail: <strong>suporte.zapnick@gmail.com</strong> (substitua pelo seu e-mail da Play Console).</p>
+<p><a href="./index.html">← Voltar ao ZapNick</a></p>
+</div>
 </body>
 </html>
