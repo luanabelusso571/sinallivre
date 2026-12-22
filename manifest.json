@@ -1,33 +1,26 @@
 {
-  "name": "ZapNick Fusion",
+  "name": "ZapNick v11 ULTRA",
   "short_name": "ZapNick",
-  "description": "Rede social e mensageiro com @apelido e número opcional, E2EE AES-256, 5 jogos offline, anúncios, VIP e rádio LoRa.",
+  "description": "SuperApp de Feed, Vídeos, Chats e Produtividade",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#18191a",
+  "theme_color": "#242526",
   "lang": "pt-BR",
-  "categories": ["social", "communication", "games"],
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Abrir ZapNick",
-      "short_name": "ZapNick",
-      "url": "./index.html"
     },
     {
-      "name": "Painel Master ADM",
-      "short_name": "Admin",
-      "url": "./admin.html"
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -1,477 +1,1639 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-app-version="8.1.0" data-platform="web-pwa">
+<html lang="pt-BR" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,viewport-fit=cover,interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="color-scheme" content="light dark" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ZapNick" />
-  <meta name="google-adsense-account" content="ca-pub-6062926380660566" />
-  <meta name="description" content="ZapNick v8.1 Fusion — Rede social e mensageiro com @apelido e número opcional, E2EE AES-256, 5 jogos offline, grupos públicos, anúncios, VIP e rádio LoRa." />
-  <title>ZapNick v8.1 — Fusion Social &amp; E2EE</title>
-  <link rel="manifest" href="./manifest.json?v=8.1.0" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./style.css?v=8.1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b101b">
+<title>ZapNick v12.1 NEXUS</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{
+  --bg:#090d16;
+  --mesh:radial-gradient(at 8% 4%,rgba(56,189,248,.16),transparent 42%),radial-gradient(at 92% 12%,rgba(168,85,247,.15),transparent 40%),radial-gradient(at 50% 96%,rgba(16,185,129,.12),transparent 45%);
+  --glass:rgba(15,22,36,.8);--card:rgba(18,26,43,.9);--card2:rgba(30,41,66,.8);--solid:#121a2b;
+  --txt:#f1f5f9;--mut:#94a3b8;--pri:#38bdf8;--pri2:#818cf8;--acc:#10b981;--warn:#f59e0b;--dan:#f43f5e;
+  --grad:linear-gradient(135deg,#38bdf8,#818cf8 55%,#c084fc);
+  --grad-acc:linear-gradient(135deg,#10b981,#06b6d4);
+  --brd:rgba(148,163,184,.16);--brd-hi:rgba(56,189,248,.38);
+  --sh:0 10px 30px rgba(0,0,0,.32);--rad:20px;--scale:1;--icon-sz:1.75rem;
+  --fs:calc(clamp(14px,1.05vw + 11.5px,15.5px) * var(--scale));
+}
+[data-theme="light"]{
+  --bg:#eef3f9;
+  --mesh:radial-gradient(at 10% 0%,rgba(56,189,248,.18),transparent 46%),radial-gradient(at 90% 10%,rgba(168,85,247,.13),transparent 44%);
+  --glass:rgba(255,255,255,.84);--card:rgba(255,255,255,.95);--card2:#e9eff7;--solid:#ffffff;
+  --txt:#0f172a;--mut:#5b6b82;--pri:#0284c7;--pri2:#6366f1;--acc:#059669;
+  --brd:rgba(15,23,42,.09);--brd-hi:rgba(2,132,199,.35);--sh:0 8px 24px rgba(15,23,42,.08);
+}
+[data-theme="gold"]{
+  --bg:#0d0a04;--mesh:radial-gradient(at 15% 0%,rgba(245,158,11,.2),transparent 48%),radial-gradient(at 85% 90%,rgba(234,179,8,.12),transparent 44%);
+  --glass:rgba(25,19,8,.85);--card:rgba(31,24,10,.92);--card2:rgba(52,40,17,.8);--solid:#1f180a;
+  --txt:#fef3c7;--mut:#d4b779;--pri:#f59e0b;--pri2:#eab308;--acc:#fbbf24;
+  --grad:linear-gradient(135deg,#fbbf24,#f59e0b,#ea580c);--brd:rgba(245,158,11,.22);--brd-hi:rgba(251,191,36,.45);
+}
+[data-theme="neon"]{
+  --bg:#05030d;--mesh:radial-gradient(at 12% 4%,rgba(236,72,153,.24),transparent 44%),radial-gradient(at 90% 14%,rgba(6,182,212,.22),transparent 42%);
+  --glass:rgba(14,9,32,.84);--card:rgba(19,13,44,.9);--card2:rgba(34,23,74,.82);--solid:#130d2c;
+  --txt:#f0f9ff;--mut:#a5b4fc;--pri:#ec4899;--pri2:#06b6d4;--acc:#22d3ee;
+  --grad:linear-gradient(135deg,#ec4899,#a855f7,#06b6d4);--brd:rgba(236,72,153,.26);--brd-hi:rgba(6,182,212,.5);
+}
+[data-theme="aurora"]{
+  --bg:#041114;--mesh:radial-gradient(at 12% 5%,rgba(16,185,129,.22),transparent 46%),radial-gradient(at 88% 12%,rgba(56,189,248,.18),transparent 44%);
+  --glass:rgba(7,26,33,.84);--card:rgba(10,33,42,.9);--card2:rgba(17,52,65,.82);--solid:#0a212a;
+  --txt:#ecfeff;--mut:#7dd3fc;--pri:#10b981;--pri2:#38bdf8;--acc:#34d399;
+  --grad:linear-gradient(135deg,#10b981,#06b6d4,#38bdf8);--brd:rgba(16,185,129,.24);--brd-hi:rgba(56,189,248,.45);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden}
+body{background:var(--bg);background-image:var(--mesh);color:var(--txt);font-size:var(--fs);height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+body[data-mode="senior"]{--fs:calc(clamp(17px,1.5vw + 13px,19px) * var(--scale))}
+body[data-mode="senior"] button,body[data-mode="senior"] input,body[data-mode="senior"] select{min-height:48px;font-size:1.04em}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--brd);border-radius:99px}
+
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+  background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--brd);flex-shrink:0;z-index:30
+}
+.brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:clamp(1.02rem,2.4vw,1.25rem);letter-spacing:-.5px;cursor:pointer;min-width:0}
+.orb{width:30px;height:30px;border-radius:11px;background:var(--grad);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;box-shadow:0 4px 16px rgba(56,189,248,.35);flex-shrink:0}
+.brand-txt{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.chip{font-size:.66rem;padding:2px 8px;border-radius:999px;background:var(--card2);color:var(--mut);font-weight:700;border:1px solid var(--brd);white-space:nowrap}
+.chip.ver{color:var(--pri);border-color:var(--brd-hi)}
+.chip.vip{background:linear-gradient(90deg,#f59e0b,#facc15);color:#111;border:none}
+.h-acts{display:flex;gap:5px;align-items:center;margin-left:auto}
+
+button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:14px;padding:8px 12px;font-size:.92em;outline:none;max-width:100%;transition:transform .12s,border-color .15s,background .15s,box-shadow .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(56,189,248,.18)}
+button{cursor:pointer;font-weight:600;min-height:36px}
+button:active{transform:scale(.96)}
+.ic-btn{width:36px;height:36px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--card2);border:1px solid var(--brd);font-size:.96rem}
+.btn-p{background:var(--grad);border:none;color:#fff;border-radius:999px;box-shadow:0 4px 16px rgba(56,189,248,.28)}
+.btn-a{background:var(--grad-acc);border:none;color:#fff;border-radius:999px;box-shadow:0 4px 14px rgba(16,185,129,.26)}
+.btn-d{background:linear-gradient(135deg,#f43f5e,#e11d48);border:none;color:#fff;border-radius:999px}
+.btn-g{background:transparent;border-color:transparent;color:var(--mut)}
+.btn-sm{padding:5px 11px;font-size:.82em;min-height:32px}
+.seg{display:inline-flex;background:var(--card2);padding:3px;border-radius:999px;border:1px solid var(--brd);gap:3px;flex-wrap:wrap}
+.seg button{background:transparent;border:none;color:var(--mut);border-radius:999px;padding:6px 12px;min-height:30px;font-size:.82em}
+.seg button.on{background:var(--grad);color:#fff}
+
+.shell{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0;position:relative}
+main{flex:1;overflow:hidden;display:flex;min-height:0}
+.view{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.view.on{display:flex;flex-direction:column;animation:popIn .18s ease-out}
+@keyframes popIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+nav.dock{
+  position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(94vw,430px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  padding:6px;border-radius:24px;background:var(--glass);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--brd-hi);box-shadow:0 12px 34px rgba(0,0,0,.42);z-index:35
+}
+nav.dock button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.67rem;padding:6px 2px;border-radius:18px;font-weight:700}
+nav.dock button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.dock button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(56,189,248,.3)}
+.rail-cta{display:none}
+
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:15px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh);backdrop-filter:blur(12px)}
+.bento-hero{background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(168,85,247,.12));border:1px solid var(--brd-hi);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.bento-pills{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}
+.b-pill{padding:9px 10px;border-radius:14px;background:var(--card);border:1px solid var(--brd);display:flex;align-items:center;gap:7px;font-size:.82em;font-weight:700;text-align:left}
+.avatar{width:40px;height:40px;border-radius:14px;background:var(--grad);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.96rem;position:relative}
+.avatar.on::after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--acc);border:2px solid var(--solid)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.mut{color:var(--mut);font-size:.83em}
+.hide{display:none!important}
+.v-mark{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--grad);color:#fff;font-size:.6rem}
+
+.nexus-grid{display:flex;justify-content:center;gap:18px;width:100%;max-width:1260px;margin:0 auto;padding:12px}
+.feed-main{width:100%;max-width:640px;display:flex;flex-direction:column;gap:13px}
+.side-dock{display:none;width:300px;flex-shrink:0;flex-direction:column;gap:13px;position:sticky;top:12px;align-self:flex-start}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.st-card{width:96px;height:142px;border-radius:18px;overflow:hidden;position:relative;flex-shrink:0;background:var(--grad);border:1px solid var(--brd);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;padding:8px;color:#fff;text-align:left}
+.st-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.st-card::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 42%,rgba(0,0,0,.82));z-index:1}
+.st-card > *{position:relative;z-index:2}
+.st-card.add{background:var(--card);border:1.5px dashed var(--pri);color:var(--txt);align-items:center;justify-content:center;gap:6px;text-align:center}
+.st-card.add::after{display:none}
+.post-card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);overflow:hidden;box-shadow:var(--sh)}
+.post-head{display:flex;align-items:center;gap:10px;padding:13px 15px 8px}
+.post-body{padding:2px 15px 11px;line-height:1.48;white-space:pre-wrap;word-break:break-word}
+.post-img{width:100%;max-height:440px;object-fit:cover;display:block;border-top:1px solid var(--brd);border-bottom:1px solid var(--brd)}
+.poll-box{margin:0 15px 12px;display:flex;flex-direction:column;gap:6px}
+.poll-opt{position:relative;overflow:hidden;text-align:left;padding:9px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center}
+.poll-fill{position:absolute;left:0;top:0;bottom:0;background:rgba(56,189,248,.22);z-index:0;transition:width .3s}
+.poll-opt span{position:relative;z-index:1;font-size:.88em}
+.post-acts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--brd);padding:4px 8px;gap:4px}
+.post-acts button{background:transparent;border:none;color:var(--mut);border-radius:11px;padding:7px 4px;font-size:.85em;display:flex;align-items:center;justify-content:center;gap:5px}
+.post-acts button.liked{color:var(--dan);background:rgba(244,63,94,.12)}
+.cmts{padding:9px 15px 13px;border-top:1px solid var(--brd);display:flex;flex-direction:column;gap:7px;background:rgba(0,0,0,.1)}
+.cmt{background:var(--card2);padding:7px 11px;border-radius:13px;font-size:.87em;word-break:break-word}
+
+#v-chat{overflow:hidden;padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+.chat-shell{display:flex;flex:1;min-height:0;width:100%;max-width:1360px;margin:0 auto;padding:8px;gap:10px}
+.chat-list-pane{width:100%;background:var(--card);border:1px solid var(--brd);border-radius:20px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.chat-pane{display:none;flex:1;flex-direction:column;min-width:0;min-height:0;background:var(--card);border:1px solid var(--brd);border-radius:20px;overflow:hidden}
+.chat-shell.open .chat-list-pane{display:none}
+.chat-shell.open .chat-pane{display:flex}
+.c-head{padding:11px 13px;border-bottom:1px solid var(--brd);display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--glass);flex-shrink:0}
+.c-rooms{flex:1;overflow-y:auto;padding:6px}
+.c-row{display:flex;align-items:center;gap:11px;padding:10px;width:100%;background:transparent;border:none;border-radius:14px;text-align:left;margin-bottom:4px}
+.c-row.on{background:var(--card2);border:1px solid var(--brd-hi)}
+.msgs{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:7px;background:radial-gradient(circle at 50% 0%,rgba(56,189,248,.05),transparent 65%)}
+.msg{max-width:min(82%,520px);padding:9px 12px 6px;border-radius:16px;background:var(--card2);align-self:flex-start;word-break:break-word}
+.msg.me{background:var(--grad);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg:not(.me):not(.sys){border-bottom-left-radius:4px}
+.msg.sys{align-self:center;font-size:.78em;color:var(--mut);background:transparent;border:1px dashed var(--brd);border-radius:999px;padding:4px 12px;text-align:center}
+.msg.agree{border:1px solid var(--acc);background:rgba(16,185,129,.15);max-width:min(94%,620px)}
+.msg.eph{border:1px dashed var(--warn)}
+.msg-meta{display:flex;justify-content:flex-end;gap:5px;font-size:.68em;opacity:.76;margin-top:3px}
+.c-bar{display:flex;gap:6px;align-items:center;padding:9px 10px;border-top:1px solid var(--brd);background:var(--glass);flex-shrink:0}
+.c-bar input{flex:1;border-radius:999px;padding:10px 14px;min-width:0}
+
+.vid-bar{position:sticky;top:0;z-index:10;background:var(--glass);backdrop-filter:blur(16px);border-bottom:1px solid var(--brd);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.short-feed{width:100%;max-width:410px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:16px;scroll-snap-type:y mandatory}
+.short-card{position:relative;width:100%;aspect-ratio:9/16;max-height:74dvh;background:#000;border-radius:22px;overflow:hidden;border:1px solid var(--brd-hi);box-shadow:var(--sh);scroll-snap-align:start;display:flex;align-items:center;justify-content:center}
+.short-media{width:100%;height:100%;object-fit:cover;border:none}
+.short-demo{padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;background:radial-gradient(circle at top,#312e81,#090d16 74%);width:100%;height:100%;justify-content:center;color:#fff}
+.short-rail{position:absolute;right:10px;bottom:76px;display:flex;flex-direction:column;gap:10px;z-index:3}
+.short-act{width:46px;height:46px;border-radius:50%;background:rgba(9,13,22,.62);color:#fff;border:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.68rem;padding:0;backdrop-filter:blur(6px)}
+.short-act.liked{color:#fb7185;border-color:#fb7185}
+.short-ov{position:absolute;left:0;right:64px;bottom:0;padding:22px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.9));color:#fff;z-index:2;pointer-events:none}
+.long-wrap{width:100%;max-width:1120px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
+.yt-box{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.yt-box video,.yt-box iframe{width:100%;height:100%;border:none;object-fit:contain}
+.yt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.yt-card{background:var(--card);border:1px solid var(--brd);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:var(--sh)}
+.yt-thumb{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#1e293b,#090d16);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.yt-thumb img{width:100%;height:100%;object-fit:cover}
+.yt-tag{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.8);color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:7px}
+
+.page-wrap{width:100%;max-width:1020px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:13px}
+.bento-2{display:grid;grid-template-columns:1fr;gap:13px}
+.tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,44%),1fr));gap:10px}
+.big-tile{padding:clamp(16px,2.4vw,22px) 10px;font-size:1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border-radius:18px;text-align:center;box-shadow:var(--sh)}
+.big-tile .ico{font-size:var(--icon-sz);line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:.89em;min-width:320px}
+th{background:var(--card2);padding:7px 6px;border:1px solid var(--brd);text-align:left}
+td{border:1px solid var(--brd);padding:4px}
+td input{width:100%;background:transparent;border:none;padding:5px;min-height:34px;box-shadow:none}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:340px;margin:0 auto}
+.calc-disp{grid-column:1/-1;text-align:right;font-size:clamp(1.6rem,4vw,2rem);padding:15px 14px;font-weight:700;background:var(--bg);border-radius:14px;border:1px solid var(--brd);overflow-x:auto}
+.calc-grid button{padding:clamp(13px,2.5vw,17px);font-size:1.16em;border-radius:14px}
+.calc-op{background:rgba(56,189,248,.16);color:var(--pri);border-color:transparent}
+#drawCanvas{width:100%;height:300px;background:#0f172a;border-radius:16px;border:1px solid var(--brd-hi);touch-action:none;cursor:crosshair;display:block}
+.pomo-clock{font-size:clamp(2.6rem,8vw,4rem);font-weight:800;letter-spacing:-1px;text-align:center;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.modal{position:fixed;inset:0;background:rgba(4,7,14,.78);display:none;align-items:center;justify-content:center;padding:14px;z-index:60;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.modal.on{display:flex}
+.m-box{background:var(--solid);border:1px solid var(--brd-hi);border-radius:22px;padding:18px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 54px rgba(0,0,0,.5)}
+.story-viewer{width:100%;max-width:390px;height:min(82dvh,680px);border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:15px;color:#fff;background:var(--grad)}
+.story-prog{height:3.5px;background:rgba(255,255,255,.32);border-radius:99px;overflow:hidden}
+.story-prog-fill{height:100%;background:#fff;width:0;transition:width 5s linear}
+.story-viewer-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.story-viewer > *:not(.story-viewer-img){position:relative;z-index:1}
+#disguise{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+#disguise.on{display:flex}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:9px 18px;border-radius:999px;font-size:.85rem;font-weight:700;z-index:99;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.38)}
+
+@media(hover:hover){
+  .b-pill:hover,.c-row:hover,.post-acts button:hover,.ic-btn:hover{border-color:var(--brd-hi);background:var(--card2)}
+}
+@media(max-width:440px){
+  #netBadge,#devBadge,.orb{display:none}
+  .h-acts select{max-width:74px;padding:5px;font-size:.75rem}
+  .ic-btn{width:33px;height:33px;font-size:.88rem}
+}
+@media(max-height:500px) and (orientation:landscape){
+  header{padding-top:4px;padding-bottom:4px}
+  nav.dock{bottom:6px;padding:4px}
+  nav.dock button{flex-direction:row;gap:4px;padding:4px 6px}
+  .view{padding-bottom:60px}
+}
+@media(min-width:768px){
+  .shell{flex-direction:row}
+  .view,#v-chat{padding-bottom:16px}
+  nav.dock{
+    position:static;transform:none;width:210px;height:auto;border-radius:0;
+    display:flex;flex-direction:column;justify-content:flex-start;gap:6px;
+    padding:14px 10px;border:none;border-right:1px solid var(--brd);box-shadow:none;flex-shrink:0
+  }
+  nav.dock button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.94rem;padding:11px 14px;border-radius:14px}
+  .rail-cta{display:block;margin-top:8px;padding:11px}
+  .chat-list-pane{width:320px;flex-shrink:0;display:flex!important}
+  .chat-pane{display:flex!important}
+  .wa-back{display:none!important}
+  .bento-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span-2{grid-column:1/-1}
+}
+@media(min-width:1120px){
+  nav.dock{width:232px}
+  .side-dock{display:flex}
+}
+</style>
 </head>
-<body class="zn-layout-auto">
-  <div id="zapnick-splash" role="status" aria-label="Carregando ZapNick">
-    <div class="zn-logo-big">Z</div>
-    <strong class="zn-splash-title">ZapNick</strong>
-    <span class="zn-splash-sub">v8.1.0 Fusion • Apelido ou Número • E2EE • 5 Jogos</span>
+<body>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="disguise">
+  <h3 class="mut" style="letter-spacing:1px">CALCULADORA</h3>
+  <div class="calc-grid">
+    <div id="dDisp" class="calc-disp">0</div>
+    <button type="button" onclick="dAct('C')" class="btn-d">C</button>
+    <button type="button" onclick="dAct('(')" class="calc-op">(</button>
+    <button type="button" onclick="dAct(')')" class="calc-op">)</button>
+    <button type="button" onclick="dAct('/')" class="calc-op">÷</button>
+    <button type="button" onclick="dAct('7')">7</button>
+    <button type="button" onclick="dAct('8')">8</button>
+    <button type="button" onclick="dAct('9')">9</button>
+    <button type="button" onclick="dAct('*')" class="calc-op">×</button>
+    <button type="button" onclick="dAct('4')">4</button>
+    <button type="button" onclick="dAct('5')">5</button>
+    <button type="button" onclick="dAct('6')">6</button>
+    <button type="button" onclick="dAct('-')" class="calc-op">−</button>
+    <button type="button" onclick="dAct('1')">1</button>
+    <button type="button" onclick="dAct('2')">2</button>
+    <button type="button" onclick="dAct('3')">3</button>
+    <button type="button" onclick="dAct('+')" class="calc-op">+</button>
+    <button type="button" onclick="dAct('0')" style="grid-column:span 2">0</button>
+    <button type="button" onclick="dAct('.')">.</button>
+    <button type="button" onclick="dAct('=')" class="btn-p">=</button>
   </div>
+  <span class="mut" style="font-size:.75em">Digite seu PIN + "=" para retornar ao ZapNick</span>
+</div>
 
-  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
-
-  <!-- Camuflagem Calculadora (777= ou PIN Kids) -->
-  <div id="calc-mask" aria-label="Calculadora">
-    <div id="calc-disp">0</div>
-    <div class="calc-grid">
-      <button type="button" class="ck fn" data-ck="C">C</button>
-      <button type="button" class="ck fn" data-ck="(">(</button>
-      <button type="button" class="ck fn" data-ck=")">)</button>
-      <button type="button" class="ck op" data-ck="/">÷</button>
-      <button type="button" class="ck" data-ck="7">7</button>
-      <button type="button" class="ck" data-ck="8">8</button>
-      <button type="button" class="ck" data-ck="9">9</button>
-      <button type="button" class="ck op" data-ck="*">×</button>
-      <button type="button" class="ck" data-ck="4">4</button>
-      <button type="button" class="ck" data-ck="5">5</button>
-      <button type="button" class="ck" data-ck="6">6</button>
-      <button type="button" class="ck op" data-ck="-">−</button>
-      <button type="button" class="ck" data-ck="1">1</button>
-      <button type="button" class="ck" data-ck="2">2</button>
-      <button type="button" class="ck" data-ck="3">3</button>
-      <button type="button" class="ck op" data-ck="+">+</button>
-      <button type="button" class="ck ck-zero" data-ck="0">0</button>
-      <button type="button" class="ck" data-ck=".">.</button>
-      <button type="button" class="ck op" data-ck="=">=</button>
-    </div>
+<header>
+  <div class="brand" onclick="go('v-feed')">
+    <span class="orb">⚡</span>
+    <span class="brand-txt">ZapNick</span>
+    <span id="verBadge" class="chip ver">v12.1 NEXUS</span>
+    <span id="vipBadge" class="chip vip hide">VIP</span>
+    <span id="netBadge" class="chip">● Local</span>
+    <span id="devBadge" class="chip">📱</span>
   </div>
-
-  <div id="kids-bar" class="kids-bar">
-    <span>🧒 Modo Kids ativo — anúncios, GPS e grupos adultos bloqueados</span>
-    <button type="button" class="btn b-g btn-xs" data-act="open-kids">PIN</button>
+  <div class="h-acts">
+    <button type="button" id="btnInstall" class="btn-sm btn-a hide" onclick="instalarPWA()">📲 Instalar</button>
+    <button type="button" class="ic-btn" onclick="openCmd()" title="Busca Rápida (Ctrl+K)">🔍</button>
+    <button type="button" class="ic-btn" onclick="enterDisguise()" title="Modo Camuflagem">🥷</button>
+    <select id="themeSel" onchange="setTheme(this.value)" title="Tema" aria-label="Tema">
+      <option value="dark">🌙 Escuro</option>
+      <option value="light">☀️ Claro</option>
+      <option value="gold">👑 Ouro</option>
+      <option value="neon">⚡ Neon</option>
+      <option value="aurora">🌌 Aurora</option>
+    </select>
+    <select id="langSel" onchange="setLang(this.value)" title="Idioma" aria-label="Idioma">
+      <option value="pt">🇧🇷 PT</option>
+      <option value="en">🇺🇸 EN</option>
+      <option value="es">🇪🇸 ES</option>
+    </select>
+    <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
+    <button type="button" class="ic-btn" onclick="openM('m-age')" title="Perfil">👤</button>
+    <button type="button" class="ic-btn" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
   </div>
+</header>
 
-  <header>
-    <div class="top-row">
-      <div class="brand">
-        <div class="logo" id="zn-logo" title="ZapNick (5x para Admin)">Z</div>
-        <div class="min0">
-          <div class="b-title" id="b-title">
-            ZapNick <span class="web-pill">v8.1</span>
-          </div>
-          <span class="b-sub" id="st-sub">v8.1.0 • @usuario</span>
-        </div>
-      </div>
-      <div class="top-btns" id="top-btns">
-        <button type="button" class="icon-btn" data-act="open-display" title="Ajustar tela">🖥️</button>
-        <button type="button" class="icon-btn" data-act="stealth" title="Calculadora (777=)">🧮</button>
-        <button type="button" class="icon-btn" id="btn-thm" data-act="toggle-thm" title="Alternar tema">🌙</button>
-        <button type="button" class="icon-btn" data-act="open-kids" title="Modo Kids">🧒</button>
-      </div>
-    </div>
-  </header>
-
-  <div id="zn-net-bar">📵 Sem internet — Modo Offline, 5 Jogos e Sem Chip ativos</div>
-  <div id="upd-bar">
-    <span id="upd-txt">🚀 Nova versão disponível!</span>
-    <button type="button" class="btn btn-upd" data-act="apply-upd">Atualizar</button>
-  </div>
+<div class="shell">
+  <nav class="dock" id="navDock" aria-label="Navegação principal">
+    <button type="button" class="on" data-v="v-feed" onclick="go('v-feed')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+      <span data-i18n="navFeed">Hub</span>
+    </button>
+    <button type="button" data-v="v-chat" onclick="go('v-chat')">
+      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+      <span data-i18n="navChat">Chats</span>
+    </button>
+    <button type="button" data-v="v-videos" onclick="go('v-videos')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+      <span data-i18n="navVid">Vídeos</span>
+    </button>
+    <button type="button" data-v="v-senior" onclick="go('v-senior')">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span data-i18n="navSenior">Saúde</span>
+    </button>
+    <button type="button" data-v="v-tools" onclick="go('v-tools')">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span data-i18n="navTools">Estúdio</span>
+    </button>
+    <button type="button" class="btn-p rail-cta" onclick="openCmd()">🔍 Atalho Rápido</button>
+  </nav>
 
   <main>
-    <!-- 1. FEED (INSTAGRAM + FACEBOOK + X) -->
-    <section id="view-feed" class="view active" aria-label="Feed inicial">
-      <div class="pad">
-        <div class="card col">
-          <div class="row between">
-            <strong class="card-title">✨ Stories (24h)</strong>
+    <section id="v-feed" class="view on">
+      <div class="nexus-grid">
+        <div class="feed-main">
+          <div class="bento-hero">
+            <div class="row between">
+              <div>
+                <strong id="helloUser" style="font-size:1.05rem">Olá, Usuário</strong>
+                <div class="mut" id="heroSub">ZapNick v12.1 NEXUS — offline ou nuvem</div>
+              </div>
+              <button type="button" class="btn-sm btn-d" onclick="triggerSOS()">🆘 SOS</button>
+            </div>
+            <div class="bento-pills">
+              <button type="button" class="b-pill" onclick="go('v-chat');openChat(DB.activeRoom);sendGuardian()">🛡️ Cheguei Bem</button>
+              <button type="button" class="b-pill" onclick="go('v-tools');switchTool('draw')">🎨 Lousa</button>
+              <button type="button" class="b-pill" onclick="go('v-tools');switchTool('pomo')">🍅 Foco</button>
+              <button type="button" class="b-pill" onclick="enterDisguise()">🥷 Disfarçar</button>
+            </div>
+          </div>
+
+          <div id="storyBar" class="stories"></div>
+
+          <div class="card">
+            <div class="row" style="align-items:flex-start">
+              <div id="meAv" class="avatar">U</div>
+              <textarea id="postIn" rows="2" placeholder="Compartilhe uma ideia, foto ou enquete..." style="flex:1;resize:none"></textarea>
+            </div>
+            <img id="postPreview" class="post-img hide" style="border-radius:14px" alt="Prévia">
+            <div id="pollBuilder" class="hide" style="display:flex;flex-direction:column;gap:6px">
+              <input id="poll1" placeholder="Opção 1 da enquete">
+              <input id="poll2" placeholder="Opção 2 da enquete">
+              <input id="poll3" placeholder="Opção 3 (opcional)">
+            </div>
+            <div class="row between">
+              <div class="row">
+                <label class="btn-sm" style="cursor:pointer;border-radius:999px">
+                  🖼️ Foto<input id="postImgIn" type="file" accept="image/*" class="hide" onchange="pickPostImg(this)">
+                </label>
+                <button type="button" class="btn-sm" style="border-radius:999px" onclick="toggleEl('pollBuilder')">📊 Enquete</button>
+                <button type="button" class="btn-sm" style="border-radius:999px" onclick="openM('m-video')">🎬 Vídeo</button>
+              </div>
+              <button type="button" class="btn-sm btn-p" onclick="createPost()" data-i18n="publish">Publicar</button>
+            </div>
+          </div>
+
+          <div id="feedList" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+
+        <aside class="side-dock">
+          <div class="card" style="background:linear-gradient(155deg,var(--card),rgba(56,189,248,.12))">
+            <strong>💎 ZapNick VIP Vitalício</strong>
+            <span class="mut">Sem anúncios, selo verificado e grupos privados por pagamento único de <b>R$ <span id="railPrice">30,00</span></b>.</span>
+            <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">Ativar via PIX</button>
+          </div>
+          <div class="card">
+            <div class="row between">
+              <strong>💬 Salas Ativas</strong>
+              <button type="button" class="btn-sm btn-g" onclick="openM('m-group')">+ Grupo</button>
+            </div>
+            <div id="railRooms" style="display:flex;flex-direction:column;gap:5px"></div>
+          </div>
+          <div class="card">
+            <strong>💾 Cofre Offline</strong>
+            <span class="mut">Salve ou restaure seus dados em 1 clique.</span>
             <div class="row">
-              <button type="button" class="btn b-g btn-xs" data-act="pwa-inst" id="zn-web-inst-top" style="display:none">📲 Instalar</button>
-              <button type="button" class="btn b-s btn-xs" data-act="add-story">+ Seu Story</button>
+              <button type="button" class="btn-sm btn-a" onclick="exportBackup()">Exportar</button>
+              <label class="btn-sm" style="cursor:pointer">Importar<input type="file" accept=".json" class="hide" onchange="importBackup(this)"></label>
             </div>
           </div>
-          <div id="stories-bar" class="ig-stories"></div>
-        </div>
+        </aside>
+      </div>
+    </section>
 
-        <div class="card col fb-composer">
-          <div class="row">
-            <div class="av" id="c-av">U</div>
-            <input type="text" id="p-in" class="in fb-in" placeholder="No que você está pensando? Compartilhe no feed..." />
+    <section id="v-chat" class="view">
+      <div id="chatShell" class="chat-shell">
+        <aside class="chat-list-pane">
+          <div class="c-head">
+            <strong style="font-size:1.05rem" data-i18n="chatsTitle">Conversas</strong>
+            <button type="button" class="btn-sm btn-a" onclick="openM('m-group')">+ Grupo</button>
           </div>
-          <div id="p-prev-w" class="prev-wrap" style="display:none">
-            <img id="p-prev" class="m-img" alt="Prévia da foto" />
-            <button type="button" class="btn b-r prev-rm" data-act="clr-p">✕</button>
+          <div style="padding:8px 10px;border-bottom:1px solid var(--brd);display:flex;flex-direction:column;gap:7px">
+            <input id="waSearch" placeholder="🔍 Pesquisar sala..." oninput="renderRooms()">
+            <div class="seg">
+              <button type="button" class="on" id="wf-all" onclick="setWaFilter('all')">Todas</button>
+              <button type="button" id="wf-pub" onclick="setWaFilter('pub')">Públicas</button>
+              <button type="button" id="wf-priv" onclick="setWaFilter('priv')">Privadas</button>
+            </div>
           </div>
-          <div class="row between wrap fb-actions">
+          <div id="waList" class="c-rooms"></div>
+        </aside>
+
+        <div class="chat-pane">
+          <div class="c-head">
+            <div class="row" style="min-width:0;flex:1">
+              <button type="button" class="ic-btn wa-back" onclick="$('chatShell').classList.remove('open')" title="Voltar">←</button>
+              <div id="chatAv" class="avatar on" style="width:36px;height:36px">💬</div>
+              <div style="min-width:0">
+                <strong id="roomTitle" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Amizade</strong>
+                <span id="roomMeta" class="mut" style="font-size:.75em">online</span>
+              </div>
+            </div>
+            <div class="row" style="gap:5px">
+              <button type="button" id="btnEph" class="btn-sm" onclick="toggleEphemeral()" title="Mensagem temporária 30s">⏱️ Off</button>
+              <button type="button" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
+              <button type="button" class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
+            </div>
+          </div>
+          <div id="msgBox" class="msgs"></div>
+          <div class="c-bar">
+            <button type="button" id="recBtn" class="ic-btn" onclick="toggleRec()" title="Áudio">🎙️</button>
+            <button type="button" class="ic-btn" onclick="go('v-tools');switchTool('draw')" title="Desenhar">🎨</button>
+            <input id="msgIn" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
+            <button type="button" class="ic-btn btn-p" onclick="sendMsg()" title="Enviar">➤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-videos" class="view">
+      <div class="vid-bar">
+        <div class="seg">
+          <button type="button" id="btnShort" class="on" onclick="switchVidTab('short')">📱 Curtos</button>
+          <button type="button" id="btnLong" onclick="switchVidTab('long')">📺 Longos</button>
+        </div>
+        <button type="button" class="btn-sm btn-p" onclick="openM('m-video')">+ Enviar Vídeo</button>
+      </div>
+      <div id="vidShortWrap"><div id="shortFeed" class="short-feed"></div></div>
+      <div id="vidLongWrap" class="hide">
+        <div class="long-wrap">
+          <div id="longPlayerCard" class="card"></div>
+          <strong>Mais Vídeos Longos</strong>
+          <div id="longGrid" class="yt-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-senior" class="view">
+      <div class="page-wrap">
+        <div class="card">
+          <div class="row between">
+            <strong>👵 Launcher Adaptativo & Proteção</strong>
             <div class="row">
-              <button type="button" class="btn b-s btn-sm" data-act="pick-p">📷 Foto</button>
-              <button type="button" class="btn b-s btn-sm" data-act="add-story">✨ Story</button>
-              <button type="button" class="btn b-s btn-sm" data-act="invite">🔗 Link</button>
+              <button type="button" class="btn-sm btn-d" onclick="triggerSOS()">🆘 SOS GPS</button>
+              <button type="button" class="btn-sm" onclick="toggleEl('tileCfg')">Personalizar</button>
             </div>
-            <input type="file" id="p-file" accept="image/*" hidden />
-            <button type="button" class="btn b-x" data-act="pub-p">Postar</button>
           </div>
-        </div>
-
-        <div id="feed-list" class="col"></div>
-      </div>
-    </section>
-
-    <!-- 2. CHATS & GRUPOS (TELEGRAM) -->
-    <section id="view-people" class="view" aria-label="Conversas e grupos">
-      <div class="pad">
-        <div class="row">
-          <input type="text" id="n-search" class="in tg-search" placeholder="🔎 Buscar @apelido, número ou grupo..." />
-          <button type="button" class="btn b-tg" data-act="invite">🔗</button>
-        </div>
-
-        <div class="card col">
-          <div class="row between wrap">
-            <strong class="card-title">🌍 Canais &amp; Grupos Públicos</strong>
-            <button type="button" class="btn b-y btn-xs" data-act="new-pub-g">+ Criar Público</button>
-          </div>
-          <div id="pub-groups-bar" class="pub-groups-grid"></div>
-        </div>
-
-        <div class="card col">
-          <strong class="card-title">✈️ Nova Conversa Secreta (E2EE)</strong>
-          <div class="row">
-            <input type="text" id="a-name" class="in" placeholder="Nome" />
-            <input type="text" id="a-nick" class="in" placeholder="@apelido" />
-          </div>
-          <div class="row">
-            <input type="tel" id="a-phone" class="in" inputmode="tel" maxlength="20" placeholder="📱 Número de telefone (opcional)" />
-            <button type="button" class="btn b-tg" data-act="add-c">Abrir</button>
-          </div>
-        </div>
-
-        <div id="conv-list" class="col"></div>
-
-        <div class="card col">
-          <strong class="card-title">🔐 Grupos Fechados (Código)</strong>
-          <div class="row">
-            <input type="text" id="g-name" class="in" placeholder="Nome do grupo fechado..." />
-            <button type="button" class="btn b-tg" data-act="new-g">+ Grupo</button>
-          </div>
-          <div class="row">
-            <input type="text" id="g-code" class="in upper" maxlength="10" placeholder="Código (ex.: A7K9P2)" />
-            <button type="button" class="btn b-s" data-act="join-g">Entrar</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SALA DE CHAT -->
-    <section id="view-chat" class="view" aria-label="Sala de chat">
-      <div class="chat-head">
-        <div class="row min0">
-          <button type="button" class="btn b-s btn-sm" data-tab="people">←</button>
-          <div class="min0">
-            <strong id="r-title" class="cut chat-title">Grupo Geral</strong>
-            <small id="r-sub" class="chat-sub">Criptografia E2EE AES-256</small>
-          </div>
-        </div>
-        <div class="row">
-          <button type="button" class="btn b-s btn-sm" data-act="open-rules" title="Regras do Grupo">📜</button>
-          <button type="button" class="btn b-s btn-sm" data-act="open-wall" title="Papel de parede">🖼️</button>
-          <button type="button" id="zn-e2e-shield" class="btn b-tg btn-sm" data-act="open-e2e" title="E2EE">🔐</button>
-          <button type="button" id="b-gcode" class="btn b-s btn-sm" style="display:none" data-act="share-cur-g" title="Código">🔑</button>
-        </div>
-      </div>
-
-      <div id="chat-rules-bar" class="rules-bar" data-act="open-rules">
-        <span>📜 <strong>Regras:</strong> <span id="chat-rules-preview">Respeito mútuo.</span></span>
-        <span class="code">Ver</span>
-      </div>
-
-      <div id="chat-area" class="chat-area">
-        <div id="chat-msgs" class="msgs"></div>
-        <form id="chat-form" class="c-form">
-          <button type="button" class="btn b-s" data-act="pick-c" title="Foto">📷</button>
-          <button type="button" id="btn-mic" class="btn b-s" data-act="rec-audio" title="Áudio E2EE">🎤</button>
-          <input type="file" id="c-file" accept="image/*" hidden />
-          <input type="text" id="c-in" class="in" placeholder="Mensagem criptografada..." autocomplete="off" />
-          <button type="submit" class="btn b-tg" title="Enviar">➤</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- 3. CENTRAL DE JOGOS OFFLINE (5 JOGOS) -->
-    <section id="view-games" class="view" aria-label="Jogos Offline">
-      <div class="pad">
-        <div class="card col">
-          <div class="row between">
-            <strong class="card-title">🎮 5 Jogos Offline (Sem Anúncios)</strong>
-            <span class="code">100% Offline</span>
-          </div>
-          <div class="row wrap">
-            <button type="button" class="btn b-tg btn-sm" data-game="mem">🧠 Memória</button>
-            <button type="button" class="btn b-x btn-sm" data-game="velha">❌⭕ Velha</button>
-            <button type="button" class="btn b-g btn-sm" data-game="snake">🐍 Cobrinha</button>
-            <button type="button" class="btn b-y btn-sm" data-game="quiz">❓ Quiz</button>
-            <button type="button" class="btn b-s btn-sm" data-game="draw">🎨 Lousa</button>
-          </div>
-        </div>
-
-        <div id="game-mem" class="card col game-box">
-          <div class="row between">
-            <strong>🧠 Jogo da Memória</strong>
-            <span id="mem-score" class="code">Jogadas: 0</span>
-          </div>
-          <div id="mem-grid" class="mem-grid"></div>
-          <button type="button" class="btn b-s" data-act="mem-reset">🔄 Novo Jogo</button>
-        </div>
-
-        <div id="game-velha" class="card col game-box" style="display:none">
-          <div class="row between">
-            <strong>❌⭕ Jogo da Velha (vs Robô)</strong>
-            <span id="velha-st" class="code">Sua vez (X)</span>
-          </div>
-          <div id="velha-grid" class="velha-grid"></div>
-          <button type="button" class="btn b-s" data-act="velha-reset">🔄 Reiniciar</button>
-        </div>
-
-        <div id="game-snake" class="card col game-box" style="display:none">
-          <div class="row between">
-            <strong>🐍 Cobrinha Clássica</strong>
-            <span id="snake-score" class="code">Pontos: 0</span>
-          </div>
-          <canvas id="snake-canvas" class="snake-canvas" width="280" height="280"></canvas>
-          <div class="snake-pad">
-            <div></div><button type="button" class="btn b-s" data-sdir="U">⬆️</button><div></div>
-            <button type="button" class="btn b-s" data-sdir="L">⬅️</button>
-            <button type="button" class="btn b-g" data-act="snake-start">▶</button>
-            <button type="button" class="btn b-s" data-sdir="R">➡️</button>
-            <div></div><button type="button" class="btn b-s" data-sdir="D">⬇️</button><div></div>
-          </div>
-        </div>
-
-        <div id="game-quiz" class="card col game-box" style="display:none">
-          <div class="row between">
-            <strong>❓ Quiz de Conhecimentos</strong>
-            <span id="quiz-score" class="code">Acertos: 0</span>
-          </div>
-          <div id="quiz-q" class="log-box" style="font-weight:700">Carregando pergunta...</div>
-          <div id="quiz-opts" class="col"></div>
-          <button type="button" class="btn b-s" data-act="quiz-next">⏭ Próxima Pergunta</button>
-        </div>
-
-        <div id="game-draw" class="card col game-box" style="display:none">
-          <div class="row between">
-            <strong>🎨 Lousa Mágica</strong>
+          <div id="tileCfg" class="hide" style="display:flex;flex-direction:column;gap:9px;padding-top:8px;border-top:1px solid var(--brd)">
             <div class="row">
-              <input type="color" id="draw-color" value="#2aabee" style="width:32px;height:28px;border:0;background:none;cursor:pointer" />
-              <button type="button" class="btn b-r btn-xs" data-act="draw-clear">Limpar</button>
+              <span class="mut">Texto:</span>
+              <button type="button" class="btn-sm" onclick="adjScale('font',-0.1)">A−</button>
+              <button type="button" class="btn-sm" onclick="adjScale('font',0.1)">A+</button>
+              <span class="mut" style="margin-left:6px">Ícones:</span>
+              <button type="button" class="btn-sm" onclick="adjScale('icon',-0.25)">Menor</button>
+              <button type="button" class="btn-sm" onclick="adjScale('icon',0.25)">Maior</button>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" id="t-call" onchange="saveTiles()"> Ligar Família</label>
+              <label><input type="checkbox" id="t-guardian" onchange="saveTiles()"> Cheguei Bem</label>
+              <label><input type="checkbox" id="t-meds" onchange="saveTiles()"> Remédios</label>
+              <label><input type="checkbox" id="t-bp" onchange="saveTiles()"> Pressão</label>
+              <label><input type="checkbox" id="t-scam" onchange="saveTiles()"> Anti-Golpe</label>
             </div>
           </div>
-          <canvas id="draw-canvas" class="draw-canvas" width="480" height="300"></canvas>
+          <div id="seniorGrid" class="tile-grid"></div>
+        </div>
+
+        <div class="bento-2">
+          <div id="box-meds" class="card">
+            <div class="row between">
+              <strong>💊 Remédios (Alarme Sonoro)</strong>
+              <button type="button" class="btn-sm" onclick="beepAlarm()">🔔 Testar Som</button>
+            </div>
+            <div class="row">
+              <input id="medName" placeholder="Nome do remédio" style="flex:1;min-width:120px">
+              <input id="medTime" type="time" value="08:00">
+              <button type="button" class="btn-p" onclick="addMed()">+</button>
+            </div>
+            <div id="medList" class="row" style="flex-direction:column;align-items:stretch"></div>
+          </div>
+
+          <div id="box-bp" class="card">
+            <strong>❤️ Pressão Arterial</strong>
+            <div class="row">
+              <input id="bpSys" type="number" placeholder="Sistólica (12)" style="flex:1;min-width:85px">
+              <input id="bpDia" type="number" placeholder="Diastólica (8)" style="flex:1;min-width:85px">
+              <input id="bpPul" type="number" placeholder="Pulso" style="width:82px">
+              <button type="button" class="btn-p" onclick="addBP()">Registrar</button>
+            </div>
+            <div id="bpList" class="mut"></div>
+          </div>
+
+          <div id="box-scam" class="card span-2">
+            <strong>🚨 Detector Anti-Golpe</strong>
+            <textarea id="scamIn" rows="2" placeholder="Cole aqui a mensagem, cobrança ou link suspeito..."></textarea>
+            <div class="row between">
+              <button type="button" class="btn-d" onclick="checkScam()">Analisar Risco</button>
+              <span id="scamOut" class="mut"></span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 4. VIP, GPS, SEM CHIP & LORA -->
-    <section id="view-vip" class="view" aria-label="VIP e LoRa">
-      <div class="pad">
-        <div id="zn-vip-plans-card" class="card col"></div>
-
-        <div class="card col">
-          <div class="row between">
-            <strong class="card-title">📍 Radar VIP &amp; GPS ao Vivo</strong>
-            <span id="v-badge" class="code">Bloqueado</span>
+    <section id="v-tools" class="view">
+      <div class="page-wrap">
+        <div class="row between">
+          <div class="seg">
+            <button type="button" id="tBtn-texto" class="on" onclick="switchTool('texto')">📝 Texto</button>
+            <button type="button" id="tBtn-folha" onclick="switchTool('folha')">📊 Planilha</button>
+            <button type="button" id="tBtn-calc" onclick="switchTool('calc')">🧮 Calc</button>
+            <button type="button" id="tBtn-draw" onclick="switchTool('draw')">🎨 Lousa</button>
+            <button type="button" id="tBtn-pomo" onclick="switchTool('pomo')">🍅 Foco</button>
           </div>
-          <div class="row wrap">
-            <button type="button" id="b-vad" class="btn b-y" data-act="vip-ad">▶ Teste VIP (30m)</button>
-            <button type="button" id="b-gps" class="btn b-tg" data-act="gps-tog">📡 Ativar GPS</button>
-            <button type="button" class="btn b-s" data-act="send-gps">💬 Enviar no Chat</button>
+          <div class="row">
+            <button type="button" class="btn-sm" onclick="openM('m-pin')">🔒 PIN</button>
+            <button type="button" class="btn-sm btn-a" onclick="exportBackup()">💾 Backup</button>
           </div>
-          <div id="gps-box" class="log-box">Localização: aguardando.</div>
-          <div id="rad-list" class="col"></div>
         </div>
 
-        <div class="card col">
+        <div id="tool-texto" class="card">
           <div class="row between">
-            <strong class="card-title">🔐 Sem Chip &amp; Rádio LoRa (E2EE)</strong>
-            <span id="zn-air-st" class="code">Livre</span>
+            <input id="noteTitle" placeholder="Título do documento..." style="flex:1;min-width:140px">
+            <button type="button" class="btn-a btn-sm" onclick="saveNote()">Salvar</button>
+            <button type="button" class="btn-sm" onclick="exportTxt()">.TXT</button>
           </div>
-          <div class="row">
-            <input type="password" id="zn-air-pass-in" class="in" placeholder="Senha AES-256 (opcional)" />
-            <button type="button" class="btn b-tg" data-act="save-air-pass">Aplicar</button>
-          </div>
-          <div class="row">
-            <input type="text" id="ac-in" class="in" maxlength="55" placeholder="👻 Sussurro Fantasma pelo alto-falante..." />
-            <button type="button" class="btn b-tg" data-act="ac-tx">🔊</button>
-          </div>
-          <div id="ac-log" class="log-box">Transmite sinal sonoro sem chip e sem Wi-Fi.</div>
-          <div class="row between">
-            <strong>🔌 Rádio LoRa (ESP32)</strong>
-            <span id="usb-st" class="code">Desconectado</span>
-          </div>
-          <div class="row wrap">
-            <button type="button" class="btn b-s" data-act="usb-serial">💻 USB Web</button>
-            <button type="button" class="btn b-s" data-act="usb-ble">📶 BLE</button>
-            <button type="button" class="btn b-tg" data-act="usb-con">🔌 USB-C</button>
-            <button type="button" class="btn b-r" data-act="usb-dis">Sair</button>
-          </div>
-          <div class="row">
-            <input type="text" id="usb-in" class="in" placeholder="Mensagem via rádio LoRa..." />
-            <button type="button" class="btn b-x" data-act="usb-tx">Enviar</button>
-          </div>
-          <div id="usb-log" class="log-box">Aguardando placa ESP32 LoRa.</div>
+          <textarea id="noteBody" rows="8" placeholder="Escreva suas notas, letras ou ideias offline..."></textarea>
+          <div id="noteList" class="row"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- 5. PERFIL (APELIDO + NÚMERO OPCIONAL) -->
-    <section id="view-profile" class="view" aria-label="Perfil">
-      <div class="pad">
-        <div class="card col">
-          <div class="row">
-            <div class="av av-lg ig-ring" id="pr-av">U</div>
-            <div class="min0 flex1">
-              <strong id="pr-name">Usuário</strong>
-              <div id="pr-nick" class="sub-text">@usuario</div>
+        <div id="tool-folha" class="card hide">
+          <div class="row between">
+            <strong>📊 FolhaCalc (Qtd × Valor)</strong>
+            <div class="row">
+              <button type="button" class="btn-sm" onclick="addRow()">+ Linha</button>
+              <button type="button" class="btn-sm btn-a" onclick="exportCSV()">.CSV</button>
             </div>
           </div>
-          <input type="text" id="i-name" class="in" placeholder="Seu nome" />
-          <input type="text" id="i-nick" class="in" placeholder="@seu_apelido (obrigatório)" />
-          <input type="tel" id="i-phone" class="in" inputmode="tel" maxlength="20" placeholder="📱 Número de telefone (opcional)" />
-          <label class="chk">
-            <span>Mostrar meu número no perfil (se preenchido)</span>
-            <input type="checkbox" id="i-show-phone" />
-          </label>
-          <textarea id="i-bio" class="txt" placeholder="Sua bio..."></textarea>
-          <button type="button" class="btn b-tg" data-act="save-pr">Salvar Perfil</button>
+          <div style="overflow-x:auto"><table id="sheetTbl"></table></div>
+          <strong id="sheetTotal" style="text-align:right">Total Geral: R$ 0,00</strong>
         </div>
 
-        <div class="card col">
-          <strong class="card-title">🔐 Sessão Única, Tela &amp; Sistema</strong>
-          <div class="zn-pill-grid">
-            <div class="zn-stat"><span>Sessão Ativa</span><b id="zn-st-sess">📱 1 Celular</b></div>
-            <div class="zn-stat"><span>Criptografia</span><b id="zn-st-e2e">🔐 AES-256</b></div>
-            <div class="zn-stat"><span>Chave Pública</span><b id="zn-st-fp">--</b></div>
-            <div class="zn-stat"><span>Status</span><b id="zn-st-net">🟢 Online</b></div>
-          </div>
-          <div class="row wrap">
-            <button type="button" id="zn-btn-install" class="btn b-tg" style="display:none" data-act="pwa-inst">📲 Instalar App</button>
-            <button type="button" class="btn b-s" data-act="open-display">🖥️ Tela</button>
-            <button type="button" class="btn b-s" data-act="open-wall">🖼️ Wallpaper</button>
-            <button type="button" class="btn b-tg" data-act="kick-others">📲 Só Este Aparelho</button>
-            <button type="button" class="btn b-s" data-act="copy-fp">🔑 Chave E2EE</button>
-            <a href="./admin.html" class="btn b-y">👑 App ADM</a>
-            <button type="button" class="btn b-s" data-act="bk-exp">⬇ Backup</button>
-            <button type="button" class="btn b-s" data-act="bk-imp">⬆ Restaurar</button>
-            <input type="file" id="bk-file" accept="application/json,.json" hidden />
+        <div id="tool-calc" class="card hide" style="align-items:center">
+          <span class="mut" style="text-align:center">Digite seu PIN + "=" para ir aos chats ou use o botão 🥷 para camuflar o app</span>
+          <div class="calc-grid">
+            <div id="cDisp" class="calc-disp">0</div>
+            <button type="button" onclick="cAct('C')" class="btn-d">C</button>
+            <button type="button" onclick="cAct('(')" class="calc-op">(</button>
+            <button type="button" onclick="cAct(')')" class="calc-op">)</button>
+            <button type="button" onclick="cAct('/')" class="calc-op">÷</button>
+            <button type="button" onclick="cAct('7')">7</button>
+            <button type="button" onclick="cAct('8')">8</button>
+            <button type="button" onclick="cAct('9')">9</button>
+            <button type="button" onclick="cAct('*')" class="calc-op">×</button>
+            <button type="button" onclick="cAct('4')">4</button>
+            <button type="button" onclick="cAct('5')">5</button>
+            <button type="button" onclick="cAct('6')">6</button>
+            <button type="button" onclick="cAct('-')" class="calc-op">−</button>
+            <button type="button" onclick="cAct('1')">1</button>
+            <button type="button" onclick="cAct('2')">2</button>
+            <button type="button" onclick="cAct('3')">3</button>
+            <button type="button" onclick="cAct('+')" class="calc-op">+</button>
+            <button type="button" onclick="cAct('0')" style="grid-column:span 2">0</button>
+            <button type="button" onclick="cAct('.')">.</button>
+            <button type="button" onclick="cAct('=')" class="btn-p">=</button>
           </div>
         </div>
 
-        <div class="card col">
-          <strong class="card-title">🔥 Servidor Firebase</strong>
-          <input type="url" id="i-fb" class="in" placeholder="https://seu-projeto-default-rtdb.firebaseio.com" />
-          <div class="row wrap">
-            <button type="button" class="btn b-x" data-act="save-fb">Conectar</button>
-            <button type="button" class="btn b-s" data-act="clr-fb">Modo Offline</button>
-            <a href="./privacidade.html" target="_blank" rel="noopener noreferrer" class="btn b-s">🔒 Privacidade</a>
+        <div id="tool-draw" class="card hide">
+          <div class="row between">
+            <strong>🎨 Lousa Criativa</strong>
+            <div class="row">
+              <input id="drawColor" type="color" value="#38bdf8" style="width:42px;height:34px;padding:2px">
+              <input id="drawSize" type="range" min="2" max="18" value="4" style="width:90px">
+              <button type="button" class="btn-sm" onclick="clearDraw()">Limpar</button>
+            </div>
           </div>
-          <small id="ver-lbl" class="ver-lbl">ZapNick v8.1.0 Fusion • GitHub Pages PWA</small>
+          <canvas id="drawCanvas"></canvas>
+          <div class="row between">
+            <button type="button" class="btn-sm btn-a" onclick="sendDrawToChat()">➤ Enviar no Chat</button>
+            <button type="button" class="btn-sm btn-p" onclick="saveDrawPng()">⬇️ Baixar PNG</button>
+          </div>
+        </div>
+
+        <div id="tool-pomo" class="card hide" style="align-items:center">
+          <strong id="pomoLabel">Sessão de Foco (25 min)</strong>
+          <div id="pomoClock" class="pomo-clock">25:00</div>
+          <div class="row">
+            <button type="button" id="pomoBtn" class="btn-p" onclick="pomoToggle()">▶ Iniciar</button>
+            <button type="button" onclick="pomoReset(25)">25m Foco</button>
+            <button type="button" onclick="pomoReset(5)">5m Pausa</button>
+          </div>
         </div>
       </div>
     </section>
   </main>
+</div>
 
-  <nav class="bnav" aria-label="Menu principal">
-    <button type="button" class="btab active" data-tab="feed"><span class="ic">🏠</span><span>Feed</span></button>
-    <button type="button" class="btab" data-tab="people"><span class="ic">✈️</span><span>Chats</span><span id="tab-unread" class="nbadge" style="display:none">0</span></button>
-    <button type="button" class="btab" data-tab="games"><span class="ic">🎮</span><span>Jogos</span></button>
-    <button type="button" class="btab" data-tab="vip"><span class="ic">👑</span><span>VIP/LoRa</span></button>
-    <button type="button" class="btab" data-tab="profile"><span class="ic">👤</span><span>Perfil</span></button>
-  </nav>
+<div id="m-cmd" class="modal" onclick="if(event.target===this)closeM('m-cmd')">
+  <div class="m-box">
+    <h3>🔍 Comando Rápido</h3>
+    <input id="cmdIn" placeholder="Digite para buscar aba, sala ou ação..." oninput="renderCmd()">
+    <div id="cmdList" style="display:flex;flex-direction:column;gap:6px"></div>
+    <button type="button" class="btn-g" onclick="closeM('m-cmd')">Fechar</button>
+  </div>
+</div>
 
-  <!-- Modais -->
-  <div id="m-kids" class="modal" role="dialog" aria-modal="true">
-    <div class="m-box">
-      <strong>🧒 Modo Kids &amp; PIN</strong>
-      <label class="chk"><span>Ativar Modo Kids</span><input type="checkbox" id="k-on" /></label>
-      <label class="chk"><span>Bloquear GPS/VIP, Namoro e Anúncios</span><input type="checkbox" id="k-gps" checked /></label>
-      <input type="password" id="k-pin" class="in" inputmode="numeric" maxlength="6" placeholder="PIN (4 a 6 números)" />
-      <div class="row end">
-        <button type="button" class="btn b-s" data-act="cls-m">Fechar</button>
-        <button type="button" class="btn b-tg" data-act="save-kids">Salvar</button>
-      </div>
+<div id="m-video" class="modal" onclick="if(event.target===this)closeM('m-video')">
+  <div class="m-box">
+    <h3>🎬 Publicar Vídeo</h3>
+    <select id="vType">
+      <option value="short">📱 Vídeo Curto (Vertical)</option>
+      <option value="long">📺 Vídeo Longo (16:9)</option>
+    </select>
+    <input id="vTitle" placeholder="Título do vídeo">
+    <textarea id="vDesc" rows="2" placeholder="Descrição ou legenda..."></textarea>
+    <input id="vUrl" placeholder="Link YouTube, Shorts ou .mp4">
+    <label class="btn-sm" style="cursor:pointer;text-align:center">
+      📁 Escolher vídeo do aparelho (offline)<input id="vFile" type="file" accept="video/*" class="hide" onchange="pickVideoFile(this)">
+    </label>
+    <span id="vFileStatus" class="mut" style="text-align:center"></span>
+    <div class="row">
+      <button type="button" class="btn-p" style="flex:1" onclick="publishVideo()">Publicar</button>
+      <button type="button" onclick="closeM('m-video')">Cancelar</button>
     </div>
   </div>
+</div>
 
-  <div id="m-display" class="modal" role="dialog" aria-modal="true">
-    <div class="m-box">
-      <div class="row between"><strong>🖥️ Tela &amp; Resolução</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
-      <div class="log-box" id="disp-res-box">Resolução: --</div>
-      <select id="disp-layout" class="sel">
-        <option value="auto">Automático (Celular / Tablet / PC)</option>
-        <option value="mobile">Compacto (Celular)</option>
-        <option value="wide">Tela Cheia (PC)</option>
-      </select>
-      <select id="disp-font" class="sel">
-        <option value="small">Fonte Pequena</option>
-        <option value="normal" selected>Fonte Padrão</option>
-        <option value="large">Fonte Grande</option>
-      </select>
-      <button type="button" class="btn b-tg" data-act="save-display">Aplicar</button>
+<div id="m-story" class="modal" onclick="if(event.target===this)closeM('m-story')">
+  <div class="m-box">
+    <h3>📸 Criar Story</h3>
+    <textarea id="stText" rows="3" placeholder="Escreva algo para seu Story..."></textarea>
+    <label class="btn-sm" style="cursor:pointer;text-align:center">
+      🖼️ Escolher foto (opcional)<input id="stImgIn" type="file" accept="image/*" class="hide" onchange="pickStoryImg(this)">
+    </label>
+    <img id="stPreview" class="post-img hide" style="border-radius:12px;max-height:180px" alt="Prévia">
+    <div class="row">
+      <button type="button" class="btn-p" style="flex:1" onclick="addStory()">Postar Story</button>
+      <button type="button" onclick="closeM('m-story')">Cancelar</button>
     </div>
   </div>
+</div>
 
-  <div id="m-wall" class="modal" role="dialog" aria-modal="true">
-    <div class="m-box">
-      <div class="row between"><strong>🖼️ Papel de Parede</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
-      <div class="wall-grid">
-        <button type="button" class="wall-opt" data-wall="default" style="background:#e4ecf2;color:#111">Telegram</button>
-        <button type="button" class="wall-opt" data-wall="dark" style="background:#000;color:#fff">X Dark</button>
-        <button type="button" class="wall-opt" data-wall="insta" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram</button>
-        <button type="button" class="wall-opt" data-wall="nature" style="background:linear-gradient(135deg,#064e3b,#10b981);color:#fff">🌿 Natureza</button>
-        <button type="button" class="wall-opt" data-wall="galaxy" style="background:linear-gradient(135deg,#1e1b4b,#6d28d9);color:#fff">👽 Galáxia</button>
-        <button type="button" class="wall-opt" data-wall="love" style="background:linear-gradient(135deg,#831843,#ec4899);color:#fff">💘 Namoro</button>
-      </div>
-      <div class="row wrap">
-        <button type="button" class="btn b-tg flex1" data-act="pick-wall">📷 Escolher da Galeria</button>
-        <button type="button" class="btn b-r" data-act="clr-wall">Remover</button>
-        <input type="file" id="wall-file" accept="image/*" hidden />
+<div id="m-story-view" class="modal" onclick="closeStory()">
+  <div class="story-viewer" onclick="event.stopPropagation()">
+    <img id="svImg" class="story-viewer-img hide" alt="Story">
+    <div>
+      <div class="story-prog"><div id="svFill" class="story-prog-fill"></div></div>
+      <div class="row between" style="margin-top:10px">
+        <strong id="svUser" style="text-shadow:0 1px 4px #000"></strong>
+        <button type="button" class="ic-btn" style="background:rgba(0,0,0,.45);color:#fff;border:none" onclick="closeStory()">✕</button>
       </div>
     </div>
+    <p id="svText" style="font-size:1.3rem;font-weight:700;text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.85);padding:12px"></p>
+    <span id="svTime" style="font-size:.8rem;opacity:.85;text-align:center;text-shadow:0 1px 4px #000"></span>
   </div>
+</div>
 
-  <div id="m-rules" class="modal" role="dialog" aria-modal="true">
-    <div class="m-box">
-      <div class="row between"><strong id="rules-modal-title">📜 Regras</strong><button type="button" class="btn b-s btn-xs" data-act="cls-m">✕</button></div>
-      <div id="rules-view-box" class="log-box" style="white-space:pre-wrap"></div>
-      <div id="rules-admin-box" class="col" style="display:none">
-        <strong style="font-size:.8rem;color:var(--amber)">👑 Controle do Admin</strong>
-        <textarea id="rules-edit-in" class="txt" placeholder="Digite as regras..."></textarea>
-        <label class="chk"><span>🔒 Apenas Admin pode falar</span><input type="checkbox" id="rules-lock-chat" /></label>
-        <div class="row between wrap">
-          <button type="button" class="btn b-r btn-xs" data-act="adm-clr-cur-room">🧹 Limpar</button>
-          <button type="button" class="btn b-y" data-act="save-rules">👑 Salvar</button>
+<div id="m-age" class="modal" onclick="if(event.target===this)closeM('m-age')">
+  <div class="m-box">
+    <h3>⚡ Bem-vindo ao ZapNick v12.1 NEXUS</h3>
+    <input id="nickIn" placeholder="Seu nome ou apelido">
+    <span class="mut">Escolha como o app deve se adaptar ao seu perfil:</span>
+    <button type="button" class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo</button>
+    <button type="button" class="btn-a" onclick="setMode('senior')">👵 Modo Idoso (Botões grandes & Saúde)</button>
+    <button type="button" class="btn-sm" onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
+    <button type="button" class="btn-g" onclick="closeM('m-age')">Fechar</button>
+  </div>
+</div>
+
+<div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
+  <div class="m-box">
+    <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
+    <p class="mut">Libera grupos privados ilimitados, backups, selo verificado e recursos avançados. ADM tem acesso livre.</p>
+    <div class="card" style="box-shadow:none">
+      <strong>👑 Acesso Vitalício Único: R$ <span id="vPriceL">30,00</span></strong>
+      <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
+      <span class="mut">Chave PIX: <b id="vPix"></b></span>
+    </div>
+    <button type="button" class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
+    <button type="button" class="btn-a" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
+    <button type="button" class="btn-g" onclick="closeM('m-vip')">Fechar</button>
+  </div>
+</div>
+
+<div id="m-pin" class="modal" onclick="if(event.target===this)closeM('m-pin')">
+  <div class="m-box">
+    <h3>🔒 Segurança & PIN</h3>
+    <input id="pinIn" type="password" inputmode="numeric" placeholder="Novo PIN (mín. 4 dígitos — padrão: 1234)">
+    <div class="row">
+      <button type="button" class="btn-p" onclick="savePin()">Atualizar PIN</button>
+      <button type="button" onclick="closeM('m-pin')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
+  <div class="m-box">
+    <h3>⚙️ Painel Master ADM</h3>
+    <div id="admLogin" class="row">
+      <input id="admPass" type="password" placeholder="Senha ADM (padrão: ADMIN2026)" style="flex:1" onkeydown="if(event.key==='Enter')loginAdm()">
+      <button type="button" class="btn-p" onclick="loginAdm()">Entrar</button>
+    </div>
+    <div id="admPanel" class="hide" style="display:flex;flex-direction:column;gap:8px">
+      <label class="mut">Chave PIX<input id="aPix" style="width:100%"></label>
+      <label class="mut">Valor Vitalício Único (R$)<input id="aPL" style="width:100%"></label>
+      <label class="mut">WhatsApp Suporte (DDI+DDD+Num)<input id="aWpp" style="width:100%"></label>
+      <label class="mut">Telefone Emergência/Família<input id="aFam" style="width:100%"></label>
+      <div class="row">
+        <button type="button" class="btn-a" onclick="saveAdm()">Salvar Config</button>
+        <button type="button" class="btn-p" onclick="toggleVipAdm()">Alternar VIP</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn-sm" onclick="checkAutoUpdate(true)">🔄 Checar Update</button>
+        <button type="button" class="btn-sm" onclick="exportBackup()">Exportar</button>
+        <label class="btn-sm" style="cursor:pointer">Importar<input type="file" accept=".json" class="hide" onchange="importBackup(this)"></label>
+        <button type="button" class="btn-d btn-sm" onclick="resetLocal()">Zerar</button>
+      </div>
+    </div>
+    <button type="button" class="btn-g" onclick="closeM('m-adm')">Fechar</button>
+  </div>
+</div>
+
+<div id="m-group" class="modal" onclick="if(event.target===this)closeM('m-group')">
+  <div class="m-box">
+    <h3>👥 Novo Grupo Privado</h3>
+    <input id="gName" placeholder="Nome do grupo">
+    <input id="gMem" placeholder="Membros (apelido ou telefone, separados por vírgula)">
+    <div class="row">
+      <button type="button" class="btn-a" onclick="createGroup()">Criar Grupo</button>
+      <button type="button" onclick="closeM('m-group')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="m-agreement" class="modal" onclick="if(event.target===this)closeM('m-agreement')">
+  <div class="m-box">
+    <h3>📜 Novo Acordo Verificado</h3>
+    <input id="agTitle" placeholder="Assunto (ex: Empréstimo / Entrega)">
+    <input id="agParty" placeholder="Envolvido (apelido ou nome)">
+    <textarea id="agTerms" rows="3" placeholder="Detalhes do combinado..."></textarea>
+    <div class="row">
+      <button type="button" class="btn-a" onclick="createAgreement()">Gerar & Enviar no Chat</button>
+      <button type="button" onclick="closeM('m-agreement')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const APP_VERSION = '12.1.0';
+const APP_EDITION = 'v12.1 NEXUS';
+const FIREBASE_CFG = {
+  apiKey: "SUA_API_KEY",
+  authDomain: "SEU_PROJETO.firebaseapp.com",
+  databaseURL: "https://SEU_PROJETO-default-rtdb.firebaseio.com",
+  projectId: "SEU_PROJETO"
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const KEY = 'zapnick_v12_nexus';
+const LEGACY_KEY = 'zapnick_v11_ultra';
+const THEME_COLORS = { dark:'#0b101b', light:'#eef3f9', gold:'#0d0a04', neon:'#05030d', aurora:'#041114' };
+
+const I18N = {
+  pt: { navFeed:'Hub', navChat:'Chats', navVid:'Vídeos', navSenior:'Saúde', navTools:'Estúdio', publish:'Publicar', chatsTitle:'Conversas', hello:'Olá', sub:'ZapNick v12.1 NEXUS — offline ou nuvem' },
+  en: { navFeed:'Hub', navChat:'Chats', navVid:'Videos', navSenior:'Care', navTools:'Studio', publish:'Post', chatsTitle:'Conversations', hello:'Hello', sub:'ZapNick v12.1 NEXUS — offline or cloud' },
+  es: { navFeed:'Inicio', navChat:'Chats', navVid:'Videos', navSenior:'Salud', navTools:'Estudio', publish:'Publicar', chatsTitle:'Conversaciones', hello:'Hola', sub:'ZapNick v12.1 NEXUS — offline o nube' }
+};
+
+const DEF = {
+  nick:'Usuário', mode:'', theme:'dark', lang:'', vip:false, isAdm:false, pin:'1234',
+  ui:{ fontScale:1, iconSize:1.75 },
+  adm:{ pass:'ADMIN2026', pix:'seu-pix@email.com', priceL:'30,00', wpp:'5554999999999', familyTel:'192' },
+  tiles:{ call:true, guardian:true, meds:true, bp:true, scam:true },
+  groups:[
+    { id:'amizade', name:'🤝 Amizade', type:'pub', members:[] },
+    { id:'natureza', name:'🌿 Natureza', type:'pub', members:[] },
+    { id:'alienigenas', name:'👽 Alienígenas', type:'pub', members:[] },
+    { id:'namoro', name:'💘 Namoro', type:'adult', members:[] }
+  ],
+  activeRoom:'amizade',
+  msgs:{ amizade:[{ user:'ZapNick', text:'ZapNick v12.1 NEXUS ativo! Mensagens temporárias, lousa, enquetes, alarme de remédios e modo camuflagem prontos.', time:'Agora', type:'sys' }] },
+  stories:[{ id:1, user:'ZapNick', text:'⚡ ZapNick v12.1 NEXUS atualizado!', img:'', time:'Agora' }],
+  posts:[{
+    id:1, user:'ZapNick', verified:true,
+    text:'ZapNick v12.1 NEXUS publicado! Qual recurso novo você mais gostou?',
+    img:'', poll:[{ txt:'🥷 Modo Camuflagem', votes:7 },{ txt:'🎨 Lousa + Desenho no Chat', votes:5 },{ txt:'📊 Enquetes + Pomodoro', votes:4 }],
+    voted:-1, likes:21, liked:false, comments:[], time:'Agora'
+  }],
+  videos:[
+    { id:101, type:'short', user:'ZapNick', verified:true, title:'Vídeos Curtos NEXUS', desc:'Envie vídeos da galeria (offline) ou links do YouTube Shorts.', url:'', localKey:'', likes:16, liked:false, comments:[], time:'Agora' },
+    { id:102, type:'long', user:'ZapNick', verified:true, title:'Cinema 16:9 NEXUS', desc:'Cole links do YouTube, MP4 ou suba um vídeo do dispositivo.', url:'', localKey:'', likes:12, liked:false, comments:[], time:'Agora' }
+  ],
+  notes:[{ id:1, title:'Nota Inicial', body:'Use o Estúdio v12.1 para salvar textos, planilhas, desenhos e backups offline.' }],
+  sheet:[['Item','Qtd','Valor','Total'],['Exemplo 1',2,15,''],['Exemplo 2',3,10,''],['',0,0,'']],
+  meds:[{ id:1, name:'Vitamina', time:'08:00', done:false }],
+  bp:[]
+};
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+    if (!raw) return clone(DEF);
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== 'object') return clone(DEF);
+    return {
+      ...clone(DEF), ...s,
+      adm:{ ...DEF.adm, ...(s.adm || {}) },
+      tiles:{ ...DEF.tiles, ...(s.tiles || {}) },
+      ui:{ ...DEF.ui, ...(s.ui || {}) },
+      groups:Array.isArray(s.groups) && s.groups.length ? s.groups : clone(DEF.groups),
+      msgs:s.msgs && typeof s.msgs === 'object' ? s.msgs : clone(DEF.msgs),
+      stories:Array.isArray(s.stories) ? s.stories : clone(DEF.stories),
+      posts:Array.isArray(s.posts) ? s.posts : clone(DEF.posts),
+      videos:Array.isArray(s.videos) ? s.videos : clone(DEF.videos),
+      notes:Array.isArray(s.notes) ? s.notes : clone(DEF.notes),
+      sheet:Array.isArray(s.sheet) && s.sheet.length ? s.sheet : clone(DEF.sheet),
+      meds:Array.isArray(s.meds) ? s.meds : clone(DEF.meds),
+      bp:Array.isArray(s.bp) ? s.bp : []
+    };
+  } catch { return clone(DEF); }
+}
+
+let DB = loadDB();
+let fb = null, fbRef = null, recorder = null, chunks = [], calcExp = '', disgExp = '';
+let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
+let vidTab = 'short', activeLongId = null, waFilter = 'all', deferredPrompt = null, ephemeralMode = false;
+let pomoSecs = 1500, pomoTimer = null, drawReady = false, drawing = false, lastAlarmMin = '';
+const blobCache = {};
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch { toast('Memória local cheia. Exporte um backup e limpe mídias antigas.'); }
+}
+function toast(t) {
+  const e = $('toast'); e.textContent = t; e.style.display = 'block';
+  clearTimeout(e._t); e._t = setTimeout(() => { e.style.display = 'none'; }, 2700);
+}
+function openM(id) {
+  if (id === 'm-vip') { $('vPriceL').textContent = DB.adm.priceL || '30,00'; $('vPix').textContent = DB.adm.pix || ''; }
+  if (id === 'm-age') $('nickIn').value = DB.nick || '';
+  $(id)?.classList.add('on');
+}
+function closeM(id) { $(id)?.classList.remove('on'); }
+function toggleEl(id) { $(id)?.classList.toggle('hide'); }
+
+function go(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  $(viewId)?.classList.add('on');
+  document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === viewId));
+  if (viewId !== 'v-videos') document.querySelectorAll('#v-videos video').forEach(v => v.pause());
+}
+
+function detectDevice() {
+  const w = window.innerWidth;
+  const dev = w >= 1120 ? 'desktop' : w >= 768 ? 'tablet' : 'mobile';
+  document.body.dataset.device = dev;
+  $('devBadge').textContent = dev === 'desktop' ? '💻 PC' : dev === 'tablet' ? '📲 Tablet' : '📱 Celular';
+}
+
+function applyUI() {
+  document.documentElement.style.setProperty('--scale', DB.ui.fontScale || 1);
+  document.documentElement.style.setProperty('--icon-sz', (DB.ui.iconSize || 1.75) + 'rem');
+}
+function adjScale(kind, delta) {
+  if (kind === 'font') DB.ui.fontScale = Math.min(1.45, Math.max(0.85, +((DB.ui.fontScale || 1) + delta).toFixed(2)));
+  else DB.ui.iconSize = Math.min(3.2, Math.max(1.1, +((DB.ui.iconSize || 1.75) + delta).toFixed(2)));
+  applyUI(); save();
+}
+function setTheme(t) {
+  if (!THEME_COLORS[t]) t = 'dark';
+  DB.theme = t; document.documentElement.dataset.theme = t; $('themeSel').value = t;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = THEME_COLORS[t];
+  save();
+}
+function setLang(l) {
+  if (!I18N[l]) l = 'pt';
+  DB.lang = l; $('langSel').value = l;
+  const dict = I18N[l];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (dict[k]) el.textContent = dict[k];
+  });
+  $('helloUser').textContent = `${dict.hello}, ${DB.nick}`;
+  $('heroSub').textContent = dict.sub;
+  save();
+}
+function setMode(m) {
+  DB.nick = $('nickIn').value.trim() || DB.nick || 'Usuário';
+  DB.mode = m; document.body.dataset.mode = m;
+  if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
+  save(); closeM('m-age'); renderAll();
+  if (m === 'senior') go('v-senior');
+  toast('Modo ' + m.toUpperCase() + ' ativado!');
+}
+
+function copyText(text, msg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
+  } else fallbackCopy(text, msg);
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(msg); } catch { toast('Copie: ' + text); }
+  document.body.removeChild(ta);
+}
+
+function openCmd() { $('cmdIn').value = ''; openM('m-cmd'); renderCmd(); setTimeout(() => $('cmdIn').focus(), 60); }
+function renderCmd() {
+  const q = ($('cmdIn').value || '').toLowerCase().trim();
+  const actions = [
+    { lbl:'🏠 Ir para Hub / Feed', fn:() => go('v-feed') },
+    { lbl:'💬 Abrir Conversas', fn:() => go('v-chat') },
+    { lbl:'🎬 Abrir Vídeos Curtos', fn:() => { go('v-videos'); switchVidTab('short'); } },
+    { lbl:'📺 Abrir Vídeos Longos', fn:() => { go('v-videos'); switchVidTab('long'); } },
+    { lbl:'👵 Abrir Saúde & Launcher Idoso', fn:() => go('v-senior') },
+    { lbl:'📝 Abrir TextoPro', fn:() => { go('v-tools'); switchTool('texto'); } },
+    { lbl:'📊 Abrir FolhaCalc', fn:() => { go('v-tools'); switchTool('folha'); } },
+    { lbl:'🎨 Abrir Lousa Criativa', fn:() => { go('v-tools'); switchTool('draw'); } },
+    { lbl:'🍅 Abrir Timer Foco (Pomodoro)', fn:() => { go('v-tools'); switchTool('pomo'); } },
+    { lbl:'🥷 Ativar Modo Camuflagem', fn:() => enterDisguise() },
+    { lbl:'🆘 Disparar SOS Emergência', fn:() => triggerSOS() },
+    { lbl:'🔄 Verificar Atualização', fn:() => checkAutoUpdate(true) },
+    { lbl:'💎 Ver ZapNick VIP (R$ ' + DB.adm.priceL + ')', fn:() => openM('m-vip') },
+    ...DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult')).map(g => ({ lbl:'💬 Sala: ' + g.name, fn:() => { go('v-chat'); openChat(g.id); } }))
+  ].filter(a => !q || a.lbl.toLowerCase().includes(q));
+  window._cmdActs = actions;
+  $('cmdList').innerHTML = actions.slice(0, 8).map((a, i) =>
+    `<button type="button" style="text-align:left" onclick="closeM('m-cmd');window._cmdActs[${i}].fn()">${esc(a.lbl)}</button>`
+  ).join('') || '<span class="mut">Nenhum comando encontrado.</span>';
+}
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+  if (e.key === 'Escape') document.querySelectorAll('.modal.on').forEach(m => m.classList.remove('on'));
+});
+
+function enterDisguise() { disgExp = ''; $('dDisp').textContent = '0'; $('disguise').classList.add('on'); }
+function dAct(k) {
+  if (k === 'C') { disgExp = ''; $('dDisp').textContent = '0'; return; }
+  if (k === '=') {
+    if (!disgExp) return;
+    if (disgExp === DB.pin) { disgExp = ''; $('disguise').classList.remove('on'); toast('ZapNick desbloqueado!'); return; }
+    try { disgExp = String(evalMath(disgExp)); $('dDisp').textContent = disgExp; }
+    catch { $('dDisp').textContent = 'Erro'; disgExp = ''; }
+    return;
+  }
+  disgExp += k; $('dDisp').textContent = disgExp;
+}
+
+function beepAlarm() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    [0, 0.25, 0.5].forEach(t => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.18, ctx.currentTime + t);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.2);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + t); osc.stop(ctx.currentTime + t + 0.21);
+    });
+  } catch {}
+}
+function checkMedAlarms() {
+  const hhmm = new Date().toTimeString().slice(0, 5);
+  if (hhmm === lastAlarmMin) return;
+  const due = DB.meds.filter(m => !m.done && m.time === hhmm);
+  if (due.length) {
+    lastAlarmMin = hhmm;
+    beepAlarm();
+    toast('⏰ Hora do remédio: ' + due.map(d => d.name).join(', '));
+  }
+}
+setInterval(checkMedAlarms, 20000);
+
+function triggerSOS() {
+  beepAlarm();
+  const send = loc => {
+    const msg = `🆘 EMERGÊNCIA SOS — ${DB.nick} pediu ajuda agora!${loc}`;
+    go('v-chat'); openChat(DB.activeRoom);
+    pushMsg({ type:'agree', text:msg });
+    const num = String(DB.adm.wpp || '').replace(/\D/g, '');
+    if (num && confirm('Alerta enviado no chat! Abrir também no WhatsApp de emergência?')) {
+      window.open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+  };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      p => send(` Localização: https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`),
+      () => send(' (sem sinal GPS)'), { timeout:4000 }
+    );
+  } else send('');
+}
+
+async function checkAutoUpdate(manual = false) {
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+    if (manual) toast('Versão local: ' + APP_EDITION);
+    return;
+  }
+  const BK = 'zapnick_v12_build_ativa';
+  try {
+    const res = await fetch('./version.json?t=' + Date.now(), { cache:'no-store' });
+    if (!res.ok) { if (manual) toast('Sem versão nova no momento.'); return; }
+    const info = await res.json();
+    const verLabel = info.version ? 'v' + info.version : APP_EDITION;
+    $('verBadge').textContent = verLabel;
+    const nova = `${info.version || APP_VERSION}-${info.build || 0}`;
+    const atual = localStorage.getItem(BK);
+    if (!atual) {
+      localStorage.setItem(BK, nova);
+      if (manual) toast('App atualizado: ' + verLabel);
+      return;
+    }
+    if (atual !== nova) {
+      localStorage.setItem(BK, nova);
+      if ('caches' in window) { const n = await caches.keys(); await Promise.all(n.map(k => caches.delete(k))); }
+      if ('serviceWorker' in navigator) { const r = await navigator.serviceWorker.getRegistrations(); await Promise.all(r.map(x => x.unregister())); }
+      location.replace(location.pathname + '?v=' + encodeURIComponent(nova));
+    } else if (manual) {
+      toast('Você já está na última versão (' + verLabel + ')');
+    }
+  } catch {
+    if (manual) toast('Modo offline — versão ' + APP_EDITION);
+  }
+}
+
+function openMediaDB() {
+  return new Promise((res, rej) => {
+    if (!('indexedDB' in window)) return rej(new Error('no-idb'));
+    const req = indexedDB.open('zapnick_media_db', 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('blobs')) req.result.createObjectStore('blobs'); };
+    req.onsuccess = () => res(req.result); req.onerror = () => rej(req.error);
+  });
+}
+async function idbPut(key, blob) {
+  try {
+    const db = await openMediaDB();
+    await new Promise((res, rej) => { const tx = db.transaction('blobs','readwrite'); tx.objectStore('blobs').put(blob, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  } catch {}
+}
+async function hydrateLocalVideos() {
+  try {
+    const db = await openMediaDB();
+    const keys = DB.videos.map(v => v.localKey).filter(Boolean);
+    if (!keys.length) return;
+    await Promise.all(keys.map(k => new Promise(res => {
+      const req = db.transaction('blobs','readonly').objectStore('blobs').get(k);
+      req.onsuccess = () => { if (req.result) blobCache[k] = URL.createObjectURL(req.result); res(); };
+      req.onerror = () => res();
+    })));
+    renderVideos();
+  } catch {}
+}
+
+function compressImage(file, cb) {
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 640, ratio = Math.min(1, max / img.width);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * ratio));
+      c.height = Math.max(1, Math.round(img.height * ratio));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.68));
+    };
+    img.src = e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function pickStoryImg(inp) { compressImage(inp.files?.[0], u => { pendingStoryImg = u; $('stPreview').src = u; $('stPreview').classList.remove('hide'); }); }
+function addStory() {
+  const text = $('stText').value.trim();
+  if (!text && !pendingStoryImg) return toast('Escreva um texto ou escolha uma foto');
+  const st = { id:Date.now(), user:DB.nick, text, img:pendingStoryImg, time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
+  if (fb) fb.ref('stories').push(st);
+  else { DB.stories.unshift(st); DB.stories = DB.stories.slice(0, 20); save(); renderStories(); }
+  $('stText').value = ''; pendingStoryImg = ''; $('stPreview').classList.add('hide'); $('stImgIn').value = '';
+  closeM('m-story'); toast('Story publicado!');
+}
+function renderStories() {
+  const addBtn = `<button type="button" class="st-card add" onclick="openM('m-story')"><span style="font-size:1.7rem">＋</span><strong style="font-size:.78rem">Seu Story</strong></button>`;
+  const cards = DB.stories.map((s, i) => `
+    <button type="button" class="st-card" onclick="viewStory(${i})">
+      ${s.img ? `<img src="${s.img}" alt="Story">` : ''}
+      <div class="avatar" style="width:30px;height:30px;font-size:.75rem;border:2px solid #fff">${esc((s.user||'Z')[0].toUpperCase())}</div>
+      <strong style="font-size:.76rem;text-shadow:0 1px 4px #000">${esc(s.user)}</strong>
+    </button>`).join('');
+  $('storyBar').innerHTML = addBtn + cards;
+}
+function viewStory(i) {
+  const s = DB.stories[i]; if (!s) return;
+  $('svUser').textContent = s.user || 'ZapNick'; $('svText').textContent = s.text || ''; $('svTime').textContent = s.time || '';
+  if (s.img) { $('svImg').src = s.img; $('svImg').classList.remove('hide'); } else $('svImg').classList.add('hide');
+  $('svFill').style.transition = 'none'; $('svFill').style.width = '0%';
+  $('m-story-view').classList.add('on');
+  requestAnimationFrame(() => { $('svFill').style.transition = 'width 5s linear'; $('svFill').style.width = '100%'; });
+  clearTimeout(storyTimer); storyTimer = setTimeout(closeStory, 5100);
+}
+function closeStory() { clearTimeout(storyTimer); $('m-story-view').classList.remove('on'); }
+
+function pickPostImg(inp) { compressImage(inp.files?.[0], u => { pendingPostImg = u; $('postPreview').src = u; $('postPreview').classList.remove('hide'); }); }
+function createPost() {
+  const text = $('postIn').value.trim();
+  const opts = [$('poll1').value, $('poll2').value, $('poll3').value].map(s => s.trim()).filter(Boolean);
+  if (!text && !pendingPostImg && opts.length < 2) return toast('Escreva algo, anexe foto ou preencha 2 opções de enquete');
+  const post = {
+    id:Date.now(), user:DB.nick, verified:!!(DB.vip || DB.isAdm), text, img:pendingPostImg,
+    poll:opts.length >= 2 ? opts.map(txt => ({ txt, votes:0 })) : null, voted:-1,
+    likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
+  };
+  if (fb) fb.ref('posts').push(post);
+  else { DB.posts.unshift(post); DB.posts = DB.posts.slice(0, 40); save(); renderFeed(); }
+  $('postIn').value = $('poll1').value = $('poll2').value = $('poll3').value = '';
+  pendingPostImg = ''; $('postPreview').classList.add('hide'); $('pollBuilder').classList.add('hide'); $('postImgIn').value = '';
+  toast('Publicado!');
+}
+function votePoll(id, idx) {
+  const p = DB.posts.find(x => String(x.id) === String(id));
+  if (!p || !Array.isArray(p.poll) || !p.poll[idx]) return;
+  if (p.voted === idx) return;
+  if (p.voted >= 0 && p.poll[p.voted]) p.poll[p.voted].votes = Math.max(0, p.poll[p.voted].votes - 1);
+  p.poll[idx].votes = (p.poll[idx].votes || 0) + 1;
+  p.voted = idx; save(); renderFeed(); toast('Voto registrado!');
+}
+function toggleLike(id) {
+  const p = DB.posts.find(x => String(x.id) === String(id)); if (!p) return;
+  p.liked = !p.liked; p.likes = Math.max(0, (p.likes || 0) + (p.liked ? 1 : -1));
+  save(); renderFeed();
+}
+function addComment(id) {
+  const inp = $('cmt-' + id), t = inp?.value.trim(); if (!t) return;
+  const p = DB.posts.find(x => String(x.id) === String(id)); if (!p) return;
+  (p.comments ||= []).push({ user:DB.nick, text:t }); inp.value = ''; save(); renderFeed();
+}
+function sharePost(id) {
+  const p = DB.posts.find(x => String(x.id) === String(id)); if (!p) return;
+  const txt = `${p.user} no ZapNick: ${p.text || 'Confira!'}`;
+  if (navigator.share) navigator.share({ text:txt }).catch(() => {});
+  else copyText(txt, 'Post copiado!');
+}
+function renderFeed() {
+  $('meAv').textContent = (DB.nick || 'U')[0].toUpperCase();
+  $('railPrice').textContent = DB.adm.priceL || '30,00';
+  $('feedList').innerHTML = DB.posts.map(p => {
+    const pid = esc(p.id), cmts = Array.isArray(p.comments) ? p.comments : [];
+    let pollHtml = '';
+    if (Array.isArray(p.poll) && p.poll.length) {
+      const tot = p.poll.reduce((a, b) => a + (b.votes || 0), 0);
+      pollHtml = `<div class="poll-box">${p.poll.map((o, idx) => {
+        const pct = tot ? Math.round(((o.votes || 0) / tot) * 100) : 0;
+        return `<button type="button" class="poll-opt" onclick="votePoll('${pid}',${idx})">
+          <div class="poll-fill" style="width:${pct}%"></div>
+          <span>${p.voted === idx ? '✓ ' : ''}${esc(o.txt)}</span>
+          <span class="mut">${pct}% (${o.votes || 0})</span>
+        </button>`;
+      }).join('')}</div>`;
+    }
+    return `<article class="post-card">
+      <div class="post-head">
+        <div class="avatar">${esc((p.user || 'Z')[0].toUpperCase())}</div>
+        <div style="min-width:0;flex:1">
+          <strong style="display:flex;align-items:center;gap:5px">${esc(p.user)} ${p.verified ? '<span class="v-mark">✓</span>' : ''}</strong>
+          <span class="mut" style="font-size:.76em">${esc(p.time || 'Agora')}</span>
         </div>
       </div>
+      ${p.text ? `<div class="post-body">${esc(p.text)}</div>` : ''}
+      ${p.img ? `<img class="post-img" src="${p.img}" alt="Foto">` : ''}
+      ${pollHtml}
+      <div class="post-acts">
+        <button type="button" class="${p.liked ? 'liked' : ''}" onclick="toggleLike('${pid}')">${p.liked ? '❤️' : '🤍'} ${p.likes || 0}</button>
+        <button type="button" onclick="toggleEl('cmts-${pid}')">💬 ${cmts.length}</button>
+        <button type="button" onclick="sharePost('${pid}')">↗️ Enviar</button>
+      </div>
+      <div id="cmts-${pid}" class="cmts ${cmts.length ? '' : 'hide'}">
+        ${cmts.map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}
+        <div class="row">
+          <input id="cmt-${pid}" placeholder="Comentar..." style="flex:1;border-radius:999px;padding:7px 12px" onkeydown="if(event.key==='Enter')addComment('${pid}')">
+          <button type="button" class="btn-sm btn-p" onclick="addComment('${pid}')">Enviar</button>
+        </div>
+      </div>
+    </article>`;
+  }).join('') || '<div class="card mut">Nenhuma publicação ainda.</div>';
+}
+
+function toggleEphemeral() {
+  ephemeralMode = !ephemeralMode;
+  $('btnEph').textContent = ephemeralMode ? '⏱️ 30s' : '⏱️ Off';
+  $('btnEph').classList.toggle('btn-d', ephemeralMode);
+  toast(ephemeralMode ? 'Mensagens temporárias (30s) ativadas!' : 'Mensagens temporárias desativadas');
+}
+function setWaFilter(f) { waFilter = f; ['all','pub','priv'].forEach(k => $('wf-' + k)?.classList.toggle('on', k === f)); renderRooms(); }
+function openChat(id) { bindRoom(id); $('chatShell').classList.add('open'); }
+function bindRoom(id) {
+  if (fbRef) fbRef.off();
+  if (DB.mode === 'kids' && id === 'namoro') id = 'amizade';
+  DB.activeRoom = id; save(); renderRooms();
+  if (fb) {
+    fbRef = fb.ref('rooms/' + id).limitToLast(60);
+    fbRef.on('value', snap => { const v = snap.val(); DB.msgs[id] = v ? Object.values(v) : []; renderMsgs(); });
+  } else renderMsgs();
+}
+function renderRooms() {
+  const q = ($('waSearch')?.value || '').toLowerCase().trim();
+  const base = DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult'));
+  const list = base.filter(g => (waFilter !== 'pub' || g.type !== 'priv') && (waFilter !== 'priv' || g.type === 'priv') && (!q || String(g.name || '').toLowerCase().includes(q)));
+  $('waList').innerHTML = list.map(g => {
+    const last = (DB.msgs[g.id] || []).slice(-1)[0];
+    return `<button type="button" class="c-row ${g.id === DB.activeRoom ? 'on' : ''}" onclick="openChat('${esc(g.id)}')">
+      <div class="avatar on" style="width:42px;height:42px">${esc([...(g.name || '💬')][0])}</div>
+      <div style="min-width:0;flex:1">
+        <div class="row between"><strong style="font-size:.92em">${esc(g.name)}</strong><span class="mut" style="font-size:.72em">${esc(last?.time || '')}</span></div>
+        <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78em">${esc(last?.text || 'Abrir conversa')}</div>
+      </div>
+    </button>`;
+  }).join('') || '<p class="mut" style="padding:14px;text-align:center">Nenhuma sala.</p>';
+  $('railRooms').innerHTML = base.slice(0, 5).map(g =>
+    `<button type="button" class="b-pill" onclick="go('v-chat');openChat('${esc(g.id)}')">${esc(g.name)}</button>`
+  ).join('');
+  const cur = base.find(g => g.id === DB.activeRoom) || base[0];
+  if (cur) {
+    DB.activeRoom = cur.id;
+    $('roomTitle').textContent = cur.name;
+    $('chatAv').textContent = [...(cur.name || '💬')][0];
+    $('roomMeta').textContent = cur.members?.length ? cur.members.join(', ') : 'online • seguro';
+  }
+}
+function renderMsgs() {
+  const now = Date.now();
+  const raw = DB.msgs[DB.activeRoom] || [];
+  const list = raw.filter(m => !m.expiresAt || m.expiresAt > now);
+  if (list.length !== raw.length) { DB.msgs[DB.activeRoom] = list; save(); }
+  $('msgBox').innerHTML = list.map(m => {
+    const isMe = m.user === DB.nick && m.type !== 'sys';
+    const cls = [m.type === 'sys' ? 'sys' : m.type === 'agree' ? 'agree' : (isMe ? 'me' : ''), m.expiresAt ? 'eph' : ''].join(' ');
+    const body = m.audio
+      ? `<audio controls src="${m.audio}" style="max-width:220px"></audio>`
+      : m.img
+      ? `<img src="${m.img}" alt="Desenho" style="max-width:240px;border-radius:10px;display:block">`
+      : esc(m.text);
+    if (m.type === 'sys') return `<div class="msg sys">${body}</div>`;
+    return `<div class="msg ${cls}">
+      ${!isMe ? `<div style="font-size:.74em;font-weight:700;color:var(--pri);margin-bottom:2px">${esc(m.user)}</div>` : ''}
+      <div>${body}</div>
+      <div class="msg-meta">${m.expiresAt ? '<span>⏱️</span>' : ''}<span>${esc(m.time || '')}</span>${isMe ? '<span>✓✓</span>' : ''}</div>
+    </div>`;
+  }).join('') || '<div class="msg sys">Envie a primeira mensagem nesta sala.</div>';
+  $('msgBox').scrollTop = $('msgBox').scrollHeight;
+}
+function pushMsg(payload) {
+  const msg = {
+    user:DB.nick, time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
+    ...(ephemeralMode && payload.type !== 'agree' ? { expiresAt:Date.now() + 30000 } : {}),
+    ...payload
+  };
+  if (fb && !msg.expiresAt) fb.ref('rooms/' + DB.activeRoom).push(msg);
+  else {
+    (DB.msgs[DB.activeRoom] ||= []).push(msg);
+    save(); renderMsgs(); renderRooms();
+    if (msg.expiresAt) setTimeout(renderMsgs, 30500);
+  }
+}
+function sendMsg() { const t = $('msgIn').value.trim(); if (!t) return; $('msgIn').value = ''; pushMsg({ text:t }); }
+function createGroup() {
+  const name = $('gName').value.trim(); if (!name) return toast('Informe o nome do grupo');
+  const members = $('gMem').value.split(',').map(s => s.trim()).filter(Boolean), id = 'priv_' + Date.now();
+  DB.groups.push({ id, name:'🔐 ' + name, type:'priv', members }); $('gName').value = $('gMem').value = '';
+  save(); closeM('m-group'); go('v-chat'); openChat(id); toast('Grupo privado criado!');
+}
+async function toggleRec() {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); $('recBtn').textContent = '🎙️'; return; }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Áudio não suportado neste navegador');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    const opts = MediaRecorder.isTypeSupported('audio/webm') ? { mimeType:'audio/webm' } : undefined;
+    recorder = new MediaRecorder(stream, opts); chunks = [];
+    recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const r = new FileReader();
+      r.onload = () => pushMsg({ audio:r.result, text:'🎙️ Áudio' });
+      r.readAsDataURL(new Blob(chunks, { type:recorder.mimeType || 'audio/webm' }));
+      stream.getTracks().forEach(t => t.stop());
+    };
+    recorder.start(); $('recBtn').textContent = '⏹️'; toast('Gravando áudio...');
+  } catch { toast('Permissão de microfone indisponível'); }
+}
+function sendGuardian() {
+  const send = loc => { pushMsg({ type:'agree', text:`🛡️ GUARDIÃO CHEGUEI BEM: ${DB.nick} confirmou segurança agora${loc}.` }); toast('Cheguei Bem enviado!'); };
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => send(` (GPS: ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`), () => send(' (sem GPS)'), { timeout:4000 });
+  else send('');
+}
+function createAgreement() {
+  const title = $('agTitle').value.trim(), party = $('agParty').value.trim(), terms = $('agTerms').value.trim();
+  if (!title || !terms) return toast('Preencha assunto e detalhes');
+  let h = 0; const raw = `${title}|${party}|${terms}|${Date.now()}`;
+  for (let i = 0; i < raw.length; i++) h = ((h << 5) - h + raw.charCodeAt(i)) | 0;
+  const code = 'ZN-' + Math.abs(h).toString(36).toUpperCase().slice(0, 6);
+  pushMsg({ type:'agree', text:`📜 ACORDO VERIFICADO [${code}] • ${title} (com ${party || '—'}): ${terms}` });
+  $('agTitle').value = $('agParty').value = $('agTerms').value = ''; closeM('m-agreement'); toast(`Acordo ${code} registrado!`);
+}
+
+function parseVideoSrc(v) {
+  if (v.localKey && blobCache[v.localKey]) return { kind:'file', src:blobCache[v.localKey], thumb:'' };
+  const u = (v.url || '').trim(); if (!u) return { kind:'demo', src:'', thumb:'' };
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+  if (yt) return { kind:'yt', src:`https://www.youtube.com/embed/${yt[1]}?rel=0&playsinline=1`, thumb:`https://i.ytimg.com/vi/${yt[1]}/hqdefault.jpg` };
+  return { kind:'file', src:u, thumb:'' };
+}
+function switchVidTab(tab) {
+  vidTab = tab; $('vidShortWrap').classList.toggle('hide', tab !== 'short'); $('vidLongWrap').classList.toggle('hide', tab !== 'long');
+  $('btnShort').classList.toggle('on', tab === 'short'); $('btnLong').classList.toggle('on', tab === 'long');
+  document.querySelectorAll('#v-videos video').forEach(v => v.pause()); renderVideos();
+}
+function pickVideoFile(inp) { pendingVideoFile = inp.files?.[0] || null; $('vFileStatus').textContent = pendingVideoFile ? `✅ ${pendingVideoFile.name} (${(pendingVideoFile.size / 1048576).toFixed(1)} MB)` : ''; }
+async function publishVideo() {
+  const type = $('vType').value, title = $('vTitle').value.trim() || (type === 'short' ? 'Vídeo Curto' : 'Vídeo Longo');
+  const desc = $('vDesc').value.trim(), url = $('vUrl').value.trim();
+  if (!url && !pendingVideoFile) return toast('Cole um link ou selecione um vídeo');
+  const id = Date.now(); let localKey = '';
+  if (pendingVideoFile) { localKey = 'vid_' + id; blobCache[localKey] = URL.createObjectURL(pendingVideoFile); await idbPut(localKey, pendingVideoFile); }
+  const item = { id, type, user:DB.nick, verified:!!(DB.vip || DB.isAdm), title, desc, url, localKey, likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
+  if (fb && url && !localKey) fb.ref('videos').push(item);
+  else { DB.videos.unshift(item); DB.videos = DB.videos.slice(0, 50); save(); }
+  $('vTitle').value = $('vDesc').value = $('vUrl').value = ''; $('vFile').value = ''; $('vFileStatus').textContent = ''; pendingVideoFile = null;
+  closeM('m-video'); go('v-videos'); if (type === 'long') activeLongId = id; switchVidTab(type); toast('Vídeo publicado!');
+}
+function toggleVidLike(id) { const v = DB.videos.find(x => String(x.id) === String(id)); if (!v) return; v.liked = !v.liked; v.likes = Math.max(0, (v.likes || 0) + (v.liked ? 1 : -1)); save(); renderVideos(); }
+function addVidComment(id) { const inp = $('vcmt-' + id), t = inp?.value.trim(); if (!t) return; const v = DB.videos.find(x => String(x.id) === String(id)); if (!v) return; (v.comments ||= []).push({ user:DB.nick, text:t }); inp.value = ''; save(); renderVideos(); }
+function shareVideo(id) { const v = DB.videos.find(x => String(x.id) === String(id)); if (!v) return; const txt = `${v.title} — ${v.user} no ZapNick ${v.url || ''}`.trim(); if (navigator.share) navigator.share({ title:v.title, text:txt }).catch(() => {}); else copyText(txt, 'Link copiado!'); }
+function selectLong(id) { activeLongId = id; renderVideos(); $('longPlayerCard').scrollIntoView({ behavior:'smooth' }); }
+function renderVideos() {
+  const shorts = DB.videos.filter(v => v.type === 'short');
+  $('shortFeed').innerHTML = shorts.map(v => {
+    const m = parseVideoSrc(v), vid = esc(v.id), cmts = Array.isArray(v.comments) ? v.comments : [];
+    const media = m.kind === 'yt' ? `<iframe class="short-media" src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : m.kind === 'file' ? `<video class="short-media" src="${esc(m.src)}" controls playsinline loop preload="metadata"></video>`
+      : `<div class="short-demo"><span style="font-size:3rem">🎬</span><h3>${esc(v.title)}</h3><p style="opacity:.85;font-size:.9em">${esc(v.desc)}</p><button type="button" class="btn-p btn-sm" onclick="$('vType').value='short';openM('m-video')">+ Postar Curto</button></div>`;
+    return `<div><div class="short-card">${media}
+      <div class="short-rail">
+        <button type="button" class="short-act ${v.liked ? 'liked' : ''}" onclick="toggleVidLike('${vid}')">${v.liked ? '❤️' : '🤍'}<span>${v.likes || 0}</span></button>
+        <button type="button" class="short-act" onclick="toggleEl('vcmts-${vid}')">💬<span>${cmts.length}</span></button>
+        <button type="button" class="short-act" onclick="shareVideo('${vid}')">↗️<span>Enviar</span></button>
+      </div>
+      <div class="short-ov"><h4 style="font-size:.95rem">${esc(v.user)} ${v.verified ? '<span class="v-mark">✓</span>' : ''} • ${esc(v.title)}</h4>${v.desc ? `<p style="font-size:.82rem;opacity:.88">${esc(v.desc)}</p>` : ''}</div>
     </div>
-  </div>
+    <div id="vcmts-${vid}" class="cmts hide card" style="margin-top:6px">${cmts.map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('') || '<span class="mut">Sem comentários.</span>'}
+      <div class="row"><input id="vcmt-${vid}" placeholder="Comentar..." style="flex:1;border-radius:999px;padding:7px 12px" onkeydown="if(event.key==='Enter')addVidComment('${vid}')"><button type="button" class="btn-sm btn-p" onclick="addVidComment('${vid}')">Enviar</button></div>
+    </div></div>`;
+  }).join('') || '<div class="card mut">Nenhum vídeo curto.</div>';
 
-  <div id="m-e2e-info" class="modal" role="dialog" aria-modal="true"></div>
-  <div id="zn-kicked-screen" role="alertdialog" aria-modal="true"></div>
+  const longs = DB.videos.filter(v => v.type === 'long');
+  const cur = longs.find(v => String(v.id) === String(activeLongId)) || longs[0];
+  if (cur) {
+    activeLongId = cur.id;
+    const m = parseVideoSrc(cur), cid = esc(cur.id), cmts = Array.isArray(cur.comments) ? cur.comments : [];
+    const player = m.kind === 'yt' ? `<iframe src="${esc(m.src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+      : m.kind === 'file' ? `<video src="${esc(m.src)}" controls playsinline preload="metadata"></video>`
+      : `<div class="short-demo" style="background:linear-gradient(135deg,#0f172a,#1e1b4b)"><span style="font-size:3rem">📺</span><h3>${esc(cur.title)}</h3><p style="opacity:.85;font-size:.9em">${esc(cur.desc)}</p><button type="button" class="btn-p btn-sm" onclick="$('vType').value='long';openM('m-video')">+ Postar Vídeo Longo</button></div>`;
+    $('longPlayerCard').innerHTML = `<div class="yt-box">${player}</div><h3>${esc(cur.title)}</h3>
+      <div class="row between"><div class="row"><div class="avatar" style="width:36px;height:36px">${esc((cur.user || 'Z')[0].toUpperCase())}</div><div><strong>${esc(cur.user)} ${cur.verified ? '<span class="v-mark">✓</span>' : ''}</strong><div class="mut" style="font-size:.76em">${esc(cur.time || 'Agora')}</div></div></div>
+      <div class="row"><button type="button" class="btn-sm ${cur.liked ? 'btn-d' : ''}" onclick="toggleVidLike('${cid}')">${cur.liked ? '❤️' : '🤍'} ${cur.likes || 0}</button><button type="button" class="btn-sm" onclick="shareVideo('${cid}')">↗️ Enviar</button></div></div>
+      ${cur.desc ? `<p class="mut" style="background:var(--card2);padding:10px;border-radius:12px">${esc(cur.desc)}</p>` : ''}
+      <div class="cmts" style="border-radius:12px">${cmts.map(c => `<div class="cmt"><b>${esc(c.user)}:</b> ${esc(c.text)}</div>`).join('')}
+      <div class="row"><input id="vcmt-${cid}" placeholder="Comentar..." style="flex:1;border-radius:999px;padding:7px 12px" onkeydown="if(event.key==='Enter')addVidComment('${cid}')"><button type="button" class="btn-sm btn-p" onclick="addVidComment('${cid}')">Enviar</button></div></div>`;
+  }
+  $('longGrid').innerHTML = longs.map(v => {
+    const m = parseVideoSrc(v);
+    return `<div class="yt-card" onclick="selectLong('${esc(v.id)}')"><div class="yt-thumb">${m.thumb ? `<img src="${esc(m.thumb)}" alt="${esc(v.title)}">` : '<span style="font-size:2.2rem">▶️</span>'}<span class="yt-tag">${v.localKey ? 'LOCAL' : (m.kind === 'yt' ? 'YOUTUBE' : '16:9')}</span></div>
+      <div class="row" style="padding:10px 12px;align-items:flex-start"><div class="avatar" style="width:32px;height:32px;font-size:.8rem">${esc((v.user || 'Z')[0].toUpperCase())}</div><div style="min-width:0;flex:1"><strong style="display:block;font-size:.9em">${esc(v.title)}</strong><span class="mut" style="font-size:.76em">${esc(v.user)} • ${v.likes || 0} ❤️</span></div></div></div>`;
+  }).join('');
+}
 
-  <script>
-    setTimeout(function () {
-      var sp = document.getElementById("zapnick-splash");
-      if (sp && !sp.classList.contains("zn-hide")) { sp.classList.add("zn-hide"); setTimeout(function () { sp.remove(); }, 500); }
-    }, 3000);
-    window.addEventListener("beforeinstallprompt", function () {
-      var b = document.getElementById("zn-web-inst-top"); if (b) b.style.display = "inline-flex";
+function saveTiles() { ['call','guardian','meds','bp','scam'].forEach(k => { DB.tiles[k] = $('t-' + k).checked; }); save(); renderSenior(); }
+function renderSenior() {
+  ['call','guardian','meds','bp','scam'].forEach(k => { $('t-' + k).checked = !!DB.tiles[k]; });
+  const tel = String(DB.adm.familyTel || '192').replace(/[^0-9+*#]/g, '');
+  const tiles = [
+    DB.tiles.call && `<button type="button" class="big-tile btn-a" onclick="location.href='tel:${esc(tel)}'"><span class="ico">📞</span><span>Ligar Família</span></button>`,
+    DB.tiles.guardian && `<button type="button" class="big-tile btn-p" onclick="go('v-chat');openChat(DB.activeRoom);sendGuardian()"><span class="ico">🛡️</span><span>Cheguei Bem</span></button>`,
+    DB.tiles.meds && `<button type="button" class="big-tile" onclick="$('box-meds').scrollIntoView({behavior:'smooth'})"><span class="ico">💊</span><span>Remédios</span></button>`,
+    DB.tiles.bp && `<button type="button" class="big-tile" onclick="$('box-bp').scrollIntoView({behavior:'smooth'})"><span class="ico">❤️</span><span>Pressão</span></button>`,
+    DB.tiles.scam && `<button type="button" class="big-tile btn-d" onclick="$('box-scam').scrollIntoView({behavior:'smooth'})"><span class="ico">🚨</span><span>Anti-Golpe</span></button>`,
+    `<button type="button" class="big-tile" onclick="go('v-chat')"><span class="ico">💬</span><span>Chats</span></button>`
+  ].filter(Boolean);
+  $('seniorGrid').innerHTML = tiles.join('');
+  $('box-meds').classList.toggle('hide', !DB.tiles.meds);
+  $('box-bp').classList.toggle('hide', !DB.tiles.bp);
+  $('box-scam').classList.toggle('hide', !DB.tiles.scam);
+  renderMeds(); renderBP();
+}
+function addMed() { const n = $('medName').value.trim(); if (!n) return; DB.meds.push({ id:Date.now(), name:n, time:$('medTime').value || '08:00', done:false }); $('medName').value = ''; save(); renderMeds(); }
+function toggleMed(id) { const m = DB.meds.find(x => x.id === id); if (m) m.done = !m.done; save(); renderMeds(); }
+function delMed(id) { DB.meds = DB.meds.filter(x => x.id !== id); save(); renderMeds(); }
+function renderMeds() {
+  $('medList').innerHTML = DB.meds.map(m =>
+    `<div class="row between" style="padding:7px 11px;background:var(--card2);border-radius:12px"><label style="cursor:pointer;${m.done ? 'text-decoration:line-through;opacity:.6' : ''}"><input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleMed(${m.id})"> ⏰ ${esc(m.time)} — ${esc(m.name)}</label><button type="button" class="btn-sm" onclick="delMed(${m.id})">✕</button></div>`
+  ).join('') || '<span class="mut">Sem remédios cadastrados.</span>';
+}
+function addBP() {
+  const s = +$('bpSys').value, d = +$('bpDia').value, p = +$('bpPul').value;
+  if (!s || !d) return toast('Informe sistólica e diastólica');
+  const ns = s < 30 ? s * 10 : s, nd = d < 20 ? d * 10 : d;
+  const st = (ns >= 140 || nd >= 90) ? '⚠️ Alta' : (ns < 90 || nd < 60) ? '⚠️ Baixa' : '✅ Normal';
+  DB.bp.unshift({ s, d, p:p || '—', st, dt:new Date().toLocaleDateString('pt-BR') });
+  DB.bp = DB.bp.slice(0, 8); $('bpSys').value = $('bpDia').value = $('bpPul').value = ''; save(); renderBP();
+}
+function renderBP() { $('bpList').innerHTML = DB.bp.map(b => `<div>${esc(b.dt)}: <b>${esc(b.s)}/${esc(b.d)}</b> (Pulso: ${esc(b.p)}) — ${esc(b.st)}</div>`).join('') || 'Nenhum registro ainda.'; }
+function checkScam() {
+  const t = $('scamIn').value.toLowerCase(); if (!t.trim()) return;
+  const f = [];
+  if (/(troquei|mudei) de n[uú]mero|pix urgente|paga pra mim|empresta/.test(t)) f.push('Pedido de PIX/novo número');
+  if (/c[oó]digo|6 d[ií]gitos|sms|verificar conta/.test(t)) f.push('Roubo de código');
+  if (/bit\.ly|tinyurl|http:\/\/|\.xyz|\.top|pix-premiado|resgate/.test(t)) f.push('Link suspeito');
+  if (/central de seguran|compra aprovada|0800|cart[aã]o bloqueado/.test(t)) f.push('Falsa central bancária');
+  $('scamOut').innerHTML = f.length ? `<b style="color:var(--dan)">🚨 ALTO RISCO:</b> ${f.join(', ')}. Não transfira!` : `<b style="color:var(--acc)">✅ Sem sinais óbvios</b> (sempre confirme por ligação).`;
+}
+
+function switchTool(t) {
+  ['texto','folha','calc','draw','pomo'].forEach(k => {
+    $('tool-' + k).classList.toggle('hide', k !== t);
+    $('tBtn-' + k).classList.toggle('on', k === t);
+  });
+  if (t === 'draw') initDraw();
+}
+function saveNote() { const title = $('noteTitle').value.trim() || 'Sem título', body = $('noteBody').value; DB.notes.unshift({ id:Date.now(), title, body }); save(); renderNotes(); toast('Nota salva!'); }
+function loadNote(id) { const n = DB.notes.find(x => x.id === id); if (!n) return; $('noteTitle').value = n.title; $('noteBody').value = n.body; }
+function renderNotes() { $('noteList').innerHTML = DB.notes.slice(0, 8).map(n => `<button type="button" class="btn-sm" onclick="loadNote(${n.id})">📄 ${esc(n.title)}</button>`).join(''); }
+function downloadBlob(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
+function exportTxt() { downloadBlob(new Blob([`${$('noteTitle').value}\n\n${$('noteBody').value}`], { type:'text/plain;charset=utf-8' }), ($('noteTitle').value.trim() || 'nota') + '.txt'); }
+function renderSheet() {
+  let grand = 0;
+  $('sheetTbl').innerHTML = DB.sheet.map((row, r) => {
+    if (r > 0) { const q = parseFloat(row[1]) || 0, v = parseFloat(row[2]) || 0, tot = q * v; row[3] = tot ? tot.toFixed(2) : ''; grand += tot; }
+    return `<tr>${row.map((c, col) => r === 0 ? `<th>${esc(c)}</th>` : col === 3 ? `<td style="text-align:right;font-weight:700">${esc(c)}</td>` : `<td><input value="${esc(c)}" onchange="updCell(${r},${col},this.value)"></td>`).join('')}</tr>`;
+  }).join('');
+  $('sheetTotal').textContent = 'Total Geral: R$ ' + grand.toFixed(2).replace('.', ',');
+}
+function updCell(r, c, v) { DB.sheet[r][c] = v; save(); renderSheet(); }
+function addRow() { DB.sheet.push(['',0,0,'']); save(); renderSheet(); }
+function exportCSV() { const csv = DB.sheet.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n'); downloadBlob(new Blob([csv], { type:'text/csv;charset=utf-8' }), 'FolhaCalc.csv'); }
+
+function evalMath(expr) {
+  const clean = expr.replace(/\s+/g, '');
+  const tokens = clean.match(/\d*\.?\d+|[+\-*/()]/g);
+  if (!tokens || tokens.join('') !== clean) throw new Error('inv');
+  let i = 0;
+  const parseE = () => { let v = parseT(); while (tokens[i] === '+' || tokens[i] === '-') v = tokens[i++] === '+' ? v + parseT() : v - parseT(); return v; };
+  const parseT = () => { let v = parseF(); while (tokens[i] === '*' || tokens[i] === '/') { const op = tokens[i++], r = parseF(); if (op === '/' && r === 0) throw new Error('0'); v = op === '*' ? v * r : v / r; } return v; };
+  const parseF = () => { if (tokens[i] === '+') { i++; return parseF(); } if (tokens[i] === '-') { i++; return -parseF(); } if (tokens[i] === '(') { i++; const v = parseE(); if (tokens[i++] !== ')') throw new Error(')'); return v; } const n = parseFloat(tokens[i++]); if (!Number.isFinite(n)) throw new Error('n'); return n; };
+  const res = parseE();
+  if (i !== tokens.length || !Number.isFinite(res)) throw new Error('end');
+  return +res.toFixed(6);
+}
+function cAct(k) {
+  if (k === 'C') { calcExp = ''; $('cDisp').textContent = '0'; return; }
+  if (k === '=') {
+    if (!calcExp) return;
+    if (calcExp === DB.pin) { calcExp = ''; $('cDisp').textContent = '🔓 OK'; toast('PIN reconhecido!'); go('v-chat'); return; }
+    try { calcExp = String(evalMath(calcExp)); $('cDisp').textContent = calcExp; }
+    catch { $('cDisp').textContent = 'Erro'; calcExp = ''; }
+    return;
+  }
+  calcExp += k; $('cDisp').textContent = calcExp;
+}
+function savePin() { const p = $('pinIn').value.trim(); if (p.length < 4) return toast('Use pelo menos 4 dígitos'); DB.pin = p; $('pinIn').value = ''; save(); closeM('m-pin'); toast('PIN atualizado!'); }
+
+function initDraw() {
+  const cv = $('drawCanvas'); if (!cv) return;
+  if (!drawReady) {
+    drawReady = true;
+    const ctx = cv.getContext('2d');
+    const resize = () => {
+      const r = cv.getBoundingClientRect();
+      if (r.width > 0 && cv.width !== Math.round(r.width)) { cv.width = Math.round(r.width); cv.height = 300; ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, cv.width, cv.height); }
+    };
+    resize(); window.addEventListener('resize', resize);
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * (cv.width / r.width), y:(e.clientY - r.top) * (cv.height / r.height) }; };
+    cv.addEventListener('pointerdown', e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    cv.addEventListener('pointermove', e => {
+      if (!drawing) return;
+      const p = pos(e); ctx.strokeStyle = $('drawColor').value; ctx.lineWidth = +$('drawSize').value; ctx.lineCap = 'round';
+      ctx.lineTo(p.x, p.y); ctx.stroke();
     });
-  </script>
-  <script src="./app.js?v=8.1.0" defer></script>
-  <script src="./ads-manager.js?v=8.1.0" defer></script>
-  <script src="./admin-sync.js?v=8.1.0" defer></script>
+    window.addEventListener('pointerup', () => { drawing = false; });
+  }
+}
+function clearDraw() { const cv = $('drawCanvas'), ctx = cv.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, cv.width, cv.height); }
+function saveDrawPng() { const cv = $('drawCanvas'); cv.toBlob(b => { if (b) downloadBlob(b, 'zapnick-desenho.png'); }); }
+function sendDrawToChat() {
+  const data = $('drawCanvas').toDataURL('image/png');
+  go('v-chat'); openChat(DB.activeRoom);
+  pushMsg({ img:data, text:'🎨 Desenho' });
+  toast('Desenho enviado no chat!');
+}
+
+function renderPomo() {
+  const m = String(Math.floor(pomoSecs / 60)).padStart(2, '0'), s = String(pomoSecs % 60).padStart(2, '0');
+  $('pomoClock').textContent = `${m}:${s}`;
+}
+function pomoToggle() {
+  if (pomoTimer) { clearInterval(pomoTimer); pomoTimer = null; $('pomoBtn').textContent = '▶ Retomar'; return; }
+  $('pomoBtn').textContent = '⏸ Pausar';
+  pomoTimer = setInterval(() => {
+    if (pomoSecs > 0) { pomoSecs--; renderPomo(); }
+    else { clearInterval(pomoTimer); pomoTimer = null; $('pomoBtn').textContent = '▶ Iniciar'; beepAlarm(); toast('🍅 Tempo concluído!'); }
+  }, 1000);
+}
+function pomoReset(min) { clearInterval(pomoTimer); pomoTimer = null; pomoSecs = min * 60; $('pomoBtn').textContent = '▶ Iniciar'; $('pomoLabel').textContent = min === 25 ? 'Sessão de Foco (25 min)' : 'Pausa Curta (5 min)'; renderPomo(); }
+
+function exportBackup() { downloadBlob(new Blob([JSON.stringify(DB, null, 2)], { type:'application/json' }), 'zapnick-v12-backup.json'); toast('Backup exportado!'); }
+function importBackup(inp) {
+  const f = inp.files?.[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      if (!obj || typeof obj !== 'object') throw new Error('inv');
+      localStorage.setItem(KEY, JSON.stringify(obj));
+      toast('Backup restaurado! Recarregando...');
+      setTimeout(() => location.reload(), 700);
+    } catch { toast('Arquivo de backup inválido'); }
+  };
+  r.readAsText(f);
+}
+
+function initFirebase() {
+  try {
+    if (FIREBASE_CFG.apiKey !== "SUA_API_KEY" && typeof firebase !== 'undefined') {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CFG);
+      fb = firebase.database(); $('netBadge').textContent = '● Nuvem'; $('netBadge').style.color = 'var(--acc)';
+      fb.ref('posts').limitToLast(30).on('value', s => { const v = s.val(); if (v) { DB.posts = Object.values(v).reverse(); renderFeed(); } });
+      fb.ref('stories').limitToLast(20).on('value', s => { const v = s.val(); if (v) { DB.stories = Object.values(v).reverse(); renderStories(); } });
+      fb.ref('videos').limitToLast(40).on('value', s => { const v = s.val(); if (v) { const loc = DB.videos.filter(x => x.localKey); DB.videos = [...loc, ...Object.values(v).reverse()]; renderVideos(); } });
+    }
+  } catch { fb = null; }
+}
+
+function copyPix() { copyText(DB.adm.pix || '', 'Chave PIX copiada!'); }
+function sendWpp() {
+  const num = String(DB.adm.wpp || '').replace(/\D/g, '');
+  if (!num) return toast('Configure o WhatsApp no Painel ADM');
+  const txt = encodeURIComponent(`Olá! Quero ativar meu ZapNick VIP Vitalício (${DB.nick}) — pagamento único de R$ ${DB.adm.priceL}. Segue o comprovante PIX.`);
+  window.open(`https://wa.me/${num}?text=${txt}`, '_blank');
+}
+function loginAdm() {
+  if ($('admPass').value === DB.adm.pass) {
+    DB.isAdm = true; DB.vip = true; save();
+    $('admLogin').classList.add('hide'); $('admPanel').classList.remove('hide');
+    $('aPix').value = DB.adm.pix || ''; $('aPL').value = DB.adm.priceL || '30,00';
+    $('aWpp').value = DB.adm.wpp || ''; $('aFam').value = DB.adm.familyTel || '192';
+    renderAll(); toast('Master ADM liberado!');
+  } else toast('Senha incorreta');
+}
+function saveAdm() {
+  DB.adm.pix = $('aPix').value.trim(); DB.adm.priceL = $('aPL').value.trim() || '30,00';
+  DB.adm.wpp = $('aWpp').value.trim(); DB.adm.familyTel = $('aFam').value.trim() || '192';
+  delete DB.adm.priceM; save(); renderAll(); toast('Configurações salvas!');
+}
+function toggleVipAdm() { DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip ? 'VIP Ativado' : 'VIP Desativado'); }
+function resetLocal() {
+  if (confirm('Apagar todos os dados locais?')) {
+    localStorage.removeItem(KEY);
+    localStorage.removeItem(LEGACY_KEY);
+    try { indexedDB.deleteDatabase('zapnick_media_db'); } catch {}
+    location.reload();
+  }
+}
+
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; $('btnInstall')?.classList.remove('hide'); });
+async function instalarPWA() {
+  if (!deferredPrompt) return toast('Use o menu do Chrome (⋮) → Instalar aplicativo');
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') $('btnInstall')?.classList.add('hide');
+  deferredPrompt = null;
+}
+window.addEventListener('appinstalled', () => { $('btnInstall')?.classList.add('hide'); toast('ZapNick instalado!'); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+function renderAll() {
+  applyUI();
+  setTheme(DB.theme);
+  const autoLang = DB.lang || (navigator.language || 'pt').slice(0, 2);
+  setLang(I18N[autoLang] ? autoLang : 'pt');
+  document.body.dataset.mode = DB.mode || 'superapp';
+  $('vipBadge').classList.toggle('hide', !(DB.vip || DB.isAdm));
+  renderStories(); renderFeed(); renderVideos(); renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet(); renderPomo();
+}
+
+window.addEventListener('resize', detectDevice);
+detectDevice();
+checkAutoUpdate(false);
+initFirebase();
+renderAll();
+hydrateLocalVideos();
+if (!DB.mode) openM('m-age');
+else bindRoom(DB.activeRoom);
+</script>
 </body>
 </html>

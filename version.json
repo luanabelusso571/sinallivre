@@ -1,7 +1,8 @@
 {
-  "app": "ZapNick Fusion",
-  "versionName": "8.1.0",
-  "versionCode": 810,
-  "branch": "main",
-  "updatedAt": "2026-12-17T15:48:00.000Z"
+  "app": "ZapNick",
+  "version": "12.0.0",
+  "edition": "v12 NEXUS",
+  "androidTargetSdk": 37,
+  "vipLifetimePriceBRL": "30,00",
+  "updatedAt": "2026-12-22"
 }

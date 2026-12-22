@@ -1,10 +1,20 @@
 {
-  "appId": "com.zapnick.app",
+  "appId": "com.luanabelusso.zapnick",
   "appName": "ZapNick",
-  "webDir": ".",
-  "bundledWebRuntime": false,
+  "webDir": "www",
+  "server": {
+    "url": "https://luanabelusso571.github.io/sinallivre/",
+    "androidScheme": "https",
+    "cleartext": false,
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "luanabelusso571.github.io",
+      "*.firebaseio.com",
+      "*.firebasedatabase.app",
+      "*.googleapis.com"
+    ]
+  },
   "android": {
-    "allowMixedContent": true,
-    "backgroundColor": "#075e54"
+    "allowMixedContent": false
   }
 }
