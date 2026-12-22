@@ -214,9 +214,25 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   .h-acts select{max-width:74px;padding:5px;font-size:.75rem}
   .ic-btn{width:33px;height:33px;font-size:.88rem}
 }
+@media(max-width:600px){
+  header{flex-wrap:wrap;gap:6px;padding-inline:calc(8px + env(safe-area-inset-left)) calc(8px + env(safe-area-inset-right))}
+  .brand{flex:1 0 auto}
+  .h-acts{width:100%;max-width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .h-acts::-webkit-scrollbar{display:none}
+  .h-acts>*{flex:0 0 auto}
+  nav.dock{grid-template-columns:repeat(6,minmax(0,1fr));width:calc(100% - 16px);bottom:calc(6px + env(safe-area-inset-bottom));padding:5px}
+  nav.dock button{min-width:0;font-size:clamp(.55rem,2.5vw,.67rem);overflow:hidden}
+  nav.dock button svg{width:clamp(16px,5vw,20px);height:clamp(16px,5vw,20px)}
+  .nexus-grid,.page-wrap,.long-wrap{padding:clamp(8px,3vw,14px)}
+  .chat-shell{padding:clamp(4px,1.5vw,8px);gap:6px}
+  .c-head{flex-wrap:wrap}
+  .c-head>.row:last-child{justify-content:flex-end;max-width:100%}
+  .modal{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .m-box{padding:clamp(14px,4vw,18px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}
+}
 @media(max-height:500px) and (orientation:landscape){
   header{padding-top:4px;padding-bottom:4px}
-  nav.dock{bottom:6px;padding:4px}
+  nav.dock{bottom:calc(4px + env(safe-area-inset-bottom));padding:4px}
   nav.dock button{flex-direction:row;gap:4px;padding:4px 6px}
   .view{padding-bottom:60px}
 }
@@ -691,6 +707,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   <div class="m-box">
     <h3>⚡ Bem-vindo ao ZapNick v12.1 NEXUS</h3>
     <input id="nickIn" placeholder="Seu nome ou apelido">
+    <input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Número de telefone (opcional)">
+    <span class="mut">O número fica privado neste dispositivo e não é necessário para usar o app.</span>
     <span class="mut">Escolha como o app deve se adaptar ao seu perfil:</span>
     <button type="button" class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo</button>
     <button type="button" class="btn-a" onclick="setMode('senior')">👵 Modo Idoso (Botões grandes & Saúde)</button>
@@ -889,7 +907,10 @@ function toast(t) {
 }
 function openM(id) {
   if (id === 'm-vip') { $('vPriceL').textContent = DB.adm.priceL || '30,00'; $('vPix').textContent = DB.adm.pix || ''; }
-  if (id === 'm-age') $('nickIn').value = DB.nick || '';
+  if (id === 'm-age') {
+    $('nickIn').value = DB.nick || '';
+    $('phoneIn').value = DB.phone || '';
+  }
   $(id)?.classList.add('on');
 }
 function closeM(id) { $(id)?.classList.remove('on'); }
@@ -940,11 +961,14 @@ function setLang(l) {
 async function setMode(m) {
   const requested = normalizeNick($('nickIn').value);
   if (!requested) return toast('Digite um apelido válido.');
+  const phone = normalizePhone($('phoneIn').value);
+  if ($('phoneIn').value.trim() && phone.length < 8) return toast('Digite um número válido ou deixe o campo vazio.');
   const reserve = await reserveNickname(requested);
   if (!reserve.ok) return toast(reserve.reason);
   const oldNick = normalizeNick(DB.nick);
   const newNick = reserve.nick;
   DB.nick = newNick;
+  DB.phone = phone;
   if (fb && oldNick !== newNick) {
     if (oldNick && oldNick !== 'usuario') fb.ref('nicknames/' + oldNick).remove().catch(() => {});
   }
@@ -967,6 +991,12 @@ function normalizeNick(value) {
   return String(value || '').trim().replace(/^@/, '').toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9_]/g, '').slice(0, 20);
+}
+function normalizePhone(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const digits = raw.replace(/\D/g, '');
+  return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
 }
 function getDeviceId() {
   if (!DB.deviceId) {
