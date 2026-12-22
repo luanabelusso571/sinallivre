@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ZapNick v8.1.0 Fusion — Engine Completa
+   ZapNick v12.1.0 NEXUS
    Apelido + Número Opcional • E2EE AES-256 • 5 Jogos Offline • VIP • LoRa
    ========================================================================== */
 (function () {
@@ -7,7 +7,7 @@
 
   const APP_VERSION =
     document.documentElement?.dataset.appVersion ||
-    "8.1.0";
+    "12.1.0";
   const STORAGE_KEY = "zapnick_v8";
   const ADMIN_FLAG_KEY = "zapnick_admin_on";
   const VIP_CFG_KEY = "zapnick_vip_cfg";
@@ -54,7 +54,7 @@
   };
 
   const WELCOME_POST =
-    "🚀 ZapNick v8.1.0 Fusion! Agora com @apelido + número opcional, visual Instagram/Facebook/X/Telegram, 5 jogos offline, anúncios configuráveis e E2EE AES-256.";
+    "🚀 ZapNick v12.1 NEXUS atualizado!";
 
   const $ = (id) => document.getElementById(id);
   const nat = () => window.ZapNickNative || null;
@@ -72,7 +72,7 @@
     kids: { on: false, pin: "", gps: true }, vipUntil: 0, vipPlan: "", coords: null,
     room: { id: "geral", title: "📢 Grupo Geral", sub: "Conversa livre • E2EE" },
     rooms: PUBLIC_GROUPS_DEF, privateGroups: [],
-    stories: [{ id: "s1", autor: "ZapNick", nick: "zapnick", texto: "v8.1 Fusion: @apelido + número opcional + 5 jogos offline! 🎉", ts: Date.now() }],
+    stories: [{ id: "s1", autor: "ZapNick", nick: "zapnick", texto: "v12.1 NEXUS atualizado! 🎉", ts: Date.now() }],
     posts: [{ id: "p1", ts: Date.now(), autor: "ZapNick", nick: "zapnick", tempo: `v${APP_VERSION}`, texto: WELCOME_POST, img: "", likes: 1 }],
     msgs: { geral: [] }, people: [{ nome: "ZapNick Oficial", nick: "zapnick", telefone: "", bio: "Suporte" }], peers: {}
   };

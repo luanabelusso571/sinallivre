@@ -1,6 +1,6 @@
-# ⚡ ZapNick v11 ULTRA
+# ⚡ ZapNick v12.1 NEXUS
 
-SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**, **APK** e **Google Play Store (AAB — Android 17 / API 37)**.
+SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**, **APK** e **Google Play Store (AAB — Android / API 37)**.
 
 ## Recursos
 - **Modos de uso:** SuperApp Completo, **Launcher Idoso** (botões grandes, Remédios, Pressão e Anti-Golpe) e **Modo Kids**.
