@@ -2,76 +2,134 @@
 <html lang="pt-BR" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f19">
 <title>ZapNick v11 ULTRA</title>
 <link rel="manifest" href="manifest.json">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-:root{--bg:#0b0f19;--card:#131a2a;--card2:#1c253b;--txt:#f1f5f9;--mut:#94a3b8;--pri:#3b82f6;--acc:#22c55e;--dan:#ef4444;--brd:rgba(255,255,255,.1);--rad:14px;--fs:15px}
+:root{
+  --bg:#0b0f19;--card:#131a2a;--card2:#1c253b;--txt:#f1f5f9;--mut:#94a3b8;
+  --pri:#3b82f6;--acc:#22c55e;--dan:#ef4444;--brd:rgba(255,255,255,.1);
+  --rad:14px;--scale:1;--icon-sz:1.65rem;
+  --fs:calc(clamp(14px, 1.8vw + 11px, 16px) * var(--scale));
+}
 [data-theme="light"]{--bg:#f1f5f9;--card:#fff;--card2:#e2e8f0;--txt:#0f172a;--mut:#475569;--pri:#2563eb;--brd:rgba(15,23,42,.12)}
 [data-theme="gold"]{--bg:#120f08;--card:#1e190d;--card2:#2c2413;--txt:#fef3c7;--mut:#d6b97b;--pri:#eab308;--acc:#f59e0b;--brd:rgba(234,179,8,.25)}
 [data-theme="neon"]{--bg:#070514;--card:#110d29;--card2:#1c1542;--txt:#f0f9ff;--mut:#a5b4fc;--pri:#d946ef;--acc:#06b6d4;--brd:rgba(217,70,239,.3)}
 [data-theme="aurora"]{--bg:#061318;--card:#0c222b;--card2:#123340;--txt:#ecfeff;--mut:#7dd3fc;--pri:#10b981;--acc:#38bdf8;--brd:rgba(16,185,129,.25)}
+
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);color:var(--txt);font-size:var(--fs);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-body[data-mode="senior"]{--fs:18px}
-body[data-mode="senior"] button,body[data-mode="senior"] input{min-height:48px;font-size:1.05rem}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--brd);flex-shrink:0}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.05rem}
-.badge{font-size:.7rem;padding:2px 7px;border-radius:99px;background:var(--pri);color:#fff;font-weight:700}
+html,body{height:100%;width:100%;overflow:hidden}
+body{background:var(--bg);color:var(--txt);font-size:var(--fs);height:100dvh;display:flex;flex-direction:column}
+body[data-mode="senior"]{--fs:calc(clamp(17px, 2vw + 13px, 19px) * var(--scale))}
+body[data-mode="senior"] button,body[data-mode="senior"] input,body[data-mode="senior"] select{min-height:48px;font-size:1.04em}
+
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left));
+  background:var(--card);border-bottom:1px solid var(--brd);flex-shrink:0
+}
+.brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:clamp(.95rem,2.4vw,1.1rem);min-width:0}
+.badge{font-size:.68rem;padding:2px 7px;border-radius:99px;background:var(--pri);color:#fff;font-weight:700;white-space:nowrap}
 .badge.vip{background:linear-gradient(90deg,#f59e0b,#eab308);color:#111}
-.h-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:10px;padding:8px 11px;font-size:.92rem;outline:none}
-button{cursor:pointer;font-weight:600;transition:.15s}
+.h-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+
+button,select,input,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:10px;padding:8px 11px;font-size:.92em;outline:none;max-width:100%}
+button{cursor:pointer;font-weight:600;transition:transform .12s,opacity .12s;min-height:38px}
 button:active{transform:scale(.97)}
 .btn-p{background:var(--pri);border-color:transparent;color:#fff}
 .btn-g{background:var(--acc);border-color:transparent;color:#052e16}
 .btn-d{background:var(--dan);border-color:transparent;color:#fff}
-.btn-sm{padding:5px 9px;font-size:.8rem}
-.shell{flex:1;display:flex;overflow:hidden}
-nav{display:flex;background:var(--card);border-top:1px solid var(--brd);justify-content:space-around;padding:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom));flex-shrink:0}
-nav button{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;color:var(--mut);padding:6px 10px}
+.btn-sm{padding:6px 10px;font-size:.82em;min-height:34px}
+
+.shell{flex:1;display:flex;flex-direction:column-reverse;overflow:hidden;min-height:0}
+nav{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+  background:var(--card);border-top:1px solid var(--brd);
+  padding:6px calc(6px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));
+  flex-shrink:0
+}
+nav button{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.74rem;color:var(--mut);padding:6px 4px;border-radius:10px}
 nav button.on{color:var(--pri);background:var(--card2)}
-main{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
-.view{display:none;flex-direction:column;gap:12px;height:100%}
+
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:clamp(10px,2vw,20px);display:flex;flex-direction:column;min-height:0}
+.wrap{width:100%;max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.view{display:none;flex-direction:column;gap:12px;flex:1;min-height:0}
 .view.on{display:flex}
-.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:12px;display:flex;flex-direction:column;gap:10px}
+
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:clamp(10px,2vw,16px);display:flex;flex-direction:column;gap:10px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.big-tile{padding:18px 12px;font-size:1.05rem;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:16px;text-align:center}
+.senior-cards{display:grid;grid-template-columns:1fr;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,44%),1fr));gap:10px}
+.big-tile{padding:clamp(14px,2.5vw,22px) 10px;font-size:1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;text-align:center}
+.big-tile .ico{font-size:var(--icon-sz);line-height:1.1}
+
 /* Chat */
-.rooms{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex-shrink:0}
-.room-btn{white-space:nowrap;border-radius:99px;padding:6px 12px;font-size:.85rem}
+.rooms{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex:1;min-width:0;scrollbar-width:none}
+.rooms::-webkit-scrollbar{display:none}
+.room-btn{white-space:nowrap;border-radius:99px;padding:6px 12px;font-size:.85em}
 .room-btn.on{background:var(--pri);color:#fff;border-color:transparent}
-.msgs{flex:1;min-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
-.msg{max-width:85%;padding:9px 12px;border-radius:14px;background:var(--card2);align-self:flex-start;word-break:break-word}
+.msgs{flex:1;min-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px}
+.msg{max-width:min(86%,620px);padding:9px 12px;border-radius:14px;background:var(--card2);align-self:flex-start;word-break:break-word}
 .msg.me{background:var(--pri);color:#fff;align-self:flex-end}
-.msg.sys{align-self:center;font-size:.8rem;color:var(--mut);background:transparent;border:1px dashed var(--brd);text-align:center}
-.msg.agree{border:1px solid var(--acc);background:rgba(34,197,94,.12);max-width:95%}
-.msg small{display:block;font-size:.7rem;opacity:.75;margin-bottom:2px}
-.chat-bar{display:flex;gap:6px;flex-shrink:0}
-.chat-bar input{flex:1}
+.msg.sys{align-self:center;font-size:.82em;color:var(--mut);background:transparent;border:1px dashed var(--brd);text-align:center}
+.msg.agree{border:1px solid var(--acc);background:rgba(34,197,94,.12);max-width:min(96%,720px)}
+.msg small{display:block;font-size:.72em;opacity:.75;margin-bottom:2px}
+.chat-bar{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.chat-bar input{flex:1;min-width:0}
+
 /* Planilha & Calc */
-table{width:100%;border-collapse:collapse;font-size:.88rem}
+table{width:100%;border-collapse:collapse;font-size:.88em;min-width:320px}
 th,td{border:1px solid var(--brd);padding:4px}
-td input{width:100%;border:none;background:transparent;padding:4px}
-.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;width:100%;margin:0 auto}
-.calc-disp{grid-column:1/-1;text-align:right;font-size:1.7rem;padding:14px;font-weight:700;background:var(--bg);border-radius:12px;border:1px solid var(--brd);overflow-x:auto}
-.calc-grid button{padding:16px;font-size:1.15rem}
+td input{width:100%;border:none;background:transparent;padding:4px;min-height:32px}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:360px;margin:0 auto}
+.calc-disp{grid-column:1/-1;text-align:right;font-size:clamp(1.4rem,4vw,1.9rem);padding:14px;font-weight:700;background:var(--bg);border-radius:12px;border:1px solid var(--brd);overflow-x:auto}
+.calc-grid button{padding:clamp(12px,2.8vw,18px);font-size:1.15em}
+
 /* Modais & Toast */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
 .modal.on{display:flex}
-.m-box{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:16px;width:100%;max-width:420px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:99px;font-size:.85rem;font-weight:700;z-index:99;display:none}
-.mut{color:var(--mut);font-size:.84rem}
+.m-box{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:16px;width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--pri);color:#fff;padding:8px 16px;border-radius:99px;font-size:.85rem;font-weight:700;z-index:99;display:none;max-width:90vw;text-align:center}
+.mut{color:var(--mut);font-size:.84em}
 .hide{display:none!important}
+
+/* Celulares estreitos (< 420px) */
+@media(max-width:420px){
+  #netBadge{display:none}
+  .h-acts{gap:4px}
+  .h-acts select{max-width:108px;padding:6px 6px;font-size:.8rem}
+  .btn-sm{padding:5px 8px}
+}
+
+/* Celular deitado (paisagem com altura curta) */
+@media(max-height:500px) and (orientation:landscape){
+  header{padding-top:6px;padding-bottom:6px}
+  nav{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+  nav button{flex-direction:row;gap:6px;padding:4px}
+  .msgs{min-height:110px}
+}
+
+/* Tablets (768px+) */
 @media(min-width:768px){
   .shell{flex-direction:row}
-  nav{flex-direction:column;justify-content:flex-start;width:170px;border-top:none;border-right:1px solid var(--brd);gap:6px;padding:12px 8px}
-  nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.9rem;padding:10px 12px}
+  nav{
+    display:flex;flex-direction:column;justify-content:flex-start;
+    width:185px;border-top:none;border-right:1px solid var(--brd);
+    gap:6px;padding:12px 10px calc(12px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))
+  }
+  nav button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.92rem;padding:11px 12px}
+  .senior-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #box-scam{grid-column:1/-1}
+}
+
+/* Desktop / Telas largas (1200px+) */
+@media(min-width:1200px){
+  nav{width:220px}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
 }
 </style>
 <script src="force-update.js"></script>
@@ -106,137 +164,151 @@ td input{width:100%;border:none;background:transparent;padding:4px}
 <div class="shell">
   <nav id="navBar">
     <button class="on" data-v="v-chat" onclick="go('v-chat',this)">💬<span>Chats</span></button>
-    <button data-v="v-senior" onclick="go('v-senior',this)">🛡️<span>Idoso & Saúde</span></button>
+    <button data-v="v-senior" onclick="go('v-senior',this)">🛡️<span>Idoso</span></button>
     <button data-v="v-tools" onclick="go('v-tools',this)">📓<span>CadernoZ</span></button>
     <button data-v="v-calc" onclick="go('v-calc',this)">🧮<span>Calc</span></button>
   </nav>
 
   <main>
-    <!-- 1. CHATS & GRUPOS -->
-    <section id="v-chat" class="view on">
-      <div class="row between">
-        <div id="roomList" class="rooms"></div>
-        <button class="btn-sm btn-p" onclick="openM('m-group')">+ Grupo</button>
-      </div>
-      <div class="row">
-        <button class="btn-sm btn-g" onclick="sendGuardian()">🛡️ Cheguei Bem</button>
-        <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo Verificado</button>
-        <span id="roomMeta" class="mut">🔒 E2EE Local</span>
-      </div>
-      <div id="msgBox" class="card msgs"></div>
-      <div class="chat-bar">
-        <button id="recBtn" onclick="toggleRec()" title="Gravar Áudio">🎙️</button>
-        <input id="msgIn" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
-        <button class="btn-p" onclick="sendMsg()">Enviar</button>
-      </div>
-    </section>
-
-    <!-- 2. LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE -->
-    <section id="v-senior" class="view">
-      <div class="card">
+    <div class="wrap">
+      <!-- 1. CHATS & GRUPOS -->
+      <section id="v-chat" class="view on">
         <div class="row between">
-          <strong>👵 Launcher Rápido Customizável</strong>
-          <button class="btn-sm" onclick="toggleEl('tileCfg')">Personalizar</button>
+          <div id="roomList" class="rooms"></div>
+          <button class="btn-sm btn-p" onclick="openM('m-group')">+ Grupo</button>
         </div>
-        <div id="tileCfg" class="row hide">
-          <label><input type="checkbox" id="t-call" onchange="saveTiles()"> Ligar Família</label>
-          <label><input type="checkbox" id="t-guardian" onchange="saveTiles()"> Cheguei Bem</label>
-          <label><input type="checkbox" id="t-meds" onchange="saveTiles()"> Remédios</label>
-          <label><input type="checkbox" id="t-bp" onchange="saveTiles()"> Pressão</label>
-          <label><input type="checkbox" id="t-scam" onchange="saveTiles()"> Anti-Golpe</label>
-        </div>
-        <div id="seniorGrid" class="grid"></div>
-      </div>
-
-      <div id="box-meds" class="card">
-        <strong>💊 Controle de Remédios</strong>
         <div class="row">
-          <input id="medName" placeholder="Nome do remédio" style="flex:1">
-          <input id="medTime" type="time" value="08:00">
-          <button class="btn-p" onclick="addMed()">+</button>
+          <button class="btn-sm btn-g" onclick="sendGuardian()">🛡️ Cheguei Bem</button>
+          <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo Verificado</button>
+          <span id="roomMeta" class="mut">🔒 E2EE Local</span>
         </div>
-        <div id="medList" class="row" style="flex-direction:column;align-items:stretch"></div>
-      </div>
-
-      <div id="box-bp" class="card">
-        <strong>❤️ Pressão Arterial</strong>
-        <div class="row">
-          <input id="bpSys" type="number" placeholder="Sistólica (12)" style="width:110px">
-          <input id="bpDia" type="number" placeholder="Diastólica (8)" style="width:110px">
-          <input id="bpPul" type="number" placeholder="Pulso" style="width:85px">
-          <button class="btn-p" onclick="addBP()">Registrar</button>
+        <div id="msgBox" class="card msgs"></div>
+        <div class="chat-bar">
+          <button id="recBtn" onclick="toggleRec()" title="Gravar Áudio">🎙️</button>
+          <input id="msgIn" placeholder="Digite sua mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="btn-p" onclick="sendMsg()">Enviar</button>
         </div>
-        <div id="bpList" class="mut"></div>
-      </div>
+      </section>
 
-      <div id="box-scam" class="card">
-        <strong>🚨 Proteção Anti-Golpe</strong>
-        <textarea id="scamIn" rows="2" placeholder="Cole aqui a mensagem ou link suspeito para analisar..."></textarea>
-        <div class="row between">
-          <button class="btn-d" onclick="checkScam()">Verificar Risco</button>
-          <span id="scamOut" class="mut"></span>
+      <!-- 2. LAUNCHER IDOSO, SAÚDE & ANTI-GOLPE -->
+      <section id="v-senior" class="view">
+        <div class="card">
+          <div class="row between">
+            <strong>👵 Launcher Rápido Customizável</strong>
+            <button class="btn-sm" onclick="toggleEl('tileCfg')">Personalizar</button>
+          </div>
+          <div id="tileCfg" class="hide" style="display:flex;flex-direction:column;gap:8px;padding-top:4px;border-top:1px solid var(--brd)">
+            <div class="row">
+              <span class="mut">Texto:</span>
+              <button class="btn-sm" onclick="adjScale('font',-0.1)">A−</button>
+              <button class="btn-sm" onclick="adjScale('font',0.1)">A+</button>
+              <span class="mut" style="margin-left:6px">Ícones:</span>
+              <button class="btn-sm" onclick="adjScale('icon',-0.25)">Menor</button>
+              <button class="btn-sm" onclick="adjScale('icon',0.25)">Maior</button>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" id="t-call" onchange="saveTiles()"> Ligar Família</label>
+              <label><input type="checkbox" id="t-guardian" onchange="saveTiles()"> Cheguei Bem</label>
+              <label><input type="checkbox" id="t-meds" onchange="saveTiles()"> Remédios</label>
+              <label><input type="checkbox" id="t-bp" onchange="saveTiles()"> Pressão</label>
+              <label><input type="checkbox" id="t-scam" onchange="saveTiles()"> Anti-Golpe</label>
+            </div>
+          </div>
+          <div id="seniorGrid" class="grid"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- 3. CADERNOZ: TEXTOPRO + FOLHACALC -->
-    <section id="v-tools" class="view">
-      <div class="row">
-        <button class="btn-p" onclick="switchTool('texto')">📝 TextoPro</button>
-        <button onclick="switchTool('folha')">📊 FolhaCalc</button>
-      </div>
+        <div class="senior-cards">
+          <div id="box-meds" class="card">
+            <strong>💊 Controle de Remédios</strong>
+            <div class="row">
+              <input id="medName" placeholder="Nome do remédio" style="flex:1;min-width:120px">
+              <input id="medTime" type="time" value="08:00">
+              <button class="btn-p" onclick="addMed()">+</button>
+            </div>
+            <div id="medList" class="row" style="flex-direction:column;align-items:stretch"></div>
+          </div>
 
-      <div id="tool-texto" class="card">
-        <div class="row between">
-          <input id="noteTitle" placeholder="Título do documento..." style="flex:1">
-          <button class="btn-g btn-sm" onclick="saveNote()">Salvar</button>
-          <button class="btn-sm" onclick="exportTxt()">Exportar .TXT</button>
-        </div>
-        <textarea id="noteBody" rows="7" placeholder="Escreva suas notas, tarefas ou textos aqui..."></textarea>
-        <div id="noteList" class="row"></div>
-      </div>
+          <div id="box-bp" class="card">
+            <strong>❤️ Pressão Arterial</strong>
+            <div class="row">
+              <input id="bpSys" type="number" placeholder="Sistólica (12)" style="flex:1;min-width:85px">
+              <input id="bpDia" type="number" placeholder="Diastólica (8)" style="flex:1;min-width:85px">
+              <input id="bpPul" type="number" placeholder="Pulso" style="width:82px">
+              <button class="btn-p" onclick="addBP()">Registrar</button>
+            </div>
+            <div id="bpList" class="mut"></div>
+          </div>
 
-      <div id="tool-folha" class="card hide">
-        <div class="row between">
-          <strong>📊 FolhaCalc (Qtd × Valor automático)</strong>
-          <div class="row">
-            <button class="btn-sm" onclick="addRow()">+ Linha</button>
-            <button class="btn-sm btn-g" onclick="exportCSV()">Exportar .CSV</button>
+          <div id="box-scam" class="card">
+            <strong>🚨 Proteção Anti-Golpe</strong>
+            <textarea id="scamIn" rows="2" placeholder="Cole aqui a mensagem ou link suspeito para analisar..."></textarea>
+            <div class="row between">
+              <button class="btn-d" onclick="checkScam()">Verificar Risco</button>
+              <span id="scamOut" class="mut"></span>
+            </div>
           </div>
         </div>
-        <div style="overflow-x:auto"><table id="sheetTbl"></table></div>
-        <strong id="sheetTotal" style="text-align:right">Total Geral: R$ 0,00</strong>
-      </div>
-    </section>
+      </section>
 
-    <!-- 4. CALCULADORA (+ ATALHO PIN) -->
-    <section id="v-calc" class="view">
-      <div class="card" style="align-items:center">
-        <span class="mut">Calculadora Rápida (digite seu PIN + "=" para travar/destravar modo privado)</span>
-        <div class="calc-grid">
-          <div id="cDisp" class="calc-disp">0</div>
-          <button onclick="cAct('C')" class="btn-d">C</button>
-          <button onclick="cAct('(')">(</button>
-          <button onclick="cAct(')')">)</button>
-          <button onclick="cAct('/')">÷</button>
-          <button onclick="cAct('7')">7</button>
-          <button onclick="cAct('8')">8</button>
-          <button onclick="cAct('9')">9</button>
-          <button onclick="cAct('*')">×</button>
-          <button onclick="cAct('4')">4</button>
-          <button onclick="cAct('5')">5</button>
-          <button onclick="cAct('6')">6</button>
-          <button onclick="cAct('-')">−</button>
-          <button onclick="cAct('1')">1</button>
-          <button onclick="cAct('2')">2</button>
-          <button onclick="cAct('3')">3</button>
-          <button onclick="cAct('+')">+</button>
-          <button onclick="cAct('0')" style="grid-column:span 2">0</button>
-          <button onclick="cAct('.')">.</button>
-          <button onclick="cAct('=')" class="btn-p">=</button>
+      <!-- 3. CADERNOZ: TEXTOPRO + FOLHACALC -->
+      <section id="v-tools" class="view">
+        <div class="row">
+          <button id="btnTexto" class="btn-p" onclick="switchTool('texto')">📝 TextoPro</button>
+          <button id="btnFolha" onclick="switchTool('folha')">📊 FolhaCalc</button>
         </div>
-      </div>
-    </section>
+
+        <div id="tool-texto" class="card">
+          <div class="row between">
+            <input id="noteTitle" placeholder="Título do documento..." style="flex:1;min-width:140px">
+            <button class="btn-g btn-sm" onclick="saveNote()">Salvar</button>
+            <button class="btn-sm" onclick="exportTxt()">Exportar .TXT</button>
+          </div>
+          <textarea id="noteBody" rows="8" placeholder="Escreva suas notas, tarefas ou textos aqui..."></textarea>
+          <div id="noteList" class="row"></div>
+        </div>
+
+        <div id="tool-folha" class="card hide">
+          <div class="row between">
+            <strong>📊 FolhaCalc (Qtd × Valor automático)</strong>
+            <div class="row">
+              <button class="btn-sm" onclick="addRow()">+ Linha</button>
+              <button class="btn-sm btn-g" onclick="exportCSV()">Exportar .CSV</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto"><table id="sheetTbl"></table></div>
+          <strong id="sheetTotal" style="text-align:right">Total Geral: R$ 0,00</strong>
+        </div>
+      </section>
+
+      <!-- 4. CALCULADORA (+ ATALHO PIN) -->
+      <section id="v-calc" class="view">
+        <div class="card" style="align-items:center">
+          <span class="mut" style="text-align:center">Calculadora Rápida (digite seu PIN + "=" para acesso rápido)</span>
+          <div class="calc-grid">
+            <div id="cDisp" class="calc-disp">0</div>
+            <button onclick="cAct('C')" class="btn-d">C</button>
+            <button onclick="cAct('(')">(</button>
+            <button onclick="cAct(')')">)</button>
+            <button onclick="cAct('/')">÷</button>
+            <button onclick="cAct('7')">7</button>
+            <button onclick="cAct('8')">8</button>
+            <button onclick="cAct('9')">9</button>
+            <button onclick="cAct('*')">×</button>
+            <button onclick="cAct('4')">4</button>
+            <button onclick="cAct('5')">5</button>
+            <button onclick="cAct('6')">6</button>
+            <button onclick="cAct('-')">−</button>
+            <button onclick="cAct('1')">1</button>
+            <button onclick="cAct('2')">2</button>
+            <button onclick="cAct('3')">3</button>
+            <button onclick="cAct('+')">+</button>
+            <button onclick="cAct('0')" style="grid-column:span 2">0</button>
+            <button onclick="cAct('.')">.</button>
+            <button onclick="cAct('=')" class="btn-p">=</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 </div>
 
@@ -248,7 +320,7 @@ td input{width:100%;border:none;background:transparent;padding:4px}
     <span class="mut">Escolha como o app deve se adaptar:</span>
     <button class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo (Adulto)</button>
     <button class="btn-g" onclick="setMode('senior')">👵 Launcher Idoso (Letras grandes & Saúde)</button>
-    <button class="btn-sm" onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
+    <button onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
     <button class="btn-sm" onclick="closeM('m-age')">Fechar</button>
   </div>
 </div>
@@ -273,7 +345,7 @@ td input{width:100%;border:none;background:transparent;padding:4px}
 <div id="m-pin" class="modal">
   <div class="m-box">
     <h3>🔒 Segurança & PIN</h3>
-    <input id="pinIn" type="password" inputmode="numeric" placeholder="Digite o PIN atual ou novo (padrão: 1234)">
+    <input id="pinIn" type="password" inputmode="numeric" placeholder="Digite o novo PIN (padrão: 1234)">
     <div class="row">
       <button class="btn-p" onclick="savePin()">Atualizar PIN</button>
       <button onclick="closeM('m-pin')">Fechar</button>
@@ -346,6 +418,7 @@ const KEY = 'zapnick_v11_ultra';
 
 const DEF = {
   nick: 'Usuário', mode: '', theme: 'dark', vip: false, isAdm: false, pin: '1234',
+  ui: { fontScale: 1, iconSize: 1.65 },
   adm: { pass: 'ADMIN2026', pix: 'seu-pix@email.com', priceL: '30,00', wpp: '5554999999999', familyTel: '192' },
   tiles: { call: true, guardian: true, meds: true, bp: true, scam: true },
   groups: [
@@ -355,14 +428,21 @@ const DEF = {
     { id: 'namoro', name: '💘 Namoro', type: 'adult', members: [] }
   ],
   activeRoom: 'amizade',
-  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo ao ZapNick v11 ULTRA! Funciona offline e com Firebase.', time: 'Agora', type: 'sys' }] },
+  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo ao ZapNick v11 ULTRA! Layout adaptativo e pronto para rodar offline ou na nuvem.', time: 'Agora', type: 'sys' }] },
   notes: [{ id: 1, title: 'Nota Inicial', body: 'Use o CadernoZ para salvar textos e planilhas offline.' }],
   sheet: [['Item','Qtd','Valor','Total'],['Exemplo 1',2,15,''],['Exemplo 2',3,10,''],['',0,0,'']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00', done: false }],
   bp: []
 };
 
-let DB = JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(DEF);
+const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+let DB = saved ? {
+  ...structuredClone(DEF), ...saved,
+  adm: { ...DEF.adm, ...(saved.adm || {}) },
+  tiles: { ...DEF.tiles, ...(saved.tiles || {}) },
+  ui: { ...DEF.ui, ...(saved.ui || {}) }
+} : structuredClone(DEF);
+
 let fb = null, fbRef = null, recorder = null, chunks = [], calcExp = '';
 
 function save() { localStorage.setItem(KEY, JSON.stringify(DB)); }
@@ -380,6 +460,16 @@ function go(viewId, btn) {
   $(viewId).classList.add('on');
   document.querySelectorAll('#navBar button').forEach(b => b.classList.remove('on'));
   (btn || document.querySelector(`[data-v="${viewId}"]`))?.classList.add('on');
+}
+
+function applyUI() {
+  document.documentElement.style.setProperty('--scale', DB.ui.fontScale || 1);
+  document.documentElement.style.setProperty('--icon-sz', (DB.ui.iconSize || 1.65) + 'rem');
+}
+function adjScale(kind, delta) {
+  if (kind === 'font') DB.ui.fontScale = Math.min(1.45, Math.max(0.85, +(DB.ui.fontScale + delta).toFixed(2)));
+  else DB.ui.iconSize = Math.min(3.2, Math.max(1.1, +(DB.ui.iconSize + delta).toFixed(2)));
+  applyUI(); save();
 }
 
 function setTheme(t) { DB.theme = t; document.documentElement.dataset.theme = t; $('themeSel').value = t; save(); }
@@ -506,12 +596,12 @@ function saveTiles() {
 function renderSenior() {
   ['call','guardian','meds','bp','scam'].forEach(k => $('t-'+k).checked = !!DB.tiles[k]);
   const tiles = [
-    DB.tiles.call && `<button class="big-tile btn-g" onclick="location.href='tel:${esc(DB.adm.familyTel)}'">📞<span>Ligar Família</span></button>`,
-    DB.tiles.guardian && `<button class="big-tile btn-p" onclick="sendGuardian()">🛡️<span>Cheguei Bem</span></button>`,
-    DB.tiles.meds && `<button class="big-tile" onclick="$('box-meds').scrollIntoView({behavior:'smooth'})">💊<span>Remédios</span></button>`,
-    DB.tiles.bp && `<button class="big-tile" onclick="$('box-bp').scrollIntoView({behavior:'smooth'})">❤️<span>Pressão</span></button>`,
-    DB.tiles.scam && `<button class="big-tile btn-d" onclick="$('box-scam').scrollIntoView({behavior:'smooth'})">🚨<span>Anti-Golpe</span></button>`,
-    `<button class="big-tile" onclick="go('v-chat')">💬<span>Abrir Chats</span></button>`
+    DB.tiles.call && `<button class="big-tile btn-g" onclick="location.href='tel:${esc(DB.adm.familyTel)}'"><span class="ico">📞</span><span>Ligar Família</span></button>`,
+    DB.tiles.guardian && `<button class="big-tile btn-p" onclick="sendGuardian()"><span class="ico">🛡️</span><span>Cheguei Bem</span></button>`,
+    DB.tiles.meds && `<button class="big-tile" onclick="$('box-meds').scrollIntoView({behavior:'smooth'})"><span class="ico">💊</span><span>Remédios</span></button>`,
+    DB.tiles.bp && `<button class="big-tile" onclick="$('box-bp').scrollIntoView({behavior:'smooth'})"><span class="ico">❤️</span><span>Pressão</span></button>`,
+    DB.tiles.scam && `<button class="big-tile btn-d" onclick="$('box-scam').scrollIntoView({behavior:'smooth'})"><span class="ico">🚨</span><span>Anti-Golpe</span></button>`,
+    `<button class="big-tile" onclick="go('v-chat')"><span class="ico">💬</span><span>Abrir Chats</span></button>`
   ].filter(Boolean);
   $('seniorGrid').innerHTML = tiles.join('');
   $('box-meds').classList.toggle('hide', !DB.tiles.meds);
@@ -564,7 +654,12 @@ function checkScam() {
 }
 
 // === CADERNOZ: TEXTOPRO + FOLHACALC ===
-function switchTool(t) { $('tool-texto').classList.toggle('hide', t!=='texto'); $('tool-folha').classList.toggle('hide', t!=='folha'); }
+function switchTool(t) {
+  $('tool-texto').classList.toggle('hide', t!=='texto');
+  $('tool-folha').classList.toggle('hide', t!=='folha');
+  $('btnTexto').classList.toggle('btn-p', t==='texto');
+  $('btnFolha').classList.toggle('btn-p', t==='folha');
+}
 function saveNote() {
   const title = $('noteTitle').value.trim() || 'Sem título', body = $('noteBody').value;
   DB.notes.unshift({ id: Date.now(), title, body });
@@ -647,6 +742,7 @@ function toggleVipAdm() { DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip?'V
 function resetLocal() { if (confirm('Apagar dados locais?')) { localStorage.removeItem(KEY); location.reload(); } }
 
 function renderAll() {
+  applyUI();
   setTheme(DB.theme);
   document.body.dataset.mode = DB.mode || 'superapp';
   $('vipBadge').classList.toggle('hide', !(DB.vip || DB.isAdm));
