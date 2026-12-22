@@ -1,0 +1,191 @@
+name: Publicar Tudo (Site + APK + Play Store - Android 17)
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "zapnick-main-release"
+  cancel-in-progress: false
+
+jobs:
+  publicar-site:
+    name: Atualizar Site (GitHub Pages)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Preparar arquivos web
+        run: |
+          mkdir -p www
+          cp index.html www/
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
+          [ -d icons ] && cp -r icons www/ || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "www"
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  compilar-android:
+    name: Gerar APK e AAB (Android 17 / API 37)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Garantir Android 17 SDK (API 37)
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0" || "$SDKMANAGER" "platforms;android-37"
+          fi
+
+      - name: Preparar pasta www e instalar Capacitor 9
+        run: |
+          node -v
+          java -version
+          mkdir -p www
+          cp index.html www/
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
+          [ -d icons ] && cp -r icons www/ || true
+          npm install
+          rm -rf android
+          npx cap add android
+
+      - name: Aplicar MainActivity.java, Permissões, API 37 e Versão
+        env:
+          RUN_NUM: ${{ github.run_number }}
+          HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        run: |
+          PKG_PATH=$(node -p "require('./capacitor.config.json').appId.replace(/\./g,'/')")
+          mkdir -p "android/app/src/main/java/$PKG_PATH"
+          cp android-src/MainActivity.java "android/app/src/main/java/$PKG_PATH/MainActivity.java"
+
+          node << 'EOF'
+          const fs = require('fs');
+
+          // 1. Permissões e suporte a ligações/WhatsApp no AndroidManifest.xml
+          const mPath = 'android/app/src/main/AndroidManifest.xml';
+          let manifest = fs.readFileSync(mPath, 'utf8');
+          const perms = [
+            'android.permission.INTERNET',
+            'android.permission.RECORD_AUDIO',
+            'android.permission.MODIFY_AUDIO_SETTINGS',
+            'android.permission.ACCESS_FINE_LOCATION',
+            'android.permission.ACCESS_COARSE_LOCATION'
+          ];
+          for (const p of perms) {
+            if (!manifest.includes(p)) {
+              manifest = manifest.replace('</manifest>', `    <uses-permission android:name="${p}" />\n</manifest>`);
+            }
+          }
+          if (!manifest.includes('<queries>')) {
+            const queries = `    <queries>\n        <intent><action android:name="android.intent.action.DIAL" /><data android:scheme="tel" /></intent>\n        <intent><action android:name="android.intent.action.VIEW" /><data android:scheme="https" /></intent>\n    </queries>\n`;
+            manifest = manifest.replace('</manifest>', queries + '</manifest>');
+          }
+          fs.writeFileSync(mPath, manifest);
+
+          // 2. Garantir API 37 (Android 17) no variables.gradle (se presente)
+          const vPath = 'android/variables.gradle';
+          if (fs.existsSync(vPath)) {
+            let vars = fs.readFileSync(vPath, 'utf8');
+            vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 37');
+            vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 37');
+            fs.writeFileSync(vPath, vars);
+          }
+
+          // 3. Versão automática e assinatura Release no build.gradle (compatível com AGP 9)
+          const gPath = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(gPath, 'utf8');
+          const runNum = Number(process.env.RUN_NUM || 1);
+          const vCode = 1100 + runNum;
+          gradle = gradle.replace(/versionCode\s*=?\s*\d+/, `versionCode = ${vCode}`);
+          gradle = gradle.replace(/versionName\s*=?\s*"[^"]*"/, `versionName = "11.0.${runNum}"`);
+
+          if (process.env.HAS_KEYSTORE === 'true') {
+            gradle = gradle.replace(/buildTypes\s*\{\s*release\s*\{/,
+`signingConfigs {
+        release {
+            storeFile file("release.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias System.getenv("KEY_ALIAS")
+            keyPassword System.getenv("KEY_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release`
+            );
+          }
+          fs.writeFileSync(gPath, gradle);
+          console.log('Configurado para Android 17 (API 37) | versionCode:', vCode);
+          EOF
+
+          npx cap sync android
+
+      - name: Compilar APK e AAB (Android 17)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          mkdir -p dist-android
+          cd android
+          chmod +x gradlew
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > app/release.keystore
+            ./gradlew assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../dist-android/ZapNick-v11-android17-release.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../dist-android/ZapNick-v11-android17-playstore.aab
+          else
+            ./gradlew assembleDebug bundleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist-android/ZapNick-v11-android17-debug.apk
+            cp app/build/outputs/bundle/debug/app-debug.aab ../dist-android/ZapNick-v11-android17-debug.aab
+          fi
+
+      - name: Salvar arquivos no Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZapNick-v11-Android17
+          path: dist-android/*
+
+      - name: Publicar APK e AAB na aba Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v11.0.${{ github.run_number }}
+          name: ZapNick v11.0.${{ github.run_number }} (Android 17)
+          files: dist-android/*
+
+      - name: Enviar AAB automaticamente para Google Play (Teste Interno)
+        if: ${{ secrets.KEYSTORE_BASE64 != '' && secrets.PLAY_STORE_JSON != '' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON }}
+          packageName: com.luanabelusso.zapnick
+          releaseFiles: dist-android/ZapNick-v11-android17-playstore.aab
+          track: internal
+          status: completed
