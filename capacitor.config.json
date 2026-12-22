@@ -3,11 +3,18 @@
   "appName": "ZapNick",
   "webDir": "www",
   "server": {
+    "url": "https://luanabelusso571.github.io/sinallivre/",
     "androidScheme": "https",
-    "cleartext": false
+    "cleartext": false,
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "luanabelusso571.github.io",
+      "*.firebaseio.com",
+      "*.firebasedatabase.app",
+      "*.googleapis.com"
+    ]
   },
   "android": {
     "allowMixedContent": false
   }
 }
-
