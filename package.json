@@ -3,9 +3,6 @@
   "version": "12.1.0",
   "private": true,
   "description": "ZapNick v12.1 NEXUS - SuperApp, Saude e Estudio Offline",
-  "scripts": {
-    "build": "node --check worker.js"
-  },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0"
