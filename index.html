@@ -431,6 +431,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
               </div>
             </div>
             <div class="row" style="gap:5px">
+              <button type="button" class="btn-sm btn-a" onclick="openFriendModal()" title="Adicionar amigo pelo apelido">➕ Amigo</button>
               <button type="button" id="btnEph" class="btn-sm" onclick="toggleEphemeral()" title="Mensagem temporária 30s">⏱️ Off</button>
               <button type="button" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
               <button type="button" class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
@@ -763,6 +764,19 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   </div>
 </div>
 
+<div id="m-friend" class="modal" onclick="if(event.target===this)closeM('m-friend')">
+  <div class="m-box">
+    <h3>🤝 Adicionar amigo</h3>
+    <span class="mut">Digite o apelido único da pessoa. O mesmo apelido não pode ser usado por outra conta.</span>
+    <input id="friendNick" placeholder="@apelido" autocomplete="nickname">
+    <div class="row">
+      <button type="button" class="btn-a" onclick="addFriendByNick()">Adicionar</button>
+      <button type="button" onclick="closeM('m-friend')">Cancelar</button>
+    </div>
+    <div id="friendRequests" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+</div>
+
 <div id="m-agreement" class="modal" onclick="if(event.target===this)closeM('m-agreement')">
   <div class="m-box">
     <h3>📜 Novo Acordo Verificado</h3>
@@ -792,6 +806,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const KEY = 'zapnick_v12_nexus';
 const LEGACY_KEY = 'zapnick_v11_ultra';
 const THEME_COLORS = { dark:'#0b101b', light:'#eef3f9', gold:'#0d0a04', neon:'#05030d', aurora:'#041114' };
+const NICK_REGISTRY_KEY = 'zapnick_nick_reservations_v1';
 
 const I18N = {
   pt: { navFeed:'Hub', navChat:'Chats', navVid:'Vídeos', navSenior:'Saúde', navTools:'Estúdio', publish:'Publicar', chatsTitle:'Conversas', hello:'Olá', sub:'ZapNick v12.1 NEXUS — offline ou nuvem' },
@@ -801,6 +816,7 @@ const I18N = {
 
 const DEF = {
   nick:'Usuário', mode:'', theme:'dark', lang:'', vip:false, isAdm:false, pin:'1234',
+  deviceId:'', friends:[], friendRequests:[], discoveredUsers:{},
   ui:{ fontScale:1, iconSize:1.75 },
   adm:{ pass:'ADMIN2026', pix:'seu-pix@email.com', priceL:'30,00', wpp:'5554999999999', familyTel:'192' },
   tiles:{ call:true, guardian:true, meds:true, bp:true, scam:true },
@@ -840,6 +856,9 @@ function loadDB() {
       adm:{ ...DEF.adm, ...(s.adm || {}) },
       tiles:{ ...DEF.tiles, ...(s.tiles || {}) },
       ui:{ ...DEF.ui, ...(s.ui || {}) },
+      friends:Array.isArray(s.friends) ? s.friends : [],
+      friendRequests:Array.isArray(s.friendRequests) ? s.friendRequests : [],
+      discoveredUsers:s.discoveredUsers && typeof s.discoveredUsers === 'object' ? s.discoveredUsers : {},
       groups:Array.isArray(s.groups) && s.groups.length ? s.groups : clone(DEF.groups),
       msgs:s.msgs && typeof s.msgs === 'object' ? s.msgs : clone(DEF.msgs),
       stories:Array.isArray(s.stories) ? s.stories : clone(DEF.stories),
@@ -918,8 +937,20 @@ function setLang(l) {
   $('heroSub').textContent = dict.sub;
   save();
 }
-function setMode(m) {
-  DB.nick = $('nickIn').value.trim() || DB.nick || 'Usuário';
+async function setMode(m) {
+  const requested = normalizeNick($('nickIn').value);
+  if (!requested) return toast('Digite um apelido válido.');
+  const reserve = await reserveNickname(requested);
+  if (!reserve.ok) return toast(reserve.reason);
+  const oldNick = normalizeNick(DB.nick);
+  const newNick = reserve.nick;
+  DB.nick = newNick;
+  if (fb && oldNick !== newNick) {
+    if (oldNick && oldNick !== 'usuario') fb.ref('nicknames/' + oldNick).remove().catch(() => {});
+  }
+  if (fb) {
+    fb.ref('users/' + newNick).set({ nick:newNick, owner:getDeviceId(), ts:Date.now() }).catch(() => {});
+  }
   DB.mode = m; document.body.dataset.mode = m;
   if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
   save(); closeM('m-age'); renderAll();
@@ -931,6 +962,50 @@ function copyText(text, msg) {
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
   } else fallbackCopy(text, msg);
+}
+function normalizeNick(value) {
+  return String(value || '').trim().replace(/^@/, '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9_]/g, '').slice(0, 20);
+}
+function getDeviceId() {
+  if (!DB.deviceId) {
+    DB.deviceId = 'dev_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    save();
+  }
+  return DB.deviceId;
+}
+function getLocalNickRegistry() {
+  try { return JSON.parse(localStorage.getItem(NICK_REGISTRY_KEY) || '{}'); }
+  catch { return {}; }
+}
+async function reserveNickname(nick) {
+  const clean = normalizeNick(nick);
+  if (clean.length < 3) return { ok:false, reason:'O apelido deve ter pelo menos 3 caracteres.' };
+  if (/^(usuario|user|admin|zapnick|suporte|official)$/.test(clean)) {
+    return { ok:false, reason:'Este apelido reservado não pode ser usado.' };
+  }
+  const local = getLocalNickRegistry();
+  if (local[clean] && local[clean] !== getDeviceId()) {
+    return { ok:false, reason:'Este apelido já está em uso.' };
+  }
+  if (fb) {
+    try {
+      const ref = fb.ref('nicknames/' + clean);
+      const result = await ref.transaction(current => {
+        if (!current || current.owner === getDeviceId()) {
+          return { owner:getDeviceId(), nick:clean, ts:Date.now() };
+        }
+        return;
+      });
+      if (!result.committed) return { ok:false, reason:'Este apelido já está em uso.' };
+    } catch (_) {
+      return { ok:false, reason:'Não foi possível verificar o apelido na nuvem.' };
+    }
+  }
+  local[clean] = getDeviceId();
+  localStorage.setItem(NICK_REGISTRY_KEY, JSON.stringify(local));
+  return { ok:true, nick:clean };
 }
 function fallbackCopy(text, msg) {
   const ta = document.createElement('textarea');
@@ -1305,6 +1380,76 @@ function createGroup() {
   DB.groups.push({ id, name:'🔐 ' + name, type:'priv', members }); $('gName').value = $('gMem').value = '';
   save(); closeM('m-group'); go('v-chat'); openChat(id); toast('Grupo privado criado!');
 }
+function openFriendModal() {
+  $('friendNick').value = '';
+  renderFriendRequests();
+  openM('m-friend');
+  setTimeout(() => $('friendNick').focus(), 60);
+}
+function renderFriendRequests() {
+  const box = $('friendRequests');
+  if (!box) return;
+  const incoming = Array.isArray(DB.friendRequests) ? DB.friendRequests : [];
+  box.innerHTML = incoming.length
+    ? '<strong>Pedidos recebidos</strong>' + incoming.map(r => `
+      <div class="row between" style="padding:8px;border:1px solid var(--brd);border-radius:12px">
+        <span>@${esc(normalizeNick(r.nick))}</span>
+        <button type="button" class="btn-sm btn-a" onclick="acceptFriendRequest('${esc(normalizeNick(r.nick))}')">Aceitar</button>
+      </div>`).join('')
+    : '<span class="mut">Nenhum pedido pendente.</span>';
+}
+async function addFriendByNick() {
+  const target = normalizeNick($('friendNick').value);
+  if (target.length < 3) return toast('Digite um apelido válido com pelo menos 3 caracteres.');
+  const mine = normalizeNick(DB.nick);
+  if (target === mine) return toast('Você não pode adicionar a si mesmo.');
+  if (fb) {
+    try {
+      const snap = await fb.ref('users/' + target).once('value');
+      if (!snap.exists()) return toast('Nenhuma conta encontrada com este apelido.');
+    } catch (_) {
+      return toast('Não foi possível pesquisar o apelido.');
+    }
+  }
+  if (!DB.friends.some(f => normalizeNick(f.nick) === target)) {
+    DB.friends.unshift({ nick:target, nome:'@' + target, ts:Date.now() });
+  }
+  const dmId = 'dm_' + [mine, target].sort().join('_');
+  if (!DB.groups.some(g => g.id === dmId)) {
+    DB.groups.push({ id:dmId, name:'@' + target, type:'priv', members:[mine, target] });
+  }
+  if (fb) {
+    fb.ref('friend_requests/' + target + '/' + mine).set({ ts:Date.now() }).catch(() => {});
+    fb.ref('friendships/' + mine + '/' + target).set({ ts:Date.now() }).catch(() => {});
+  }
+  save();
+  closeM('m-friend');
+  go('v-chat');
+  openChat(dmId);
+  toast('Amigo @' + target + ' adicionado!');
+}
+async function acceptFriendRequest(nick) {
+  nick = normalizeNick(nick);
+  if (!nick) return;
+  const mine = normalizeNick(DB.nick);
+  if (!DB.friends.some(f => normalizeNick(f.nick) === nick)) {
+    DB.friends.unshift({ nick, nome:'@' + nick, ts:Date.now() });
+  }
+  const dmId = 'dm_' + [mine, nick].sort().join('_');
+  if (!DB.groups.some(g => g.id === dmId)) {
+    DB.groups.push({ id:dmId, name:'@' + nick, type:'priv', members:[mine, nick] });
+  }
+  DB.friendRequests = DB.friendRequests.filter(r => normalizeNick(r.nick) !== nick);
+  if (fb) {
+    await fb.ref('friend_requests/' + mine + '/' + nick).remove().catch(() => {});
+    fb.ref('friendships/' + mine + '/' + nick).set({ ts:Date.now() }).catch(() => {});
+    fb.ref('friendships/' + nick + '/' + mine).set({ ts:Date.now() }).catch(() => {});
+  }
+  save();
+  renderFriendRequests();
+  renderRooms();
+  toast('Amigo @' + nick + ' confirmado!');
+}
 async function toggleRec() {
   if (recorder && recorder.state === 'recording') { recorder.stop(); $('recBtn').textContent = '🎙️'; return; }
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Áudio não suportado neste navegador');
@@ -1569,6 +1714,23 @@ function initFirebase() {
       fb.ref('posts').limitToLast(30).on('value', s => { const v = s.val(); if (v) { DB.posts = Object.values(v).reverse(); renderFeed(); } });
       fb.ref('stories').limitToLast(20).on('value', s => { const v = s.val(); if (v) { DB.stories = Object.values(v).reverse(); renderStories(); } });
       fb.ref('videos').limitToLast(40).on('value', s => { const v = s.val(); if (v) { const loc = DB.videos.filter(x => x.localKey); DB.videos = [...loc, ...Object.values(v).reverse()]; renderVideos(); } });
+      fb.ref('users').on('value', s => {
+        DB.discoveredUsers = s.val() || {};
+        save();
+      });
+      const myNick = normalizeNick(DB.nick);
+      if (myNick && DB.mode) {
+        reserveNickname(myNick).then(result => {
+          if (!result.ok) toast(result.reason);
+        });
+        fb.ref('users/' + myNick).set({ nick:myNick, owner:getDeviceId(), ts:Date.now() }).catch(() => {});
+        fb.ref('friend_requests/' + myNick).on('value', s => {
+          const incoming = s.val() || {};
+          DB.friendRequests = Object.keys(incoming).map(nick => ({ nick, ts:incoming[nick]?.ts || Date.now() }));
+          save();
+          renderFriendRequests();
+        });
+      }
     }
   } catch { fb = null; }
 }
