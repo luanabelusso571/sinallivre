@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends BridgeActivity {
-    private static final int REQ_PERMISSIONS = 1100;
+    private static final int REQ_PERMISSIONS = 1700;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
