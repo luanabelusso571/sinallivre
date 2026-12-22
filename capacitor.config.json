@@ -1,10 +1,13 @@
 {
-  "appId": "com.zapnick.app",
+  "appId": "com.luanabelusso.zapnick",
   "appName": "ZapNick",
-  "webDir": ".",
-  "bundledWebRuntime": false,
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
   "android": {
-    "allowMixedContent": true,
-    "backgroundColor": "#075e54"
+    "allowMixedContent": false
   }
+}
 }
