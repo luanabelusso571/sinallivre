@@ -15,7 +15,7 @@ function createClient(replies) {
     Date: Clock,
     fetch: async (url, options) => {
       calls.push({ url, options });
-      const reply = replies.shift();
+      const reply = await replies.shift();
       if (reply instanceof Error) throw reply;
       assert.ok(reply, 'unexpected network request');
       return { ok: reply.status < 400, status: reply.status, text: async () => reply.body ? JSON.stringify(reply.body) : '' };
@@ -91,4 +91,93 @@ test('LiveKit token requests are authenticated and sanitize room names', async (
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
   assert.equal(JSON.parse(calls[1].options.body).room, 'live-room-123');
   assert.equal(JSON.parse(calls[1].options.body).role, 'host');
+});
+
+test('friend request looks up a nickname and sends the authenticated user ID', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [{ id: 'friend-id' }] },
+    { status: 201 }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  await client.sendFriendRequest('bob');
+  assert.match(calls[1].url, /nickname=eq\.bob/);
+  assert.deepEqual(JSON.parse(calls[2].options.body), { sender_id: 'user-id', recipient_id: 'friend-id' });
+  assert.equal(calls[2].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('friend requests reject self and duplicate pending requests', async () => {
+  const { client } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [{ id: 'user-id' }] },
+    { status: 200, body: [{ id: 'friend-id' }] },
+    { status: 409, body: { code: '23505', message: 'duplicate' } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(client.sendFriendRequest('alice'), /adicionar a si mesmo/);
+  await assert.rejects(client.sendFriendRequest('bob'), /pedido pendente/);
+});
+
+test('friendship results map request and friendship IDs to nicknames', async () => {
+  const me = '11111111-1111-4111-8111-111111111111';
+  const sender = '22222222-2222-4222-8222-222222222222';
+  const friend = '33333333-3333-4333-8333-333333333333';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: me } } },
+    { status: 200, body: [{ sender_id: sender }] },
+    { status: 200, body: [{ user_low: me, user_high: friend }] },
+    { status: 200, body: [{ id: sender, nickname: 'bob' }, { id: friend, nickname: 'carol' }] }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  const data = await client.getFriendData();
+  assert.equal(data.requests[0].nickname, 'bob');
+  assert.equal(data.friends[0].nickname, 'carol');
+  assert.match(calls[1].url, new RegExp(`recipient_id=eq\\.${me}`));
+  assert.match(calls[3].url, /zapnick_profiles\?id=in\./);
+});
+
+test('accepting a request requires an authenticated, valid requester ID', async () => {
+  const sender = '22222222-2222-4222-8222-222222222222';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 204 }
+  ]);
+  await assert.rejects(client.acceptFriendRequest(sender), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(client.acceptFriendRequest('not-an-id'), /Pedido inválido/);
+  await client.acceptFriendRequest(sender);
+  assert.equal(JSON.parse(calls[1].options.body).requester, sender);
+  assert.match(calls[1].url, /rpc\/zapnick_accept_friend_request$/);
+});
+
+test('a late unauthorized response cannot clear a newer session', async () => {
+  let resolveOldRequest;
+  const oldResponse = new Promise(resolve => { resolveOldRequest = resolve; });
+  const { client } = createClient([
+    { status: 200, body: { access_token: 'old-token', expires_in: 60, user: { id: 'old-user' } } },
+    oldResponse,
+    { status: 200, body: { access_token: 'new-token', expires_in: 60, user: { id: 'new-user' } } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  const oldRequest = client.sendFriendRequest('bob');
+  await client.signIn('carol@example.test', 'test-password');
+  resolveOldRequest({ status: 401, body: { message: 'expired' } });
+  await assert.rejects(oldRequest, /expired/);
+  assert.equal(client.getSession().userId, 'new-user');
+});
+
+test('friend request does not continue after the account changes during lookup', async () => {
+  let resolveLookup;
+  const lookup = new Promise(resolve => { resolveLookup = resolve; });
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'old-token', expires_in: 60, user: { id: 'old-user' } } },
+    lookup,
+    { status: 200, body: { access_token: 'new-token', expires_in: 60, user: { id: 'new-user' } } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  const pending = client.sendFriendRequest('bob');
+  await client.signIn('carol@example.test', 'test-password');
+  resolveLookup({ status: 200, body: [{ id: 'friend-id' }] });
+  await assert.rejects(pending, /conta mudou/);
+  assert.equal(calls.length, 3);
 });

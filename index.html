@@ -822,7 +822,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div id="m-group" class="modal" onclick="if(event.target===this)closeM('m-group')">
   <div class="m-box">
-    <h3>👥 Novo Grupo Privado</h3>
+    <h3>👥 Novo grupo local</h3>
+    <span class="mut">Este grupo fica somente neste dispositivo e não é compartilhado.</span>
     <input id="gName" placeholder="Nome do grupo">
     <input id="gMem" placeholder="Membros (apelido ou telefone, separados por vírgula)">
     <div class="row">
@@ -835,14 +836,14 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-friend" class="modal" onclick="if(event.target===this)closeM('m-friend')">
   <div class="m-box">
     <h3>🤝 Adicionar amigo</h3>
-    <span class="mut">A busca e os pedidos de amizade entre dispositivos estão indisponíveis no modo local.</span>
+    <span class="mut">Entre na sua conta e salve seu apelido no perfil para enviar pedidos. Amizades não habilitam mensagens entre dispositivos.</span>
     <input id="friendNick" placeholder="@apelido" autocomplete="nickname">
     <div class="row">
-      <button type="button" class="btn-a" onclick="addFriendByNick()">Adicionar</button>
+      <button type="button" id="sendFriendBtn" class="btn-a" onclick="addFriendByNick()">Enviar pedido</button>
       <button type="button" onclick="closeM('m-friend')">Cancelar</button>
     </div>
 
-    <div id="friendRequests" style="display:flex;flex-direction:column;gap:6px"></div>
+    <div id="friendRequests" role="status" aria-live="polite" style="display:flex;flex-direction:column;gap:6px"></div>
   </div>
 </div>
 
@@ -967,6 +968,7 @@ const roomCryptoKeys = new Map();
 const roomEnc = new TextEncoder();
 const ROOM_KDF_ITERATIONS = 310000;
 let msgRenderGeneration = 0;
+let friendRenderGeneration = 0;
 let liveKitModule = null;
 let liveRoom = null;
 let mediaMicrophoneEnabled = true;
@@ -1193,6 +1195,7 @@ async function cloudSignOut() {
   } finally {
     $('accountPassword').value = '';
     updateCloudStatus();
+    if ($('m-friend').classList.contains('on')) renderFriendRequests();
   }
 }
 async function loadLiveKit() {
@@ -1758,31 +1761,90 @@ function createGroup() {
   const name = $('gName').value.trim(); if (!name) return toast('Informe o nome do grupo');
   const members = $('gMem').value.split(',').map(s => s.trim()).filter(Boolean), id = 'priv_' + Date.now();
   DB.groups.push({ id, name:'🔐 ' + name, type:'priv', members }); $('gName').value = $('gMem').value = '';
-  save(); closeM('m-group'); go('v-chat'); openChat(id); toast('Grupo privado criado!');
+  save(); closeM('m-group'); go('v-chat'); openChat(id); toast('Grupo criado somente neste dispositivo.');
 }
 function openFriendModal() {
   $('friendNick').value = '';
-  renderFriendRequests();
   openM('m-friend');
+  renderFriendRequests();
   setTimeout(() => $('friendNick').focus(), 60);
 }
-function renderFriendRequests() {
+async function renderFriendRequests() {
   const box = $('friendRequests');
   if (!box) return;
-  const incoming = Array.isArray(DB.friendRequests) ? DB.friendRequests : [];
-  box.innerHTML = incoming.length
-    ? '<strong>Pedidos recebidos</strong>' + incoming.map(r => `
-      <div class="row between" style="padding:8px;border:1px solid var(--brd);border-radius:12px">
-        <span>@${esc(normalizeNick(r.nick))}</span>
-        <button type="button" class="btn-sm btn-a" onclick="acceptFriendRequest('${esc(normalizeNick(r.nick))}')">Aceitar</button>
-      </div>`).join('')
-    : '<span class="mut">Nenhum pedido pendente.</span>';
+  const generation = ++friendRenderGeneration;
+  const account = ZapNickCloud.getSession();
+  box.textContent = account ? 'Carregando amizades...' : 'Entre na sua conta para ver amizades.';
+  if (!account) return;
+  try {
+    const data = await ZapNickCloud.getFriendData();
+    if (generation !== friendRenderGeneration || ZapNickCloud.getSession() !== account) return;
+    box.replaceChildren();
+    const title = document.createElement('strong');
+    title.textContent = 'Pedidos recebidos';
+    box.appendChild(title);
+    if (!data.requests.length) {
+      const empty = document.createElement('span');
+      empty.className = 'mut';
+      empty.textContent = 'Nenhum pedido pendente.';
+      box.appendChild(empty);
+    }
+    data.requests.forEach(friend => {
+      const row = document.createElement('div');
+      row.className = 'row between';
+      const name = document.createElement('span');
+      name.textContent = '@' + friend.nickname;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn-sm btn-a';
+      button.textContent = 'Aceitar';
+      button.addEventListener('click', () => acceptFriendRequest(friend.id, button));
+      row.append(name, button);
+      box.appendChild(row);
+    });
+    const friends = document.createElement('span');
+    friends.className = 'mut';
+    friends.textContent = data.friends.length
+      ? 'Amigos: ' + data.friends.map(friend => '@' + friend.nickname).join(', ')
+      : 'Nenhum amigo confirmado.';
+    box.appendChild(friends);
+    const limit = document.createElement('small');
+    limit.className = 'mut';
+    limit.textContent = 'Mostrando até 100 pedidos e 100 amizades.';
+    box.appendChild(limit);
+  } catch (error) {
+    if (generation === friendRenderGeneration) {
+      const current = ZapNickCloud.getSession();
+      if (!current) box.textContent = 'Sessão encerrada ou expirada. Entre novamente.';
+      else if (current === account) box.textContent = 'Não foi possível carregar amizades: ' + error.message;
+    }
+  }
 }
 async function addFriendByNick() {
-  toast('Busca de amigos indisponível: este app não possui sincronização entre dispositivos.');
+  const button = $('sendFriendBtn');
+  const nick = normalizeNick($('friendNick').value);
+  button.disabled = true;
+  try {
+    await ZapNickCloud.sendFriendRequest(nick);
+    $('friendNick').value = '';
+    toast('Pedido enviado para @' + nick + '.');
+    await renderFriendRequests();
+  } catch (error) {
+    toast(error.message || 'Não foi possível enviar o pedido.');
+  } finally {
+    button.disabled = false;
+  }
 }
-async function acceptFriendRequest(nick) {
-  toast('Pedidos de amizade estão indisponíveis sem sincronização.');
+async function acceptFriendRequest(id, button) {
+  button.disabled = true;
+  try {
+    await ZapNickCloud.acceptFriendRequest(id);
+    toast('Pedido de amizade aceito.');
+    await renderFriendRequests();
+  } catch (error) {
+    button.disabled = false;
+    toast(error.message || 'Não foi possível aceitar o pedido.');
+  }
 }
 async function toggleRec() {
   if (recorder && recorder.state === 'recording') { recorder.stop(); $('recBtn').textContent = '🎙️'; return; }
