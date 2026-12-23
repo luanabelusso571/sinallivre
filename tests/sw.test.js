@@ -57,7 +57,7 @@ test('activation removes only obsolete ZapNick caches', async () => {
       clients: { claim: async () => { claimed = true; } }
     },
     caches: {
-      keys: async () => ['other-app-cache', 'zapnick-old', 'zapnick-v12.1-nexus-cache-v8'],
+      keys: async () => ['other-app-cache', 'zapnick-old', 'zapnick-v12.1-nexus-cache-v9'],
       delete: async key => { removed.push(key); }
     }
   });

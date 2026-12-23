@@ -111,6 +111,44 @@ test('VIP status is not returned when the signed-in account changes', async () =
   await assert.rejects(pending, /conta mudou/);
 });
 
+test('direct message rooms can only be requested while signed in and validate server IDs', async () => {
+  const room = '33333333-3333-4333-8333-333333333333';
+  const friend = '22222222-2222-4222-8222-222222222222';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: room },
+    { status: 200, body: 'invalid' }
+  ]);
+  await assert.rejects(client.getOrCreateFriendRoom(friend), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'test-password');
+  assert.equal(await client.getOrCreateFriendRoom(friend), room);
+  assert.equal(calls[1].url.endsWith('/rpc/zapnick_get_or_create_friend_room'), true);
+  assert.deepEqual(JSON.parse(calls[1].options.body), { friend });
+  await assert.rejects(client.getOrCreateFriendRoom(friend), /conversa válida/);
+});
+
+test('direct messages load chronologically and send only encrypted payloads as the current user', async () => {
+  const room = '33333333-3333-4333-8333-333333333333';
+  const first = { id: 'message-1', sender_id: 'friend-id', ciphertext: { version: 1 }, created_at: '2026-01-01T00:00:00Z' };
+  const second = { id: 'message-2', sender_id: 'user-id', ciphertext: { version: 1 }, created_at: '2026-01-01T00:00:01Z' };
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [second, first] },
+    { status: 201 }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  assert.deepEqual(JSON.parse(JSON.stringify(await client.getDirectMessages(room))), [first, second]);
+  const ciphertext = { version: 1, iv: 'private-iv', ciphertext: 'encrypted-only' };
+  await client.sendDirectMessage(room, ciphertext);
+  assert.match(calls[1].url, /order=created_at.desc&limit=200/);
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    room_id: room, sender_id: 'user-id', ciphertext
+  });
+  assert.equal(calls[2].options.headers.Authorization, 'Bearer test-token');
+  await assert.rejects(client.getDirectMessages('not-a-room'), /Conversa inválida/);
+  await assert.rejects(client.sendDirectMessage(room, 'plaintext'), /Mensagem ou conversa inválida/);
+});
+
 test('LiveKit token requests are authenticated and sanitize room names', async () => {
   const { client, calls } = createClient([
     { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
