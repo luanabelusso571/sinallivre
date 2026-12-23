@@ -114,6 +114,18 @@ const ZapNickCloud = (() => {
     if (getSession() !== active) throw new Error('A conta mudou ou a sessão expirou. Entre novamente.');
   }
 
+  async function getVipStatus() {
+    const active = getSession();
+    if (!active) throw new Error('Entre na sua conta para verificar o VIP.');
+    const memberships = await request('/rest/v1/zapnick_vip_memberships?select=user_id&limit=1');
+    ensureSameSession(active);
+    if (!Array.isArray(memberships) || memberships.length > 1 ||
+        (memberships.length && memberships[0]?.user_id !== active.userId)) {
+      throw new Error('Resposta inválida ao verificar o VIP.');
+    }
+    return memberships.length === 1;
+  }
+
   async function sendFriendRequest(nickname) {
     const active = requireSession();
     if (!/^[a-z0-9_]{3,20}$/.test(nickname)) throw new Error('Digite um apelido válido com pelo menos 3 caracteres.');
@@ -186,5 +198,5 @@ const ZapNickCloud = (() => {
     });
   }
 
-  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
+  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
 })();

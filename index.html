@@ -766,6 +766,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   <div class="m-box">
     <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
     <p class="mut">Chamadas e lives estão em desenvolvimento e ainda não estão disponíveis.</p>
+    <span id="cloudVipStatus" class="mut" role="status" aria-live="polite">Consulte o VIP vinculado à sua conta.</span>
+    <button type="button" id="checkVipBtn" onclick="checkCloudVip()">Verificar VIP da conta</button>
+    <small class="mut">O VIP local do Painel ADM não concede acesso VIP à conta.</small>
     <div class="card" style="box-shadow:none">
       <strong>👑 Acesso Vitalício Único: R$ <span id="vPriceL">30,00</span></strong>
       <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
@@ -1151,6 +1154,26 @@ function setLang(l) {
 function updateCloudStatus() {
   const active = ZapNickCloud.getSession();
   $('accountStatus').textContent = active ? 'Conectado. Defina seu apelido no perfil.' : ZapNickCloud.isExpired() ? 'Sessão expirada. Entre novamente.' : 'Não conectado.';
+  $('cloudVipStatus').textContent = active ? 'Consulte o VIP vinculado à sua conta.' : 'Entre na sua conta para consultar o VIP.';
+}
+async function checkCloudVip() {
+  const button = $('checkVipBtn');
+  const status = $('cloudVipStatus');
+  const account = ZapNickCloud.getSession();
+  button.disabled = true;
+  status.textContent = 'Verificando VIP da conta...';
+  try {
+    const active = await ZapNickCloud.getVipStatus();
+    if (ZapNickCloud.getSession() === account) {
+      status.textContent = active ? 'VIP da conta confirmado.' : 'Esta conta ainda não tem VIP confirmado.';
+    }
+  } catch (error) {
+    if (ZapNickCloud.getSession() === account || !ZapNickCloud.getSession()) {
+      status.textContent = 'Não foi possível verificar o VIP: ' + (error.message || 'tente novamente.');
+    }
+  } finally {
+    button.disabled = false;
+  }
 }
 async function cloudSignIn() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;

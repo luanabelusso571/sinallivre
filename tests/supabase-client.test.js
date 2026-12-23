@@ -80,6 +80,37 @@ test('network errors during logout still remove the local session', async () => 
   assert.equal(client.getSession(), null);
 });
 
+test('VIP status requires a session and uses the server membership', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [] },
+    { status: 200, body: [{ user_id: 'user-id' }] },
+    { status: 200, body: [{ user_id: 'another-user' }] }
+  ]);
+  await assert.rejects(client.getVipStatus(), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'test-password');
+  assert.equal(await client.getVipStatus(), false);
+  assert.equal(await client.getVipStatus(), true);
+  await assert.rejects(client.getVipStatus(), /Resposta inválida/);
+  assert.match(calls[1].url, /zapnick_vip_memberships/);
+  assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('VIP status is not returned when the signed-in account changes', async () => {
+  let resolveStatus;
+  const status = new Promise(resolve => { resolveStatus = resolve; });
+  const { client } = createClient([
+    { status: 200, body: { access_token: 'old-token', expires_in: 60, user: { id: 'old-user' } } },
+    status,
+    { status: 200, body: { access_token: 'new-token', expires_in: 60, user: { id: 'new-user' } } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  const pending = client.getVipStatus();
+  await client.signIn('carol@example.test', 'test-password');
+  resolveStatus({ status: 200, body: [{ user_id: 'old-user' }] });
+  await assert.rejects(pending, /conta mudou/);
+});
+
 test('LiveKit token requests are authenticated and sanitize room names', async () => {
   const { client, calls } = createClient([
     { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
