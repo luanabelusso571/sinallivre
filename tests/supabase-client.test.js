@@ -149,6 +149,29 @@ test('direct messages load chronologically and send only encrypted payloads as t
   await assert.rejects(client.sendDirectMessage(room, 'plaintext'), /Mensagem ou conversa inválida/);
 });
 
+test('conversation key backups are encrypted records scoped to the signed-in user', async () => {
+  const room = '33333333-3333-4333-8333-333333333333';
+  const wrappedKey = { version: 1, salt: 'salt', iv: 'iv', ciphertext: 'encrypted-key' };
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 201 },
+    { status: 200, body: [{ wrapped_key: wrappedKey }] },
+    { status: 204 }
+  ]);
+  await assert.rejects(client.getConversationKeyBackup(room), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'test-password');
+  await client.saveConversationKeyBackup(room, wrappedKey);
+  assert.deepEqual(JSON.parse(JSON.stringify(await client.getConversationKeyBackup(room))), wrappedKey);
+  await client.deleteConversationKeyBackup(room);
+  assert.equal(calls[1].url.includes('on_conflict=room_id,user_id'), true);
+  assert.deepEqual(JSON.parse(calls[1].options.body), {
+    room_id: room, user_id: 'user-id', wrapped_key: wrappedKey
+  });
+  assert.match(calls[2].url, new RegExp(`user_id=eq\\.user-id`));
+  assert.equal(calls[3].options.method, 'DELETE');
+  await assert.rejects(client.saveConversationKeyBackup('invalid', wrappedKey), /Recuperação da chave inválida/);
+});
+
 test('LiveKit token requests are authenticated and sanitize room names', async () => {
   const { client, calls } = createClient([
     { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },

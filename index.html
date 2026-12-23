@@ -870,6 +870,16 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <button type="button" onclick="clearRoomKey()">Desativar chave</button>
       <button type="button" onclick="closeM('m-e2ee')">Fechar</button>
     </div>
+    <div id="dmRecoveryControls" class="hide" style="display:flex;flex-direction:column;gap:8px">
+      <label class="mut" for="e2eeRecoveryIn">Senha de recuperação (somente sua)</label>
+      <input id="e2eeRecoveryIn" type="password" autocomplete="new-password" placeholder="Crie uma senha de recuperação forte">
+      <div class="row">
+        <button type="button" class="btn-sm" onclick="saveRoomKeyBackup()">Salvar recuperação cifrada</button>
+        <button type="button" class="btn-sm" onclick="recoverRoomKey()">Restaurar neste aparelho</button>
+        <button type="button" class="btn-sm" onclick="deleteRoomKeyBackup()">Apagar cópia cifrada</button>
+      </div>
+      <small id="dmRecoveryStatus" class="mut" role="status">A cópia fica cifrada no Supabase e só pode ser aberta com sua senha de recuperação.</small>
+    </div>
     <small id="e2eeDisclaimer" class="mut">Mensagens antigas não são cifradas retroativamente.</small>
   </div>
 </div>
@@ -1001,7 +1011,7 @@ function base64ToBytes(value) {
   const binary = atob(value);
   return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
-async function deriveRoomKey(roomId, passphrase) {
+async function deriveRoomKey(roomId, passphrase, extractable = false) {
   if (!window.isSecureContext || !window.crypto?.subtle) {
     throw new Error('A criptografia exige Safari/Chrome atualizado em HTTPS.');
   }
@@ -1021,6 +1031,22 @@ async function deriveRoomKey(roomId, passphrase) {
     },
     material,
     { name:'AES-GCM', length:256 },
+    extractable,
+    ['encrypt', 'decrypt']
+  );
+}
+async function deriveRecoveryWrappingKey(roomId, password, salt) {
+  const material = await crypto.subtle.importKey(
+    'raw',
+    roomEnc.encode(password.normalize('NFKC')),
+    'PBKDF2',
+    false,
+    ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:ROOM_KDF_ITERATIONS, hash:'SHA-256' },
+    material,
+    { name:'AES-GCM', length:256 },
     false,
     ['encrypt', 'decrypt']
   );
@@ -1036,8 +1062,8 @@ async function encryptRoomPayload(roomId, payload) {
   );
   return { version:1, iv:bytesToBase64(iv), ciphertext:bytesToBase64(new Uint8Array(ciphertext)) };
 }
-async function decryptRoomPayload(roomId, envelope) {
-  const key = roomCryptoKeys.get(roomId);
+async function decryptRoomPayload(roomId, envelope, keyOverride) {
+  const key = keyOverride || roomCryptoKeys.get(roomId);
   if (!key) throw new Error('Chave da sala não configurada.');
   if (envelope?.version !== 1 || typeof envelope.iv !== 'string' || typeof envelope.ciphertext !== 'string') {
     throw new Error('Formato de mensagem criptografada inválido.');
@@ -1052,6 +1078,9 @@ async function decryptRoomPayload(roomId, envelope) {
 function openE2EEModal() {
   $('e2eeKeyIn').value = '';
   const direct = DB.activeRoom.startsWith('dm_');
+  $('e2eeRecoveryIn').value = '';
+  $('dmRecoveryControls').classList.toggle('hide', !direct);
+  $('dmRecoveryStatus').textContent = 'A cópia fica cifrada no Supabase e só pode ser aberta com sua senha de recuperação.';
   $('e2eeHeading').textContent = direct ? '🔐 Chave da conversa' : '🔐 Proteção das mensagens locais';
   $('e2eeKeyIn').placeholder = direct
     ? 'Chave compartilhada de pelo menos 32 caracteres'
@@ -1064,7 +1093,7 @@ function openE2EEModal() {
     : 'A chave fica somente na memória desta sessão; após recarregar, informe-a novamente.';
   $('setRoomKeyBtn').textContent = direct ? 'Usar chave da conversa' : 'Ativar proteção local';
   $('e2eeDisclaimer').textContent = direct
-    ? 'Sem sigilo futuro: quem obtiver a chave poderá ler o histórico cifrado correspondente. Mensagens antigas continuam cifradas com a chave original.'
+    ? 'A chave compartilhada cifra as mensagens. A cópia de recuperação também fica cifrada, com uma senha sua. Não há sigilo futuro.'
     : 'Mensagens antigas não são cifradas retroativamente. Esta proteção local não oferece comunicação ponta a ponta.';
   $('e2eeStatus').textContent = roomCryptoKeys.has(DB.activeRoom)
     ? direct ? '🔐 Chave da conversa ativa nesta sessão.' : '🔐 Proteção local ativa até fechar ou recarregar o app.'
@@ -1101,7 +1130,7 @@ async function setRoomKey() {
   const minimumLength = roomId.startsWith('dm_') ? 32 : 16;
   if (passphrase.length < minimumLength) return toast(`Use uma chave com pelo menos ${minimumLength} caracteres.`);
   try {
-    const key = await deriveRoomKey(roomId, passphrase);
+    const key = await deriveRoomKey(roomId, passphrase, roomId.startsWith('dm_'));
     if (DB.activeRoom !== roomId) return toast('A sala mudou. Configure a chave novamente.');
     roomCryptoKeys.set(roomId, key);
     if (roomId.startsWith('dm_')) directMessageSnapshots.delete(roomId);
@@ -1116,6 +1145,110 @@ async function setRoomKey() {
       : 'Proteção local ativada. Nenhuma mensagem será enviada a outros aparelhos.');
   } catch (error) {
     toast(error.message || 'Não foi possível ativar a criptografia.');
+  }
+}
+async function saveRoomKeyBackup() {
+  const active = ZapNickCloud.getSession();
+  const roomId = DB.activeRoom;
+  const password = $('e2eeRecoveryIn').value;
+  const key = roomCryptoKeys.get(roomId);
+  if (!roomId.startsWith('dm_') || !active) return toast('Entre na conta e abra uma conversa com um amigo.');
+  if (!key || !key.extractable) return toast('Configure primeiro a chave compartilhada da conversa.');
+  if (password.length < 16) return toast('Crie uma senha de recuperação com pelo menos 16 caracteres.');
+  const button = $('dmRecoveryControls').querySelector('button');
+  button.disabled = true;
+  $('dmRecoveryStatus').textContent = 'Cifrando sua chave de recuperação...';
+  try {
+    const rawKey = await crypto.subtle.exportKey('raw', key);
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const wrappingKey = await deriveRecoveryWrappingKey(roomId, password, salt);
+    const wrapped = await crypto.subtle.encrypt(
+      { name:'AES-GCM', iv, additionalData:roomEnc.encode(`ZapNick|Recovery|${roomId}|v1`) },
+      wrappingKey,
+      rawKey
+    );
+    if (ZapNickCloud.getSession() !== active || DB.activeRoom !== roomId) {
+      throw new Error('A conta ou conversa mudou. Tente novamente.');
+    }
+    await ZapNickCloud.saveConversationKeyBackup(roomId.slice(3), {
+      version:1,
+      salt:bytesToBase64(salt),
+      iv:bytesToBase64(iv),
+      ciphertext:bytesToBase64(new Uint8Array(wrapped))
+    });
+    $('e2eeRecoveryIn').value = '';
+    $('dmRecoveryStatus').textContent = 'Cópia de recuperação cifrada salva para esta conta e conversa.';
+    toast('Recuperação da conversa salva com segurança.');
+  } catch (error) {
+    $('dmRecoveryStatus').textContent = 'Não foi possível salvar a recuperação da chave.';
+    toast(error.message || 'Falha ao salvar a recuperação.');
+  } finally {
+    button.disabled = false;
+  }
+}
+async function recoverRoomKey() {
+  const active = ZapNickCloud.getSession();
+  const roomId = DB.activeRoom;
+  const password = $('e2eeRecoveryIn').value;
+  if (!roomId.startsWith('dm_') || !active) return toast('Entre na conta e abra a conversa a recuperar.');
+  if (password.length < 16) return toast('Informe sua senha de recuperação, com pelo menos 16 caracteres.');
+  const button = $('dmRecoveryControls').querySelectorAll('button')[1];
+  button.disabled = true;
+  $('dmRecoveryStatus').textContent = 'Buscando e decifrando sua cópia...';
+  try {
+    const backup = await ZapNickCloud.getConversationKeyBackup(roomId.slice(3));
+    if (!backup || backup.version !== 1 ||
+        typeof backup.salt !== 'string' || typeof backup.iv !== 'string' ||
+        typeof backup.ciphertext !== 'string') {
+      throw new Error('Não há uma cópia de recuperação para esta conta e conversa.');
+    }
+    const salt = base64ToBytes(backup.salt);
+    const iv = base64ToBytes(backup.iv);
+    const ciphertext = base64ToBytes(backup.ciphertext);
+    if (salt.length !== 16 || iv.length !== 12 || ciphertext.length !== 48) {
+      throw new Error('A cópia de recuperação está inválida.');
+    }
+    const wrappingKey = await deriveRecoveryWrappingKey(roomId, password, salt);
+    const rawKey = await crypto.subtle.decrypt(
+      { name:'AES-GCM', iv, additionalData:roomEnc.encode(`ZapNick|Recovery|${roomId}|v1`) },
+      wrappingKey,
+      ciphertext
+    );
+    const key = await crypto.subtle.importKey('raw', rawKey, { name:'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    if (ZapNickCloud.getSession() !== active || DB.activeRoom !== roomId) {
+      throw new Error('A conta ou conversa mudou. Tente novamente.');
+    }
+    const messages = await ZapNickCloud.getDirectMessages(roomId.slice(3));
+    if (messages.length) await decryptRoomPayload(roomId, messages[0].ciphertext, key);
+    if (ZapNickCloud.getSession() !== active || DB.activeRoom !== roomId) {
+      throw new Error('A conta ou conversa mudou. Tente novamente.');
+    }
+    roomCryptoKeys.set(roomId, key);
+    directMessageSnapshots.delete(roomId);
+    $('e2eeRecoveryIn').value = '';
+    $('dmRecoveryStatus').textContent = 'Chave recuperada neste aparelho. A senha não é armazenada.';
+    $('e2eeStatus').textContent = '🔐 Chave recuperada nesta sessão.';
+    updateE2EEButton();
+    renderMsgs();
+    toast('Chave da conversa restaurada.');
+  } catch (error) {
+    $('dmRecoveryStatus').textContent = 'Não foi possível abrir a cópia. Confira a senha e a conversa.';
+    toast(error.message || 'Senha incorreta ou cópia inválida.');
+  } finally {
+    button.disabled = false;
+  }
+}
+async function deleteRoomKeyBackup() {
+  const active = ZapNickCloud.getSession();
+  if (!DB.activeRoom.startsWith('dm_') || !active) return toast('Entre na conta para apagar a cópia.');
+  if (!confirm('Apagar sua cópia cifrada desta conversa? Isso não apaga as mensagens nem a cópia do seu amigo.')) return;
+  try {
+    await ZapNickCloud.deleteConversationKeyBackup(DB.activeRoom.slice(3));
+    $('dmRecoveryStatus').textContent = 'Cópia cifrada apagada desta conta.';
+    toast('Cópia de recuperação removida.');
+  } catch (error) {
+    toast(error.message || 'Não foi possível apagar a cópia.');
   }
 }
 function clearRoomKey() {
