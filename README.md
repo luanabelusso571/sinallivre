@@ -16,7 +16,7 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 ## Instalação e limitações
 - Android: use a opção de instalação do navegador ou o APK disponível nas Releases. O APK carrega o site publicado no GitHub Pages.
 - iPhone/iPad: no Safari, use Compartilhar → Adicionar à Tela de Início. No Mac, use Safari → Arquivo → Adicionar ao Dock.
-- O GitHub Pages hospeda arquivos estáticos; o Supabase fornece contas, apelidos, pedidos de amizade e mensagens criptografadas. Mensagens entre aparelhos exigem que amigos compartilhem a mesma chave da conversa por um canal externo seguro. Não há recuperação automática de mensagens nem sigilo futuro (forward secrecy).
+- O GitHub Pages hospeda arquivos estáticos; o Supabase fornece contas, apelidos, pedidos de amizade e mensagens criptografadas. Mensagens entre aparelhos exigem que amigos compartilhem a mesma chave da conversa por um canal externo seguro. Cada participante pode manter uma cópia cifrada com sua própria senha de recuperação. Não há sigilo futuro (forward secrecy).
 - A função SOS pode abrir o WhatsApp para que o usuário envie uma mensagem; não envia automaticamente um alerta nem substitui serviços de emergência.
 
 ## Chamadas, lives e LiveKit
@@ -28,11 +28,12 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 - Execute novamente `supabase/schema.sql` no SQL Editor para restringir a gravação dos perfis aos campos `id` e `nickname`. Isso atualiza as permissões existentes sem apagar os perfis.
 
 ## Contas Supabase
-- Para conversas, execute `supabase/messages.sql` após `friends.sql`. O banco permite criar uma sala apenas entre amigos aceitos; as mensagens são AES-256-GCM cifradas no aparelho e o servidor armazena somente o texto cifrado e metadados (participantes e horário). O app carrega até 200 mensagens e atualiza a conversa a cada cinco segundos enquanto ela está aberta.
+- Para conversas, execute `supabase/messages.sql` depois de `schema.sql` e `friends.sql`. O banco permite criar uma sala apenas entre amigos aceitos; as mensagens são AES-256-GCM cifradas no aparelho e o servidor armazena somente o texto cifrado e metadados (participantes e horário). O app carrega até 200 mensagens e atualiza a conversa a cada cinco segundos enquanto ela está aberta.
+- Cada participante pode cifrar sua cópia da chave de conversa com uma senha de recuperação independente (mínimo 16 caracteres). O Supabase armazena somente o invólucro cifrado; nunca salva a senha. Crie uma senha forte que você consiga guardar. Se esquecer essa senha e perder a chave original, o histórico não poderá ser decifrado.
 - No painel do projeto, execute `supabase/schema.sql` no SQL Editor e habilite autenticação por e-mail. A URL e a chave publicável do projeto estão em `supabase-client.js`; nunca coloque a chave `secret` ou `service_role` no aplicativo.
 - Em seguida, execute `supabase/friends.sql` no SQL Editor para habilitar pedidos e amizades. Apenas os participantes podem ver seus pedidos e amizades; apenas quem recebeu o pedido pode aceitá-lo. O modal lista até 100 pedidos e amizades.
 - Em **Conta**, crie a conta e confirme o e-mail caso o projeto exija confirmação. Entre e salve o apelido em **Perfil**: a unicidade é garantida pelo banco somente para contas conectadas.
-- A sessão é mantida apenas em memória. Ao fechar, recarregar ou expirar, entre novamente. Para usar mensagens em outro aparelho, entre com a mesma conta e informe a chave forte da conversa compartilhada com o amigo. O app não guarda a chave nem oferece recuperação caso ela seja perdida.
+- A sessão é mantida apenas em memória. Ao fechar, recarregar ou expirar, entre novamente. Para usar mensagens em outro aparelho, entre com a mesma conta e informe a chave forte compartilhada com o amigo ou restaure sua cópia usando a senha de recuperação criada por você. A chave de conversa é guardada no Supabase somente cifrada com essa senha, que nunca é enviada ao servidor; se perder a chave e a senha, as mensagens não podem ser recuperadas.
 
 ## Confirmação manual do VIP
 - Execute `supabase/vip.sql` no SQL Editor antes de consultar o VIP de uma conta. A tabela é acessível para leitura somente pelo titular; usuários comuns não podem alterar seus próprios registros.

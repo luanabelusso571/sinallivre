@@ -65,7 +65,7 @@ test('activation removes only obsolete ZapNick caches', async () => {
   let activation;
   listeners.activate({ waitUntil: value => { activation = value; } });
   await activation;
-  assert.deepEqual(removed, ['zapnick-old']);
+  assert.deepEqual(removed, ['zapnick-old', 'zapnick-v12.1-nexus-cache-v9']);
   assert.equal(claimed, true);
 });
 

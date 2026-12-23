@@ -19,15 +19,29 @@ create table if not exists public.zapnick_messages (
   check (octet_length(ciphertext::text) <= 2097152)
 );
 
+create table if not exists public.zapnick_conversation_key_backups (
+  room_id uuid not null references public.zapnick_friend_rooms(room_id) on delete cascade,
+  user_id uuid not null references public.zapnick_profiles(id) on delete cascade,
+  wrapped_key jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (room_id, user_id),
+  check (octet_length(wrapped_key::text) <= 4096)
+);
+
 create index if not exists zapnick_messages_room_time
   on public.zapnick_messages (room_id, created_at);
 
 alter table public.zapnick_friend_rooms enable row level security;
 alter table public.zapnick_messages enable row level security;
+alter table public.zapnick_conversation_key_backups enable row level security;
 revoke all on public.zapnick_friend_rooms, public.zapnick_messages from public, anon, authenticated;
+revoke all on public.zapnick_conversation_key_backups from public, anon, authenticated;
 grant select on public.zapnick_friend_rooms to authenticated;
 grant select on public.zapnick_messages to authenticated;
 grant insert (room_id, sender_id, ciphertext) on public.zapnick_messages to authenticated;
+grant select on public.zapnick_conversation_key_backups to authenticated;
+grant insert (room_id, user_id, wrapped_key), update (wrapped_key) on public.zapnick_conversation_key_backups to authenticated;
+grant delete on public.zapnick_conversation_key_backups to authenticated;
 
 drop policy if exists "Room participants can view rooms" on public.zapnick_friend_rooms;
 create policy "Room participants can view rooms"
@@ -56,6 +70,41 @@ create policy "Users can send encrypted messages as themselves"
         and (select auth.uid()) in (room.user_low, room.user_high)
     )
   );
+
+drop policy if exists "Users can read only their own wrapped keys" on public.zapnick_conversation_key_backups;
+create policy "Users can read only their own wrapped keys"
+  on public.zapnick_conversation_key_backups for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "Users can save only their own wrapped keys" on public.zapnick_conversation_key_backups;
+create policy "Users can save only their own wrapped keys"
+  on public.zapnick_conversation_key_backups for insert to authenticated
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.zapnick_friend_rooms room
+      where room.room_id = zapnick_conversation_key_backups.room_id
+        and (select auth.uid()) in (room.user_low, room.user_high)
+    )
+  );
+
+drop policy if exists "Users can update only their own wrapped keys" on public.zapnick_conversation_key_backups;
+create policy "Users can update only their own wrapped keys"
+  on public.zapnick_conversation_key_backups for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and exists (
+      select 1 from public.zapnick_friend_rooms room
+      where room.room_id = zapnick_conversation_key_backups.room_id
+        and (select auth.uid()) in (room.user_low, room.user_high)
+    )
+  );
+
+drop policy if exists "Users can delete only their own wrapped keys" on public.zapnick_conversation_key_backups;
+create policy "Users can delete only their own wrapped keys"
+  on public.zapnick_conversation_key_backups for delete to authenticated
+  using (user_id = (select auth.uid()));
 
 create or replace function public.zapnick_get_or_create_friend_room(friend uuid)
 returns uuid
