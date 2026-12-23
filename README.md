@@ -20,14 +20,12 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 - A função SOS pode abrir o WhatsApp para que o usuário envie uma mensagem; não envia automaticamente um alerta nem substitui serviços de emergência.
 
 ## Chamadas, lives e LiveKit
-- Chamadas de áudio/vídeo e lives VIP exigem o Supabase e o LiveKit Cloud configurados.
+- Chamadas de áudio/vídeo e lives estão desativadas. A função de tokens retorna erro até que a autorização de salas e a verificação de VIP sejam implementadas no servidor e testadas.
 - A URL do LiveKit está em `supabase-client.js`. Nunca coloque `LIVEKIT_API_SECRET` no frontend ou no repositório.
 - Configure no Supabase:
   - segredos `LIVEKIT_URL=wss://live-qtyez28n.livekit.cloud`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET`;
-  - o Edge Function em `supabase/functions/livekit-token`;
-  - a tabela `zapnick_profiles` com `vip_until` e `is_admin`.
-- O Edge Function valida a sessão Supabase, cria o token LiveKit por sala e limita publicação a participantes VIP ou administradores.
-- A mídia das chamadas é transportada pelo LiveKit. Lives públicas podem permitir entrada somente de usuários autenticados; o controle de permissões final depende das políticas do projeto.
+  - a função em `supabase/functions/livekit-token` está bloqueada e não emite tokens.
+- Execute novamente `supabase/schema.sql` no SQL Editor para restringir a gravação dos perfis aos campos `id` e `nickname`. Isso atualiza as permissões existentes sem apagar os perfis.
 
 ## Contas Supabase
 - No painel do projeto, execute `supabase/schema.sql` no SQL Editor e habilite autenticação por e-mail. A URL e a chave publicável do projeto estão em `supabase-client.js`; nunca coloque a chave `secret` ou `service_role` no aplicativo.

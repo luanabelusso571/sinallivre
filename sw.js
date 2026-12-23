@@ -1,4 +1,4 @@
-const CACHE = 'zapnick-v12.1-nexus-cache-v4';
+const CACHE = 'zapnick-v12.1-nexus-cache-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './supabase-client.js'];
 
 self.addEventListener('install', (e) => {

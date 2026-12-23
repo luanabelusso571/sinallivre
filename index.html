@@ -442,7 +442,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
               <button type="button" class="on" id="wf-all" onclick="setWaFilter('all')">Todas</button>
               <button type="button" id="wf-pub" onclick="setWaFilter('pub')">Públicas</button>
               <button type="button" id="wf-priv" onclick="setWaFilter('priv')">Privadas</button>
-              <button type="button" onclick="joinLivePrompt()">🔴 Entrar live</button>
+              <button type="button" disabled title="Disponível após configuração segura">🔴 Live em breve</button>
             </div>
           </div>
           <div id="waList" class="c-rooms"></div>
@@ -461,8 +461,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <div class="row" style="gap:5px">
               <button type="button" class="btn-sm btn-a" onclick="openFriendModal()" title="Adicionar amigo pelo apelido">➕ Amigo</button>
               <button type="button" id="e2eeBtn" class="btn-sm" onclick="openE2EEModal()" title="Configurar proteção das mensagens locais">🔐 Proteção</button>
-              <button type="button" class="btn-sm" onclick="startAudioCall()" title="Chamada de áudio VIP">🎧</button>
-              <button type="button" class="btn-sm" onclick="startVideoCall()" title="Chamada de vídeo VIP">📹</button>
+              <button type="button" class="btn-sm" disabled title="Chamada de áudio em desenvolvimento">🎧</button>
+              <button type="button" class="btn-sm" disabled title="Chamada de vídeo em desenvolvimento">📹</button>
               <button type="button" id="btnEph" class="btn-sm" onclick="toggleEphemeral()" title="Mensagem temporária 30s">⏱️ Off</button>
               <button type="button" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
               <button type="button" class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
@@ -765,16 +765,16 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
     <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
-    <p class="mut">Libera grupos privados ilimitados, backups, selo verificado, chamadas de áudio/vídeo e lives. ADM tem acesso livre.</p>
+    <p class="mut">Chamadas e lives estão em desenvolvimento e ainda não estão disponíveis.</p>
     <div class="card" style="box-shadow:none">
       <strong>👑 Acesso Vitalício Único: R$ <span id="vPriceL">30,00</span></strong>
       <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
       <span class="mut">Chave PIX: <b id="vPix"></b></span>
     </div>
     <div class="row">
-      <button type="button" class="btn-a" onclick="startAudioCall()">🎧 Chamada VIP</button>
-      <button type="button" class="btn-p" onclick="startVideoCall()">📹 Vídeo VIP</button>
-      <button type="button" class="btn-sm" onclick="startLiveHost()">🔴 Iniciar live</button>
+      <button type="button" class="btn-a" disabled>🎧 Chamada VIP</button>
+      <button type="button" class="btn-p" disabled>📹 Vídeo VIP</button>
+      <button type="button" class="btn-sm" disabled>🔴 Live em breve</button>
     </div>
     <button type="button" class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
     <button type="button" class="btn-a" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
