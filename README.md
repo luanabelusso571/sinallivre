@@ -35,6 +35,12 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 - Em **Conta**, crie a conta e confirme o e-mail caso o projeto exija confirmação. Entre e salve o apelido em **Perfil**: a unicidade é garantida pelo banco somente para contas conectadas.
 - A sessão é mantida apenas em memória. Ao fechar, recarregar ou expirar, entre novamente. Para usar mensagens em outro aparelho, entre com a mesma conta e informe a chave forte compartilhada com o amigo ou restaure sua cópia usando a senha de recuperação criada por você. A chave de conversa é guardada no Supabase somente cifrada com essa senha, que nunca é enviada ao servidor; se perder a chave e a senha, as mensagens não podem ser recuperadas.
 
+## Acesso ao Painel ADM
+- O botão ADM fica oculto até entrar na conta Supabase autorizada. A senha ADM local antiga foi removida; não coloque senhas no HTML, JavaScript ou backups do app.
+- Depois de criar a conta proprietária no Supabase, execute `supabase/admin.sql` no SQL Editor. Em seguida, execute nesse mesmo editor o `insert` comentado no final do arquivo, substituindo `OWNER_SUPABASE_EMAIL` pelo e-mail da sua conta Auth. Não compartilhe esse e-mail ou credenciais no app/repositório.
+- A tabela não permite que usuários do app concedam nem removam acesso; somente uma operação administrativa no banco pode alterar os titulares. Se a conta não tiver a linha de autorização, o botão e o painel permanecem bloqueados.
+- O painel edita configurações locais deste dispositivo. O VIP local não substitui a confirmação de VIP na tabela `zapnick_vip_memberships`.
+
 ## Confirmação manual do VIP
 - Execute `supabase/vip.sql` no SQL Editor antes de consultar o VIP de uma conta. A tabela é acessível para leitura somente pelo titular; usuários comuns não podem alterar seus próprios registros.
 - Após conferir o pagamento, um administrador do banco pode executar o comando abaixo, substituindo `apelido_aqui` pelo apelido confirmado do titular. Não envie credenciais ou comprovantes pelo aplicativo.

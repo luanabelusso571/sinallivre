@@ -96,6 +96,37 @@ test('VIP status requires a session and uses the server membership', async () =>
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
 });
 
+test('admin access is read from the server and scoped to the signed-in user', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [{ user_id: 'user-id' }] },
+    { status: 200, body: [] },
+    { status: 200, body: [{ user_id: 'another-user' }] }
+  ]);
+  await assert.rejects(client.isAdmin(), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'test-password');
+  assert.equal(await client.isAdmin(), true);
+  assert.equal(await client.isAdmin(), false);
+  await assert.rejects(client.isAdmin(), /Resposta inválida ao verificar o acesso administrativo/);
+  assert.match(calls[1].url, /zapnick_admins\?user_id=eq\.user-id/);
+  assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('admin lookup cannot grant access after the authenticated account changes', async () => {
+  let finishAdminLookup;
+  const pendingAdminLookup = new Promise(resolve => { finishAdminLookup = resolve; });
+  const { client } = createClient([
+    { status: 200, body: { access_token: 'first-token', expires_in: 60, user: { id: 'first-user' } } },
+    pendingAdminLookup,
+    { status: 200, body: { access_token: 'second-token', expires_in: 60, user: { id: 'second-user' } } }
+  ]);
+  await client.signIn('first@example.test', 'test-password');
+  const lookup = client.isAdmin();
+  await client.signIn('second@example.test', 'test-password');
+  finishAdminLookup({ status: 200, body: [{ user_id: 'first-user' }] });
+  await assert.rejects(lookup, /A conta mudou ou a sessão expirou/);
+});
+
 test('VIP status is not returned when the signed-in account changes', async () => {
   let resolveStatus;
   const status = new Promise(resolve => { resolveStatus = resolve; });

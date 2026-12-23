@@ -126,6 +126,19 @@ const ZapNickCloud = (() => {
     return memberships.length === 1;
   }
 
+  async function isAdmin() {
+    const active = requireSession();
+    const admins = await request(
+      `/rest/v1/zapnick_admins?user_id=eq.${encodeURIComponent(active.userId)}&select=user_id&limit=1`
+    );
+    ensureSameSession(active);
+    if (!Array.isArray(admins) || admins.length > 1 ||
+        (admins.length && admins[0]?.user_id !== active.userId)) {
+      throw new Error('Resposta inválida ao verificar o acesso administrativo.');
+    }
+    return admins.length === 1;
+  }
+
   async function getOrCreateFriendRoom(friendId) {
     const active = requireSession();
     if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(friendId)) {
@@ -284,5 +297,5 @@ const ZapNickCloud = (() => {
     });
   }
 
-  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
+  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
 })();

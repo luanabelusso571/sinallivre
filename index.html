@@ -327,7 +327,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
     <button type="button" class="btn-sm" onclick="openM('m-account')">☁️ Conta</button>
     <button type="button" class="ic-btn" onclick="openM('m-age')" title="Perfil">👤</button>
-    <button type="button" class="ic-btn" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
+    <button type="button" id="admAccessBtn" class="ic-btn hide" onclick="openAdminPanel()" title="Painel ADM">⚙️</button>
   </div>
 </header>
 
@@ -801,10 +801,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
   <div class="m-box">
     <h3>⚙️ Painel Master ADM</h3>
-    <div id="admLogin" class="row">
-      <input id="admPass" type="password" placeholder="Senha ADM (padrão: ADMIN2026)" style="flex:1" onkeydown="if(event.key==='Enter')loginAdm()">
-      <button type="button" class="btn-p" onclick="loginAdm()">Entrar</button>
-    </div>
+    <small class="mut">Acesso restrito à conta administradora autenticada.</small>
     <div id="admPanel" class="hide" style="display:flex;flex-direction:column;gap:8px">
       <label class="mut">Chave PIX<input id="aPix" style="width:100%"></label>
       <label class="mut">Valor Vitalício Único (R$)<input id="aPL" style="width:100%"></label>
@@ -916,10 +913,10 @@ const I18N = {
 };
 
 const DEF = {
-  nick:'Usuário', mode:'', theme:'dark', lang:'', vip:false, isAdm:false, pin:'1234',
+  nick:'Usuário', mode:'', theme:'dark', lang:'', vip:false, pin:'1234',
   deviceId:'', friends:[], friendRequests:[], discoveredUsers:{},
   ui:{ fontScale:1, iconSize:1.75 },
-  adm:{ pass:'ADMIN2026', pix:'seu-pix@email.com', priceL:'30,00', wpp:'5554999999999', familyTel:'192' },
+  adm:{ pix:'seu-pix@email.com', priceL:'30,00', wpp:'5554999999999', familyTel:'192' },
   tiles:{ call:true, guardian:true, meds:true, bp:true, scam:true },
   groups:[
     { id:'amizade', name:'🤝 Amizade', type:'pub', members:[] },
@@ -952,9 +949,10 @@ function loadDB() {
     if (!raw) return clone(DEF);
     const s = JSON.parse(raw);
     if (!s || typeof s !== 'object') return clone(DEF);
+    const adm = { ...DEF.adm, ...(s.adm || {}) };
+    delete adm.pass;
     return {
-      ...clone(DEF), ...s,
-      adm:{ ...DEF.adm, ...(s.adm || {}) },
+      ...clone(DEF), ...s, isAdm:false, adm,
       tiles:{ ...DEF.tiles, ...(s.tiles || {}) },
       ui:{ ...DEF.ui, ...(s.ui || {}) },
       friends:Array.isArray(s.friends) ? s.friends : [],
@@ -974,6 +972,7 @@ function loadDB() {
 }
 
 let DB = loadDB();
+let adminAccess = false;
 let recorder = null, chunks = [], calcExp = '', disgExp = '';
 let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
 let vidTab = 'short', activeLongId = null, waFilter = 'all', deferredPrompt = null, ephemeralMode = false;
@@ -1260,6 +1259,7 @@ function clearRoomKey() {
   renderMsgs();
 }
 function openM(id) {
+  if (id === 'm-adm' && !adminAccess) return toast('Entre na conta administradora para abrir o painel.');
   if (id === 'm-vip') { $('vPriceL').textContent = DB.adm.priceL || '30,00'; $('vPix').textContent = DB.adm.pix || ''; }
   if (id === 'm-age') {
     $('nickIn').value = DB.nick || '';
@@ -1314,8 +1314,28 @@ function setLang(l) {
 }
 function updateCloudStatus() {
   const active = ZapNickCloud.getSession();
+  if (!active) setAdminAccess(false);
   $('accountStatus').textContent = active ? 'Conectado. Defina seu apelido no perfil.' : ZapNickCloud.isExpired() ? 'Sessão expirada. Entre novamente.' : 'Não conectado.';
   $('cloudVipStatus').textContent = active ? 'Consulte o VIP vinculado à sua conta.' : 'Entre na sua conta para consultar o VIP.';
+}
+function setAdminAccess(allowed) {
+  const changed = adminAccess !== !!allowed;
+  adminAccess = !!allowed;
+  $('admAccessBtn')?.classList.toggle('hide', !adminAccess);
+  if (!adminAccess) {
+    $('admPanel')?.classList.add('hide');
+    $('m-adm')?.classList.remove('on');
+  }
+  if (changed) renderAll();
+}
+async function refreshAdminAccess() {
+  const account = ZapNickCloud.getSession();
+  setAdminAccess(false);
+  if (!account) return false;
+  const allowed = await ZapNickCloud.isAdmin();
+  if (ZapNickCloud.getSession() !== account) return false;
+  setAdminAccess(allowed);
+  return allowed;
 }
 function clearRoomKeys() {
   roomCryptoKeys.clear();
@@ -1345,6 +1365,7 @@ async function checkCloudVip() {
 async function cloudSignIn() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  setAdminAccess(false);
   clearRoomKeys();
   renderMsgs();
   if (liveRoom) await closeMediaRoom();
@@ -1361,6 +1382,12 @@ async function cloudSignIn() {
       $('accountStatus').textContent = 'Conectado. Abra Perfil para registrar um apelido único.';
     }
     toast('Conta conectada.');
+    try {
+      await refreshAdminAccess();
+    } catch (error) {
+      $('accountStatus').textContent = 'Conectado, mas não foi possível verificar o acesso ADM.';
+      toast('Conta conectada, mas não foi possível verificar o acesso ADM: ' + (error.message || 'tente novamente.'));
+    }
   } catch (error) {
     updateCloudStatus();
     toast(error.message || 'Não foi possível conectar a conta.');
@@ -1369,6 +1396,7 @@ async function cloudSignIn() {
 async function cloudSignUp() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  setAdminAccess(false);
   clearRoomKeys();
   renderMsgs();
   if (liveRoom) await closeMediaRoom();
@@ -1390,6 +1418,7 @@ async function cloudSignOut() {
     toast('Sessão removida deste app, mas não foi possível encerrá-la no servidor.');
   } finally {
     $('accountPassword').value = '';
+    setAdminAccess(false);
     clearRoomKeys();
     if (liveRoom) await closeMediaRoom();
     updateCloudStatus();
@@ -1792,7 +1821,7 @@ function createPost() {
   const opts = [$('poll1').value, $('poll2').value, $('poll3').value].map(s => s.trim()).filter(Boolean);
   if (!text && !pendingPostImg && opts.length < 2) return toast('Escreva algo, anexe foto ou preencha 2 opções de enquete');
   const post = {
-    id:Date.now(), user:DB.nick, verified:!!(DB.vip || DB.isAdm), text, img:pendingPostImg,
+    id:Date.now(), user:DB.nick, verified:!!(DB.vip || adminAccess), text, img:pendingPostImg,
     poll:opts.length >= 2 ? opts.map(txt => ({ txt, votes:0 })) : null, voted:-1,
     likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
   };
@@ -2212,7 +2241,7 @@ async function publishVideo() {
   if (!url && !pendingVideoFile) return toast('Cole um link ou selecione um vídeo');
   const id = Date.now(); let localKey = '';
   if (pendingVideoFile) { localKey = 'vid_' + id; blobCache[localKey] = URL.createObjectURL(pendingVideoFile); await idbPut(localKey, pendingVideoFile); }
-  const item = { id, type, user:DB.nick, verified:!!(DB.vip || DB.isAdm), title, desc, url, localKey, likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
+  const item = { id, type, user:DB.nick, verified:!!(DB.vip || adminAccess), title, desc, url, localKey, likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
   DB.videos.unshift(item); DB.videos = DB.videos.slice(0, 50); save();
   $('vTitle').value = $('vDesc').value = $('vUrl').value = ''; $('vFile').value = ''; $('vFileStatus').textContent = ''; pendingVideoFile = null;
   closeM('m-video'); go('v-videos'); if (type === 'long') activeLongId = id; switchVidTab(type); toast('Vídeo publicado!');
@@ -2422,21 +2451,29 @@ function sendWpp() {
   const txt = encodeURIComponent(`Olá! Quero ativar meu ZapNick VIP Vitalício (${DB.nick}) — pagamento único de R$ ${DB.adm.priceL}. Segue o comprovante PIX.`);
   window.open(`https://wa.me/${num}?text=${txt}`, '_blank');
 }
-function loginAdm() {
-  if ($('admPass').value === DB.adm.pass) {
-    DB.isAdm = true; DB.vip = true; save();
-    $('admLogin').classList.add('hide'); $('admPanel').classList.remove('hide');
-    $('aPix').value = DB.adm.pix || ''; $('aPL').value = DB.adm.priceL || '30,00';
-    $('aWpp').value = DB.adm.wpp || ''; $('aFam').value = DB.adm.familyTel || '192';
-    renderAll(); toast('Master ADM liberado!');
-  } else toast('Senha incorreta');
+async function openAdminPanel() {
+  try {
+    if (!await refreshAdminAccess()) return toast('Esta conta não tem acesso ao Painel ADM.');
+    $('aPix').value = DB.adm.pix || '';
+    $('aPL').value = DB.adm.priceL || '30,00';
+    $('aWpp').value = DB.adm.wpp || '';
+    $('aFam').value = DB.adm.familyTel || '192';
+    $('admPanel').classList.remove('hide');
+    openM('m-adm');
+  } catch (error) {
+    toast('Não foi possível confirmar o acesso ADM: ' + (error.message || 'tente novamente.'));
+  }
 }
 function saveAdm() {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
   DB.adm.pix = $('aPix').value.trim(); DB.adm.priceL = $('aPL').value.trim() || '30,00';
   DB.adm.wpp = $('aWpp').value.trim(); DB.adm.familyTel = $('aFam').value.trim() || '192';
   delete DB.adm.priceM; save(); renderAll(); toast('Configurações salvas!');
 }
-function toggleVipAdm() { DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip ? 'VIP Ativado' : 'VIP Desativado'); }
+function toggleVipAdm() {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip ? 'VIP Ativado' : 'VIP Desativado');
+}
 function resetLocal() {
   if (confirm('Apagar todos os dados locais?')) {
     localStorage.removeItem(KEY);
@@ -2494,7 +2531,7 @@ function renderAll() {
   document.querySelectorAll('[data-media-action]').forEach(button => {
     button.classList.toggle('hide', DB.mode === 'kids');
   });
-  $('vipBadge').classList.toggle('hide', !(DB.vip || DB.isAdm));
+  $('vipBadge').classList.toggle('hide', !(DB.vip || adminAccess));
   updateInstallButton();
   renderStories(); renderFeed(); renderVideos(); renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet(); renderPomo();
 }
@@ -2502,6 +2539,7 @@ function renderAll() {
 directMessagePollTimer = setInterval(() => {
   const session = ZapNickCloud.getSession();
   if (!session) {
+    if (adminAccess) setAdminAccess(false);
     const hadDirectKey = [...roomCryptoKeys.keys()].some(roomId => roomId.startsWith('dm_'));
     for (const roomId of roomCryptoKeys.keys()) {
       if (roomId.startsWith('dm_')) {

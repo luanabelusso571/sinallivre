@@ -57,7 +57,7 @@ test('activation removes only obsolete ZapNick caches', async () => {
       clients: { claim: async () => { claimed = true; } }
     },
     caches: {
-      keys: async () => ['other-app-cache', 'zapnick-old', 'zapnick-v12.1-nexus-cache-v9'],
+      keys: async () => ['other-app-cache', 'zapnick-old', 'zapnick-v12.1-nexus-cache-v9', 'zapnick-v12.1-nexus-cache-v10'],
       delete: async key => { removed.push(key); }
     }
   });
@@ -65,7 +65,7 @@ test('activation removes only obsolete ZapNick caches', async () => {
   let activation;
   listeners.activate({ waitUntil: value => { activation = value; } });
   await activation;
-  assert.deepEqual(removed, ['zapnick-old', 'zapnick-v12.1-nexus-cache-v9']);
+  assert.deepEqual(removed, ['zapnick-old', 'zapnick-v12.1-nexus-cache-v9', 'zapnick-v12.1-nexus-cache-v10']);
   assert.equal(claimed, true);
 });
 
