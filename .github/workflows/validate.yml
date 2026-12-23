@@ -29,7 +29,13 @@ jobs:
           node-version: "22"
 
       - name: Check standalone JavaScript
-        run: node --check app.js
+        run: |
+          node --check app.js
+          node --check supabase-client.js
+          node --check sw.js
+
+      - name: Test cloud client and cache isolation
+        run: node --test tests/*.test.js
 
       - name: Check inline JavaScript
         run: |

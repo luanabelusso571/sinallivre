@@ -1,0 +1,32 @@
+-- Execute no SQL Editor de um projeto Supabase antes de habilitar contas no app.
+create table if not exists public.zapnick_profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  nickname text not null unique,
+  vip_until timestamptz,
+  is_admin boolean not null default false,
+  constraint zapnick_nickname_format check (
+    nickname ~ '^[a-z0-9_]{3,20}$'
+    and nickname not in ('usuario', 'user', 'admin', 'zapnick', 'suporte', 'official')
+  )
+);
+
+alter table public.zapnick_profiles
+  add column if not exists vip_until timestamptz,
+  add column if not exists is_admin boolean not null default false;
+
+alter table public.zapnick_profiles enable row level security;
+revoke all on public.zapnick_profiles from anon, authenticated;
+grant select, insert, update on public.zapnick_profiles to authenticated;
+
+create policy "Profiles visible to authenticated users"
+  on public.zapnick_profiles for select to authenticated
+  using (true);
+
+create policy "Users create their own profile"
+  on public.zapnick_profiles for insert to authenticated
+  with check ((select auth.uid()) = id);
+
+create policy "Users update their own profile"
+  on public.zapnick_profiles for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
