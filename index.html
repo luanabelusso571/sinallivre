@@ -442,7 +442,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
               <button type="button" class="on" id="wf-all" onclick="setWaFilter('all')">Todas</button>
               <button type="button" id="wf-pub" onclick="setWaFilter('pub')">Públicas</button>
               <button type="button" id="wf-priv" onclick="setWaFilter('priv')">Privadas</button>
-              <button type="button" disabled title="Disponível após configuração segura">🔴 Live em breve</button>
+              <button type="button" data-media-action class="btn-sm" onclick="startLiveHost()" title="Iniciar live pública">🔴 Iniciar live</button>
+              <button type="button" data-media-action onclick="joinLivePrompt()" title="Assistir live pública">▶️ Assistir live</button>
             </div>
           </div>
           <div id="waList" class="c-rooms"></div>
@@ -460,9 +461,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             </div>
             <div class="row" style="gap:5px">
               <button type="button" class="btn-sm btn-a" onclick="openFriendModal()" title="Adicionar amigo pelo apelido">➕ Amigo</button>
-              <button type="button" id="e2eeBtn" class="btn-sm" onclick="openE2EEModal()" title="Configurar proteção das mensagens locais">🔐 Proteção</button>
-              <button type="button" class="btn-sm" disabled title="Chamada de áudio em desenvolvimento">🎧</button>
-              <button type="button" class="btn-sm" disabled title="Chamada de vídeo em desenvolvimento">📹</button>
+              <button type="button" id="e2eeBtn" class="btn-sm" onclick="openE2EEModal()" title="Configurar chave de criptografia">🔐 Proteção</button>
+              <button type="button" class="btn-sm" onclick="startAudioCall()" title="Iniciar chamada de áudio VIP">🎧</button>
+              <button type="button" class="btn-sm" onclick="startVideoCall()" title="Iniciar chamada de vídeo VIP">📹</button>
               <button type="button" id="btnEph" class="btn-sm" onclick="toggleEphemeral()" title="Mensagem temporária 30s">⏱️ Off</button>
               <button type="button" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
               <button type="button" class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
@@ -722,6 +723,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   <div class="m-box">
     <h3 id="mediaRoomTitle">📞 Sala ao vivo</h3>
     <span id="mediaRoomStatus" class="mut media-room-status" role="status">Conectando com segurança...</span>
+    <button type="button" id="mediaInviteBtn" class="btn-sm" onclick="copyMediaInvite()">📋 Copiar código da sala</button>
     <div id="mediaGrid" class="media-grid"></div>
     <div class="row media-controls">
       <button type="button" id="mediaMuteBtn" class="btn-sm" onclick="toggleMediaMicrophone()">🎙️ Mutar</button>
@@ -734,7 +736,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-account" class="modal" onclick="if(event.target===this)closeM('m-account')">
   <div class="m-box">
     <h3>☁️ Conta ZapNick</h3>
-    <p class="mut">Conta e apelido usam o Supabase quando configurado. Conversas ainda são locais e não são sincronizadas.</p>
+    <p class="mut">Conta, amizades e mensagens cifradas usam o Supabase após instalar as migrações. Conversas exigem que amigos compartilhem uma chave forte por outro canal.</p>
     <span id="accountStatus" class="mut" role="status">Não conectado.</span>
     <input id="accountEmail" type="email" autocomplete="email" placeholder="E-mail">
     <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Senha">
@@ -765,7 +767,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
     <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
-    <p class="mut">Chamadas e lives estão em desenvolvimento e ainda não estão disponíveis.</p>
+    <p class="mut">Chamadas exigem VIP confirmado na conta. Qualquer conta autenticada pode iniciar ou assistir lives públicas.</p>
     <span id="cloudVipStatus" class="mut" role="status" aria-live="polite">Consulte o VIP vinculado à sua conta.</span>
     <button type="button" id="checkVipBtn" onclick="checkCloudVip()">Verificar VIP da conta</button>
     <small class="mut">O VIP local do Painel ADM não concede acesso VIP à conta.</small>
@@ -775,9 +777,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <span class="mut">Chave PIX: <b id="vPix"></b></span>
     </div>
     <div class="row">
-      <button type="button" class="btn-a" disabled>🎧 Chamada VIP</button>
-      <button type="button" class="btn-p" disabled>📹 Vídeo VIP</button>
-      <button type="button" class="btn-sm" disabled>🔴 Live em breve</button>
+      <button type="button" data-media-action class="btn-a" onclick="startAudioCall()">🎧 Chamada VIP</button>
+      <button type="button" data-media-action class="btn-p" onclick="startVideoCall()">📹 Vídeo VIP</button>
+      <button type="button" data-media-action class="btn-sm" onclick="joinCallPrompt()">Entrar em chamada</button>
     </div>
     <button type="button" class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
     <button type="button" class="btn-a" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
@@ -852,9 +854,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div id="m-e2ee" class="modal" onclick="if(event.target===this)closeM('m-e2ee')">
   <div class="m-box">
-    <h3>🔐 Proteção das mensagens locais</h3>
-    <p class="mut">As mensagens novas são cifradas neste aparelho com AES-256-GCM e permanecem apenas neste dispositivo. Não há envio para outros participantes.</p>
-    <p class="mut">A chave fica somente na memória desta sessão; após recarregar, informe-a novamente. Guarde-a em local seguro.</p>
+    <h3 id="e2eeHeading">🔐 Proteção local</h3>
+    <p id="e2eeExplanation" class="mut">Mensagens novas são cifradas neste aparelho e permanecem apenas neste dispositivo.</p>
+    <p id="e2eeRecoveryHint" class="mut">A chave fica somente na memória desta sessão; após recarregar, informe-a novamente.</p>
     <small class="mut">Trocar a chave bloqueia a leitura das mensagens cifradas com a chave anterior.</small>
     <label class="mut" for="e2eeKeyIn">Chave da sala atual</label>
     <input id="e2eeKeyIn" type="password" autocomplete="off" placeholder="Cole uma chave compartilhada (mín. 16 caracteres)">
@@ -864,11 +866,11 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <button type="button" class="btn-sm" onclick="copyRoomKey()">Copiar chave</button>
     </div>
     <div class="row">
-      <button type="button" class="btn-a" onclick="setRoomKey()">Ativar proteção local</button>
+      <button type="button" class="btn-a" id="setRoomKeyBtn" onclick="setRoomKey()">Ativar proteção</button>
       <button type="button" onclick="clearRoomKey()">Desativar chave</button>
       <button type="button" onclick="closeM('m-e2ee')">Fechar</button>
     </div>
-    <small class="mut">Mensagens antigas não são cifradas retroativamente. Esta proteção local não oferece comunicação ponta a ponta.</small>
+    <small id="e2eeDisclaimer" class="mut">Mensagens antigas não são cifradas retroativamente.</small>
   </div>
 </div>
 
@@ -968,14 +970,17 @@ let vidTab = 'short', activeLongId = null, waFilter = 'all', deferredPrompt = nu
 let pomoSecs = 1500, pomoTimer = null, drawReady = false, drawing = false, lastAlarmMin = '';
 const blobCache = {};
 const roomCryptoKeys = new Map();
+const directMessageSnapshots = new Map();
 const roomEnc = new TextEncoder();
 const ROOM_KDF_ITERATIONS = 310000;
 let msgRenderGeneration = 0;
 let friendRenderGeneration = 0;
 let liveKitModule = null;
 let liveRoom = null;
+let liveRoomName = '';
 let mediaMicrophoneEnabled = true;
 let mediaCameraEnabled = true;
+let directMessagePollTimer = null;
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(DB)); }
@@ -1046,8 +1051,23 @@ async function decryptRoomPayload(roomId, envelope) {
 }
 function openE2EEModal() {
   $('e2eeKeyIn').value = '';
+  const direct = DB.activeRoom.startsWith('dm_');
+  $('e2eeHeading').textContent = direct ? '🔐 Chave da conversa' : '🔐 Proteção das mensagens locais';
+  $('e2eeKeyIn').placeholder = direct
+    ? 'Chave compartilhada de pelo menos 32 caracteres'
+    : 'Cole uma chave compartilhada (mín. 16 caracteres)';
+  $('e2eeExplanation').textContent = direct
+    ? 'Nas conversas com amigos, o app cifra cada mensagem no aparelho antes de enviá-la. O Supabase guarda somente o texto cifrado.'
+    : 'As mensagens novas são cifradas neste aparelho e permanecem apenas neste dispositivo.';
+  $('e2eeRecoveryHint').textContent = direct
+    ? 'Combine uma chave forte com seu amigo por outro canal seguro e guarde sua cópia para recuperar o histórico em outro aparelho. A chave não é enviada nem salva pelo app.'
+    : 'A chave fica somente na memória desta sessão; após recarregar, informe-a novamente.';
+  $('setRoomKeyBtn').textContent = direct ? 'Usar chave da conversa' : 'Ativar proteção local';
+  $('e2eeDisclaimer').textContent = direct
+    ? 'Sem sigilo futuro: quem obtiver a chave poderá ler o histórico cifrado correspondente. Mensagens antigas continuam cifradas com a chave original.'
+    : 'Mensagens antigas não são cifradas retroativamente. Esta proteção local não oferece comunicação ponta a ponta.';
   $('e2eeStatus').textContent = roomCryptoKeys.has(DB.activeRoom)
-    ? '🔐 Proteção local ativa até fechar ou recarregar o app.'
+    ? direct ? '🔐 Chave da conversa ativa nesta sessão.' : '🔐 Proteção local ativa até fechar ou recarregar o app.'
     : 'Criptografia não configurada nesta sala.';
   openM('m-e2ee');
 }
@@ -1065,7 +1085,8 @@ function generateRoomKey() {
 }
 async function copyRoomKey() {
   const key = $('e2eeKeyIn').value;
-  if (key.length < 16) return toast('Gere ou informe uma chave de pelo menos 16 caracteres.');
+  const minimumLength = DB.activeRoom.startsWith('dm_') ? 32 : 16;
+  if (key.length < minimumLength) return toast(`Gere ou informe uma chave de pelo menos ${minimumLength} caracteres.`);
   if (navigator.clipboard && window.isSecureContext) {
     try { await navigator.clipboard.writeText(key); toast('Chave copiada. Envie-a somente por um canal seguro.'); }
     catch { $('e2eeKeyIn').focus(); $('e2eeKeyIn').select(); toast('Chave selecionada. Copie e compartilhe por um canal seguro.'); }
@@ -1077,22 +1098,29 @@ async function copyRoomKey() {
 async function setRoomKey() {
   const roomId = DB.activeRoom, passphrase = $('e2eeKeyIn').value;
   if (!roomId) return toast('Selecione uma sala antes de configurar a chave.');
-  if (passphrase.length < 16) return toast('Use uma chave com pelo menos 16 caracteres.');
+  const minimumLength = roomId.startsWith('dm_') ? 32 : 16;
+  if (passphrase.length < minimumLength) return toast(`Use uma chave com pelo menos ${minimumLength} caracteres.`);
   try {
     const key = await deriveRoomKey(roomId, passphrase);
     if (DB.activeRoom !== roomId) return toast('A sala mudou. Configure a chave novamente.');
     roomCryptoKeys.set(roomId, key);
+    if (roomId.startsWith('dm_')) directMessageSnapshots.delete(roomId);
     if ($('e2eeKeyIn').value === passphrase) $('e2eeKeyIn').value = '';
-    $('e2eeStatus').textContent = '🔐 Proteção local ativa até fechar ou recarregar o app.';
+    $('e2eeStatus').textContent = roomId.startsWith('dm_')
+      ? '🔐 Chave da conversa ativa nesta sessão.'
+      : '🔐 Proteção local ativa até fechar ou recarregar o app.';
     updateE2EEButton();
     renderMsgs();
-    toast('Proteção local ativada. Nenhuma mensagem será enviada a outros aparelhos.');
+    toast(roomId.startsWith('dm_')
+      ? 'Chave da conversa configurada neste aparelho.'
+      : 'Proteção local ativada. Nenhuma mensagem será enviada a outros aparelhos.');
   } catch (error) {
     toast(error.message || 'Não foi possível ativar a criptografia.');
   }
 }
 function clearRoomKey() {
   roomCryptoKeys.delete(DB.activeRoom);
+  directMessageSnapshots.delete(DB.activeRoom);
   $('e2eeKeyIn').value = '';
   $('e2eeStatus').textContent = 'Chave removida desta sessão. Mensagens antigas voltarão a ficar bloqueadas.';
   updateE2EEButton();
@@ -1156,6 +1184,12 @@ function updateCloudStatus() {
   $('accountStatus').textContent = active ? 'Conectado. Defina seu apelido no perfil.' : ZapNickCloud.isExpired() ? 'Sessão expirada. Entre novamente.' : 'Não conectado.';
   $('cloudVipStatus').textContent = active ? 'Consulte o VIP vinculado à sua conta.' : 'Entre na sua conta para consultar o VIP.';
 }
+function clearRoomKeys() {
+  roomCryptoKeys.clear();
+  directMessageSnapshots.clear();
+  updateE2EEButton();
+  renderMsgs();
+}
 async function checkCloudVip() {
   const button = $('checkVipBtn');
   const status = $('cloudVipStatus');
@@ -1178,6 +1212,9 @@ async function checkCloudVip() {
 async function cloudSignIn() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  clearRoomKeys();
+  renderMsgs();
+  if (liveRoom) await closeMediaRoom();
   try {
     await ZapNickCloud.signIn(email, password);
     $('accountPassword').value = '';
@@ -1199,6 +1236,9 @@ async function cloudSignIn() {
 async function cloudSignUp() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  clearRoomKeys();
+  renderMsgs();
+  if (liveRoom) await closeMediaRoom();
   try {
     const signedIn = await ZapNickCloud.signUp(email, password);
     $('accountPassword').value = '';
@@ -1217,7 +1257,10 @@ async function cloudSignOut() {
     toast('Sessão removida deste app, mas não foi possível encerrá-la no servidor.');
   } finally {
     $('accountPassword').value = '';
+    clearRoomKeys();
+    if (liveRoom) await closeMediaRoom();
     updateCloudStatus();
+    renderMsgs();
     if ($('m-friend').classList.contains('on')) renderFriendRequests();
   }
 }
@@ -1235,16 +1278,23 @@ function randomMediaRoom(prefix) {
 function clearMediaGrid() {
   if ($('mediaGrid')) $('mediaGrid').replaceChildren();
 }
+function copyMediaInvite() {
+  if (!liveRoomName) return toast('Nenhuma sala ativa.');
+  copyText(liveRoomName, 'Código da sala copiado para compartilhar.');
+}
 async function closeMediaRoom() {
   if (liveRoom) {
     try { await liveRoom.disconnect(true); } catch (_) {}
   }
   liveRoom = null;
+  liveRoomName = '';
   clearMediaGrid();
+  $('mediaInviteBtn').classList.add('hide');
   closeM('m-media');
   toast('Sala de chamada encerrada.');
 }
 async function joinMediaRoom(roomName, role, title, videoEnabled) {
+  if (DB.mode === 'kids') return toast('Chamadas e lives estão desativadas no Modo Kids.');
   if (!ZapNickCloud.getSession()) {
     openM('m-account');
     return toast('Entre na sua conta para usar chamadas ou lives.');
@@ -1252,6 +1302,7 @@ async function joinMediaRoom(roomName, role, title, videoEnabled) {
   try {
     $('mediaRoomTitle').textContent = title;
     $('mediaRoomStatus').textContent = 'Solicitando acesso seguro...';
+    $('mediaInviteBtn').classList.add('hide');
     clearMediaGrid();
     openM('m-media');
     const authorization = await ZapNickCloud.createLiveToken(roomName, role);
@@ -1259,6 +1310,7 @@ async function joinMediaRoom(roomName, role, title, videoEnabled) {
     const livekit = await loadLiveKit();
     const room = new livekit.Room({ adaptiveStream:true, dynacast:true });
     liveRoom = room;
+    liveRoomName = roomName;
     const attachTrack = (track, participant) => {
       if (!track?.attach) return;
       const element = track.attach();
@@ -1282,7 +1334,8 @@ async function joinMediaRoom(roomName, role, title, videoEnabled) {
     $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Mutar' : '🎙️ Ativar';
     $('mediaCameraBtn').textContent = mediaCameraEnabled ? '📷 Câmera Off' : '📷 Câmera On';
     $('mediaCameraBtn').disabled = role === 'audience';
-    $('mediaRoomStatus').textContent = `${title} • sala ${roomName}`;
+    $('mediaRoomStatus').textContent = `${title} • compartilhe o código com quem vai entrar.`;
+    $('mediaInviteBtn').classList.remove('hide');
   } catch (error) {
     closeMediaRoom();
     toast(error.message || 'Não foi possível entrar na sala.');
@@ -1313,15 +1366,26 @@ async function startVideoCall() {
   closeM('m-vip');
   await joinMediaRoom(randomMediaRoom('call_video'), 'participant', '📹 Vídeo chamada VIP', true);
 }
+async function joinCallPrompt() {
+  const roomName = prompt('Cole o código de chamada recebido.');
+  if (!roomName) return;
+  const clean = roomName.trim();
+  const match = clean.match(/^call_(audio|video)_([a-f0-9]{16})$/);
+  if (!match) {
+    return toast('Código de chamada inválido.');
+  }
+  const video = match[1] === 'video';
+  await joinMediaRoom(clean, 'participant', video ? '📹 Chamada de vídeo VIP' : '🎧 Chamada de áudio VIP', video);
+}
 async function startLiveHost() {
-  closeM('m-vip');
-  await joinMediaRoom(randomMediaRoom('live'), 'host', '🔴 Live VIP', true);
+  await joinMediaRoom(randomMediaRoom('live'), 'host', '🔴 Live pública', true);
 }
 async function joinLivePrompt() {
   const roomName = prompt('Informe o código da live');
-  const clean = String(roomName || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
-  if (!clean) return;
-  await joinMediaRoom(clean, 'audience', '🔴 Assistindo live', false);
+  if (!roomName) return;
+  const clean = roomName.trim();
+  if (!/^live_[a-f0-9]{16}$/.test(clean)) return toast('Código de live inválido.');
+  await joinMediaRoom(clean, 'audience', '🔴 Assistindo live pública', false);
 }
 async function setMode(m) {
   const requested = normalizeNick($('nickIn').value);
@@ -1673,6 +1737,9 @@ function renderFeed() {
 }
 
 function toggleEphemeral() {
+  if (DB.activeRoom.startsWith('dm_')) {
+    return toast('Mensagens temporárias ainda não estão disponíveis nas conversas entre aparelhos.');
+  }
   ephemeralMode = !ephemeralMode;
   $('btnEph').textContent = ephemeralMode ? '⏱️ 30s' : '⏱️ Off';
   $('btnEph').classList.toggle('btn-d', ephemeralMode);
@@ -1682,6 +1749,11 @@ function setWaFilter(f) { waFilter = f; ['all','pub','priv'].forEach(k => $('wf-
 function openChat(id) { bindRoom(id); $('chatShell').classList.add('open'); }
 function bindRoom(id) {
   if (DB.mode === 'kids' && id === 'namoro') id = 'amizade';
+  if (id.startsWith('dm_') && ephemeralMode) {
+    ephemeralMode = false;
+    $('btnEph').textContent = '⏱️ Off';
+    $('btnEph').classList.remove('btn-d');
+  }
   DB.activeRoom = id; save(); renderRooms();
   renderMsgs();
 }
@@ -1707,7 +1779,9 @@ function renderRooms() {
     DB.activeRoom = cur.id;
     $('roomTitle').textContent = cur.name;
     $('chatAv').textContent = [...(cur.name || '💬')][0];
-    $('roomMeta').textContent = 'Somente neste dispositivo';
+    $('roomMeta').textContent = cur.id.startsWith('dm_')
+      ? 'Conversa cifrada • chave compartilhada externamente'
+      : 'Somente neste dispositivo';
   }
   updateE2EEButton();
 }
@@ -1715,7 +1789,32 @@ async function renderMsgs() {
   const generation = ++msgRenderGeneration;
   const roomId = DB.activeRoom;
   const now = Date.now();
-  const raw = DB.msgs[roomId] || [];
+  const messageBox = $('msgBox');
+  const wasNearBottom = messageBox.scrollHeight - messageBox.scrollTop - messageBox.clientHeight < 60;
+  let raw;
+  let directMessageSnapshot = null;
+  if (roomId.startsWith('dm_')) {
+    try {
+      const session = ZapNickCloud.getSession();
+      if (!session) throw new Error('Entre na sua conta para carregar esta conversa.');
+      const messages = await ZapNickCloud.getDirectMessages(roomId.slice(3));
+      directMessageSnapshot = messages.map(message => message.id).join(',');
+      if (directMessageSnapshots.get(roomId) === directMessageSnapshot) return;
+      const friend = DB.groups.find(group => group.id === roomId);
+      raw = messages.map(message => ({
+        user: message.sender_id === session.userId ? DB.nick : '@' + (friend?.friendNick || 'amigo'),
+        time: new Date(message.created_at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }),
+        e2ee: message.ciphertext
+      }));
+    } catch (error) {
+      if (DB.activeRoom === roomId && generation === msgRenderGeneration) {
+        $('msgBox').textContent = 'Não foi possível carregar mensagens: ' + error.message;
+      }
+      return;
+    }
+  } else {
+    raw = DB.msgs[roomId] || [];
+  }
   const list = raw.filter(m => !m.expiresAt || m.expiresAt > now);
   if (list.length !== raw.length) { DB.msgs[roomId] = list; save(); }
   const rendered = await Promise.all(list.map(async m => {
@@ -1744,8 +1843,11 @@ async function renderMsgs() {
     </div>`;
   }));
   if (DB.activeRoom !== roomId || generation !== msgRenderGeneration) return;
-  $('msgBox').innerHTML = rendered.join('') || '<div class="msg sys">Configure a chave 🔐 e envie a primeira mensagem.</div>';
-  $('msgBox').scrollTop = $('msgBox').scrollHeight;
+  messageBox.innerHTML = rendered.join('') || `<div class="msg sys">${roomId.startsWith('dm_')
+    ? 'Configure a chave compartilhada 🔐 para ler e enviar mensagens nesta conversa.'
+    : 'Configure a chave 🔐 e envie a primeira mensagem.'}</div>`;
+  if (roomId.startsWith('dm_')) directMessageSnapshots.set(roomId, directMessageSnapshot);
+  if (wasNearBottom) messageBox.scrollTop = messageBox.scrollHeight;
 }
 async function pushMsg(payload) {
   const roomId = DB.activeRoom;
@@ -1762,9 +1864,24 @@ async function pushMsg(payload) {
     toast('Configure uma chave de proteção local antes de salvar a mensagem.');
     return false;
   }
+  if (roomId.startsWith('dm_') && ephemeralMode) {
+    toast('Mensagens temporárias ainda não estão disponíveis nas conversas entre aparelhos.');
+    return false;
+  }
   let e2ee;
   try { e2ee = await encryptRoomPayload(roomId, payload); }
   catch (error) { toast(error.message || 'Falha ao criptografar. Mensagem não enviada.'); return false; }
+  if (roomId.startsWith('dm_')) {
+    try {
+      await ZapNickCloud.sendDirectMessage(roomId.slice(3), e2ee);
+    } catch (error) {
+      toast(error.message || 'Não foi possível enviar a mensagem cifrada.');
+      return false;
+    }
+    renderMsgs();
+    renderRooms();
+    return true;
+  }
   const msg = {
     user:DB.nick, time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),
     ...(ephemeralMode && payload.type !== 'agree' ? { expiresAt:Date.now() + 30000 } : {}),
@@ -1791,6 +1908,27 @@ function openFriendModal() {
   openM('m-friend');
   renderFriendRequests();
   setTimeout(() => $('friendNick').focus(), 60);
+}
+async function openFriendChat(friend) {
+  try {
+    const roomId = await ZapNickCloud.getOrCreateFriendRoom(friend.id);
+    const id = 'dm_' + roomId;
+    let group = DB.groups.find(item => item.id === id);
+    if (!group) {
+      group = { id, name:'@' + friend.nickname, type:'priv', direct:true, friendNick:friend.nickname };
+      DB.groups.push(group);
+    } else {
+      group.friendNick = friend.nickname;
+      group.name = '@' + friend.nickname;
+    }
+    save();
+    closeM('m-friend');
+    go('v-chat');
+    openChat(id);
+    if (!roomCryptoKeys.has(id)) openE2EEModal();
+  } catch (error) {
+    toast(error.message || 'Não foi possível abrir a conversa.');
+  }
 }
 async function renderFriendRequests() {
   const box = $('friendRequests');
@@ -1825,12 +1963,28 @@ async function renderFriendRequests() {
       row.append(name, button);
       box.appendChild(row);
     });
-    const friends = document.createElement('span');
-    friends.className = 'mut';
-    friends.textContent = data.friends.length
-      ? 'Amigos: ' + data.friends.map(friend => '@' + friend.nickname).join(', ')
-      : 'Nenhum amigo confirmado.';
-    box.appendChild(friends);
+    const friendsTitle = document.createElement('strong');
+    friendsTitle.textContent = 'Amigos';
+    box.appendChild(friendsTitle);
+    if (!data.friends.length) {
+      const emptyFriends = document.createElement('span');
+      emptyFriends.className = 'mut';
+      emptyFriends.textContent = 'Nenhum amigo confirmado.';
+      box.appendChild(emptyFriends);
+    }
+    data.friends.forEach(friend => {
+      const row = document.createElement('div');
+      row.className = 'row between';
+      const name = document.createElement('span');
+      name.textContent = '@' + friend.nickname;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn-sm btn-a';
+      button.textContent = 'Conversar';
+      button.addEventListener('click', () => openFriendChat(friend));
+      row.append(name, button);
+      box.appendChild(row);
+    });
     const limit = document.createElement('small');
     limit.className = 'mut';
     limit.textContent = 'Mostrando até 100 pedidos e 100 amizades.';
@@ -2204,11 +2358,31 @@ function renderAll() {
   const autoLang = DB.lang || (navigator.language || 'pt').slice(0, 2);
   setLang(I18N[autoLang] ? autoLang : 'pt');
   document.body.dataset.mode = DB.mode || 'superapp';
+  document.querySelectorAll('[data-media-action]').forEach(button => {
+    button.classList.toggle('hide', DB.mode === 'kids');
+  });
   $('vipBadge').classList.toggle('hide', !(DB.vip || DB.isAdm));
   updateInstallButton();
   renderStories(); renderFeed(); renderVideos(); renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet(); renderPomo();
 }
 
+directMessagePollTimer = setInterval(() => {
+  const session = ZapNickCloud.getSession();
+  if (!session) {
+    const hadDirectKey = [...roomCryptoKeys.keys()].some(roomId => roomId.startsWith('dm_'));
+    for (const roomId of roomCryptoKeys.keys()) {
+      if (roomId.startsWith('dm_')) {
+        roomCryptoKeys.delete(roomId);
+        directMessageSnapshots.delete(roomId);
+      }
+    }
+    if (hadDirectKey && DB.activeRoom?.startsWith('dm_')) renderMsgs();
+    if (liveRoom) closeMediaRoom();
+    return;
+  }
+  if (DB.activeRoom?.startsWith('dm_') &&
+      document.getElementById('v-chat')?.classList.contains('on')) renderMsgs();
+}, 5000);
 window.addEventListener('resize', detectDevice);
 detectDevice();
 checkAutoUpdate(false);

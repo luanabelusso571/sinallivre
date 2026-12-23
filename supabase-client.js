@@ -126,6 +126,50 @@ const ZapNickCloud = (() => {
     return memberships.length === 1;
   }
 
+  async function getOrCreateFriendRoom(friendId) {
+    const active = requireSession();
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(friendId)) {
+      throw new Error('Amigo inválido.');
+    }
+    const room = await request('/rest/v1/rpc/zapnick_get_or_create_friend_room', {
+      method: 'POST',
+      body: JSON.stringify({ friend: friendId })
+    });
+    ensureSameSession(active);
+    if (typeof room !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(room)) {
+      throw new Error('O servidor não retornou uma conversa válida.');
+    }
+    return room;
+  }
+
+  async function getDirectMessages(roomId) {
+    const active = requireSession();
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(roomId)) {
+      throw new Error('Conversa inválida.');
+    }
+    const messages = await request(
+      `/rest/v1/zapnick_messages?room_id=eq.${encodeURIComponent(roomId)}&select=id,sender_id,ciphertext,created_at&order=created_at.desc&limit=200`
+    );
+    ensureSameSession(active);
+    if (!Array.isArray(messages)) throw new Error('Resposta inválida ao carregar mensagens.');
+    return messages.reverse();
+  }
+
+  async function sendDirectMessage(roomId, ciphertext) {
+    const active = requireSession();
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(roomId) ||
+        !ciphertext || typeof ciphertext !== 'object' ||
+        JSON.stringify(ciphertext).length > 2 * 1024 * 1024) {
+      throw new Error('Mensagem ou conversa inválida.');
+    }
+    await request('/rest/v1/zapnick_messages', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ room_id: roomId, sender_id: active.userId, ciphertext })
+    });
+    ensureSameSession(active);
+  }
+
   async function sendFriendRequest(nickname) {
     const active = requireSession();
     if (!/^[a-z0-9_]{3,20}$/.test(nickname)) throw new Error('Digite um apelido válido com pelo menos 3 caracteres.');
@@ -198,5 +242,5 @@ const ZapNickCloud = (() => {
     });
   }
 
-  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
+  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
 })();
