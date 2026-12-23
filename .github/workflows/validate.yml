@@ -1,0 +1,62 @@
+name: Pull request validation
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check standalone JavaScript
+        run: |
+          node --check app.js
+          node --check supabase-client.js
+          node --check sw.js
+
+      - name: Test cloud client and cache isolation
+        run: node --test tests/*.test.js
+
+      - name: Check inline JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+            .map((match) => match[1])
+            .filter((script) => script.trim());
+
+          if (scripts.length === 0) {
+            throw new Error('No inline JavaScript found in index.html');
+          }
+
+          scripts.forEach((script, index) => {
+            try {
+              new Function(script);
+            } catch (error) {
+              console.error(`Inline script ${index + 1} has invalid syntax:`);
+              throw error;
+            }
+          });
+          console.log(`Validated ${scripts.length} inline script(s).`);
+          NODE

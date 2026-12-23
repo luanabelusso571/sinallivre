@@ -24,14 +24,14 @@ a{color:#22c55e}
 <h2>2. Permissões do dispositivo</h2>
 <ul>
   <li><strong>Microfone (RECORD_AUDIO):</strong> usado exclusivamente quando o usuário aciona a gravação de áudio nos chats.</li>
-  <li><strong>Localização (GPS):</strong> usada opcionalmente quando o usuário aciona o botão <em>Guardião Cheguei Bem</em> para compartilhar sua posição com a sala escolhida.</li>
-  <li><strong>Internet:</strong> necessária para sincronização opcional de mensagens via Firebase Realtime Database.</li>
+  <li><strong>Localização (GPS):</strong> usada opcionalmente quando o usuário aciona o botão <em>Guardião Cheguei Bem</em> ou SOS. O registro do Guardião fica apenas no dispositivo; o SOS pode abrir o WhatsApp para envio pelo usuário.</li>
+  <li><strong>Internet:</strong> necessária para carregar o site publicado, atualizações e serviços externos acionados pelo usuário.</li>
 </ul>
 </div>
 
 <div class="card">
 <h2>3. Mensagens, Modo Kids e Terceiros</h2>
-<p>Quando o modo nuvem está ativo, as mensagens enviadas nas salas são transmitidas pelo Google Firebase Realtime Database. No <strong>Modo Kids</strong>, salas voltadas ao público adulto são ocultadas automaticamente. O aplicativo não vende dados pessoais a terceiros.</p>
+<p>Mensagens e publicações ficam no dispositivo, sem sincronização com outras pessoas. Caso você crie uma conta, o Supabase processa seu e-mail, autenticação, apelido e pedidos de amizade; apelidos ficam visíveis a usuários autenticados, e pedidos e amizades aos seus participantes. Chamadas e lives ainda não estão disponíveis. O GitHub Pages hospeda os arquivos do aplicativo. No <strong>Modo Kids</strong>, salas voltadas ao público adulto são ocultadas automaticamente.</p>
 </div>
 
 <div class="card">
@@ -41,7 +41,7 @@ a{color:#22c55e}
 
 <div class="card">
 <h2>5. Contato e Exclusão de Dados</h2>
-<p>Para dúvidas ou solicitação de exclusão de dados em nuvem, entre em contato pelo e-mail: <strong>suporte.zapnick@gmail.com</strong> (substitua pelo seu e-mail da Play Console).</p>
+<p>Para dúvidas, entre em contato pelo e-mail: <strong>suporte.zapnick@gmail.com</strong> (substitua pelo seu e-mail da Play Console). Apague os dados locais nas configurações do aplicativo ou do navegador.</p>
 <p><a href="./index.html">← Voltar ao ZapNick</a></p>
 </div>
 </body>
