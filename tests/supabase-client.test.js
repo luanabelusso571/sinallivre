@@ -32,6 +32,7 @@ test('sign-in and profile requests use an in-memory authenticated session', asyn
     { status: 201 }
   ]);
   await client.signIn('alice@example.test', 'test-password');
+  assert.equal(new URL(calls[0].url).origin, 'https://ommibdidkjftxudogzbw.supabase.co');
   assert.equal((await client.getProfile()).nickname, 'alice');
   await client.saveProfile('alice');
   assert.equal(calls[0].options.cache, 'no-store');

@@ -1,7 +1,7 @@
 'use strict';
 
 const ZapNickCloud = (() => {
-  const url = 'https://ommibdidkjftxudogzbw.supabase.com';
+  const url = 'https://ommibdidkjftxudogzbw.supabase.co';
   const publishableKey = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
   const liveKitUrl = 'wss://live-qtyez28n.livekit.cloud';
   let session = null;
