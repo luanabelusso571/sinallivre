@@ -32,3 +32,13 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 - Em seguida, execute `supabase/friends.sql` no SQL Editor para habilitar pedidos e amizades. Apenas os participantes podem ver seus pedidos e amizades; apenas quem recebeu o pedido pode aceitá-lo. O modal lista até 100 pedidos e amizades.
 - Em **Conta**, crie a conta e confirme o e-mail caso o projeto exija confirmação. Entre e salve o apelido em **Perfil**: a unicidade é garantida pelo banco somente para contas conectadas.
 - A sessão é mantida apenas em memória. Ao fechar, recarregar ou expirar, entre novamente. Mensagens e demais dados continuam locais; esta integração ainda não implementa chat ou E2EE entre aparelhos.
+
+## Confirmação manual do VIP
+- Execute `supabase/vip.sql` no SQL Editor antes de consultar o VIP de uma conta. A tabela é acessível para leitura somente pelo titular; usuários comuns não podem alterar seus próprios registros.
+- Após conferir o pagamento, um administrador do banco pode executar o comando abaixo, substituindo `apelido_aqui` pelo apelido confirmado do titular. Não envie credenciais ou comprovantes pelo aplicativo.
+  ```sql
+  insert into public.zapnick_vip_memberships (user_id)
+  select id from public.zapnick_profiles where nickname = 'apelido_aqui'
+  on conflict (user_id) do nothing;
+  ```
+- Confirme que o comando encontrou uma conta. Para revogar, um administrador pode excluir a linha da tabela. A confirmação de VIP ainda não habilita chamadas ou lives; elas continuam bloqueadas até que a autorização no servidor seja concluída.
