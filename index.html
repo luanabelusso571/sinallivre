@@ -95,7 +95,7 @@ main{flex:1;overflow:hidden;display:flex;min-height:0}
 
 nav.dock{
   position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  width:min(94vw,430px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  width:min(94vw,430px);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;
   padding:6px;border-radius:24px;background:var(--glass);
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--brd-hi);box-shadow:0 12px 34px rgba(0,0,0,.42);z-index:35
@@ -103,7 +103,7 @@ nav.dock{
 nav.dock button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.67rem;padding:6px 2px;border-radius:18px;font-weight:700}
 nav.dock button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.dock button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(56,189,248,.3)}
-.rail-cta{display:none}
+nav.dock .rail-cta{display:none}
 
 .card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:15px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh);backdrop-filter:blur(12px)}
 .bento-hero{background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(168,85,247,.12));border:1px solid var(--brd-hi);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -255,7 +255,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     padding:14px 10px;border:none;border-right:1px solid var(--brd);box-shadow:none;flex-shrink:0
   }
   nav.dock button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.94rem;padding:11px 14px;border-radius:14px}
-  .rail-cta{display:block;margin-top:8px;padding:11px}
+  nav.dock .rail-cta{display:flex;margin-top:8px;padding:11px}
   .chat-list-pane{width:320px;flex-shrink:0;display:flex!important}
   .chat-pane{display:flex!important}
   .wa-back{display:none!important}
@@ -348,6 +348,10 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     <button type="button" data-paid-nav data-v="v-videos" onclick="go('v-videos')">
       <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
       <span data-i18n="navVid">Vídeos</span>
+    </button>
+    <button type="button" data-paid-nav data-v="v-business" onclick="go('v-business')">
+      <svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM2 10l2-6h16l2 6M8 20v-6h5v6"/></svg>
+      <span>Empresas</span>
     </button>
     <button type="button" data-v="v-senior" onclick="go('v-senior')">
       <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -455,6 +459,32 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       </div>
     </section>
 
+    <section id="v-business" class="view">
+      <div class="page-wrap">
+        <div class="card">
+          <h2>📣 Divulgue sua empresa aqui</h2>
+          <p class="mut">Divulgue sem cobrança adicional para quem tem acesso ao app. Sua divulgação será analisada pelo ADM antes de aparecer para outras pessoas.</p>
+          <p class="mut">Informe apenas dados comerciais que você autoriza tornar públicos. Confira informações e links antes de negociar; a aprovação não garante a idoneidade da empresa.</p>
+          <form id="businessForm" onsubmit="submitBusinessAd(event)">
+            <label>Nome da empresa<input id="businessName" maxlength="80" minlength="2" required style="width:100%"></label>
+            <label>Descrição<textarea id="businessDescription" maxlength="500" minlength="10" rows="3" required style="width:100%"></textarea></label>
+            <label>Contato comercial público<input id="businessContact" maxlength="120" minlength="3" required placeholder="Telefone, WhatsApp ou e-mail" style="width:100%"></label>
+            <label>Site (opcional, começando com https://)<input id="businessWebsite" maxlength="500" type="url" placeholder="https://..." style="width:100%"></label>
+            <button type="submit" class="btn-p" id="businessSubmit">Enviar para análise</button>
+          </form>
+          <span id="businessSubmitStatus" role="status" aria-live="polite" class="mut"></span>
+        </div>
+        <div class="card">
+          <div class="row between"><h3>Minhas divulgações</h3><button type="button" class="btn-sm" onclick="loadBusinessAds()">Atualizar</button></div>
+          <div id="myBusinessAds" class="mut">Carregando...</div>
+        </div>
+        <div class="card">
+          <h3>Empresas divulgadas</h3>
+          <div id="businessAdsList" class="mut">Carregando...</div>
+        </div>
+      </div>
+    </section>
+
     <section id="v-chat" class="view">
       <div id="chatShell" class="chat-shell">
         <aside class="chat-list-pane">
@@ -468,8 +498,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
               <button type="button" class="on" id="wf-all" onclick="setWaFilter('all')">Todas</button>
               <button type="button" id="wf-pub" onclick="setWaFilter('pub')">Públicas</button>
               <button type="button" id="wf-priv" onclick="setWaFilter('priv')">Privadas</button>
-              <button type="button" data-media-action class="btn-sm" onclick="startLiveHost()" title="Iniciar live pública">🔴 Iniciar live</button>
-              <button type="button" data-media-action onclick="joinLivePrompt()" title="Assistir live pública">▶️ Assistir live</button>
+              <button type="button" data-media-action class="btn-sm" onclick="startLiveHost()" title="Iniciar live por convite">🔴 Iniciar live</button>
+              <button type="button" data-media-action onclick="joinLivePrompt()" title="Assistir live por convite">▶️ Assistir live</button>
             </div>
           </div>
           <div id="waList" class="c-rooms"></div>
@@ -749,7 +779,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   <div class="m-box">
     <h3 id="mediaRoomTitle">📞 Sala ao vivo</h3>
     <span id="mediaRoomStatus" class="mut media-room-status" role="status">Conectando com segurança...</span>
-    <button type="button" id="mediaInviteBtn" class="btn-sm" onclick="copyMediaInvite()">📋 Copiar código da sala</button>
+    <span id="mediaRoomCode" class="mut"></span>
+    <button type="button" id="mediaInviteBtn" class="btn-sm hide" onclick="copyMediaInvite()">📋 Copiar código da sala</button>
+    <button type="button" id="mediaAudioBtn" class="btn-sm hide" onclick="enableMediaAudio()">🔊 Ativar som</button>
     <div id="mediaGrid" class="media-grid"></div>
     <div class="row media-controls">
       <button type="button" id="mediaMuteBtn" class="btn-sm" onclick="toggleMediaMicrophone()">🎙️ Mutar</button>
@@ -848,6 +880,21 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
         <button type="button" class="btn-p" onclick="loadPaymentRequests()">Atualizar pedidos</button>
       </div>
       <div id="admPaymentRequests" class="card" style="box-shadow:none"></div>
+      <div class="row between">
+        <strong>Divulgações de empresas</strong>
+        <button type="button" class="btn-sm" onclick="loadBusinessModeration()">Atualizar divulgações</button>
+      </div>
+      <form id="adminBusinessForm" onsubmit="submitBusinessAd(event,true)" class="card" style="box-shadow:none">
+        <strong>Cadastrar divulgação para uma empresa</strong>
+        <small class="mut">Sem cobrança adicional. Informe somente dados comerciais que a empresa autorizou publicar.</small>
+        <label>Nome da empresa<input id="adminBusinessName" maxlength="80" minlength="2" required style="width:100%"></label>
+        <label>Descrição<textarea id="adminBusinessDescription" maxlength="500" minlength="10" rows="3" required style="width:100%"></textarea></label>
+        <label>Contato comercial público<input id="adminBusinessContact" maxlength="120" minlength="3" required style="width:100%"></label>
+        <label>Site (opcional, começando com https://)<input id="adminBusinessWebsite" maxlength="500" type="url" style="width:100%"></label>
+        <button type="submit" class="btn-a" id="adminBusinessSubmit">Enviar para análise</button>
+        <span id="adminBusinessSubmitStatus" role="status" aria-live="polite" class="mut"></span>
+      </form>
+      <div id="admBusinessAds" class="card" style="box-shadow:none"></div>
       <div class="row">
         <button type="button" class="btn-sm" onclick="checkAutoUpdate(true)">🔄 Checar Update</button>
         <button type="button" class="btn-sm" onclick="exportBackup()">Exportar</button>
@@ -1012,6 +1059,7 @@ let DB = loadDB();
 let adminAccess = false;
 let paidAccess = false;
 let paymentSettings = { pixKey:'', cashInstructions:'' };
+const businessAdPages = { approved:0, mine:0, pending:0, moderated:0 };
 let recorder = null, chunks = [], calcExp = '', disgExp = '';
 let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
 let vidTab = 'short', activeLongId = null, waFilter = 'all', deferredPrompt = null, ephemeralMode = false;
@@ -1026,8 +1074,10 @@ let friendRenderGeneration = 0;
 let liveKitModule = null;
 let liveRoom = null;
 let liveRoomName = '';
-let mediaMicrophoneEnabled = true;
-let mediaCameraEnabled = true;
+let mediaJoining = false;
+let mediaGeneration = 0;
+let mediaMicrophoneEnabled = false;
+let mediaCameraEnabled = false;
 let directMessagePollTimer = null;
 
 function save() {
@@ -1323,6 +1373,7 @@ function go(viewId) {
   $(viewId)?.classList.add('on');
   document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === viewId));
   if (viewId !== 'v-videos') document.querySelectorAll('#v-videos video').forEach(v => v.pause());
+  if (viewId === 'v-business') loadBusinessAds();
 }
 
 function detectDevice() {
@@ -1372,6 +1423,15 @@ function updateCloudStatus() {
 }
 function setPaidAccess(allowed) {
   paidAccess = !!allowed;
+  if (!paidAccess) {
+    if (liveRoom || mediaJoining) closeMediaRoom(false);
+    businessAdPages.approved = 0;
+    businessAdPages.mine = 0;
+    $('businessForm').reset();
+    $('businessSubmitStatus').textContent = '';
+    $('myBusinessAds').textContent = '';
+    $('businessAdsList').textContent = '';
+  }
   renderAll();
   updatePaymentInstructions();
   $('accessStatus').textContent = paidAccess
@@ -1390,6 +1450,11 @@ function setAdminAccess(allowed) {
   if (!adminAccess) {
     $('admPanel')?.classList.add('hide');
     $('m-adm')?.classList.remove('on');
+    $('adminBusinessForm').reset();
+    $('adminBusinessSubmitStatus').textContent = '';
+    $('admBusinessAds').textContent = '';
+    businessAdPages.pending = 0;
+    businessAdPages.moderated = 0;
   }
   if (changed) renderAll();
 }
@@ -1544,6 +1609,134 @@ async function reviewPayment(requestId, approve) {
     toast(error.message || 'Não foi possível revisar o pedido.');
   }
 }
+function businessAdDetails(ad) {
+  let link = '';
+  if (ad.website) {
+    try {
+      const url = new URL(ad.website);
+      if (url.protocol === 'https:' && url.hostname && !url.username && !url.password) {
+        link = `<div><a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer nofollow">Visitar site</a></div>`;
+      }
+    } catch {
+      link = '<div>Site inválido; não exibido.</div>';
+    }
+  }
+  return `<strong>${esc(ad.business_name)}</strong><div>${esc(ad.description)}</div><div>Contato: ${esc(ad.contact)}</div>${link}`;
+}
+function businessAdPager(kind, count) {
+  const previous = businessAdPages[kind] > 0
+    ? `<button type="button" class="btn-sm" onclick="changeBusinessAdPage('${kind}',-1)">Anterior</button>` : '';
+  const next = count === 100
+    ? `<button type="button" class="btn-sm" onclick="changeBusinessAdPage('${kind}',1)">Próxima</button>` : '';
+  return previous || next ? `<div class="row">${previous}${next}</div>` : '';
+}
+function changeBusinessAdPage(kind, direction) {
+  if (!Object.prototype.hasOwnProperty.call(businessAdPages, kind) || ![-1, 1].includes(direction)) return;
+  businessAdPages[kind] = Math.max(0, Math.min(10000000, businessAdPages[kind] + direction * 100));
+  if (kind === 'pending' || kind === 'moderated') loadBusinessModeration();
+  else loadBusinessAds();
+}
+async function loadBusinessAds() {
+  if (!paidAccess || !ZapNickCloud.getSession()) return;
+  const account = ZapNickCloud.getSession();
+  const list = $('businessAdsList'), mine = $('myBusinessAds');
+  const approvedOffset = businessAdPages.approved, mineOffset = businessAdPages.mine;
+  list.textContent = 'Carregando empresas...';
+  mine.textContent = 'Carregando suas divulgações...';
+  try {
+    const [approved, owned] = await Promise.all([
+      ZapNickCloud.getBusinessAds('approved', approvedOffset),
+      ZapNickCloud.getBusinessAds('mine', mineOffset)
+    ]);
+    if (ZapNickCloud.getSession() !== account || !paidAccess ||
+        businessAdPages.approved !== approvedOffset || businessAdPages.mine !== mineOffset) return;
+    const state = { pending:'Em análise', approved:'Publicada', rejected:'Não aprovada' };
+    list.innerHTML = (approved.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:10px 0">${businessAdDetails(ad)}</div>`
+    ).join('') || 'Nenhuma empresa nesta página.') + businessAdPager('approved', approved.length);
+    mine.innerHTML = (owned.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:10px 0">${businessAdDetails(ad)}<div>Situação: ${state[ad.status]}</div><button type="button" class="btn-sm" onclick="removeBusinessAd('${ad.id}',false)">Remover minha divulgação</button></div>`
+    ).join('') || 'Nenhuma divulgação nesta página.') + businessAdPager('mine', owned.length);
+  } catch (error) {
+    if (ZapNickCloud.getSession() === account) {
+      list.textContent = 'Não foi possível carregar as divulgações: ' + (error.message || 'tente novamente.');
+      mine.textContent = 'Não foi possível carregar suas divulgações.';
+    }
+  }
+}
+async function submitBusinessAd(event, asAdmin = false) {
+  event.preventDefault();
+  if (!ZapNickCloud.getSession() || (asAdmin ? !adminAccess : !paidAccess)) {
+    return toast(asAdmin ? 'Entre com a conta ADM para cadastrar divulgações.' : 'Entre com acesso ativo para divulgar sua empresa.');
+  }
+  const prefix = asAdmin ? 'adminBusiness' : 'business';
+  const field = name => $(prefix + name);
+  const button = field('Submit');
+  const status = field('SubmitStatus');
+  button.disabled = true;
+  status.textContent = 'Enviando divulgação...';
+  try {
+    await ZapNickCloud.submitBusinessAd(
+      field('Name').value, field('Description').value,
+      field('Contact').value, field('Website').value
+    );
+    $(asAdmin ? 'adminBusinessForm' : 'businessForm').reset();
+    status.textContent = 'Enviada para análise. A divulgação aparecerá após a aprovação do ADM.';
+    if (asAdmin) await loadBusinessModeration();
+    else await loadBusinessAds();
+  } catch (error) {
+    status.textContent = error.message || 'Não foi possível enviar a divulgação.';
+  } finally {
+    button.disabled = false;
+  }
+}
+async function loadBusinessModeration() {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  const account = ZapNickCloud.getSession(), target = $('admBusinessAds');
+  const pendingOffset = businessAdPages.pending, approvedOffset = businessAdPages.moderated;
+  target.textContent = 'Carregando divulgações...';
+  try {
+    const [pending, approved] = await Promise.all([
+      ZapNickCloud.getBusinessAds('pending', pendingOffset),
+      ZapNickCloud.getBusinessAds('approved', approvedOffset)
+    ]);
+    if (ZapNickCloud.getSession() !== account || !adminAccess ||
+        businessAdPages.pending !== pendingOffset || businessAdPages.moderated !== approvedOffset) return;
+    const pendingCards = pending.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:8px 0">${businessAdDetails(ad)}<div class="row"><button type="button" class="btn-a btn-sm" onclick="reviewBusinessAd('${ad.id}',true)">Aprovar</button><button type="button" class="btn-d btn-sm" onclick="reviewBusinessAd('${ad.id}',false)">Recusar</button></div></div>`
+    ).join('');
+    const approvedCards = approved.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:8px 0">${businessAdDetails(ad)}<button type="button" class="btn-d btn-sm" onclick="removeBusinessAd('${ad.id}',true)">Remover publicação</button></div>`
+    ).join('');
+    target.innerHTML = `<strong>Em análise</strong>${pendingCards || '<div>Nenhuma divulgação nesta página.</div>'}${businessAdPager('pending', pending.length)}<strong>Publicadas</strong>${approvedCards || '<div>Nenhuma divulgação nesta página.</div>'}${businessAdPager('moderated', approved.length)}`;
+  } catch (error) {
+    if (ZapNickCloud.getSession() === account) {
+      target.textContent = 'Não foi possível carregar as divulgações: ' + (error.message || 'tente novamente.');
+    }
+  }
+}
+async function reviewBusinessAd(id, approve) {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  try {
+    await ZapNickCloud.reviewBusinessAd(id, approve);
+    toast(approve ? 'Divulgação aprovada.' : 'Divulgação recusada.');
+    await loadBusinessModeration();
+  } catch (error) {
+    toast(error.message || 'Não foi possível revisar a divulgação.');
+  }
+}
+async function removeBusinessAd(id, asAdmin) {
+  if (asAdmin && !adminAccess) return toast('Acesso ADM não autorizado.');
+  if (!confirm('Remover esta divulgação?')) return;
+  try {
+    await ZapNickCloud.removeBusinessAd(id);
+    toast('Divulgação removida.');
+    if (asAdmin) await loadBusinessModeration();
+    else await loadBusinessAds();
+  } catch (error) {
+    toast(error.message || 'Não foi possível remover a divulgação.');
+  }
+}
 async function cloudSignIn() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
@@ -1551,7 +1744,7 @@ async function cloudSignIn() {
   setPaidAccess(false);
   clearRoomKeys();
   renderMsgs();
-  if (liveRoom) await closeMediaRoom();
+  if (liveRoom || mediaJoining) await closeMediaRoom(false);
   try {
     await ZapNickCloud.signIn(email, password);
     $('accountPassword').value = '';
@@ -1607,7 +1800,7 @@ async function cloudSignUp() {
   setPaidAccess(false);
   clearRoomKeys();
   renderMsgs();
-  if (liveRoom) await closeMediaRoom();
+  if (liveRoom || mediaJoining) await closeMediaRoom(false);
   try {
     const signedIn = await ZapNickCloud.signUp(email, password);
     $('accountPassword').value = '';
@@ -1648,7 +1841,7 @@ async function cloudSignOut() {
     setAdminAccess(false);
     setPaidAccess(false);
     clearRoomKeys();
-    if (liveRoom) await closeMediaRoom();
+    if (liveRoom || mediaJoining) await closeMediaRoom(false);
     updateCloudStatus();
     renderMsgs();
     if ($('m-friend').classList.contains('on')) renderFriendRequests();
@@ -1657,11 +1850,13 @@ async function cloudSignOut() {
 async function loadLiveKit() {
   if (liveKitModule) return liveKitModule;
   $('mediaRoomStatus').textContent = 'Carregando LiveKit...';
-  liveKitModule = await import('https://esm.sh/livekit-client@2.13.1');
+  try { liveKitModule = await import('https://esm.sh/livekit-client@2.13.1'); }
+  catch { throw new Error('Não foi possível carregar o serviço de chamadas. Confira sua internet e tente novamente.'); }
   return liveKitModule;
 }
 function randomMediaRoom(prefix) {
-  const bytes = crypto?.getRandomValues ? crypto.getRandomValues(new Uint8Array(8)) : new Uint8Array(8);
+  if (!globalThis.crypto?.getRandomValues) throw new Error('Este aparelho não permite gerar um convite seguro.');
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
   const id = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
   return `${prefix}_${id}`;
 }
@@ -1672,18 +1867,32 @@ function copyMediaInvite() {
   if (!liveRoomName) return toast('Nenhuma sala ativa.');
   copyText(liveRoomName, 'Código da sala copiado para compartilhar.');
 }
-async function closeMediaRoom() {
-  if (liveRoom) {
-    try { await liveRoom.disconnect(true); } catch (_) {}
-  }
+async function disposeMediaRoom(room) {
+  if (!room) return;
+  for (const publication of room.localParticipant.trackPublications.values()) publication.track?.stop();
+  await room.disconnect(true);
+}
+async function closeMediaRoom(notify = true) {
+  ++mediaGeneration;
+  const room = liveRoom;
   liveRoom = null;
+  mediaJoining = false;
   liveRoomName = '';
   clearMediaGrid();
+  $('mediaRoomCode').textContent = '';
   $('mediaInviteBtn').classList.add('hide');
+  $('mediaAudioBtn').classList.add('hide');
   closeM('m-media');
-  toast('Sala de chamada encerrada.');
+  try { await disposeMediaRoom(room); }
+  catch (error) {
+    console.warn('Não foi possível encerrar a conexão de mídia.', error);
+    if (notify) toast('Não foi possível encerrar a conexão corretamente.');
+    return;
+  }
+  if (notify) toast('Você saiu da sala.');
 }
 async function joinMediaRoom(roomName, role, title, videoEnabled) {
+  if (liveRoom || mediaJoining) return toast('Encerre a sala atual antes de entrar em outra.');
   if (DB.mode === 'kids') return toast('Chamadas e lives estão desativadas no Modo Kids.');
   if (!paidAccess) {
     openM('m-vip');
@@ -1693,75 +1902,148 @@ async function joinMediaRoom(roomName, role, title, videoEnabled) {
     openM('m-account');
     return toast('Entre na sua conta para usar chamadas ou lives.');
   }
+  const account = ZapNickCloud.getSession();
+  const generation = ++mediaGeneration;
+  const isCurrent = () => generation === mediaGeneration && ZapNickCloud.getSession() === account && paidAccess && DB.mode !== 'kids';
+  let room;
+  mediaJoining = true;
   try {
     $('mediaRoomTitle').textContent = title;
     $('mediaRoomStatus').textContent = 'Solicitando acesso seguro...';
     $('mediaInviteBtn').classList.add('hide');
+    $('mediaAudioBtn').classList.add('hide');
+    $('mediaRoomCode').textContent = '';
+    $('mediaMuteBtn').disabled = true;
+    $('mediaCameraBtn').disabled = true;
     clearMediaGrid();
     openM('m-media');
     const authorization = await ZapNickCloud.createLiveToken(roomName, role);
+    if (!isCurrent()) return;
     if (!authorization?.token || !authorization?.url) throw new Error('O servidor não retornou os dados da sala.');
     const livekit = await loadLiveKit();
-    const room = new livekit.Room({ adaptiveStream:true, dynacast:true });
+    if (!isCurrent()) return;
+    room = new livekit.Room({ adaptiveStream:true, dynacast:true });
     liveRoom = room;
-    liveRoomName = roomName;
-    const attachTrack = (track, participant) => {
-      if (!track?.attach) return;
+    const attachTrack = (track, participant, local = false) => {
+      if (!isCurrent() || !track?.attach || (local && track.kind !== 'video')) return;
       const element = track.attach();
       element.dataset.participant = participant?.identity || 'participante';
       element.playsInline = true;
-      if (element.tagName === 'VIDEO') element.autoplay = true;
+      element.autoplay = true;
+      if (local) element.muted = true;
       $('mediaGrid').appendChild(element);
     };
     room.on(livekit.RoomEvent.TrackSubscribed, (track, _publication, participant) => attachTrack(track, participant));
     room.on(livekit.RoomEvent.TrackUnsubscribed, track => {
       track?.detach?.().forEach(element => element.remove());
     });
+    room.on(livekit.RoomEvent.LocalTrackPublished, publication => attachTrack(publication.track, room.localParticipant, true));
+    room.on(livekit.RoomEvent.LocalTrackUnpublished, publication => {
+      publication.track?.detach?.().forEach(element => element.remove());
+    });
+    room.on(livekit.RoomEvent.AudioPlaybackStatusChanged, () => {
+      if (isCurrent()) $('mediaAudioBtn').classList.toggle('hide', room.canPlaybackAudio);
+    });
+    room.on(livekit.RoomEvent.Reconnecting, () => {
+      if (isCurrent()) $('mediaRoomStatus').textContent = 'Conexão interrompida. Tentando reconectar...';
+    });
+    room.on(livekit.RoomEvent.Reconnected, () => {
+      if (isCurrent()) $('mediaRoomStatus').textContent = 'Conexão restabelecida.';
+    });
     room.on(livekit.RoomEvent.Disconnected, () => {
-      $('mediaRoomStatus').textContent = 'Você saiu da sala.';
+      if (isCurrent() && liveRoom === room) {
+        liveRoom = null;
+        liveRoomName = '';
+        mediaJoining = false;
+        clearMediaGrid();
+        $('mediaRoomCode').textContent = '';
+        $('mediaInviteBtn').classList.add('hide');
+        $('mediaAudioBtn').classList.add('hide');
+        $('mediaMuteBtn').disabled = true;
+        $('mediaCameraBtn').disabled = true;
+        $('mediaRoomStatus').textContent = 'A conexão terminou. Feche esta janela e tente entrar novamente.';
+        disposeMediaRoom(room).catch(error => console.warn('Não foi possível encerrar a conexão de mídia.', error));
+      }
     });
     await room.connect(authorization.url, authorization.token);
-    mediaMicrophoneEnabled = role !== 'audience';
-    mediaCameraEnabled = role === 'audience' ? false : videoEnabled;
+    if (!isCurrent() || liveRoom !== room) { await disposeMediaRoom(room); return; }
+    mediaMicrophoneEnabled = false;
+    mediaCameraEnabled = false;
     if (role !== 'audience') {
-      await room.localParticipant.setMicrophoneEnabled(mediaMicrophoneEnabled);
-      await room.localParticipant.setCameraEnabled(mediaCameraEnabled);
+      await room.localParticipant.setMicrophoneEnabled(true);
+      if (!isCurrent() || liveRoom !== room) { await disposeMediaRoom(room); return; }
+      mediaMicrophoneEnabled = true;
+      if (videoEnabled) {
+        await room.localParticipant.setCameraEnabled(true);
+        if (!isCurrent() || liveRoom !== room) { await disposeMediaRoom(room); return; }
+        mediaCameraEnabled = true;
+      }
     }
+    liveRoomName = roomName;
     $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Mutar' : '🎙️ Ativar';
     $('mediaCameraBtn').textContent = mediaCameraEnabled ? '📷 Câmera Off' : '📷 Câmera On';
     $('mediaMuteBtn').disabled = role === 'audience';
     $('mediaCameraBtn').disabled = role === 'audience';
-    $('mediaRoomStatus').textContent = `${title} • compartilhe o código com quem vai entrar.`;
+    $('mediaRoomStatus').textContent = 'Conectado. Compartilhe o código somente com quem deseja convidar.';
+    $('mediaRoomCode').textContent = 'Código: ' + roomName;
     $('mediaInviteBtn').classList.remove('hide');
+    $('mediaAudioBtn').classList.toggle('hide', room.canPlaybackAudio);
   } catch (error) {
-    closeMediaRoom();
-    toast(error.message || 'Não foi possível entrar na sala.');
+    if (!isCurrent()) {
+      if (room) await disposeMediaRoom(room).catch(cleanupError => console.warn('Não foi possível encerrar a conexão de mídia.', cleanupError));
+      return;
+    }
+    await closeMediaRoom(false);
+    const message = error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError'
+      ? 'Permita o acesso à câmera e ao microfone nas configurações do aparelho e tente novamente.'
+      : error.name === 'NotFoundError'
+        ? 'Câmera ou microfone não encontrado. Verifique o aparelho e tente novamente.'
+        : error.message || 'Não foi possível entrar na sala. Confira sua internet e tente novamente.';
+    toast(message);
+  } finally {
+    if (generation === mediaGeneration) mediaJoining = false;
   }
+}
+async function enableMediaAudio() {
+  if (!liveRoom) return;
+  try {
+    await liveRoom.startAudio();
+    $('mediaAudioBtn').classList.add('hide');
+  } catch { toast('Não foi possível ativar o som. Verifique o volume e tente novamente.'); }
 }
 async function toggleMediaMicrophone() {
   if (!liveRoom) return toast('Nenhuma sala ativa.');
+  const room = liveRoom, button = $('mediaMuteBtn'), enabled = !mediaMicrophoneEnabled;
+  button.disabled = true;
   try {
-    mediaMicrophoneEnabled = !mediaMicrophoneEnabled;
-    await liveRoom.localParticipant.setMicrophoneEnabled(mediaMicrophoneEnabled);
-    $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Mutar' : '🎙️ Ativar';
+    await room.localParticipant.setMicrophoneEnabled(enabled);
+    if (liveRoom !== room) { await disposeMediaRoom(room); return; }
+    mediaMicrophoneEnabled = enabled;
+    button.textContent = enabled ? '🎙️ Mutar' : '🎙️ Ativar';
   } catch (_) { toast('Não foi possível alterar o microfone.'); }
+  finally { if (liveRoom === room) button.disabled = false; }
 }
 async function toggleMediaCamera() {
   if (!liveRoom) return toast('Nenhuma sala ativa.');
-  if (mediaCameraEnabled === false && liveRoom.state === 'disconnected') return;
+  const room = liveRoom, button = $('mediaCameraBtn'), enabled = !mediaCameraEnabled;
+  button.disabled = true;
   try {
-    mediaCameraEnabled = !mediaCameraEnabled;
-    await liveRoom.localParticipant.setCameraEnabled(mediaCameraEnabled);
-    $('mediaCameraBtn').textContent = mediaCameraEnabled ? '📷 Câmera Off' : '📷 Câmera On';
+    await room.localParticipant.setCameraEnabled(enabled);
+    if (liveRoom !== room) { await disposeMediaRoom(room); return; }
+    mediaCameraEnabled = enabled;
+    button.textContent = enabled ? '📷 Câmera Off' : '📷 Câmera On';
   } catch (_) { toast('Não foi possível alterar a câmera.'); }
+  finally { if (liveRoom === room) button.disabled = false; }
 }
 async function startAudioCall() {
   closeM('m-vip');
-  await joinMediaRoom(randomMediaRoom('call_audio'), 'participant', '🎧 Chamada de áudio VIP', false);
+  try { await joinMediaRoom(randomMediaRoom('call_audio'), 'participant', '🎧 Chamada de áudio VIP', false); }
+  catch (error) { toast(error.message); }
 }
 async function startVideoCall() {
   closeM('m-vip');
-  await joinMediaRoom(randomMediaRoom('call_video'), 'participant', '📹 Vídeo chamada VIP', true);
+  try { await joinMediaRoom(randomMediaRoom('call_video'), 'participant', '📹 Chamada de vídeo VIP', true); }
+  catch (error) { toast(error.message); }
 }
 async function joinCallPrompt() {
   const roomName = prompt('Cole o código de chamada recebido.');
@@ -1775,14 +2057,15 @@ async function joinCallPrompt() {
   await joinMediaRoom(clean, 'participant', video ? '📹 Chamada de vídeo VIP' : '🎧 Chamada de áudio VIP', video);
 }
 async function startLiveHost() {
-  await joinMediaRoom(randomMediaRoom('live'), 'host', '🔴 Live pública', true);
+  try { await joinMediaRoom(randomMediaRoom('live'), 'host', '🔴 Live por convite', true); }
+  catch (error) { toast(error.message); }
 }
 async function joinLivePrompt() {
   const roomName = prompt('Informe o código da live');
   if (!roomName) return;
   const clean = roomName.trim();
   if (!/^live_[a-f0-9]{16}$/.test(clean)) return toast('Código de live inválido.');
-  await joinMediaRoom(clean, 'audience', '🔴 Assistindo live pública', false);
+  await joinMediaRoom(clean, 'audience', '🔴 Assistindo live', false);
 }
 async function setMode(m) {
   if (!['kids', 'superapp', 'senior'].includes(m)) return false;
@@ -1801,6 +2084,7 @@ async function setMode(m) {
   DB.nick = newNick;
   DB.phone = phone;
   DB.mode = m; document.body.dataset.mode = m;
+  if (m === 'kids' && (liveRoom || mediaJoining)) await closeMediaRoom(false);
   if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
   save(); closeM('m-age'); renderAll();
   if (m === 'senior') go('v-senior');
@@ -2729,7 +3013,7 @@ async function openAdminPanel() {
     $('aFam').value = DB.adm.familyTel || '192';
     $('admPanel').classList.remove('hide');
     openM('m-adm');
-    await loadPaymentRequests();
+    await Promise.all([loadPaymentRequests(), loadBusinessModeration()]);
   } catch (error) {
     toast('Não foi possível confirmar o acesso ADM: ' + (error.message || 'tente novamente.'));
   }
@@ -2827,7 +3111,7 @@ directMessagePollTimer = setInterval(() => {
       }
     }
     if (hadDirectKey && DB.activeRoom?.startsWith('dm_')) renderMsgs();
-    if (liveRoom) closeMediaRoom();
+    if (liveRoom || mediaJoining) closeMediaRoom(false);
     return;
   }
   if (DB.activeRoom?.startsWith('dm_') &&

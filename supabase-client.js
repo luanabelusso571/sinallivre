@@ -40,7 +40,7 @@ const ZapNickCloud = (() => {
         session = null;
         expired = true;
       }
-      const error = new Error(data?.msg || data?.message || data?.error_description || 'Não foi possível concluir a operação no servidor.');
+      const error = new Error(data?.msg || data?.message || data?.error_description || data?.error || 'Não foi possível concluir a operação no servidor.');
       error.code = data?.code;
       throw error;
     }
@@ -106,7 +106,7 @@ const ZapNickCloud = (() => {
 
   function requireSession() {
     const active = getSession();
-    if (!active) throw new Error('Entre na sua conta para usar amizades.');
+    if (!active) throw new Error('Entre na sua conta para continuar.');
     return active;
   }
 
@@ -225,6 +225,83 @@ const ZapNickCloud = (() => {
       body: JSON.stringify({ p_request_id: requestId })
     });
     ensureSameSession(active);
+  }
+
+  function isBusinessAdId(id) {
+    return typeof id === 'string' && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id);
+  }
+
+  async function getBusinessAds(filter, offset = 0) {
+    const active = requireSession();
+    if (!['approved', 'pending', 'mine'].includes(filter) ||
+        !Number.isSafeInteger(offset) || offset < 0 || offset > 10000000) {
+      throw new Error('Filtro de divulgações inválido.');
+    }
+    const scope = filter === 'mine'
+      ? `owner_id=eq.${encodeURIComponent(active.userId)}`
+      : `status=eq.${filter}`;
+    const order = filter === 'pending' ? 'created_at.asc,id.asc' : 'created_at.desc,id.desc';
+    const ads = await request(
+      `/rest/v1/zapnick_business_ads?${scope}&select=id,owner_id,business_name,description,contact,website,status,created_at&order=${order}&limit=100&offset=${offset}`
+    );
+    ensureSameSession(active);
+    if (!Array.isArray(ads) || ads.length > 100 || ads.some(ad =>
+      !ad || !isBusinessAdId(ad.id) || !isBusinessAdId(ad.owner_id) ||
+      typeof ad.business_name !== 'string' || typeof ad.description !== 'string' ||
+      typeof ad.contact !== 'string' || typeof ad.website !== 'string' ||
+      !['pending', 'approved', 'rejected'].includes(ad.status) ||
+      (filter !== 'mine' && ad.status !== filter) ||
+      (filter === 'mine' && ad.owner_id !== active.userId) ||
+      typeof ad.created_at !== 'string'
+    )) throw new Error('Resposta inválida ao carregar divulgações.');
+    return ads;
+  }
+
+  async function submitBusinessAd(businessName, description, contact, website) {
+    const active = requireSession();
+    if ([businessName, description, contact, website].some(value => typeof value !== 'string')) {
+      throw new Error('Preencha os dados da divulgação.');
+    }
+    const name = businessName.trim(), details = description.trim(), publicContact = contact.trim(), link = website.trim();
+    if (name.length < 2 || name.length > 80 || details.length < 10 || details.length > 500 ||
+        publicContact.length < 3 || publicContact.length > 120 || link.length > 500) {
+      throw new Error('Confira o nome, a descrição e o contato da empresa.');
+    }
+    if (link) {
+      let parsed;
+      try { parsed = new URL(link); } catch { throw new Error('Informe um site válido iniciado por https://.'); }
+      if (parsed.protocol !== 'https:' || !parsed.hostname || parsed.username || parsed.password) {
+        throw new Error('Informe um site válido iniciado por https://, sem usuário ou senha.');
+      }
+    }
+    await request('/rest/v1/zapnick_business_ads', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ owner_id: active.userId, business_name: name, description: details, contact: publicContact, website: link })
+    });
+    ensureSameSession(active);
+  }
+
+  async function reviewBusinessAd(id, approve) {
+    const active = requireSession();
+    if (!isBusinessAdId(id) || typeof approve !== 'boolean') throw new Error('Divulgação inválida.');
+    await request('/rest/v1/rpc/zapnick_review_business_ad', {
+      method: 'POST',
+      body: JSON.stringify({ p_ad_id: id, p_approve: approve })
+    });
+    ensureSameSession(active);
+  }
+
+  async function removeBusinessAd(id) {
+    const active = requireSession();
+    if (!isBusinessAdId(id)) throw new Error('Divulgação inválida.');
+    const removed = await request(`/rest/v1/zapnick_business_ads?id=eq.${encodeURIComponent(id)}&select=id`, {
+      method: 'DELETE', headers: { Prefer: 'return=representation' }
+    });
+    ensureSameSession(active);
+    if (!Array.isArray(removed) || removed.length !== 1 || removed[0]?.id !== id) {
+      throw new Error('Divulgação não encontrada ou remoção não autorizada.');
+    }
   }
 
   async function isAdmin() {
@@ -389,14 +466,16 @@ const ZapNickCloud = (() => {
   async function createLiveToken(roomName, role = 'audience') {
     const active = getSession();
     if (!active) throw new Error('Entre na sua conta para usar chamadas ou lives.');
-    const cleanRoom = String(roomName || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80);
-    if (cleanRoom.length < 3) throw new Error('Informe um nome de sala válido.');
-    if (!['host', 'audience', 'participant'].includes(role)) throw new Error('Tipo de participação inválido.');
-    return request('/functions/v1/livekit-token', {
+    const cleanRoom = typeof roomName === 'string' ? roomName.trim() : '';
+    if (!/^(?:live|call_audio|call_video)_[a-f0-9]{16}$/.test(cleanRoom)) throw new Error('Código de sala inválido.');
+    if (!(cleanRoom.startsWith('live_') ? ['host', 'audience'] : ['participant']).includes(role)) throw new Error('Tipo de participação inválido.');
+    const result = await request('/functions/v1/livekit-token', {
       method: 'POST',
       body: JSON.stringify({ room: cleanRoom, role })
     });
+    ensureSameSession(active);
+    return result;
   }
 
-  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getPaymentSettings, savePaymentSettings, createPaymentRequest, getPaymentRequests, getMyPaymentRequests, reviewPaymentRequest, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
+  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getPaymentSettings, savePaymentSettings, createPaymentRequest, getPaymentRequests, getMyPaymentRequests, reviewPaymentRequest, getBusinessAds, submitBusinessAd, reviewBusinessAd, removeBusinessAd, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
 })();

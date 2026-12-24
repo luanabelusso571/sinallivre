@@ -7,7 +7,8 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - **Dados:** publicações e gravações ficam no dispositivo. Contas conectadas podem registrar apelidos únicos, enviar pedidos de amizade e conversar após configurar o Supabase.
 - **Produtividade:** CadernoZ (**TextoPro** + **FolhaCalc** com exportação `.txt`/`.csv`) e Calculadora com atalho de PIN.
 - **Acesso:** compra vitalícia única de R$ 29,90 via Pix ou dinheiro, com confirmação manual. SOS, saúde e segurança continuam gratuitos.
-- **Comunicação:** lives públicas e chamadas de áudio/videochamadas para contas com acesso confirmado; chamadas e lives ficam bloqueadas no Modo Kids.
+- **Comunicação:** lives por convite e chamadas de áudio/videochamadas para contas com acesso confirmado; chamadas e lives ficam bloqueadas no Modo Kids.
+- **Empresas:** contas com acesso confirmado podem enviar divulgações sem cobrança adicional. Elas só aparecem depois de aprovadas pelo ADM.
 
 ## Links
 - Publicação: GitHub Pages pela branch `main`.
@@ -26,6 +27,8 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - A função `supabase/functions/livekit-token` valida a sessão e a associação de acesso no Supabase antes de liberar mídia, com permissões limitadas por tipo de sala. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET` como segredos do projeto. Nunca coloque `LIVEKIT_API_SECRET` no frontend, neste repositório ou no chat.
 - Depois de executar `supabase/vip.sql`, implante a função com `supabase functions deploy livekit-token`. O ambiente das Edge Functions também precisa ter `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`; o último nunca deve ser exposto ao aplicativo. Se configurar segredos manualmente, use o painel Supabase ou a CLI autenticada.
 - O anfitrião de uma live copia e compartilha o código da sala. Para uma chamada, o iniciador compartilha o código exibido e a outra pessoa escolhe **Entrar em chamada**. Use apenas códigos recebidos diretamente; eles funcionam como convites.
+- São necessários internet, acesso ao Supabase e ao servidor LiveKit, além do carregamento do SDK pelo navegador. Para testar, use duas contas diferentes com acesso confirmado em dois aparelhos; permita microfone e, para vídeo, câmera. Se o som não começar, toque em **Ativar som**. As lives não possuem lista pública: os espectadores entram com o código.
+- O APK também depende de permissões de câmera e microfone nas configurações do Android. Uma chamada real deve ser testada no navegador e no APK instalado antes de oferecer o recurso; a configuração do servidor e as permissões do aparelho não são verificadas pelos testes locais.
 - Execute novamente `supabase/schema.sql` no SQL Editor para restringir a gravação dos perfis aos campos `id` e `nickname`. Isso atualiza as permissões existentes sem apagar os perfis.
 
 ## Contas Supabase
@@ -48,3 +51,8 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - O pedido não libera acesso automaticamente. Confira o recebimento fora do app e confirme o pedido no Painel ADM. A confirmação grava o acesso vitalício na conta; a aplicação limpa o contato do pedido ao revisá-lo.
 - A idade exata não é enviada ao servidor: o app guarda localmente apenas a faixa escolhida (até 12, 13–59 ou 60+) para adaptar a interface. O SOS e a área Saúde permanecem gratuitos.
 - Este fluxo recebe pagamentos manualmente e não integra faturamento nem publicação na Play Store.
+
+## Divulgação de empresas
+- Depois de `schema.sql`, `vip.sql` e `admin.sql`, execute `supabase/business-ads.sql` no SQL Editor. A aba **Empresas** exige conta com acesso vitalício; não há cobrança adicional pela divulgação.
+- A pessoa informa nome, descrição, contato comercial público e, opcionalmente, um site HTTPS. O pedido fica pendente até o ADM aprovar no painel. O titular pode acompanhar ou remover sua divulgação. O ADM também pode cadastrar divulgações para empresas e remover publicações, mesmo sem uma compra na sua conta.
+- A aprovação é apenas moderação manual, não uma garantia de segurança ou idoneidade. Antes de negociar, os usuários devem verificar a empresa e o link por conta própria.
