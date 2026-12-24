@@ -494,6 +494,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <button type="button" class="btn-sm btn-a" onclick="openGroupModal()">+ Grupo</button>
           </div>
           <div style="padding:8px 10px;border-bottom:1px solid var(--brd);display:flex;flex-direction:column;gap:7px">
+            <button type="button" class="btn-a" onclick="openFriendModal()">➕ Adicionar pessoa</button>
             <input id="waSearch" placeholder="🔍 Pesquisar sala..." oninput="renderRooms()">
             <div class="seg">
               <button type="button" class="on" id="wf-all" onclick="setWaFilter('all')">Todas</button>
@@ -1029,7 +1030,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-friend" class="modal" onclick="if(event.target===this)closeM('m-friend')">
   <div class="m-box">
     <h3>🤝 Adicionar amigo</h3>
-    <span class="mut">Entre na sua conta e salve seu apelido no perfil para enviar pedidos. Amizades não habilitam mensagens entre dispositivos.</span>
+    <span class="mut">Entre na sua conta e registre seu apelido no perfil. Envie um pedido pelo apelido da outra pessoa; após ela aceitar, abra a conversa e compartilhem uma chave por um canal seguro.</span>
     <input id="friendNick" placeholder="@apelido" autocomplete="nickname">
     <div class="row">
       <button type="button" id="sendFriendBtn" class="btn-a" onclick="addFriendByNick()">Enviar pedido</button>
