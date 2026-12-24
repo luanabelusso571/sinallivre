@@ -235,10 +235,8 @@ jobs:
           HAS_KS_PASS: ${{ secrets.KEYSTORE_PASSWORD != '' }}
           HAS_KEY_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
           HAS_KEY_PASS: ${{ secrets.KEY_PASSWORD != '' }}
-          HAS_PLAY_STORE_JSON: ${{ secrets.PLAY_STORE_JSON != '' }}
         run: |
           IS_RELEASE="false"
-          echo "has_play_store_json=$HAS_PLAY_STORE_JSON" >> "$GITHUB_OUTPUT"
           if [ "$HAS_KS_B64" = "true" ] && [ "$HAS_KS_PASS" = "true" ] && [ "$HAS_KEY_ALIAS" = "true" ] && [ "$HAS_KEY_PASS" = "true" ]; then
             IS_RELEASE="true"
           fi
@@ -275,6 +273,7 @@ jobs:
             const perms = [
               'android.permission.INTERNET',
               'android.permission.RECORD_AUDIO',
+              'android.permission.CAMERA',
               'android.permission.MODIFY_AUDIO_SETTINGS',
               'android.permission.ACCESS_FINE_LOCATION',
               'android.permission.ACCESS_COARSE_LOCATION'
@@ -374,13 +373,3 @@ jobs:
             - Pacotes Android (APK e AAB) anexados abaixo
           files: dist-android/*
           fail_on_unmatched_files: false
-
-      - name: Enviar AAB para Google Play (opcional)
-        if: ${{ steps.cfg.outputs.is_release == 'true' && steps.cfg.outputs.has_play_store_json == 'true' }}
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON }}
-          packageName: ${{ steps.cfg.outputs.app_id }}
-          releaseFiles: dist-android/ZapNick-v${{ needs.preparar.outputs.full_ver }}-playstore.aab
-          track: internal
-          status: completed

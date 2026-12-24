@@ -324,7 +324,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <option value="en">🇺🇸 EN</option>
       <option value="es">🇪🇸 ES</option>
     </select>
-    <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
+    <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">💎 Acesso</button>
     <button type="button" class="btn-sm" onclick="openM('m-account')">☁️ Conta</button>
     <button type="button" class="ic-btn" onclick="openM('m-age')" title="Perfil">👤</button>
     <button type="button" id="admAccessBtn" class="ic-btn hide" onclick="openAdminPanel()" title="Painel ADM">⚙️</button>
@@ -333,15 +333,19 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div class="shell">
   <nav class="dock" id="navDock" aria-label="Navegação principal">
-    <button type="button" class="on" data-v="v-feed" onclick="go('v-feed')">
+    <button type="button" data-paid-nav data-v="v-feed" onclick="go('v-feed')">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       <span data-i18n="navFeed">Hub</span>
     </button>
-    <button type="button" data-v="v-chat" onclick="go('v-chat')">
+    <button type="button" id="accessNav" class="on" data-v="v-access" onclick="go('v-access')">
+      <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M12 8v4m0 4h.01"/></svg>
+      <span>Acesso</span>
+    </button>
+    <button type="button" data-paid-nav data-v="v-chat" onclick="go('v-chat')">
       <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
       <span data-i18n="navChat">Chats</span>
     </button>
-    <button type="button" data-v="v-videos" onclick="go('v-videos')">
+    <button type="button" data-paid-nav data-v="v-videos" onclick="go('v-videos')">
       <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
       <span data-i18n="navVid">Vídeos</span>
     </button>
@@ -349,7 +353,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       <span data-i18n="navSenior">Saúde</span>
     </button>
-    <button type="button" data-v="v-tools" onclick="go('v-tools')">
+    <button type="button" data-paid-nav data-v="v-tools" onclick="go('v-tools')">
       <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       <span data-i18n="navTools">Estúdio</span>
     </button>
@@ -357,7 +361,29 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   </nav>
 
   <main>
-    <section id="v-feed" class="view on">
+    <section id="v-access" class="view on">
+      <div class="page-wrap">
+        <div class="card">
+          <h2>🔒 Acesso vitalício ao ZapNick — R$ 29,90</h2>
+          <p class="mut">Pagamento único de R$ 29,90 por Pix ou dinheiro. Depois da confirmação manual, o acesso completo — incluindo lives, chamadas de áudio e videochamadas — é liberado nesta conta. SOS, saúde e segurança continuam gratuitos.</p>
+          <div class="row">
+            <button type="button" class="btn-p" onclick="openM('m-vip')">Ver formas de pagamento</button>
+            <button type="button" class="btn-a" onclick="openM('m-account')">Entrar ou criar conta</button>
+          </div>
+          <span id="accessStatus" class="mut" role="status">Entre na conta usada para solicitar e receber a liberação.</span>
+        </div>
+        <div class="card">
+          <h3>🆘 Emergência e proteção — gratuitos</h3>
+          <p class="mut">O SOS pode abrir o WhatsApp para você enviar um pedido de ajuda; não substitui os serviços de emergência.</p>
+          <div class="row">
+            <button type="button" class="btn-d" onclick="triggerSOS()">🆘 Enviar SOS</button>
+            <button type="button" class="btn-a" onclick="go('v-senior')">Saúde e proteção</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-feed" class="view">
       <div class="nexus-grid">
         <div class="feed-main">
           <div class="bento-hero">
@@ -406,9 +432,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
         <aside class="side-dock">
           <div class="card" style="background:linear-gradient(155deg,var(--card),rgba(56,189,248,.12))">
-            <strong>💎 ZapNick VIP Vitalício</strong>
-            <span class="mut">Sem anúncios, selo verificado e grupos privados por pagamento único de <b>R$ <span id="railPrice">30,00</span></b>.</span>
-            <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">Ativar via PIX</button>
+            <strong>💎 Acesso vitalício ao ZapNick</strong>
+            <span class="mut">Pagamento único de <b>R$ 29,90</b>.</span>
+            <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">Ver pagamento</button>
           </div>
           <div class="card">
             <div class="row between">
@@ -462,8 +488,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <div class="row" style="gap:5px">
               <button type="button" class="btn-sm btn-a" onclick="openFriendModal()" title="Adicionar amigo pelo apelido">➕ Amigo</button>
               <button type="button" id="e2eeBtn" class="btn-sm" onclick="openE2EEModal()" title="Configurar chave de criptografia">🔐 Proteção</button>
-              <button type="button" class="btn-sm" onclick="startAudioCall()" title="Iniciar chamada de áudio VIP">🎧</button>
-              <button type="button" class="btn-sm" onclick="startVideoCall()" title="Iniciar chamada de vídeo VIP">📹</button>
+              <button type="button" class="btn-sm" data-media-action onclick="startAudioCall()" title="Iniciar chamada de áudio">🎧</button>
+              <button type="button" class="btn-sm" data-media-action onclick="startVideoCall()" title="Iniciar videochamada">📹</button>
               <button type="button" id="btnEph" class="btn-sm" onclick="toggleEphemeral()" title="Mensagem temporária 30s">⏱️ Off</button>
               <button type="button" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
               <button type="button" class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
@@ -736,7 +762,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-account" class="modal" onclick="if(event.target===this)closeM('m-account')">
   <div class="m-box">
     <h3>☁️ Conta ZapNick</h3>
-    <p class="mut">Conta, amizades e mensagens cifradas usam o Supabase após instalar as migrações. Conversas exigem que amigos compartilhem uma chave forte por outro canal.</p>
+    <p class="mut">A conta identifica seu acesso e seus pedidos de pagamento. Para crianças de até 12 anos, um responsável deve criar ou acompanhar a conta.</p>
+    <span id="accountAgeNotice" class="mut" role="status"></span>
     <span id="accountStatus" class="mut" role="status">Não conectado.</span>
     <input id="accountEmail" type="email" autocomplete="email" placeholder="E-mail">
     <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Senha">
@@ -752,37 +779,46 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div id="m-age" class="modal" onclick="if(event.target===this)closeM('m-age')">
   <div class="m-box">
-    <h3>⚡ Bem-vindo ao ZapNick v12.1 NEXUS</h3>
+    <h3>⚡ Vamos adaptar o ZapNick para você</h3>
+    <label class="mut">Qual é a sua idade?
+      <input id="ageIn" type="number" inputmode="numeric" min="1" max="120" placeholder="Idade em anos" oninput="previewAgeMode()" style="width:100%">
+    </label>
     <input id="nickIn" placeholder="Seu nome ou apelido">
     <input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Número de telefone (opcional)">
-    <span class="mut">Os dados ficam neste dispositivo. Apelidos não são verificados entre dispositivos; o telefone é opcional.</span>
-    <span class="mut">Escolha como o app deve se adaptar ao seu perfil:</span>
-    <button type="button" class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo</button>
-    <button type="button" class="btn-a" onclick="setMode('senior')">👵 Modo Idoso (Botões grandes & Saúde)</button>
-    <button type="button" class="btn-sm" onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
-    <button type="button" class="btn-g" onclick="closeM('m-age')">Fechar</button>
+    <span id="ageModeHelp" class="mut">Usamos a faixa etária apenas neste aparelho para adaptar a interface; a idade exata não é enviada à conta.</span>
+    <button type="button" class="btn-p" onclick="continueOnboarding()">Continuar e criar conta</button>
+    <button type="button" class="btn-g" onclick="closeM('m-age')">Agora não</button>
   </div>
 </div>
 
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
-    <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
-    <p class="mut">Chamadas exigem VIP confirmado na conta. Qualquer conta autenticada pode iniciar ou assistir lives públicas.</p>
-    <span id="cloudVipStatus" class="mut" role="status" aria-live="polite">Consulte o VIP vinculado à sua conta.</span>
-    <button type="button" id="checkVipBtn" onclick="checkCloudVip()">Verificar VIP da conta</button>
-    <small class="mut">O VIP local do Painel ADM não concede acesso VIP à conta.</small>
+    <h3>💎 Acesso vitalício ao ZapNick</h3>
+    <p class="mut">R$ 29,90, pagamento único. Inclui lives, chamadas de áudio e videochamadas para contas elegíveis; o Modo Kids mantém chamadas e lives bloqueadas. SOS, saúde e segurança permanecem gratuitos. O acesso é liberado após a confirmação do pagamento.</p>
+    <span id="cloudVipStatus" class="mut" role="status" aria-live="polite">Entre na conta para solicitar o acesso.</span>
     <div class="card" style="box-shadow:none">
-      <strong>👑 Acesso Vitalício Único: R$ <span id="vPriceL">30,00</span></strong>
-      <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
-      <span class="mut">Chave PIX: <b id="vPix"></b></span>
+      <strong>Valor único: R$ 29,90</strong>
+      <label class="mut">Forma de pagamento
+        <select id="paymentMethod" onchange="updatePaymentInstructions()" style="width:100%">
+          <option value="pix">Pix</option>
+          <option value="cash">Dinheiro físico</option>
+        </select>
+      </label>
+      <div id="pixPaymentInfo" class="mut">Entre na sua conta para carregar as instruções do Pix.</div>
+      <div id="cashPaymentInfo" class="mut hide"></div>
+      <button type="button" id="copyPixBtn" class="btn-sm" onclick="copyPix()">📋 Copiar chave Pix</button>
+      <label class="mut">Contato para confirmar o pagamento ou combinar o dinheiro
+        <input id="paymentContact" maxlength="160" placeholder="E-mail, telefone ou nome" style="width:100%">
+      </label>
+      <button type="button" id="requestPaymentBtn" class="btn-p" onclick="requestPayment()">Enviar pedido de liberação</button>
+      <span id="myPaymentRequests" class="mut" role="status" aria-live="polite"></span>
     </div>
+    <button type="button" id="checkVipBtn" onclick="checkCloudVip()">Atualizar situação do acesso</button>
     <div class="row">
-      <button type="button" data-media-action class="btn-a" onclick="startAudioCall()">🎧 Chamada VIP</button>
-      <button type="button" data-media-action class="btn-p" onclick="startVideoCall()">📹 Vídeo VIP</button>
+      <button type="button" data-media-action class="btn-a" onclick="startAudioCall()">🎧 Chamada</button>
+      <button type="button" data-media-action class="btn-p" onclick="startVideoCall()">📹 Vídeo</button>
       <button type="button" data-media-action class="btn-sm" onclick="joinCallPrompt()">Entrar em chamada</button>
     </div>
-    <button type="button" class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
-    <button type="button" class="btn-a" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
     <button type="button" class="btn-g" onclick="closeM('m-vip')">Fechar</button>
   </div>
 </div>
@@ -803,14 +839,15 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     <h3>⚙️ Painel Master ADM</h3>
     <small class="mut">Acesso restrito à conta administradora autenticada.</small>
     <div id="admPanel" class="hide" style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Chave PIX<input id="aPix" style="width:100%"></label>
-      <label class="mut">Valor Vitalício Único (R$)<input id="aPL" style="width:100%"></label>
+      <label class="mut">Chave Pix para recebimento<input id="aPix" maxlength="200" style="width:100%"></label>
+      <label class="mut">Instruções para pagamento em dinheiro<textarea id="aCashInstructions" maxlength="500" rows="3" style="width:100%"></textarea></label>
       <label class="mut">WhatsApp Suporte (DDI+DDD+Num)<input id="aWpp" style="width:100%"></label>
       <label class="mut">Telefone Emergência/Família<input id="aFam" style="width:100%"></label>
       <div class="row">
         <button type="button" class="btn-a" onclick="saveAdm()">Salvar Config</button>
-        <button type="button" class="btn-p" onclick="toggleVipAdm()">Alternar VIP</button>
+        <button type="button" class="btn-p" onclick="loadPaymentRequests()">Atualizar pedidos</button>
       </div>
+      <div id="admPaymentRequests" class="card" style="box-shadow:none"></div>
       <div class="row">
         <button type="button" class="btn-sm" onclick="checkAutoUpdate(true)">🔄 Checar Update</button>
         <button type="button" class="btn-sm" onclick="exportBackup()">Exportar</button>
@@ -913,10 +950,10 @@ const I18N = {
 };
 
 const DEF = {
-  nick:'Usuário', mode:'', theme:'dark', lang:'', vip:false, pin:'1234',
+  nick:'Usuário', mode:'', ageGroup:'', theme:'dark', lang:'', vip:false, pin:'1234',
   deviceId:'', friends:[], friendRequests:[], discoveredUsers:{},
   ui:{ fontScale:1, iconSize:1.75 },
-  adm:{ pix:'seu-pix@email.com', priceL:'30,00', wpp:'5554999999999', familyTel:'192' },
+  adm:{ wpp:'', familyTel:'192' },
   tiles:{ call:true, guardian:true, meds:true, bp:true, scam:true },
   groups:[
     { id:'amizade', name:'🤝 Amizade', type:'pub', members:[] },
@@ -973,6 +1010,8 @@ function loadDB() {
 
 let DB = loadDB();
 let adminAccess = false;
+let paidAccess = false;
+let paymentSettings = { pixKey:'', cashInstructions:'' };
 let recorder = null, chunks = [], calcExp = '', disgExp = '';
 let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
 let vidTab = 'short', activeLongId = null, waFilter = 'all', deferredPrompt = null, ephemeralMode = false;
@@ -1260,10 +1299,15 @@ function clearRoomKey() {
 }
 function openM(id) {
   if (id === 'm-adm' && !adminAccess) return toast('Entre na conta administradora para abrir o painel.');
-  if (id === 'm-vip') { $('vPriceL').textContent = DB.adm.priceL || '30,00'; $('vPix').textContent = DB.adm.pix || ''; }
+  if (id === 'm-vip') {
+    $('paymentContact').value = '';
+    loadPurchasePanel();
+  }
   if (id === 'm-age') {
+    $('ageIn').value = '';
     $('nickIn').value = DB.nick || '';
     $('phoneIn').value = DB.phone || '';
+    previewAgeMode();
   }
   $(id)?.classList.add('on');
 }
@@ -1271,6 +1315,10 @@ function closeM(id) { $(id)?.classList.remove('on'); }
 function toggleEl(id) { $(id)?.classList.toggle('hide'); }
 
 function go(viewId) {
+  if (!paidAccess && !['v-access', 'v-senior'].includes(viewId)) {
+    viewId = 'v-access';
+    toast('Acesso completo: R$ 29,90 vitalício. SOS e saúde continuam gratuitos.');
+  }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   $(viewId)?.classList.add('on');
   document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === viewId));
@@ -1316,7 +1364,24 @@ function updateCloudStatus() {
   const active = ZapNickCloud.getSession();
   if (!active) setAdminAccess(false);
   $('accountStatus').textContent = active ? 'Conectado. Defina seu apelido no perfil.' : ZapNickCloud.isExpired() ? 'Sessão expirada. Entre novamente.' : 'Não conectado.';
-  $('cloudVipStatus').textContent = active ? 'Consulte o VIP vinculado à sua conta.' : 'Entre na sua conta para consultar o VIP.';
+  $('cloudVipStatus').textContent = active ? 'Consulte o acesso vinculado à sua conta.' : 'Entre na sua conta para solicitar o acesso.';
+  $('accountAgeNotice').textContent = DB.ageGroup === 'kids'
+    ? 'Para menores de 13 anos, um responsável deve criar ou acompanhar a conta.'
+    : '';
+  if (!active) $('accessStatus').textContent = 'Entre na conta usada para solicitar e receber a liberação.';
+}
+function setPaidAccess(allowed) {
+  paidAccess = !!allowed;
+  renderAll();
+  updatePaymentInstructions();
+  $('accessStatus').textContent = paidAccess
+    ? 'Acesso vitalício confirmado nesta conta.'
+    : ZapNickCloud.getSession()
+      ? 'Esta conta ainda não tem acesso confirmado. SOS, saúde e segurança continuam gratuitos.'
+      : 'Entre na conta usada para solicitar e receber a liberação.';
+  const currentView = document.querySelector('.view.on')?.id;
+  if (paidAccess && currentView === 'v-access') go('v-feed');
+  else if (!paidAccess && !['v-access', 'v-senior'].includes(currentView)) go('v-access');
 }
 function setAdminAccess(allowed) {
   const changed = adminAccess !== !!allowed;
@@ -1337,6 +1402,17 @@ async function refreshAdminAccess() {
   setAdminAccess(allowed);
   return allowed;
 }
+async function refreshPaidAccess() {
+  const account = ZapNickCloud.getSession();
+  if (!account) {
+    setPaidAccess(false);
+    return false;
+  }
+  const allowed = await ZapNickCloud.getVipStatus();
+  if (ZapNickCloud.getSession() !== account) return false;
+  setPaidAccess(allowed);
+  return allowed;
+}
 function clearRoomKeys() {
   roomCryptoKeys.clear();
   directMessageSnapshots.clear();
@@ -1352,7 +1428,8 @@ async function checkCloudVip() {
   try {
     const active = await ZapNickCloud.getVipStatus();
     if (ZapNickCloud.getSession() === account) {
-      status.textContent = active ? 'VIP da conta confirmado.' : 'Esta conta ainda não tem VIP confirmado.';
+      setPaidAccess(active);
+      status.textContent = active ? 'Acesso vitalício confirmado nesta conta.' : 'Pagamento ainda não confirmado nesta conta.';
     }
   } catch (error) {
     if (ZapNickCloud.getSession() === account || !ZapNickCloud.getSession()) {
@@ -1362,10 +1439,116 @@ async function checkCloudVip() {
     button.disabled = false;
   }
 }
+function updatePaymentInstructions() {
+  const method = $('paymentMethod').value;
+  $('pixPaymentInfo').textContent = !ZapNickCloud.getSession()
+    ? 'Entre na sua conta para carregar a chave Pix.'
+    : paymentSettings.pixKey
+      ? `Chave Pix: ${paymentSettings.pixKey}`
+      : 'A chave Pix ainda não foi configurada pelo responsável.';
+  $('cashPaymentInfo').textContent = paymentSettings.cashInstructions || 'Informe um contato para combinar o pagamento em dinheiro.';
+  $('pixPaymentInfo').classList.toggle('hide', method !== 'pix');
+  $('cashPaymentInfo').classList.toggle('hide', method !== 'cash');
+  $('copyPixBtn').classList.toggle('hide', method !== 'pix' || !paymentSettings.pixKey);
+  $('requestPaymentBtn').textContent = method === 'pix'
+    ? 'Já paguei — pedir confirmação'
+    : 'Pedir para combinar pagamento em dinheiro';
+  $('requestPaymentBtn').disabled = paidAccess ||
+    (!!ZapNickCloud.getSession() && method === 'pix' && !paymentSettings.pixKey);
+}
+async function renderMyPaymentRequests() {
+  const target = $('myPaymentRequests');
+  const requests = await ZapNickCloud.getMyPaymentRequests();
+  if (!requests.length) {
+    target.textContent = 'Nenhum pedido de pagamento enviado nesta conta.';
+    return;
+  }
+  const statusText = { pending:'Aguardando confirmação', approved:'Pagamento confirmado — acesso liberado', rejected:'Pedido recusado' };
+  target.innerHTML = requests.map(item => {
+    const date = new Date(item.created_at);
+    const formatted = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('pt-BR');
+    return `<div>${esc(statusText[item.status])} • ${item.method === 'pix' ? 'Pix' : 'Dinheiro'} • R$ 29,90${formatted ? ` • ${esc(formatted)}` : ''}</div>`;
+  }).join('');
+}
+async function loadPurchasePanel() {
+  updatePaymentInstructions();
+  const account = ZapNickCloud.getSession();
+  if (!account) {
+    $('myPaymentRequests').textContent = 'Entre ou crie uma conta para solicitar o pagamento.';
+    return;
+  }
+  try {
+    paymentSettings = await ZapNickCloud.getPaymentSettings();
+    if (ZapNickCloud.getSession() !== account) return;
+    updatePaymentInstructions();
+    await renderMyPaymentRequests();
+  } catch (error) {
+    $('cloudVipStatus').textContent = error.message || 'Não foi possível carregar as instruções de pagamento.';
+  }
+}
+async function requestPayment() {
+  if (!ZapNickCloud.getSession()) {
+    closeM('m-vip');
+    openM('m-account');
+    return toast('Entre ou crie uma conta antes de solicitar a liberação.');
+  }
+  const button = $('requestPaymentBtn');
+  button.disabled = true;
+  $('cloudVipStatus').textContent = 'Enviando pedido de pagamento...';
+  try {
+    await ZapNickCloud.createPaymentRequest($('paymentMethod').value, $('paymentContact').value);
+    $('paymentContact').value = '';
+    $('cloudVipStatus').textContent = 'Pedido enviado. O acesso só é liberado após a confirmação manual do pagamento.';
+    await renderMyPaymentRequests();
+  } catch (error) {
+    $('cloudVipStatus').textContent = error.message || 'Não foi possível enviar o pedido.';
+  } finally {
+    button.disabled = false;
+    updatePaymentInstructions();
+  }
+}
+async function loadPaymentRequests() {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  const target = $('admPaymentRequests');
+  target.textContent = 'Carregando pedidos pendentes...';
+  try {
+    const requests = await ZapNickCloud.getPaymentRequests();
+    target.innerHTML = requests.length ? requests.map(item => {
+      const date = new Date(item.created_at);
+      const formatted = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('pt-BR');
+      return `<div style="border-bottom:1px solid var(--brd);padding:8px 0">
+        <strong>${esc(item.nickname)}</strong> • ${item.method === 'pix' ? 'Pix' : 'Dinheiro'} • R$ 29,90${formatted ? ` • ${esc(formatted)}` : ''}
+        <div>${esc(item.contact_reference)}</div>
+        <div class="row">
+          <button type="button" class="btn-a btn-sm" onclick="reviewPayment('${item.id}',true)">Confirmar pagamento</button>
+          <button type="button" class="btn-d btn-sm" onclick="reviewPayment('${item.id}',false)">Recusar pedido</button>
+        </div>
+      </div>`;
+    }).join('') : 'Nenhum pedido pendente.';
+  } catch (error) {
+    target.textContent = error.message || 'Não foi possível carregar os pedidos.';
+  }
+}
+async function reviewPayment(requestId, approve) {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  const promptText = approve
+    ? 'Confirme somente se o pagamento de R$ 29,90 foi recebido e verificado.'
+    : 'Recusar este pedido de pagamento?';
+  if (!confirm(promptText)) return;
+  try {
+    await ZapNickCloud.reviewPaymentRequest(requestId, approve);
+    await loadPaymentRequests();
+    if (approve) await refreshPaidAccess();
+    toast(approve ? 'Pagamento confirmado e acesso liberado.' : 'Pedido recusado.');
+  } catch (error) {
+    toast(error.message || 'Não foi possível revisar o pedido.');
+  }
+}
 async function cloudSignIn() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
   setAdminAccess(false);
+  setPaidAccess(false);
   clearRoomKeys();
   renderMsgs();
   if (liveRoom) await closeMediaRoom();
@@ -1379,7 +1562,17 @@ async function cloudSignIn() {
       save(); renderAll();
       $('accountStatus').textContent = 'Conectado como @' + profile.nickname + '.';
     } else {
-      $('accountStatus').textContent = 'Conectado. Abra Perfil para registrar um apelido único.';
+      const nickname = normalizeNick(DB.nick);
+      if (nickname.length >= 3 && !/^(usuario|user|admin|zapnick|suporte|official)$/.test(nickname)) {
+        try {
+          await ZapNickCloud.saveProfile(nickname);
+          $('accountStatus').textContent = 'Conectado como @' + nickname + '.';
+        } catch (error) {
+          $('accountStatus').textContent = 'Conectado; não foi possível registrar o apelido: ' + (error.message || 'tente novamente.');
+        }
+      } else {
+        $('accountStatus').textContent = 'Conectado. Informe um apelido no Perfil para identificar sua conta.';
+      }
     }
     toast('Conta conectada.');
     try {
@@ -1387,6 +1580,13 @@ async function cloudSignIn() {
     } catch (error) {
       $('accountStatus').textContent = 'Conectado, mas não foi possível verificar o acesso ADM.';
       toast('Conta conectada, mas não foi possível verificar o acesso ADM: ' + (error.message || 'tente novamente.'));
+    }
+    try {
+      await refreshPaidAccess();
+      await loadPurchasePanel();
+    } catch (error) {
+      setPaidAccess(false);
+      $('cloudVipStatus').textContent = 'Não foi possível confirmar o acesso: ' + (error.message || 'tente novamente.');
     }
   } catch (error) {
     updateCloudStatus();
@@ -1396,7 +1596,15 @@ async function cloudSignIn() {
 async function cloudSignUp() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  if (!DB.ageGroup) {
+    closeM('m-account');
+    openM('m-age');
+    return toast('Informe sua idade para adaptar o app antes de criar a conta.');
+  }
+  if (DB.ageGroup === 'kids' &&
+      !confirm('Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável. Continuar?')) return;
   setAdminAccess(false);
+  setPaidAccess(false);
   clearRoomKeys();
   renderMsgs();
   if (liveRoom) await closeMediaRoom();
@@ -1404,7 +1612,26 @@ async function cloudSignUp() {
     const signedIn = await ZapNickCloud.signUp(email, password);
     $('accountPassword').value = '';
     updateCloudStatus();
-    toast(signedIn ? 'Conta criada. Abra Perfil para registrar seu apelido.' : 'Confira seu e-mail para confirmar a conta e depois entre.');
+    toast(signedIn
+      ? 'Conta criada. Solicite o pagamento nesta conta para liberar o acesso.'
+      : 'Confira seu e-mail para confirmar a conta e depois entre.');
+    if (signedIn) {
+      try {
+        await ZapNickCloud.saveProfile(normalizeNick(DB.nick));
+      } catch (error) {
+        $('accountStatus').textContent = 'Conta criada, mas não foi possível registrar o apelido: ' + (error.message || 'tente novamente.');
+      }
+      try { await refreshAdminAccess(); }
+      catch (error) {
+        $('accountStatus').textContent = 'Conta criada, mas a autorização ADM não pôde ser consultada.';
+      }
+      try {
+        await refreshPaidAccess();
+        await loadPurchasePanel();
+      } catch (error) {
+        $('cloudVipStatus').textContent = 'Conta criada, mas não foi possível verificar o acesso: ' + (error.message || 'tente novamente.');
+      }
+    }
   } catch (error) {
     updateCloudStatus();
     toast(error.message || 'Não foi possível criar a conta.');
@@ -1419,6 +1646,7 @@ async function cloudSignOut() {
   } finally {
     $('accountPassword').value = '';
     setAdminAccess(false);
+    setPaidAccess(false);
     clearRoomKeys();
     if (liveRoom) await closeMediaRoom();
     updateCloudStatus();
@@ -1457,6 +1685,10 @@ async function closeMediaRoom() {
 }
 async function joinMediaRoom(roomName, role, title, videoEnabled) {
   if (DB.mode === 'kids') return toast('Chamadas e lives estão desativadas no Modo Kids.');
+  if (!paidAccess) {
+    openM('m-vip');
+    return toast('Lives e chamadas fazem parte do acesso vitalício.');
+  }
   if (!ZapNickCloud.getSession()) {
     openM('m-account');
     return toast('Entre na sua conta para usar chamadas ou lives.');
@@ -1489,12 +1721,15 @@ async function joinMediaRoom(roomName, role, title, videoEnabled) {
       $('mediaRoomStatus').textContent = 'Você saiu da sala.';
     });
     await room.connect(authorization.url, authorization.token);
-    mediaMicrophoneEnabled = true;
+    mediaMicrophoneEnabled = role !== 'audience';
     mediaCameraEnabled = role === 'audience' ? false : videoEnabled;
-    await room.localParticipant.setMicrophoneEnabled(mediaMicrophoneEnabled);
-    await room.localParticipant.setCameraEnabled(mediaCameraEnabled);
+    if (role !== 'audience') {
+      await room.localParticipant.setMicrophoneEnabled(mediaMicrophoneEnabled);
+      await room.localParticipant.setCameraEnabled(mediaCameraEnabled);
+    }
     $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Mutar' : '🎙️ Ativar';
     $('mediaCameraBtn').textContent = mediaCameraEnabled ? '📷 Câmera Off' : '📷 Câmera On';
+    $('mediaMuteBtn').disabled = role === 'audience';
     $('mediaCameraBtn').disabled = role === 'audience';
     $('mediaRoomStatus').textContent = `${title} • compartilhe o código com quem vai entrar.`;
     $('mediaInviteBtn').classList.remove('hide');
@@ -1550,16 +1785,17 @@ async function joinLivePrompt() {
   await joinMediaRoom(clean, 'audience', '🔴 Assistindo live pública', false);
 }
 async function setMode(m) {
+  if (!['kids', 'superapp', 'senior'].includes(m)) return false;
   const requested = normalizeNick($('nickIn').value);
-  if (!requested) return toast('Digite um apelido válido.');
+  if (!requested) { toast('Digite um apelido válido.'); return false; }
   const phone = normalizePhone($('phoneIn').value);
-  if ($('phoneIn').value.trim() && phone.length < 8) return toast('Digite um número válido ou deixe o campo vazio.');
-  if (ZapNickCloud.isExpired()) { updateCloudStatus(); return toast('Sua sessão expirou. Entre novamente ou saia da conta para continuar localmente.'); }
+  if ($('phoneIn').value.trim() && phone.length < 8) { toast('Digite um número válido ou deixe o campo vazio.'); return false; }
+  if (ZapNickCloud.isExpired()) { updateCloudStatus(); toast('Sua sessão expirou. Entre novamente ou saia da conta para continuar localmente.'); return false; }
   const reserve = await reserveNickname(requested);
-  if (!reserve.ok) return toast(reserve.reason);
+  if (!reserve.ok) { toast(reserve.reason); return false; }
   if (ZapNickCloud.getSession()) {
     try { await ZapNickCloud.saveProfile(reserve.nick); }
-    catch (error) { updateCloudStatus(); return toast(error.message || 'Não foi possível registrar o apelido.'); }
+    catch (error) { updateCloudStatus(); toast(error.message || 'Não foi possível registrar o apelido.'); return false; }
   }
   const newNick = reserve.nick;
   DB.nick = newNick;
@@ -1569,6 +1805,38 @@ async function setMode(m) {
   save(); closeM('m-age'); renderAll();
   if (m === 'senior') go('v-senior');
   toast('Modo ' + m.toUpperCase() + ' ativado!');
+  return true;
+}
+async function continueOnboarding() {
+  const age = Number($('ageIn').value);
+  if (!Number.isInteger(age) || age < 1 || age > 120) return toast('Informe uma idade entre 1 e 120 anos.');
+  const ageGroup = age <= 12 ? 'kids' : age >= 60 ? 'senior' : 'adult';
+  const mode = ageGroup === 'kids' ? 'kids' : ageGroup === 'senior' ? 'senior' : 'superapp';
+  const firstSetup = !DB.mode || !DB.ageGroup;
+  $('accountAgeNotice').textContent = ageGroup === 'kids'
+    ? 'Para menores de 13 anos, um responsável deve criar ou acompanhar a conta.'
+    : '';
+  if (!await setMode(mode)) return;
+  DB.ageGroup = ageGroup;
+  save();
+  if (firstSetup) {
+    openM('m-account');
+    $('accountStatus').textContent = ageGroup === 'kids'
+      ? 'Peça a um responsável para criar ou acompanhar sua conta.'
+      : 'Crie uma conta para solicitar o acesso completo.';
+  }
+}
+function previewAgeMode() {
+  const age = Number($('ageIn').value);
+  if (!Number.isInteger(age) || age < 1 || age > 120) {
+    $('ageModeHelp').textContent = 'Usamos a faixa etária apenas neste aparelho para adaptar a interface; a idade exata não é enviada à conta.';
+  } else if (age <= 12) {
+    $('ageModeHelp').textContent = 'Modo Kids. Peça a um responsável para criar ou acompanhar a conta.';
+  } else if (age >= 60) {
+    $('ageModeHelp').textContent = 'Modo Idoso, com botões maiores e recursos de saúde.';
+  } else {
+    $('ageModeHelp').textContent = 'SuperApp Completo.';
+  }
 }
 
 function copyText(text, msg) {
@@ -1620,7 +1888,10 @@ function fallbackCopy(text, msg) {
   document.body.removeChild(ta);
 }
 
-function openCmd() { $('cmdIn').value = ''; openM('m-cmd'); renderCmd(); setTimeout(() => $('cmdIn').focus(), 60); }
+function openCmd() {
+  if (!paidAccess) return go('v-access');
+  $('cmdIn').value = ''; openM('m-cmd'); renderCmd(); setTimeout(() => $('cmdIn').focus(), 60);
+}
 function renderCmd() {
   const q = ($('cmdIn').value || '').toLowerCase().trim();
   const actions = [
@@ -1636,7 +1907,7 @@ function renderCmd() {
     { lbl:'🥷 Ativar Modo Camuflagem', fn:() => enterDisguise() },
     { lbl:'🆘 Disparar SOS Emergência', fn:() => triggerSOS() },
     { lbl:'🔄 Verificar Atualização', fn:() => checkAutoUpdate(true) },
-    { lbl:'💎 Ver ZapNick VIP (R$ ' + DB.adm.priceL + ')', fn:() => openM('m-vip') },
+    { lbl:'💎 Ver acesso ZapNick (R$ 29,90)', fn:() => openM('m-vip') },
     ...DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult')).map(g => ({ lbl:'💬 Sala: ' + g.name, fn:() => { go('v-chat'); openChat(g.id); } }))
   ].filter(a => !q || a.lbl.toLowerCase().includes(q));
   window._cmdActs = actions;
@@ -1821,7 +2092,7 @@ function createPost() {
   const opts = [$('poll1').value, $('poll2').value, $('poll3').value].map(s => s.trim()).filter(Boolean);
   if (!text && !pendingPostImg && opts.length < 2) return toast('Escreva algo, anexe foto ou preencha 2 opções de enquete');
   const post = {
-    id:Date.now(), user:DB.nick, verified:!!(DB.vip || adminAccess), text, img:pendingPostImg,
+    id:Date.now(), user:DB.nick, verified:paidAccess, text, img:pendingPostImg,
     poll:opts.length >= 2 ? opts.map(txt => ({ txt, votes:0 })) : null, voted:-1,
     likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
   };
@@ -1856,7 +2127,6 @@ function sharePost(id) {
 }
 function renderFeed() {
   $('meAv').textContent = (DB.nick || 'U')[0].toUpperCase();
-  $('railPrice').textContent = DB.adm.priceL || '30,00';
   $('feedList').innerHTML = DB.posts.map(p => {
     const pid = esc(p.id), cmts = Array.isArray(p.comments) ? p.comments : [];
     let pollHtml = '';
@@ -2241,7 +2511,7 @@ async function publishVideo() {
   if (!url && !pendingVideoFile) return toast('Cole um link ou selecione um vídeo');
   const id = Date.now(); let localKey = '';
   if (pendingVideoFile) { localKey = 'vid_' + id; blobCache[localKey] = URL.createObjectURL(pendingVideoFile); await idbPut(localKey, pendingVideoFile); }
-  const item = { id, type, user:DB.nick, verified:!!(DB.vip || adminAccess), title, desc, url, localKey, likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
+  const item = { id, type, user:DB.nick, verified:paidAccess, title, desc, url, localKey, likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
   DB.videos.unshift(item); DB.videos = DB.videos.slice(0, 50); save();
   $('vTitle').value = $('vDesc').value = $('vUrl').value = ''; $('vFile').value = ''; $('vFileStatus').textContent = ''; pendingVideoFile = null;
   closeM('m-video'); go('v-videos'); if (type === 'long') activeLongId = id; switchVidTab(type); toast('Vídeo publicado!');
@@ -2444,35 +2714,40 @@ function importBackup(inp) {
   r.readAsText(f);
 }
 
-function copyPix() { copyText(DB.adm.pix || '', 'Chave PIX copiada!'); }
-function sendWpp() {
-  const num = String(DB.adm.wpp || '').replace(/\D/g, '');
-  if (!num) return toast('Configure o WhatsApp no Painel ADM');
-  const txt = encodeURIComponent(`Olá! Quero ativar meu ZapNick VIP Vitalício (${DB.nick}) — pagamento único de R$ ${DB.adm.priceL}. Segue o comprovante PIX.`);
-  window.open(`https://wa.me/${num}?text=${txt}`, '_blank');
+function copyPix() {
+  if (!paymentSettings.pixKey) return toast('A chave Pix ainda não foi configurada.');
+  copyText(paymentSettings.pixKey, 'Chave Pix copiada!');
 }
 async function openAdminPanel() {
   try {
     if (!await refreshAdminAccess()) return toast('Esta conta não tem acesso ao Painel ADM.');
-    $('aPix').value = DB.adm.pix || '';
-    $('aPL').value = DB.adm.priceL || '30,00';
+    const settings = await ZapNickCloud.getPaymentSettings();
+    paymentSettings = settings;
+    $('aPix').value = settings.pixKey;
+    $('aCashInstructions').value = settings.cashInstructions;
     $('aWpp').value = DB.adm.wpp || '';
     $('aFam').value = DB.adm.familyTel || '192';
     $('admPanel').classList.remove('hide');
     openM('m-adm');
+    await loadPaymentRequests();
   } catch (error) {
     toast('Não foi possível confirmar o acesso ADM: ' + (error.message || 'tente novamente.'));
   }
 }
-function saveAdm() {
+async function saveAdm() {
   if (!adminAccess) return toast('Acesso ADM não autorizado.');
-  DB.adm.pix = $('aPix').value.trim(); DB.adm.priceL = $('aPL').value.trim() || '30,00';
-  DB.adm.wpp = $('aWpp').value.trim(); DB.adm.familyTel = $('aFam').value.trim() || '192';
-  delete DB.adm.priceM; save(); renderAll(); toast('Configurações salvas!');
-}
-function toggleVipAdm() {
-  if (!adminAccess) return toast('Acesso ADM não autorizado.');
-  DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip ? 'VIP Ativado' : 'VIP Desativado');
+  try {
+    await ZapNickCloud.savePaymentSettings($('aPix').value, $('aCashInstructions').value);
+    paymentSettings = {
+      pixKey: $('aPix').value.trim(),
+      cashInstructions: $('aCashInstructions').value.trim()
+    };
+    DB.adm.wpp = $('aWpp').value.trim(); DB.adm.familyTel = $('aFam').value.trim() || '192';
+    save(); renderAll(); updatePaymentInstructions();
+    toast('Configurações de pagamento salvas para todos.');
+  } catch (error) {
+    toast(error.message || 'Não foi possível salvar as configurações de pagamento.');
+  }
 }
 function resetLocal() {
   if (confirm('Apagar todos os dados locais?')) {
@@ -2529,9 +2804,12 @@ function renderAll() {
   setLang(I18N[autoLang] ? autoLang : 'pt');
   document.body.dataset.mode = DB.mode || 'superapp';
   document.querySelectorAll('[data-media-action]').forEach(button => {
-    button.classList.toggle('hide', DB.mode === 'kids');
+    button.classList.toggle('hide', DB.mode === 'kids' || !paidAccess);
   });
-  $('vipBadge').classList.toggle('hide', !(DB.vip || adminAccess));
+  document.querySelectorAll('[data-paid-nav]').forEach(button => button.classList.toggle('hide', !paidAccess));
+  $('accessNav').classList.toggle('hide', paidAccess);
+  $('vipBadge').textContent = 'ACESSO';
+  $('vipBadge').classList.toggle('hide', !paidAccess);
   updateInstallButton();
   renderStories(); renderFeed(); renderVideos(); renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet(); renderPomo();
 }
@@ -2540,6 +2818,7 @@ directMessagePollTimer = setInterval(() => {
   const session = ZapNickCloud.getSession();
   if (!session) {
     if (adminAccess) setAdminAccess(false);
+    if (paidAccess) setPaidAccess(false);
     const hadDirectKey = [...roomCryptoKeys.keys()].some(roomId => roomId.startsWith('dm_'));
     for (const roomId of roomCryptoKeys.keys()) {
       if (roomId.startsWith('dm_')) {
@@ -2559,7 +2838,7 @@ detectDevice();
 checkAutoUpdate(false);
 renderAll();
 hydrateLocalVideos();
-if (!DB.mode) openM('m-age');
+if (!DB.mode || !DB.ageGroup) openM('m-age');
 else bindRoom(DB.activeRoom);
 </script>
 </body>

@@ -128,32 +128,30 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Não foi possível verificar sua conta." }, 401, origin);
   }
 
-  if (role === "participant") {
-    let membershipResponse: Response;
-    try {
-      membershipResponse = await fetch(
-        `${supabaseUrl}/rest/v1/zapnick_vip_memberships?user_id=eq.${encodeURIComponent(user.id)}&select=user_id&limit=1`,
-        {
-          headers: {
-            apikey: serviceRoleKey,
-            Authorization: `Bearer ${serviceRoleKey}`,
-          },
-          cache: "no-store",
+  let membershipResponse: Response;
+  try {
+    membershipResponse = await fetch(
+      `${supabaseUrl}/rest/v1/zapnick_vip_memberships?user_id=eq.${encodeURIComponent(user.id)}&select=user_id&limit=1`,
+      {
+        headers: {
+          apikey: serviceRoleKey,
+          Authorization: `Bearer ${serviceRoleKey}`,
         },
-      );
-    } catch {
-      return jsonResponse({ error: "Não foi possível verificar o acesso VIP." }, 503, origin);
-    }
-    if (!membershipResponse.ok) {
-      return jsonResponse({ error: "A verificação do acesso VIP não está configurada." }, 503, origin);
-    }
-    const memberships = await membershipResponse.json().catch(() => null);
-    if (!Array.isArray(memberships)) {
-      return jsonResponse({ error: "Não foi possível verificar o acesso VIP." }, 503, origin);
-    }
-    if (!memberships.some((membership) => membership?.user_id === user.id)) {
-      return jsonResponse({ error: "Esta chamada exige VIP confirmado na sua conta." }, 403, origin);
-    }
+        cache: "no-store",
+      },
+    );
+  } catch {
+    return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
+  }
+  if (!membershipResponse.ok) {
+    return jsonResponse({ error: "A verificação do acesso vitalício não está configurada." }, 503, origin);
+  }
+  const memberships = await membershipResponse.json().catch(() => null);
+  if (!Array.isArray(memberships)) {
+    return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
+  }
+  if (!memberships.some((membership) => membership?.user_id === user.id)) {
+    return jsonResponse({ error: "Este recurso exige o acesso vitalício confirmado na sua conta." }, 403, origin);
   }
 
   const now = Math.floor(Date.now() / 1000);

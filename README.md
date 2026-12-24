@@ -1,12 +1,13 @@
 # ⚡ ZapNick v12.1 NEXUS
 
-SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**, **APK** e **Google Play Store (AAB — Android / API 37)**.
+SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A publicação na Play Store fica para depois.
 
 ## Recursos
 - **Modos de uso:** SuperApp Completo, **Launcher Idoso** (botões grandes, Remédios, Pressão e Anti-Golpe) e **Modo Kids**.
 - **Dados:** publicações e gravações ficam no dispositivo. Contas conectadas podem registrar apelidos únicos, enviar pedidos de amizade e conversar após configurar o Supabase.
 - **Produtividade:** CadernoZ (**TextoPro** + **FolhaCalc** com exportação `.txt`/`.csv`) e Calculadora com atalho de PIN.
-- **Temas & VIP:** 5 temas (Escuro, Claro, Ouro, Neon, Aurora), Painel Master ADM e VIP vitalício único (R$ 30,00).
+- **Acesso:** compra vitalícia única de R$ 29,90 via Pix ou dinheiro, com confirmação manual. SOS, saúde e segurança continuam gratuitos.
+- **Comunicação:** lives públicas e chamadas de áudio/videochamadas para contas com acesso confirmado; chamadas e lives ficam bloqueadas no Modo Kids.
 
 ## Links
 - Publicação: GitHub Pages pela branch `main`.
@@ -20,9 +21,9 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 - A função SOS pode abrir o WhatsApp para que o usuário envie uma mensagem; não envia automaticamente um alerta nem substitui serviços de emergência.
 
 ## Chamadas, lives e LiveKit
-- A implementação permite chamadas de áudio/vídeo para contas VIP confirmadas no servidor. Qualquer conta autenticada pode iniciar ou assistir lives públicas. O anfitrião compartilha o código aleatório com os convidados; quem receber o código de uma chamada ainda precisa ter VIP.
+- A implementação permite chamadas de áudio/vídeo e lives para contas com acesso vitalício confirmado no servidor. O anfitrião compartilha o código aleatório com os convidados. O Modo Kids bloqueia chamadas e lives.
 - O acesso a mídia usa transporte criptografado LiveKit, mas não é criptografia ponta a ponta: o provedor LiveKit pode processar mídia. Não transmita conteúdo que exija sigilo ponta a ponta.
-- A função `supabase/functions/livekit-token` valida a sessão no Supabase, confirma VIP para chamadas e concede permissões limitadas por tipo de sala. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET` como segredos do projeto. Nunca coloque `LIVEKIT_API_SECRET` no frontend, neste repositório ou no chat.
+- A função `supabase/functions/livekit-token` valida a sessão e a associação de acesso no Supabase antes de liberar mídia, com permissões limitadas por tipo de sala. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET` como segredos do projeto. Nunca coloque `LIVEKIT_API_SECRET` no frontend, neste repositório ou no chat.
 - Depois de executar `supabase/vip.sql`, implante a função com `supabase functions deploy livekit-token`. O ambiente das Edge Functions também precisa ter `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`; o último nunca deve ser exposto ao aplicativo. Se configurar segredos manualmente, use o painel Supabase ou a CLI autenticada.
 - O anfitrião de uma live copia e compartilha o código da sala. Para uma chamada, o iniciador compartilha o código exibido e a outra pessoa escolhe **Entrar em chamada**. Use apenas códigos recebidos diretamente; eles funcionam como convites.
 - Execute novamente `supabase/schema.sql` no SQL Editor para restringir a gravação dos perfis aos campos `id` e `nickname`. Isso atualiza as permissões existentes sem apagar os perfis.
@@ -39,14 +40,11 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 - O botão ADM fica oculto até entrar na conta Supabase autorizada. A senha ADM local antiga foi removida; não coloque senhas no HTML, JavaScript ou backups do app.
 - Depois de criar a conta proprietária no Supabase, execute `supabase/admin.sql` no SQL Editor. Em seguida, execute nesse mesmo editor o `insert` comentado no final do arquivo, substituindo `OWNER_SUPABASE_EMAIL` pelo e-mail da sua conta Auth. Não compartilhe esse e-mail ou credenciais no app/repositório.
 - A tabela não permite que usuários do app concedam nem removam acesso; somente uma operação administrativa no banco pode alterar os titulares. Se a conta não tiver a linha de autorização, o botão e o painel permanecem bloqueados.
-- O painel edita configurações locais deste dispositivo. O VIP local não substitui a confirmação de VIP na tabela `zapnick_vip_memberships`.
+- O painel permite configurar a chave Pix e as instruções para pagamento em dinheiro para todos os usuários. A chave Pix é pública; não coloque credenciais bancárias ou segredos nesse campo.
 
-## Confirmação manual do VIP
-- Execute `supabase/vip.sql` no SQL Editor antes de consultar o VIP de uma conta. A tabela é acessível para leitura somente pelo titular; usuários comuns não podem alterar seus próprios registros.
-- Após conferir o pagamento, um administrador do banco pode executar o comando abaixo, substituindo `apelido_aqui` pelo apelido confirmado do titular. Não envie credenciais ou comprovantes pelo aplicativo.
-  ```sql
-  insert into public.zapnick_vip_memberships (user_id)
-  select id from public.zapnick_profiles where nickname = 'apelido_aqui'
-  on conflict (user_id) do nothing;
-  ```
-- Confirme que o comando encontrou uma conta. Para revogar, um administrador pode excluir a linha da tabela. A autorização LiveKit requer que a migração VIP e a função estejam implantadas.
+## Pagamentos manuais e acesso
+- No SQL Editor, execute `supabase/schema.sql`, `supabase/vip.sql`, `supabase/admin.sql` e, por último, `supabase/manual-payments.sql`. Em `admin.sql`, autorize a conta proprietária conforme as instruções do arquivo.
+- Entre no app com a conta ADM e configure a chave Pix e as instruções para combinar pagamento em dinheiro. Pessoas usuárias devem criar/entrar em uma conta, escolher Pix ou dinheiro e enviar um contato para confirmação. Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável.
+- O pedido não libera acesso automaticamente. Confira o recebimento fora do app e confirme o pedido no Painel ADM. A confirmação grava o acesso vitalício na conta; a aplicação limpa o contato do pedido ao revisá-lo.
+- A idade exata não é enviada ao servidor: o app guarda localmente apenas a faixa escolhida (até 12, 13–59 ou 60+) para adaptar a interface. O SOS e a área Saúde permanecem gratuitos.
+- Este fluxo recebe pagamentos manualmente e não integra faturamento nem publicação na Play Store.

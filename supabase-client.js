@@ -126,6 +126,107 @@ const ZapNickCloud = (() => {
     return memberships.length === 1;
   }
 
+  async function getPaymentSettings() {
+    const active = requireSession();
+    const settings = await request(
+      '/rest/v1/zapnick_payment_settings?select=pix_key,cash_instructions&limit=1'
+    );
+    ensureSameSession(active);
+    if (!Array.isArray(settings) || settings.length !== 1 ||
+        typeof settings[0]?.pix_key !== 'string' ||
+        typeof settings[0]?.cash_instructions !== 'string') {
+      throw new Error('As opções de pagamento ainda não foram configuradas.');
+    }
+    return { pixKey: settings[0].pix_key, cashInstructions: settings[0].cash_instructions };
+  }
+
+  async function savePaymentSettings(pixKey, cashInstructions) {
+    const active = requireSession();
+    if (typeof pixKey !== 'string' || pixKey.length > 200 ||
+        typeof cashInstructions !== 'string' || !cashInstructions.trim() ||
+        cashInstructions.length > 500) {
+      throw new Error('Configure uma chave Pix e instruções de pagamento em dinheiro válidas.');
+    }
+    await request('/rest/v1/rpc/zapnick_save_payment_settings', {
+      method: 'POST',
+      body: JSON.stringify({ p_pix_key: pixKey.trim(), p_cash_instructions: cashInstructions.trim() })
+    });
+    ensureSameSession(active);
+  }
+
+  async function createPaymentRequest(method, contactReference) {
+    const active = requireSession();
+    const reference = typeof contactReference === 'string' ? contactReference.trim() : '';
+    if (!['pix', 'cash'].includes(method) || reference.length < 3 || reference.length > 160) {
+      throw new Error('Escolha a forma de pagamento e informe um contato para confirmação.');
+    }
+    const id = await request('/rest/v1/rpc/zapnick_request_payment', {
+      method: 'POST',
+      body: JSON.stringify({ p_method: method, p_contact_reference: reference })
+    });
+    ensureSameSession(active);
+    if (typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+      throw new Error('O servidor não retornou um pedido de pagamento válido.');
+    }
+    return id;
+  }
+
+  async function getPaymentRequests() {
+    const active = requireSession();
+    const requests = await request(
+      '/rest/v1/zapnick_payment_requests?select=id,user_id,method,amount_cents,contact_reference,status,created_at&status=eq.pending&order=created_at.asc&limit=100'
+    );
+    ensureSameSession(active);
+    if (!Array.isArray(requests) || requests.length > 100 ||
+        requests.some(item => !item || typeof item.id !== 'string' ||
+          !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item.id) ||
+          typeof item.user_id !== 'string' ||
+          !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item.user_id) ||
+          !['pix', 'cash'].includes(item.method) || item.amount_cents !== 2990 ||
+          item.status !== 'pending' || typeof item.contact_reference !== 'string' ||
+          typeof item.created_at !== 'string')) {
+      throw new Error('Resposta inválida ao carregar pedidos de pagamento.');
+    }
+    const userIds = [...new Set(requests.map(item => item.user_id))];
+    const profiles = userIds.length
+      ? await request(`/rest/v1/zapnick_profiles?id=in.(${userIds.map(encodeURIComponent).join(',')})&select=id,nickname`)
+      : [];
+    ensureSameSession(active);
+    if (!Array.isArray(profiles)) throw new Error('Resposta inválida ao carregar os titulares dos pedidos.');
+    const names = new Map(profiles.map(profile => [profile.id, profile.nickname]));
+    return requests.map(item => ({ ...item, nickname: names.get(item.user_id) || 'Sem apelido' }));
+  }
+
+  async function getMyPaymentRequests() {
+    const active = requireSession();
+    const requests = await request(
+      `/rest/v1/zapnick_payment_requests?user_id=eq.${encodeURIComponent(active.userId)}&select=id,method,amount_cents,contact_reference,status,created_at&order=created_at.desc&limit=10`
+    );
+    ensureSameSession(active);
+    if (!Array.isArray(requests) || requests.length > 10 ||
+        requests.some(item => !item || typeof item.id !== 'string' ||
+          !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(item.id) ||
+          !['pix', 'cash'].includes(item.method) || item.amount_cents !== 2990 ||
+          !['pending', 'approved', 'rejected'].includes(item.status) ||
+          typeof item.contact_reference !== 'string' || typeof item.created_at !== 'string')) {
+      throw new Error('Resposta inválida ao carregar seu pedido de pagamento.');
+    }
+    return requests;
+  }
+
+  async function reviewPaymentRequest(requestId, approve) {
+    const active = requireSession();
+    if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requestId) ||
+        typeof approve !== 'boolean') {
+      throw new Error('Pedido de pagamento inválido.');
+    }
+    await request(`/rest/v1/rpc/${approve ? 'zapnick_approve_payment_request' : 'zapnick_reject_payment_request'}`, {
+      method: 'POST',
+      body: JSON.stringify({ p_request_id: requestId })
+    });
+    ensureSameSession(active);
+  }
+
   async function isAdmin() {
     const active = requireSession();
     const admins = await request(
@@ -297,5 +398,5 @@ const ZapNickCloud = (() => {
     });
   }
 
-  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
+  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getPaymentSettings, savePaymentSettings, createPaymentRequest, getPaymentRequests, getMyPaymentRequests, reviewPaymentRequest, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
 })();

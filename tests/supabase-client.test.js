@@ -304,3 +304,72 @@ test('friend request does not continue after the account changes during lookup',
   await assert.rejects(pending, /conta mudou/);
   assert.equal(calls.length, 3);
 });
+
+test('payment settings are fetched for the signed-in user and saved through the admin RPC', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [{ pix_key: 'owner@example.test', cash_instructions: 'Combine por e-mail.' }] },
+    { status: 204 }
+  ]);
+  await assert.rejects(client.getPaymentSettings(), /Entre na sua conta/);
+  await client.signIn('owner@example.test', 'test-password');
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(await client.getPaymentSettings())),
+    { pixKey: 'owner@example.test', cashInstructions: 'Combine por e-mail.' }
+  );
+  await client.savePaymentSettings(' owner@example.test ', ' Combine por e-mail. ');
+  assert.match(calls[1].url, /zapnick_payment_settings/);
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    p_pix_key: 'owner@example.test',
+    p_cash_instructions: 'Combine por e-mail.'
+  });
+  assert.match(calls[2].url, /rpc\/zapnick_save_payment_settings$/);
+});
+
+test('payment requests validate user input and submit a fixed-method request to the server', async () => {
+  const requestId = '44444444-4444-4444-8444-444444444444';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: requestId }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(client.createPaymentRequest('cash', 'x'), /contato para confirmação/);
+  assert.equal(await client.createPaymentRequest('pix', 'alice@example.test'), requestId);
+  assert.match(calls[1].url, /rpc\/zapnick_request_payment$/);
+  assert.deepEqual(JSON.parse(calls[1].options.body), {
+    p_method: 'pix',
+    p_contact_reference: 'alice@example.test'
+  });
+});
+
+test('admin payment queue validates pending rows and resolves account nicknames', async () => {
+  const requestId = '44444444-4444-4444-8444-444444444444';
+  const userId = '55555555-5555-4555-8555-555555555555';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'admin-id' } } },
+    { status: 200, body: [{
+      id: requestId, user_id: userId, method: 'cash', amount_cents: 2990,
+      contact_reference: '555-0100', status: 'pending', created_at: '2026-12-23T00:00:00Z'
+    }] },
+    { status: 200, body: [{ id: userId, nickname: 'alice' }] },
+    { status: 204 }
+  ]);
+  await client.signIn('admin@example.test', 'test-password');
+  const requests = await client.getPaymentRequests();
+  assert.equal(requests[0].nickname, 'alice');
+  assert.match(calls[1].url, /status=eq\.pending/);
+  assert.match(calls[2].url, /zapnick_profiles\?id=in\./);
+  await client.reviewPaymentRequest(requestId, true);
+  assert.match(calls[3].url, /rpc\/zapnick_approve_payment_request$/);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { p_request_id: requestId });
+});
+
+test('payment request review rejects invalid IDs and decisions', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(client.reviewPaymentRequest('invalid', true), /Pedido de pagamento inválido/);
+  await assert.rejects(client.reviewPaymentRequest('44444444-4444-4444-8444-444444444444', 'yes'), /Pedido de pagamento inválido/);
+  assert.equal(calls.length, 1);
+});
