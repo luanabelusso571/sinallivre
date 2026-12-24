@@ -1,4 +1,6 @@
 -- Execute no SQL Editor de um projeto Supabase antes de habilitar contas no app.
+begin;
+
 create table if not exists public.zapnick_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nickname text not null unique,
@@ -7,6 +9,27 @@ create table if not exists public.zapnick_profiles (
     and nickname not in ('usuario', 'user', 'admin', 'zapnick', 'suporte', 'official')
   )
 );
+
+alter table public.zapnick_profiles alter column nickname set not null;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid = 'public.zapnick_profiles'::regclass
+      and conname = 'zapnick_nickname_format'
+  ) then
+    alter table public.zapnick_profiles
+      add constraint zapnick_nickname_format check (
+        nickname ~ '^[a-z0-9_]{3,20}$'
+        and nickname not in ('usuario', 'user', 'admin', 'zapnick', 'suporte', 'official')
+      );
+  end if;
+end;
+$$;
+
+create unique index if not exists zapnick_profiles_nickname_canonical_uq
+  on public.zapnick_profiles (lower(nickname));
 
 alter table public.zapnick_profiles enable row level security;
 revoke all on public.zapnick_profiles from anon, authenticated;
@@ -28,3 +51,5 @@ create policy "Users update their own profile"
   on public.zapnick_profiles for update to authenticated
   using ((select auth.uid()) = id)
   with check ((select auth.uid()) = id);
+
+commit;

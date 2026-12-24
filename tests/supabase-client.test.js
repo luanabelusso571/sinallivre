@@ -13,6 +13,7 @@ function createClient(replies) {
   }
   const context = vm.createContext({
     Date: Clock,
+    URL,
     fetch: async (url, options) => {
       calls.push({ url, options });
       const reply = await replies.shift();
@@ -24,6 +25,42 @@ function createClient(replies) {
   vm.runInContext(fs.readFileSync('supabase-client.js', 'utf8') + '\nglobalThis.client = ZapNickCloud;', context);
   return { client: context.client, calls, advance: ms => { now += ms; } };
 }
+
+test('group discovery, membership and invitations use the authenticated server APIs', async () => {
+  const id = 'e44ff4cb-24ab-4bdf-b390-65f34ba00001';
+  const user = '11111111-1111-4111-8111-111111111111';
+  const { client, calls } = createClient([
+    { status:200, body:{ access_token:'token', expires_in:60, user:{ id:user } } },
+    { status:200, body:[{ id, name:'Universo', is_public:true, owner_id:null, is_member:false, invited:false }] },
+    { status:200 }, { status:200 }, { status:200, body:id }
+  ]);
+  await assert.rejects(client.listGroups(), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'password');
+  assert.equal((await client.listGroups())[0].id, id);
+  await client.joinGroup(id);
+  await client.inviteGroupMember(id, '@BRUNO');
+  assert.equal(await client.createPrivateGroup(' Amigos '), id);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { p_group_id:id, p_nickname:'bruno' });
+  assert.deepEqual(JSON.parse(calls[4].options.body), { p_name:'Amigos' });
+  await assert.rejects(client.joinGroup('not-a-uuid'), /Grupo inválido/);
+});
+
+test('group message requests resolve senders and only send the provided envelope', async () => {
+  const id = 'e44ff4cb-24ab-4bdf-b390-65f34ba00001';
+  const sender = '11111111-1111-4111-8111-111111111111';
+  const messageId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const envelope = { version:1, iv:'abc', ciphertext:'encrypted' };
+  const { client, calls } = createClient([
+    { status:200, body:{ access_token:'token', expires_in:60, user:{ id:sender } } },
+    { status:200, body:[{ id:messageId, sender_id:sender, ciphertext:envelope, created_at:'2026-01-01' }] },
+    { status:200, body:[{ id:sender, nickname:'alice' }] },
+    { status:201 }
+  ]);
+  await client.signIn('alice@example.test', 'password');
+  assert.equal((await client.getGroupMessages(id))[0].sender_nickname, 'alice');
+  await client.sendGroupMessage(id, envelope);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { group_id:id, sender_id:sender, ciphertext:envelope });
+});
 
 test('sign-in and profile requests use an in-memory authenticated session', async () => {
   const { client, calls } = createClient([
@@ -49,6 +86,24 @@ test('duplicate nicknames are rejected and do not clear a valid session', async 
   await client.signIn('alice@example.test', 'test-password');
   await assert.rejects(client.saveProfile('taken'), /apelido já está em uso/);
   assert.ok(client.getSession());
+});
+
+test('profile reads and writes cannot complete for a different signed-in account', async () => {
+  for (const action of ['getProfile', 'saveProfile']) {
+    let finish;
+    const pendingReply = new Promise(resolve => { finish = resolve; });
+    const { client } = createClient([
+      { status:200, body:{ access_token:'old-token', expires_in:60, user:{ id:'old-user' } } },
+      pendingReply,
+      { status:200, body:{ access_token:'new-token', expires_in:60, user:{ id:'new-user' } } },
+    ]);
+    await client.signIn('old@example.test', 'password');
+    const pending = action === 'getProfile' ? client.getProfile() : client.saveProfile('alice');
+    await client.signIn('new@example.test', 'password');
+    finish(action === 'getProfile' ? { status:200, body:[{ nickname:'alice' }] } : { status:201 });
+    await assert.rejects(pending, /conta mudou/);
+    assert.equal(client.getSession().userId, 'new-user');
+  }
 });
 
 test('confirmation-required signup does not create a session', async () => {
@@ -94,6 +149,37 @@ test('VIP status requires a session and uses the server membership', async () =>
   await assert.rejects(client.getVipStatus(), /Resposta inválida/);
   assert.match(calls[1].url, /zapnick_vip_memberships/);
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('admin access is read from the server and scoped to the signed-in user', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [{ user_id: 'user-id' }] },
+    { status: 200, body: [] },
+    { status: 200, body: [{ user_id: 'another-user' }] }
+  ]);
+  await assert.rejects(client.isAdmin(), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'test-password');
+  assert.equal(await client.isAdmin(), true);
+  assert.equal(await client.isAdmin(), false);
+  await assert.rejects(client.isAdmin(), /Resposta inválida ao verificar o acesso administrativo/);
+  assert.match(calls[1].url, /zapnick_admins\?user_id=eq\.user-id/);
+  assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('admin lookup cannot grant access after the authenticated account changes', async () => {
+  let finishAdminLookup;
+  const pendingAdminLookup = new Promise(resolve => { finishAdminLookup = resolve; });
+  const { client } = createClient([
+    { status: 200, body: { access_token: 'first-token', expires_in: 60, user: { id: 'first-user' } } },
+    pendingAdminLookup,
+    { status: 200, body: { access_token: 'second-token', expires_in: 60, user: { id: 'second-user' } } }
+  ]);
+  await client.signIn('first@example.test', 'test-password');
+  const lookup = client.isAdmin();
+  await client.signIn('second@example.test', 'test-password');
+  finishAdminLookup({ status: 200, body: [{ user_id: 'first-user' }] });
+  await assert.rejects(lookup, /A conta mudou ou a sessão expirou/);
 });
 
 test('VIP status is not returned when the signed-in account changes', async () => {
@@ -172,17 +258,37 @@ test('conversation key backups are encrypted records scoped to the signed-in use
   await assert.rejects(client.saveConversationKeyBackup('invalid', wrappedKey), /Recuperação da chave inválida/);
 });
 
-test('LiveKit token requests are authenticated and sanitize room names', async () => {
+test('LiveKit token requests validate the exact room and role and use the authenticated session', async () => {
   const { client, calls } = createClient([
     { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
     { status: 200, body: { token: 'livekit-jwt', url: 'wss://livekit.example.test' } }
   ]);
   await client.signIn('alice@example.test', 'test-password');
-  const result = await client.createLiveToken(' live-room-123!@# ', 'host');
+  await assert.rejects(client.createLiveToken('live_0123456789abcdef!', 'host'), /Código de sala inválido/);
+  await assert.rejects(client.createLiveToken('call_audio_0123456789abcdef', 'host'), /Tipo de participação inválido/);
+  const result = await client.createLiveToken(' live_0123456789abcdef ', 'host');
   assert.equal(result.token, 'livekit-jwt');
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
-  assert.equal(JSON.parse(calls[1].options.body).room, 'live-room-123');
+  assert.equal(JSON.parse(calls[1].options.body).room, 'live_0123456789abcdef');
   assert.equal(JSON.parse(calls[1].options.body).role, 'host');
+  assert.equal(JSON.parse(calls[1].options.body).e2ee, 1);
+});
+
+test('LiveKit errors are shown and a token cannot outlive its account', async () => {
+  let finishToken;
+  const pendingToken = new Promise(resolve => { finishToken = resolve; });
+  const { client } = createClient([
+    { status: 200, body: { access_token: 'first-token', expires_in: 60, user: { id: 'first-user' } } },
+    { status: 503, body: { error: 'O serviço de chamadas não está configurado.' } },
+    pendingToken,
+    { status: 200, body: { access_token: 'second-token', expires_in: 60, user: { id: 'second-user' } } }
+  ]);
+  await client.signIn('first@example.test', 'test-password');
+  await assert.rejects(client.createLiveToken('live_0123456789abcdef', 'host'), /serviço de chamadas não está configurado/);
+  const pending = client.createLiveToken('live_0123456789abcdef', 'host');
+  await client.signIn('second@example.test', 'test-password');
+  finishToken({ status: 200, body: { token: 'old-token', url: 'wss://livekit.example.test' } });
+  await assert.rejects(pending, /conta mudou ou a sessão expirou/);
 });
 
 test('friend request looks up a nickname and sends the authenticated user ID', async () => {
@@ -272,4 +378,149 @@ test('friend request does not continue after the account changes during lookup',
   resolveLookup({ status: 200, body: [{ id: 'friend-id' }] });
   await assert.rejects(pending, /conta mudou/);
   assert.equal(calls.length, 3);
+});
+
+test('payment settings are fetched for the signed-in user and saved through the admin RPC', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [{ pix_key: 'owner@example.test', cash_instructions: 'Combine por e-mail.' }] },
+    { status: 204 }
+  ]);
+  await assert.rejects(client.getPaymentSettings(), /Entre na sua conta/);
+  await client.signIn('owner@example.test', 'test-password');
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(await client.getPaymentSettings())),
+    { pixKey: 'owner@example.test', cashInstructions: 'Combine por e-mail.' }
+  );
+  await client.savePaymentSettings(' owner@example.test ', ' Combine por e-mail. ');
+  assert.match(calls[1].url, /zapnick_payment_settings/);
+  assert.deepEqual(JSON.parse(calls[2].options.body), {
+    p_pix_key: 'owner@example.test',
+    p_cash_instructions: 'Combine por e-mail.'
+  });
+  assert.match(calls[2].url, /rpc\/zapnick_save_payment_settings$/);
+});
+
+test('payment requests validate user input and submit a fixed-method request to the server', async () => {
+  const requestId = '44444444-4444-4444-8444-444444444444';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: requestId }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(client.createPaymentRequest('cash', 'x'), /contato para confirmação/);
+  assert.equal(await client.createPaymentRequest('pix', 'alice@example.test'), requestId);
+  assert.match(calls[1].url, /rpc\/zapnick_request_payment$/);
+  assert.deepEqual(JSON.parse(calls[1].options.body), {
+    p_method: 'pix',
+    p_contact_reference: 'alice@example.test'
+  });
+});
+
+test('admin payment queue validates pending rows and resolves account nicknames', async () => {
+  const requestId = '44444444-4444-4444-8444-444444444444';
+  const userId = '55555555-5555-4555-8555-555555555555';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'admin-id' } } },
+    { status: 200, body: [{
+      id: requestId, user_id: userId, method: 'cash', amount_cents: 2990,
+      contact_reference: '555-0100', status: 'pending', created_at: '2026-12-23T00:00:00Z'
+    }] },
+    { status: 200, body: [{ id: userId, nickname: 'alice' }] },
+    { status: 204 }
+  ]);
+  await client.signIn('admin@example.test', 'test-password');
+  const requests = await client.getPaymentRequests();
+  assert.equal(requests[0].nickname, 'alice');
+  assert.match(calls[1].url, /status=eq\.pending/);
+  assert.match(calls[2].url, /zapnick_profiles\?id=in\./);
+  await client.reviewPaymentRequest(requestId, true);
+  assert.match(calls[3].url, /rpc\/zapnick_approve_payment_request$/);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { p_request_id: requestId });
+});
+
+test('payment request review rejects invalid IDs and decisions', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(client.reviewPaymentRequest('invalid', true), /Pedido de pagamento inválido/);
+  await assert.rejects(client.reviewPaymentRequest('44444444-4444-4444-8444-444444444444', 'yes'), /Pedido de pagamento inválido/);
+  assert.equal(calls.length, 1);
+});
+
+test('paid users submit their business details for moderation', async () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: userId } } },
+    { status: 201 }
+  ]);
+  await assert.rejects(client.submitBusinessAd('Empresa', 'Descrição comercial', 'contato', ''), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(client.submitBusinessAd('Empresa', 'Descrição comercial', 'contato', 'javascript:alert(1)'), /https/);
+  await assert.rejects(client.submitBusinessAd('Empresa', 'Descrição comercial', 'contato', 'https://user:pass@example.test'), /sem usuário ou senha/);
+  await client.submitBusinessAd(' Empresa ', ' Descrição comercial ', ' contato ', ' https://example.test/ ');
+  assert.deepEqual(JSON.parse(calls[1].options.body), {
+    owner_id: userId,
+    business_name: 'Empresa',
+    description: 'Descrição comercial',
+    contact: 'contato',
+    website: 'https://example.test/'
+  });
+  assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
+});
+
+test('business lists reject invalid or cross-account records and cannot outlive a session change', async () => {
+  const id = '22222222-2222-4222-8222-222222222222';
+  const owner = '11111111-1111-4111-8111-111111111111';
+  const ad = { id, owner_id: owner, business_name: 'Empresa', description: 'Descrição comercial',
+    contact: 'Contato', website: '', status: 'pending', created_at: '2026-12-24T00:00:00Z' };
+  let finish;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: owner } } },
+    { status: 200, body: [ad] },
+    { status: 200, body: [{ ...ad, owner_id: '33333333-3333-4333-8333-333333333333' }] },
+    delayed,
+    { status: 200, body: { access_token: 'other-token', expires_in: 60, user: { id: 'other-user' } } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  assert.equal((await client.getBusinessAds('mine'))[0].business_name, 'Empresa');
+  assert.match(calls[1].url, /owner_id=eq\.11111111/);
+  await assert.rejects(client.getBusinessAds('mine'), /Resposta inválida/);
+  const pending = client.getBusinessAds('pending');
+  await client.signIn('other@example.test', 'test-password');
+  finish({ status: 200, body: [ad] });
+  await assert.rejects(pending, /conta mudou/);
+});
+
+test('business moderation calls a server RPC and removal checks the affected row', async () => {
+  const id = '22222222-2222-4222-8222-222222222222';
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'admin-id' } } },
+    { status: 204 },
+    { status: 200, body: [{ id }] },
+    { status: 200, body: [] }
+  ]);
+  await client.signIn('admin@example.test', 'test-password');
+  await client.reviewBusinessAd(id, true);
+  assert.match(calls[1].url, /rpc\/zapnick_review_business_ad$/);
+  assert.deepEqual(JSON.parse(calls[1].options.body), { p_ad_id: id, p_approve: true });
+  await client.removeBusinessAd(id);
+  assert.match(calls[2].url, /zapnick_business_ads\?id=eq\./);
+  assert.equal(calls[2].options.method, 'DELETE');
+  await assert.rejects(client.removeBusinessAd(id), /não encontrada ou remoção não autorizada/);
+  await assert.rejects(client.reviewBusinessAd('bad-id', true), /Divulgação inválida/);
+});
+
+test('business lists paginate safely and process the oldest pending submissions first', async () => {
+  const { client, calls } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'admin-id' } } },
+    { status: 200, body: [] }
+  ]);
+  await client.signIn('admin@example.test', 'test-password');
+  await client.getBusinessAds('pending', 100);
+  assert.match(calls[1].url, /order=created_at\.asc,id\.asc&limit=100&offset=100/);
+  await assert.rejects(client.getBusinessAds('pending', -1), /Filtro de divulgações inválido/);
+  assert.equal(calls.length, 2);
 });

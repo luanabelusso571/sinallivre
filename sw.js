@@ -1,5 +1,5 @@
-const CACHE = 'zapnick-v12.1-nexus-cache-v10';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './supabase-client.js'];
+const CACHE = 'zapnick-v12.1-nexus-cache-v13';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './supabase-client.js', './livekit-e2ee-worker.js', './vendor/livekit-client.esm.mjs', './vendor/livekit-client.e2ee.worker.mjs'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

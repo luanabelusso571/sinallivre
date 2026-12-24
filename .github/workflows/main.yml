@@ -90,16 +90,25 @@ jobs:
       - name: Baixar repositorio
         uses: actions/checkout@v4
 
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependencias fixadas
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Montar pasta www e carimbar versao
         env:
           FULL_VER: ${{ needs.preparar.outputs.full_ver }}
           RUN_NUM: ${{ github.run_number }}
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js livekit-e2ee-worker.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           [ -d icons ] && cp -r icons www/ || true
+          node scripts/prepare-livekit.js www/vendor
           touch www/.nojekyll
 
           node << 'EOF'
@@ -190,7 +199,7 @@ jobs:
           RUN_NUM: ${{ github.run_number }}
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js livekit-e2ee-worker.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           [ -d icons ] && cp -r icons www/ || true
@@ -216,11 +225,8 @@ jobs:
           }
           EOF
 
-          rm -f package-lock.json
-          if [ ! -f package.json ] || ! npm install --no-audit --no-fund; then
-            [ -f package.json ] || npm init -y >/dev/null 2>&1
-            npm install --no-audit --no-fund @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
-          fi
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/prepare-livekit.js www/vendor
 
           rm -rf android
           npx cap add android
@@ -235,10 +241,8 @@ jobs:
           HAS_KS_PASS: ${{ secrets.KEYSTORE_PASSWORD != '' }}
           HAS_KEY_ALIAS: ${{ secrets.KEY_ALIAS != '' }}
           HAS_KEY_PASS: ${{ secrets.KEY_PASSWORD != '' }}
-          HAS_PLAY_STORE_JSON: ${{ secrets.PLAY_STORE_JSON != '' }}
         run: |
           IS_RELEASE="false"
-          echo "has_play_store_json=$HAS_PLAY_STORE_JSON" >> "$GITHUB_OUTPUT"
           if [ "$HAS_KS_B64" = "true" ] && [ "$HAS_KS_PASS" = "true" ] && [ "$HAS_KEY_ALIAS" = "true" ] && [ "$HAS_KEY_PASS" = "true" ]; then
             IS_RELEASE="true"
           fi
@@ -275,6 +279,7 @@ jobs:
             const perms = [
               'android.permission.INTERNET',
               'android.permission.RECORD_AUDIO',
+              'android.permission.CAMERA',
               'android.permission.MODIFY_AUDIO_SETTINGS',
               'android.permission.ACCESS_FINE_LOCATION',
               'android.permission.ACCESS_COARSE_LOCATION'
@@ -374,13 +379,3 @@ jobs:
             - Pacotes Android (APK e AAB) anexados abaixo
           files: dist-android/*
           fail_on_unmatched_files: false
-
-      - name: Enviar AAB para Google Play (opcional)
-        if: ${{ steps.cfg.outputs.is_release == 'true' && steps.cfg.outputs.has_play_store_json == 'true' }}
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON }}
-          packageName: ${{ steps.cfg.outputs.app_id }}
-          releaseFiles: dist-android/ZapNick-v${{ needs.preparar.outputs.full_ver }}-playstore.aab
-          track: internal
-          status: completed

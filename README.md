@@ -1,12 +1,15 @@
 # ⚡ ZapNick v12.1 NEXUS
 
-SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**, **APK** e **Google Play Store (AAB — Android / API 37)**.
+SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A publicação na Play Store fica para depois.
 
 ## Recursos
 - **Modos de uso:** SuperApp Completo, **Launcher Idoso** (botões grandes, Remédios, Pressão e Anti-Golpe) e **Modo Kids**.
 - **Dados:** publicações e gravações ficam no dispositivo. Contas conectadas podem registrar apelidos únicos, enviar pedidos de amizade e conversar após configurar o Supabase.
 - **Produtividade:** CadernoZ (**TextoPro** + **FolhaCalc** com exportação `.txt`/`.csv`) e Calculadora com atalho de PIN.
-- **Temas & VIP:** 5 temas (Escuro, Claro, Ouro, Neon, Aurora), Painel Master ADM e VIP vitalício único (R$ 30,00).
+- **Planejamento:** projetos locais para empresas e equipes públicas, com tarefas, prazo, prioridade, despesas estimadas, limite e saldo. Os valores são apenas estimativas: não é um sistema oficial, contábil ou de contratação pública.
+- **Acesso:** compra vitalícia única de R$ 29,90 via Pix ou dinheiro, com confirmação manual. Mensagens individuais, chamadas de voz, SOS, saúde e segurança são gratuitos. Grupos sincronizados, videochamadas, lives e demais recursos exigem acesso confirmado.
+- **Comunicação:** conversas e grupos sincronizados com chave compartilhada externamente. Chamadas e lives usam E2EE do LiveKit com chave no convite; o rádio permanece bloqueado.
+- **Empresas:** contas com acesso confirmado podem enviar divulgações sem cobrança adicional. Elas só aparecem depois de aprovadas pelo ADM.
 
 ## Links
 - Publicação: GitHub Pages pela branch `main`.
@@ -17,30 +20,52 @@ SuperApp offline-first e PWA com build automatizado para **Web (GitHub Pages)**,
 - Android: use a opção de instalação do navegador ou o APK disponível nas Releases. O APK carrega o site publicado no GitHub Pages.
 - iPhone/iPad: no Safari, use Compartilhar → Adicionar à Tela de Início. No Mac, use Safari → Arquivo → Adicionar ao Dock.
 - O GitHub Pages hospeda arquivos estáticos; o Supabase fornece contas, apelidos, pedidos de amizade e mensagens criptografadas. Mensagens entre aparelhos exigem que amigos compartilhem a mesma chave da conversa por um canal externo seguro. Cada participante pode manter uma cópia cifrada com sua própria senha de recuperação. Não há sigilo futuro (forward secrecy).
+- Em **Estúdio → Planejamento**, crie até 20 projetos com até 100 tarefas e 100 despesas em cada um. Esses dados ficam sem criptografia no armazenamento local, não sincronizam e são incluídos nos backups locais. Não registre informações sigilosas; limpar os dados do aplicativo apaga os projetos. O saldo compara o limite com despesas planejadas, não acompanha pagamentos reais.
 - A função SOS pode abrir o WhatsApp para que o usuário envie uma mensagem; não envia automaticamente um alerta nem substitui serviços de emergência.
 
 ## Chamadas, lives e LiveKit
-- A implementação permite chamadas de áudio/vídeo para contas VIP confirmadas no servidor. Qualquer conta autenticada pode iniciar ou assistir lives públicas. O anfitrião compartilha o código aleatório com os convidados; quem receber o código de uma chamada ainda precisa ter VIP.
-- O acesso a mídia usa transporte criptografado LiveKit, mas não é criptografia ponta a ponta: o provedor LiveKit pode processar mídia. Não transmita conteúdo que exija sigilo ponta a ponta.
-- A função `supabase/functions/livekit-token` valida a sessão no Supabase, confirma VIP para chamadas e concede permissões limitadas por tipo de sala. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET` como segredos do projeto. Nunca coloque `LIVEKIT_API_SECRET` no frontend, neste repositório ou no chat.
-- Depois de executar `supabase/vip.sql`, implante a função com `supabase functions deploy livekit-token`. O ambiente das Edge Functions também precisa ter `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY`; o último nunca deve ser exposto ao aplicativo. Se configurar segredos manualmente, use o painel Supabase ou a CLI autenticada.
-- O anfitrião de uma live copia e compartilha o código da sala. Para uma chamada, o iniciador compartilha o código exibido e a outra pessoa escolhe **Entrar em chamada**. Use apenas códigos recebidos diretamente; eles funcionam como convites.
+- Chamadas e lives usam E2EE do SDK LiveKit, com uma chave aleatória incluída no convite e não enviada ao servidor de tokens. Compartilhe o convite completo por um canal externo seguro: quem o possuir poderá entrar e decifrar a mídia. Não há verificação automática de identidade nem sigilo futuro. O app encerra a sala se detectar uma faixa sem criptografia ou erro no worker.
+- Chamadas de voz são gratuitas para contas conectadas e autorizam somente a publicação de áudio do microfone; videochamadas e lives exigem acesso vitalício confirmado. No Modo Kids, chamadas e lives permanecem bloqueadas.
+- Em **Chats → Perto**, há uma opção experimental para dois aparelhos trocarem mensagens e, fora do Modo Kids, áudio diretamente pela mesma rede local ou ponto de acesso, sem servidor de sinalização ou de retransmissão. Ela ainda precisa ser testada entre aparelhos reais. Cada pessoa deve abrir o app previamente carregado em um navegador compatível, conectar-se à mesma rede e trocar convite e resposta por um canal confiável, como pessoalmente ou por um compartilhamento disponível no aparelho. O WebRTC cifra o tráfego, mas não confirma a identidade automaticamente; os textos de conexão podem revelar endereços de rede. Redes com isolamento de clientes, navegadores ou aparelhos incompatíveis podem impedir a conexão. As mensagens dessa sessão não são guardadas.
+- Essa opção não implementa transmissão Bluetooth direta nem cria uma rede Wi‑Fi Direct ou ponto de acesso: essas conexões devem ser configuradas pelo sistema do aparelho, e só funcionarão se permitirem comunicação IP entre os participantes. Bluetooth pode aparecer no compartilhamento do sistema para trocar o convite, mas isso depende do aparelho e não garante o transporte da conversa.
+- A nova função `supabase/functions/livekit-token` exige o marcador do cliente atualizado; clientes antigos são recusados. Esse marcador não comprova criptografia de um cliente modificado, portanto cada participante deve usar um cliente confiável e atualizado. A função ainda precisa ser implantada no Supabase; versões publicadas anteriormente continuam em vigor até a implantação. Configure `LIVEKIT_URL`, `LIVEKIT_API_KEY` e `LIVEKIT_API_SECRET` somente como segredos do projeto. Nunca coloque segredos no frontend, no repositório ou no chat.
+- Um teste local com SDK e worker oficiais conectou duas sessões e verificou reprodução com a chave correta, ausência de quadros com chave errada e encerramento diante de faixa sem proteção. Ainda são necessários testes com contas e aparelhos reais, inclusive no APK, e revisão de segurança antes da publicação. Mesmo com mídia ponta a ponta, sinalização, participantes e horários continuam visíveis aos servidores.
+- Para preparar o SDK e o worker para testes locais, execute `npm ci --ignore-scripts` e `npm run prepare-livekit` antes de abrir o app por um servidor HTTP local. A pasta `vendor` é gerada a partir da versão fixada do SDK e incluída pelo fluxo de publicação. Ainda são necessários testes com aparelhos reais e revisão de segurança antes da publicação.
 - Execute novamente `supabase/schema.sql` no SQL Editor para restringir a gravação dos perfis aos campos `id` e `nickname`. Isso atualiza as permissões existentes sem apagar os perfis.
 
 ## Contas Supabase
 - Para conversas, execute `supabase/messages.sql` depois de `schema.sql` e `friends.sql`. O banco permite criar uma sala apenas entre amigos aceitos; as mensagens são AES-256-GCM cifradas no aparelho e o servidor armazena somente o texto cifrado e metadados (participantes e horário). O app carrega até 200 mensagens e atualiza a conversa a cada cinco segundos enquanto ela está aberta.
+- Em conversas entre amigos, o botão 📎 envia arquivos, fotos, vídeos e áudios de até **1 MB por arquivo**, depois de configurar a chave compartilhada. O nome e o conteúdo do arquivo são cifrados junto à mensagem. Salas locais não enviam arquivos a outras pessoas; arquivos maiores ainda não são aceitos.
+- Para grupos sincronizados, execute `supabase/groups.sql` depois de `schema.sql`, `friends.sql` e `vip.sql`. Cada participante precisa de acesso confirmado no servidor. Em **Chats → + Grupo**, entre em um grupo público (há temas como Alienígenas e universo, amizade, natureza, música, tecnologia e culinária) ou crie um grupo privado. O criador pode convidar amigos aceitos pelo apelido; o convidado deve aceitar no mesmo painel. Participantes podem sair, mas o criador ainda não pode sair ou excluir o grupo privado, nem remover integrantes. Atualize o painel para encontrar convites.
+- Entre na mesma conta em cada aparelho e configure **a mesma chave forte**, compartilhada previamente por um canal externo seguro, no botão 🔐 do grupo. As mensagens e anexos são cifrados no aparelho antes do envio; o Supabase recebe o conteúdo cifrado e metadados, como identidade dos participantes e horários. É preciso obter a chave de outro participante mesmo nos grupos públicos; não publique a chave se quiser manter o conteúdo privado. Qualquer pessoa com a chave pode ler, copiar e compartilhar as mensagens. Não há distribuição automática, recuperação de chave de grupo, rotação de chaves ou sigilo futuro; perder a chave pode tornar o histórico irrecuperável. A proteção não impede um participante de divulgar o conteúdo.
+- Os grupos públicos não têm moderação automática, denúncia ou bloqueio de participantes; não os disponibilize como espaços seguros sem processos de moderação. No Modo Kids, a interface bloqueia grupos sincronizados; isso não substitui proteção no servidor ou acompanhamento responsável. As salas antigas continuam apenas locais, mesmo quando classificadas como públicas ou privadas.
 - Cada participante pode cifrar sua cópia da chave de conversa com uma senha de recuperação independente (mínimo 16 caracteres). O Supabase armazena somente o invólucro cifrado; nunca salva a senha. Crie uma senha forte que você consiga guardar. Se esquecer essa senha e perder a chave original, o histórico não poderá ser decifrado.
 - No painel do projeto, execute `supabase/schema.sql` no SQL Editor e habilite autenticação por e-mail. A URL e a chave publicável do projeto estão em `supabase-client.js`; nunca coloque a chave `secret` ou `service_role` no aplicativo.
 - Em seguida, execute `supabase/friends.sql` no SQL Editor para habilitar pedidos e amizades. Apenas os participantes podem ver seus pedidos e amizades; apenas quem recebeu o pedido pode aceitá-lo. O modal lista até 100 pedidos e amizades.
 - Em **Conta**, crie a conta e confirme o e-mail caso o projeto exija confirmação. Entre e salve o apelido em **Perfil**: a unicidade é garantida pelo banco somente para contas conectadas.
+- O apelido é normalizado para letras minúsculas, números e `_` (3 a 20 caracteres) e só fica reservado depois de registrado na conta. Um nome usado apenas localmente, ou antes da confirmação do e-mail, não é uma reserva global. Se o apelido estiver ocupado, escolha outro. Ao atualizar o esquema, apelidos inválidos ou duplicados já existentes impedem a migração; corrija os conflitos no banco antes de executá-la novamente, sem apagar contas.
 - A sessão é mantida apenas em memória. Ao fechar, recarregar ou expirar, entre novamente. Para usar mensagens em outro aparelho, entre com a mesma conta e informe a chave forte compartilhada com o amigo ou restaure sua cópia usando a senha de recuperação criada por você. A chave de conversa é guardada no Supabase somente cifrada com essa senha, que nunca é enviada ao servidor; se perder a chave e a senha, as mensagens não podem ser recuperadas.
 
-## Confirmação manual do VIP
-- Execute `supabase/vip.sql` no SQL Editor antes de consultar o VIP de uma conta. A tabela é acessível para leitura somente pelo titular; usuários comuns não podem alterar seus próprios registros.
-- Após conferir o pagamento, um administrador do banco pode executar o comando abaixo, substituindo `apelido_aqui` pelo apelido confirmado do titular. Não envie credenciais ou comprovantes pelo aplicativo.
-  ```sql
-  insert into public.zapnick_vip_memberships (user_id)
-  select id from public.zapnick_profiles where nickname = 'apelido_aqui'
-  on conflict (user_id) do nothing;
-  ```
-- Confirme que o comando encontrou uma conta. Para revogar, um administrador pode excluir a linha da tabela. A autorização LiveKit requer que a migração VIP e a função estejam implantadas.
+## Acesso ao Painel ADM
+- O botão ADM fica oculto até entrar na conta Supabase autorizada. A senha ADM local antiga foi removida; não coloque senhas no HTML, JavaScript ou backups do app.
+- Depois de criar a conta proprietária no Supabase, execute `supabase/admin.sql` no SQL Editor. Em seguida, execute nesse mesmo editor o `insert` comentado no final do arquivo, substituindo `OWNER_SUPABASE_EMAIL` pelo e-mail da sua conta Auth. Não compartilhe esse e-mail ou credenciais no app/repositório.
+- A tabela não permite que usuários do app concedam nem removam acesso; somente uma operação administrativa no banco pode alterar os titulares. Se a conta não tiver a linha de autorização, o botão e o painel permanecem bloqueados.
+- O painel permite configurar a chave Pix e as instruções para pagamento em dinheiro para todos os usuários. A chave Pix é pública; não coloque credenciais bancárias ou segredos nesse campo.
+
+## Pagamentos manuais e acesso
+- No SQL Editor, execute `supabase/schema.sql`, `supabase/vip.sql`, `supabase/admin.sql` e, por último, `supabase/manual-payments.sql`. Em `admin.sql`, autorize a conta proprietária conforme as instruções do arquivo.
+- Entre no app com a conta ADM e configure a chave Pix e as instruções para combinar pagamento em dinheiro. Pessoas usuárias devem criar/entrar em uma conta, escolher Pix ou dinheiro e enviar um contato para confirmação. Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável.
+- O pedido não libera acesso automaticamente. Confira o recebimento fora do app e confirme o pedido no Painel ADM. A confirmação grava o acesso vitalício na conta; a aplicação limpa o contato do pedido ao revisá-lo.
+- A idade exata não é enviada ao servidor: o app guarda localmente apenas a faixa escolhida (até 12, 13–59 ou 60+) para adaptar a interface. Mensagens individuais, chamadas de voz, SOS e a área Saúde permanecem gratuitos. As restrições do Modo Kids são apenas na interface e não substituem supervisão.
+- Este fluxo recebe pagamentos manualmente e não integra faturamento nem publicação na Play Store.
+
+## Divulgação de empresas
+- Depois de `schema.sql`, `vip.sql` e `admin.sql`, execute `supabase/business-ads.sql` no SQL Editor. A aba **Empresas** exige conta com acesso vitalício; não há cobrança adicional pela divulgação.
+- A pessoa informa nome, descrição, contato comercial público e, opcionalmente, um site HTTPS. O pedido fica pendente até o ADM aprovar no painel. O titular pode acompanhar ou remover sua divulgação. O ADM também pode cadastrar divulgações para empresas e remover publicações, mesmo sem uma compra na sua conta.
+- A aprovação é apenas moderação manual, não uma garantia de segurança ou idoneidade. Antes de negociar, os usuários devem verificar a empresa e o link por conta própria.
+
+## Rádio experimental e diário do céu
+- A aba **Rádio** permanece bloqueada porque a integração experimental ainda não protege mensagens ponta a ponta. Uma implementação futura requer placas e rádios compatíveis nas duas pontas e Web Bluetooth no navegador ou APK. Isso não transforma o receptor FM do celular em transmissor de mensagens.
+- O firmware é um exemplo para ESP32 e rádio SX127x compatível com a biblioteca `LoRa.h`, com pinos e frequência que precisam ser conferidos para a placa. A transmissão vem desativada (`ZAPNICK_RF_AUTHORIZED` igual a `0`): antes de alterá-la, confirme configuração, frequência, potência, licenças e demais regras onde for operar. O valor de exemplo de 915 MHz não autoriza operação em qualquer país. Não há compatibilidade ou alcance garantidos sem testes reais.
+- O firmware experimental existente transmite **sem criptografia ponta a ponta** e sem confirmação de entrega; mantenha a transmissão desativada. Ele não protege dados sensíveis e precisa de uma solução de segurança própria testada em placas reais antes de ser habilitado.
+- A aba **Céu** é um diário manual salvo apenas neste aparelho, limitado aos 40 registros mais recentes. Ele não detecta objetos, não identifica a origem de observações e não usa tecnologia de detecção da NASA. Apagar os dados locais também apaga o diário.

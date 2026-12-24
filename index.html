@@ -95,7 +95,7 @@ main{flex:1;overflow:hidden;display:flex;min-height:0}
 
 nav.dock{
   position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  width:min(94vw,430px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+  width:min(94vw,430px);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;
   padding:6px;border-radius:24px;background:var(--glass);
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--brd-hi);box-shadow:0 12px 34px rgba(0,0,0,.42);z-index:35
@@ -103,7 +103,7 @@ nav.dock{
 nav.dock button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.67rem;padding:6px 2px;border-radius:18px;font-weight:700}
 nav.dock button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.dock button.on{background:var(--grad);color:#fff;box-shadow:0 4px 14px rgba(56,189,248,.3)}
-.rail-cta{display:none}
+nav.dock .rail-cta{display:none}
 
 .card{background:var(--card);border:1px solid var(--brd);border-radius:var(--rad);padding:15px;display:flex;flex-direction:column;gap:11px;box-shadow:var(--sh);backdrop-filter:blur(12px)}
 .bento-hero{background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(168,85,247,.12));border:1px solid var(--brd-hi);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -255,7 +255,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     padding:14px 10px;border:none;border-right:1px solid var(--brd);box-shadow:none;flex-shrink:0
   }
   nav.dock button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.94rem;padding:11px 14px;border-radius:14px}
-  .rail-cta{display:block;margin-top:8px;padding:11px}
+  nav.dock .rail-cta{display:flex;margin-top:8px;padding:11px}
   .chat-list-pane{width:320px;flex-shrink:0;display:flex!important}
   .chat-pane{display:flex!important}
   .wa-back{display:none!important}
@@ -324,32 +324,40 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <option value="en">🇺🇸 EN</option>
       <option value="es">🇪🇸 ES</option>
     </select>
-    <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
+    <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">💎 Acesso</button>
     <button type="button" class="btn-sm" onclick="openM('m-account')">☁️ Conta</button>
     <button type="button" class="ic-btn" onclick="openM('m-age')" title="Perfil">👤</button>
-    <button type="button" class="ic-btn" onclick="openM('m-adm')" title="Painel ADM">⚙️</button>
+    <button type="button" id="admAccessBtn" class="ic-btn hide" onclick="openAdminPanel()" title="Painel ADM">⚙️</button>
   </div>
 </header>
 
 <div class="shell">
   <nav class="dock" id="navDock" aria-label="Navegação principal">
-    <button type="button" class="on" data-v="v-feed" onclick="go('v-feed')">
+    <button type="button" data-paid-nav data-v="v-feed" onclick="go('v-feed')">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       <span data-i18n="navFeed">Hub</span>
+    </button>
+    <button type="button" id="accessNav" class="on" data-v="v-access" onclick="go('v-access')">
+      <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M12 8v4m0 4h.01"/></svg>
+      <span>Acesso</span>
     </button>
     <button type="button" data-v="v-chat" onclick="go('v-chat')">
       <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
       <span data-i18n="navChat">Chats</span>
     </button>
-    <button type="button" data-v="v-videos" onclick="go('v-videos')">
+    <button type="button" data-paid-nav data-v="v-videos" onclick="go('v-videos')">
       <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
       <span data-i18n="navVid">Vídeos</span>
+    </button>
+    <button type="button" data-paid-nav data-v="v-business" onclick="go('v-business')">
+      <svg viewBox="0 0 24 24"><path d="M3 10h18v10H3zM2 10l2-6h16l2 6M8 20v-6h5v6"/></svg>
+      <span>Empresas</span>
     </button>
     <button type="button" data-v="v-senior" onclick="go('v-senior')">
       <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       <span data-i18n="navSenior">Saúde</span>
     </button>
-    <button type="button" data-v="v-tools" onclick="go('v-tools')">
+    <button type="button" data-paid-nav data-v="v-tools" onclick="go('v-tools')">
       <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
       <span data-i18n="navTools">Estúdio</span>
     </button>
@@ -357,7 +365,30 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   </nav>
 
   <main>
-    <section id="v-feed" class="view on">
+    <section id="v-access" class="view on">
+      <div class="page-wrap">
+        <div class="card">
+          <h2>🔒 Acesso vitalício ao ZapNick — R$ 29,90</h2>
+          <p class="mut">Pagamento único de R$ 29,90 por Pix ou dinheiro, com confirmação manual. Mensagens individuais, chamadas de voz, SOS, saúde e segurança são gratuitos. Grupos sincronizados, vídeo, lives e outros recursos fazem parte do acesso completo. O rádio permanece bloqueado.</p>
+          <div class="row">
+            <button type="button" class="btn-p" onclick="openM('m-vip')">Ver formas de pagamento</button>
+            <button type="button" class="btn-a" onclick="openM('m-account')">Entrar ou criar conta</button>
+            <button type="button" onclick="checkCloudVip()">Verificar meu acesso</button>
+          </div>
+          <span id="accessStatus" class="mut" role="status">Entre na conta usada para solicitar e receber a liberação.</span>
+        </div>
+        <div class="card">
+          <h3>🆘 Emergência e proteção — gratuitos</h3>
+          <p class="mut">O SOS pode abrir o WhatsApp para você enviar um pedido de ajuda; não substitui os serviços de emergência.</p>
+          <div class="row">
+            <button type="button" class="btn-d" onclick="triggerSOS()">🆘 Enviar SOS</button>
+            <button type="button" class="btn-a" onclick="go('v-senior')">Saúde e proteção</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-feed" class="view">
       <div class="nexus-grid">
         <div class="feed-main">
           <div class="bento-hero">
@@ -406,14 +437,14 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
         <aside class="side-dock">
           <div class="card" style="background:linear-gradient(155deg,var(--card),rgba(56,189,248,.12))">
-            <strong>💎 ZapNick VIP Vitalício</strong>
-            <span class="mut">Sem anúncios, selo verificado e grupos privados por pagamento único de <b>R$ <span id="railPrice">30,00</span></b>.</span>
-            <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">Ativar via PIX</button>
+            <strong>💎 Acesso vitalício ao ZapNick</strong>
+            <span class="mut">Pagamento único de <b>R$ 29,90</b>.</span>
+            <button type="button" class="btn-sm btn-p" onclick="openM('m-vip')">Ver pagamento</button>
           </div>
           <div class="card">
             <div class="row between">
               <strong>💬 Salas Ativas</strong>
-              <button type="button" class="btn-sm btn-g" onclick="openM('m-group')">+ Grupo</button>
+              <button type="button" class="btn-sm btn-g" onclick="openGroupModal()">+ Grupo</button>
             </div>
             <div id="railRooms" style="display:flex;flex-direction:column;gap:5px"></div>
           </div>
@@ -429,12 +460,38 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       </div>
     </section>
 
+    <section id="v-business" class="view">
+      <div class="page-wrap">
+        <div class="card">
+          <h2>📣 Divulgue sua empresa aqui</h2>
+          <p class="mut">Divulgue sem cobrança adicional para quem tem acesso ao app. Sua divulgação será analisada pelo ADM antes de aparecer para outras pessoas.</p>
+          <p class="mut">Informe apenas dados comerciais que você autoriza tornar públicos. Confira informações e links antes de negociar; a aprovação não garante a idoneidade da empresa.</p>
+          <form id="businessForm" onsubmit="submitBusinessAd(event)">
+            <label>Nome da empresa<input id="businessName" maxlength="80" minlength="2" required style="width:100%"></label>
+            <label>Descrição<textarea id="businessDescription" maxlength="500" minlength="10" rows="3" required style="width:100%"></textarea></label>
+            <label>Contato comercial público<input id="businessContact" maxlength="120" minlength="3" required placeholder="Telefone, WhatsApp ou e-mail" style="width:100%"></label>
+            <label>Site (opcional, começando com https://)<input id="businessWebsite" maxlength="500" type="url" placeholder="https://..." style="width:100%"></label>
+            <button type="submit" class="btn-p" id="businessSubmit">Enviar para análise</button>
+          </form>
+          <span id="businessSubmitStatus" role="status" aria-live="polite" class="mut"></span>
+        </div>
+        <div class="card">
+          <div class="row between"><h3>Minhas divulgações</h3><button type="button" class="btn-sm" onclick="loadBusinessAds()">Atualizar</button></div>
+          <div id="myBusinessAds" class="mut">Carregando...</div>
+        </div>
+        <div class="card">
+          <h3>Empresas divulgadas</h3>
+          <div id="businessAdsList" class="mut">Carregando...</div>
+        </div>
+      </div>
+    </section>
+
     <section id="v-chat" class="view">
       <div id="chatShell" class="chat-shell">
         <aside class="chat-list-pane">
           <div class="c-head">
             <strong style="font-size:1.05rem" data-i18n="chatsTitle">Conversas</strong>
-            <button type="button" class="btn-sm btn-a" onclick="openM('m-group')">+ Grupo</button>
+            <button type="button" class="btn-sm btn-a" onclick="openGroupModal()">+ Grupo</button>
           </div>
           <div style="padding:8px 10px;border-bottom:1px solid var(--brd);display:flex;flex-direction:column;gap:7px">
             <input id="waSearch" placeholder="🔍 Pesquisar sala..." oninput="renderRooms()">
@@ -442,9 +499,10 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
               <button type="button" class="on" id="wf-all" onclick="setWaFilter('all')">Todas</button>
               <button type="button" id="wf-pub" onclick="setWaFilter('pub')">Públicas</button>
               <button type="button" id="wf-priv" onclick="setWaFilter('priv')">Privadas</button>
-              <button type="button" data-media-action class="btn-sm" onclick="startLiveHost()" title="Iniciar live pública">🔴 Iniciar live</button>
-              <button type="button" data-media-action onclick="joinLivePrompt()" title="Assistir live pública">▶️ Assistir live</button>
+              <button type="button" data-media-action class="btn-sm" onclick="startLiveHost()" title="Iniciar live por convite">🔴 Iniciar live</button>
+              <button type="button" data-media-action onclick="joinLivePrompt()" title="Assistir live por convite">▶️ Assistir live</button>
             </div>
+            <small class="mut">Chamadas e lives usam um convite com chave: compartilhe-o somente por um canal seguro.</small>
           </div>
           <div id="waList" class="c-rooms"></div>
         </aside>
@@ -462,8 +520,10 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <div class="row" style="gap:5px">
               <button type="button" class="btn-sm btn-a" onclick="openFriendModal()" title="Adicionar amigo pelo apelido">➕ Amigo</button>
               <button type="button" id="e2eeBtn" class="btn-sm" onclick="openE2EEModal()" title="Configurar chave de criptografia">🔐 Proteção</button>
-              <button type="button" class="btn-sm" onclick="startAudioCall()" title="Iniciar chamada de áudio VIP">🎧</button>
-              <button type="button" class="btn-sm" onclick="startVideoCall()" title="Iniciar chamada de vídeo VIP">📹</button>
+              <button type="button" class="btn-sm" data-media-action="free" onclick="startAudioCall()" title="Iniciar chamada de áudio">🎧 Áudio</button>
+              <button type="button" class="btn-sm" data-media-action onclick="startVideoCall()" title="Iniciar videochamada">📹 Vídeo</button>
+              <button type="button" class="btn-sm" data-media-action="free" onclick="joinCallPrompt()">Entrar em chamada</button>
+              <button type="button" class="btn-sm" onclick="openM('m-nearby')" title="Conectar pela mesma rede local">📶 Perto</button>
               <button type="button" id="btnEph" class="btn-sm" onclick="toggleEphemeral()" title="Mensagem temporária 30s">⏱️ Off</button>
               <button type="button" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
               <button type="button" class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
@@ -472,6 +532,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
           <div id="msgBox" class="msgs"></div>
           <div class="c-bar">
             <button type="button" id="recBtn" class="ic-btn" onclick="toggleRec()" title="Áudio">🎙️</button>
+            <button type="button" class="ic-btn" onclick="$('chatFile').click()" title="Enviar arquivo de até 1 MB" aria-label="Enviar arquivo de até 1 MB">📎</button>
+            <input id="chatFile" type="file" class="hide" onchange="sendChatFile(this)">
             <button type="button" class="ic-btn" onclick="go('v-tools');switchTool('draw')" title="Desenhar">🎨</button>
             <input id="msgIn" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
             <button type="button" class="ic-btn btn-p" onclick="sendMsg()" title="Enviar">➤</button>
@@ -574,6 +636,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <button type="button" id="tBtn-calc" onclick="switchTool('calc')">🧮 Calc</button>
             <button type="button" id="tBtn-draw" onclick="switchTool('draw')">🎨 Lousa</button>
             <button type="button" id="tBtn-pomo" onclick="switchTool('pomo')">🍅 Foco</button>
+            <button type="button" id="tBtn-planning" onclick="switchTool('planning')">📋 Planejamento</button>
+            <button type="button" id="tBtn-radio" onclick="switchTool('radio')">📡 Rádio</button>
+            <button type="button" id="tBtn-sky" onclick="switchTool('sky')">🔭 Céu</button>
           </div>
           <div class="row">
             <button type="button" class="btn-sm" onclick="openM('m-pin')">🔒 PIN</button>
@@ -654,6 +719,70 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <button type="button" onclick="pomoReset(5)">5m Pausa</button>
           </div>
         </div>
+        <div id="tool-planning" class="card hide">
+          <h3>📋 Projetos, tarefas e orçamento</h3>
+          <p class="mut">Planejamento local para empresas e equipes públicas. Os dados ficam neste aparelho e nos backups, sem criptografia, sincronização ou controle de acesso. Não use para informações sigilosas; isto não é um sistema oficial ou contábil.</p>
+          <div class="row">
+            <label>Novo projeto<input id="planName" maxlength="80" placeholder="Nome do projeto"></label>
+            <button type="button" class="btn-a" onclick="createPlanningProject()">Criar projeto</button>
+          </div>
+          <div id="planningEmpty" class="mut">Crie um projeto para começar.</div>
+          <div id="planningWorkspace" class="hide">
+            <div class="row">
+              <label>Projeto<select id="planSelect" onchange="selectPlanningProject(this.value)"></select></label>
+              <button type="button" class="btn-sm btn-d" onclick="deletePlanningProject()">Excluir projeto</button>
+            </div>
+            <h4>Orçamento estimado</h4>
+            <div class="row">
+              <label>Limite em reais<input id="planBudget" inputmode="decimal" placeholder="Ex.: 1500,00"></label>
+              <button type="button" class="btn-sm" onclick="savePlanningBudget()">Salvar limite</button>
+              <button type="button" class="btn-sm" onclick="clearPlanningBudget()">Remover limite</button>
+            </div>
+            <div id="planningSummary" class="mut" aria-live="polite"></div>
+            <div class="row">
+              <label>Despesa estimada<input id="planExpense" maxlength="80" placeholder="Descrição"></label>
+              <label>Valor em reais<input id="planExpenseValue" inputmode="decimal" placeholder="Ex.: 35,50"></label>
+              <button type="button" class="btn-sm btn-a" onclick="addPlanningExpense()">Adicionar despesa</button>
+            </div>
+            <div id="planningExpenses"></div>
+            <h4>Tarefas</h4>
+            <div class="row">
+              <label>Tarefa<input id="planTask" maxlength="160" placeholder="O que precisa ser feito?"></label>
+              <label>Prazo (opcional)<input id="planDeadline" type="date"></label>
+              <label>Prioridade<select id="planPriority"><option value="normal">Normal</option><option value="alta">Alta</option><option value="baixa">Baixa</option></select></label>
+              <button type="button" class="btn-sm btn-a" onclick="addPlanningTask()">Adicionar tarefa</button>
+            </div>
+            <div id="planningTasks"></div>
+          </div>
+        </div>
+        <div id="tool-radio" class="card hide">
+          <h3>📡 Comunicação com placa LoRa (experimental)</h3>
+          <p>O rádio está temporariamente bloqueado porque ainda não oferece criptografia ponta a ponta. É necessária uma placa LoRa externa compatível em cada ponta; não use para emergências.</p>
+          <p class="mut">As mensagens neste canal são públicas e não são criptografadas. A conexão Bluetooth não confirma que o rádio esteja transmitindo nem que alguém tenha recebido a mensagem.</p>
+          <p class="mut">Antes de transmitir, confira as regras, frequências, potência, limites de transmissão e eventuais licenças do local onde está. O app não identifica automaticamente uma configuração permitida.</p>
+          <label><input id="radioCompliance" type="checkbox"> Confirmei as regras locais e a configuração da placa.</label>
+          <div class="row">
+            <button type="button" id="radioConnect" class="btn-a" onclick="connectRadio()" disabled>Conectar placa Bluetooth</button>
+            <button type="button" id="radioDisconnect" onclick="disconnectRadio()" disabled>Desconectar</button>
+          </div>
+          <span id="radioStatus" class="mut" role="status">Rádio indisponível até oferecer criptografia ponta a ponta.</span>
+          <div class="row">
+            <input id="radioText" maxlength="20" placeholder="Mensagem curta (até 20 bytes)">
+            <button type="button" id="radioSend" onclick="sendRadio()" disabled>Enviar à placa</button>
+          </div>
+          <div id="radioLog" class="mut" aria-live="polite"></div>
+          <h3>📻 Rádio FM do celular</h3>
+          <p class="mut">O receptor FM de alguns celulares serve para ouvir emissoras, não para enviar mensagens. Use o aplicativo de rádio do fabricante e, se necessário, fones como antena. Este app não controla o receptor FM.</p>
+        </div>
+        <div id="tool-sky" class="card hide">
+          <h3>🔭 Diário de observação do céu</h3>
+          <p class="mut">Registre o que você viu, horário, direção e condições. Este diário não detecta objetos automaticamente e não identifica origem extraterrestre.</p>
+          <label>Descrição<textarea id="skyDescription" maxlength="500" rows="3" placeholder="O que você observou?"></textarea></label>
+          <label>Direção ou condições (opcional)<input id="skyConditions" maxlength="120" placeholder="Ex.: norte, céu nublado"></label>
+          <button type="button" class="btn-a" onclick="saveSkyObservation()">Salvar no aparelho</button>
+          <div id="skyList" class="mut"></div>
+          <a href="https://science.nasa.gov/uap/" target="_blank" rel="noopener noreferrer">Saiba mais sobre observações na NASA (internet)</a>
+        </div>
       </div>
     </section>
   </main>
@@ -723,7 +852,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   <div class="m-box">
     <h3 id="mediaRoomTitle">📞 Sala ao vivo</h3>
     <span id="mediaRoomStatus" class="mut media-room-status" role="status">Conectando com segurança...</span>
-    <button type="button" id="mediaInviteBtn" class="btn-sm" onclick="copyMediaInvite()">📋 Copiar código da sala</button>
+    <span id="mediaRoomCode" class="mut"></span>
+    <button type="button" id="mediaInviteBtn" class="btn-sm hide" onclick="copyMediaInvite()">📋 Copiar código da sala</button>
+    <button type="button" id="mediaAudioBtn" class="btn-sm hide" onclick="enableMediaAudio()">🔊 Ativar som</button>
     <div id="mediaGrid" class="media-grid"></div>
     <div class="row media-controls">
       <button type="button" id="mediaMuteBtn" class="btn-sm" onclick="toggleMediaMicrophone()">🎙️ Mutar</button>
@@ -733,10 +864,42 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   </div>
 </div>
 
+<div id="m-nearby" class="modal">
+  <div class="m-box">
+    <h3>📶 Conversa pela rede local (experimental)</h3>
+    <p class="mut">Conecte os dois aparelhos à mesma rede Wi‑Fi ou ao ponto de acesso. Não usa servidor de mensagens. A conexão pode falhar se a rede bloquear aparelhos entre si.</p>
+    <p class="mut">O WebRTC protege mensagens e voz na conexão direta, mas não confirma a identidade. Troque o convite e a resposta pessoalmente ou por um canal confiável: eles podem revelar endereços da rede. Não é uma conexão Bluetooth direta.</p>
+    <label><input id="nearbyVoice" type="checkbox"> Usar microfone para chamada de voz</label>
+    <div class="row">
+      <button type="button" class="btn-a" onclick="createNearbyOffer()">1. Criar convite</button>
+      <button type="button" onclick="answerNearbyOffer()">2. Responder convite</button>
+      <button type="button" onclick="finishNearbyAnswer()">3. Aceitar resposta</button>
+    </div>
+    <label>Convite ou resposta recebida<textarea id="nearbyRemote" rows="3" maxlength="50000" placeholder="Cole aqui o texto recebido"></textarea></label>
+    <label>Seu convite ou resposta<textarea id="nearbyLocal" rows="3" readonly></textarea></label>
+    <div class="row">
+      <button type="button" class="btn-sm" onclick="copyNearbySignal()">Copiar</button>
+      <button type="button" class="btn-sm" onclick="shareNearbySignal()">Compartilhar</button>
+    </div>
+    <span id="nearbyStatus" class="mut" role="status">Desconectado.</span>
+    <div id="nearbyMessages" class="card" style="max-height:180px;overflow:auto" aria-live="polite"></div>
+    <div class="row">
+      <input id="nearbyInput" maxlength="2000" placeholder="Mensagem" onkeydown="if(event.key==='Enter')sendNearbyMessage()">
+      <button type="button" class="btn-p" onclick="sendNearbyMessage()">Enviar</button>
+    </div>
+    <audio id="nearbyAudio" autoplay playsinline></audio>
+    <div class="row">
+      <button type="button" onclick="playNearbyAudio()">🔊 Ativar som</button>
+      <button type="button" class="btn-g" onclick="closeNearby()">Encerrar</button>
+    </div>
+  </div>
+</div>
+
 <div id="m-account" class="modal" onclick="if(event.target===this)closeM('m-account')">
   <div class="m-box">
     <h3>☁️ Conta ZapNick</h3>
-    <p class="mut">Conta, amizades e mensagens cifradas usam o Supabase após instalar as migrações. Conversas exigem que amigos compartilhem uma chave forte por outro canal.</p>
+    <p class="mut">A conta identifica seu acesso e seus pedidos de pagamento. Para crianças de até 12 anos, um responsável deve criar ou acompanhar a conta.</p>
+    <span id="accountAgeNotice" class="mut" role="status"></span>
     <span id="accountStatus" class="mut" role="status">Não conectado.</span>
     <input id="accountEmail" type="email" autocomplete="email" placeholder="E-mail">
     <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Senha">
@@ -752,37 +915,47 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div id="m-age" class="modal" onclick="if(event.target===this)closeM('m-age')">
   <div class="m-box">
-    <h3>⚡ Bem-vindo ao ZapNick v12.1 NEXUS</h3>
+    <h3>⚡ Vamos adaptar o ZapNick para você</h3>
+    <label class="mut">Qual é a sua idade?
+      <input id="ageIn" type="number" inputmode="numeric" min="1" max="120" placeholder="Idade em anos" oninput="previewAgeMode()" style="width:100%">
+    </label>
     <input id="nickIn" placeholder="Seu nome ou apelido">
+    <small class="mut">O apelido é exclusivo depois de registrado na conta. Sem conexão ou antes de confirmar a conta, ele é apenas local e não fica reservado.</small>
     <input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Número de telefone (opcional)">
-    <span class="mut">Os dados ficam neste dispositivo. Apelidos não são verificados entre dispositivos; o telefone é opcional.</span>
-    <span class="mut">Escolha como o app deve se adaptar ao seu perfil:</span>
-    <button type="button" class="btn-p" onclick="setMode('superapp')">🚀 SuperApp Completo</button>
-    <button type="button" class="btn-a" onclick="setMode('senior')">👵 Modo Idoso (Botões grandes & Saúde)</button>
-    <button type="button" class="btn-sm" onclick="setMode('kids')">🧸 Modo Kids (Seguro, sem salas adultas)</button>
-    <button type="button" class="btn-g" onclick="closeM('m-age')">Fechar</button>
+    <span id="ageModeHelp" class="mut">Usamos a faixa etária apenas neste aparelho para adaptar a interface; a idade exata não é enviada à conta.</span>
+    <button type="button" class="btn-p" onclick="continueOnboarding()">Continuar e criar conta</button>
+    <button type="button" class="btn-g" onclick="closeM('m-age')">Agora não</button>
   </div>
 </div>
 
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
-    <h3>💎 ZapNick VIP (Sem Anúncios)</h3>
-    <p class="mut">Chamadas exigem VIP confirmado na conta. Qualquer conta autenticada pode iniciar ou assistir lives públicas.</p>
-    <span id="cloudVipStatus" class="mut" role="status" aria-live="polite">Consulte o VIP vinculado à sua conta.</span>
-    <button type="button" id="checkVipBtn" onclick="checkCloudVip()">Verificar VIP da conta</button>
-    <small class="mut">O VIP local do Painel ADM não concede acesso VIP à conta.</small>
+    <h3>💎 Acesso vitalício ao ZapNick</h3>
+    <p class="mut">R$ 29,90, pagamento único. Mensagens individuais, chamadas de voz, SOS, saúde e segurança são gratuitos. Grupos sincronizados, vídeo e lives fazem parte do acesso completo, liberado após a confirmação do pagamento. O rádio permanece bloqueado.</p>
+    <span id="cloudVipStatus" class="mut" role="status" aria-live="polite">Entre na conta para solicitar o acesso.</span>
     <div class="card" style="box-shadow:none">
-      <strong>👑 Acesso Vitalício Único: R$ <span id="vPriceL">30,00</span></strong>
-      <span class="mut">Pagamento único via PIX — sem mensalidade.</span>
-      <span class="mut">Chave PIX: <b id="vPix"></b></span>
+      <strong>Valor único: R$ 29,90</strong>
+      <label class="mut">Forma de pagamento
+        <select id="paymentMethod" onchange="updatePaymentInstructions()" style="width:100%">
+          <option value="pix">Pix</option>
+          <option value="cash">Dinheiro físico</option>
+        </select>
+      </label>
+      <div id="pixPaymentInfo" class="mut">Entre na sua conta para carregar as instruções do Pix.</div>
+      <div id="cashPaymentInfo" class="mut hide"></div>
+      <button type="button" id="copyPixBtn" class="btn-sm" onclick="copyPix()">📋 Copiar chave Pix</button>
+      <label class="mut">Contato para confirmar o pagamento ou combinar o dinheiro
+        <input id="paymentContact" maxlength="160" placeholder="E-mail, telefone ou nome" style="width:100%">
+      </label>
+      <button type="button" id="requestPaymentBtn" class="btn-p" onclick="requestPayment()">Enviar pedido de liberação</button>
+      <span id="myPaymentRequests" class="mut" role="status" aria-live="polite"></span>
     </div>
+    <button type="button" id="checkVipBtn" onclick="checkCloudVip()">Atualizar situação do acesso</button>
     <div class="row">
-      <button type="button" data-media-action class="btn-a" onclick="startAudioCall()">🎧 Chamada VIP</button>
-      <button type="button" data-media-action class="btn-p" onclick="startVideoCall()">📹 Vídeo VIP</button>
-      <button type="button" data-media-action class="btn-sm" onclick="joinCallPrompt()">Entrar em chamada</button>
+      <button type="button" data-media-action="free" class="btn-a" onclick="startAudioCall()">🎧 Chamada</button>
+      <button type="button" data-media-action class="btn-p" onclick="startVideoCall()">📹 Vídeo</button>
+      <button type="button" data-media-action="free" class="btn-sm" onclick="joinCallPrompt()">Entrar em chamada</button>
     </div>
-    <button type="button" class="btn-p" onclick="copyPix()">📋 Copiar Chave PIX</button>
-    <button type="button" class="btn-a" onclick="sendWpp()">📲 Enviar Comprovante no WhatsApp</button>
     <button type="button" class="btn-g" onclick="closeM('m-vip')">Fechar</button>
   </div>
 </div>
@@ -801,19 +974,32 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 <div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
   <div class="m-box">
     <h3>⚙️ Painel Master ADM</h3>
-    <div id="admLogin" class="row">
-      <input id="admPass" type="password" placeholder="Senha ADM (padrão: ADMIN2026)" style="flex:1" onkeydown="if(event.key==='Enter')loginAdm()">
-      <button type="button" class="btn-p" onclick="loginAdm()">Entrar</button>
-    </div>
+    <small class="mut">Acesso restrito à conta administradora autenticada.</small>
     <div id="admPanel" class="hide" style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Chave PIX<input id="aPix" style="width:100%"></label>
-      <label class="mut">Valor Vitalício Único (R$)<input id="aPL" style="width:100%"></label>
+      <label class="mut">Chave Pix para recebimento<input id="aPix" maxlength="200" style="width:100%"></label>
+      <label class="mut">Instruções para pagamento em dinheiro<textarea id="aCashInstructions" maxlength="500" rows="3" style="width:100%"></textarea></label>
       <label class="mut">WhatsApp Suporte (DDI+DDD+Num)<input id="aWpp" style="width:100%"></label>
       <label class="mut">Telefone Emergência/Família<input id="aFam" style="width:100%"></label>
       <div class="row">
         <button type="button" class="btn-a" onclick="saveAdm()">Salvar Config</button>
-        <button type="button" class="btn-p" onclick="toggleVipAdm()">Alternar VIP</button>
+        <button type="button" class="btn-p" onclick="loadPaymentRequests()">Atualizar pedidos</button>
       </div>
+      <div id="admPaymentRequests" class="card" style="box-shadow:none"></div>
+      <div class="row between">
+        <strong>Divulgações de empresas</strong>
+        <button type="button" class="btn-sm" onclick="loadBusinessModeration()">Atualizar divulgações</button>
+      </div>
+      <form id="adminBusinessForm" onsubmit="submitBusinessAd(event,true)" class="card" style="box-shadow:none">
+        <strong>Cadastrar divulgação para uma empresa</strong>
+        <small class="mut">Sem cobrança adicional. Informe somente dados comerciais que a empresa autorizou publicar.</small>
+        <label>Nome da empresa<input id="adminBusinessName" maxlength="80" minlength="2" required style="width:100%"></label>
+        <label>Descrição<textarea id="adminBusinessDescription" maxlength="500" minlength="10" rows="3" required style="width:100%"></textarea></label>
+        <label>Contato comercial público<input id="adminBusinessContact" maxlength="120" minlength="3" required style="width:100%"></label>
+        <label>Site (opcional, começando com https://)<input id="adminBusinessWebsite" maxlength="500" type="url" style="width:100%"></label>
+        <button type="submit" class="btn-a" id="adminBusinessSubmit">Enviar para análise</button>
+        <span id="adminBusinessSubmitStatus" role="status" aria-live="polite" class="mut"></span>
+      </form>
+      <div id="admBusinessAds" class="card" style="box-shadow:none"></div>
       <div class="row">
         <button type="button" class="btn-sm" onclick="checkAutoUpdate(true)">🔄 Checar Update</button>
         <button type="button" class="btn-sm" onclick="exportBackup()">Exportar</button>
@@ -827,13 +1013,15 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
 
 <div id="m-group" class="modal" onclick="if(event.target===this)closeM('m-group')">
   <div class="m-box">
-    <h3>👥 Novo grupo local</h3>
-    <span class="mut">Este grupo fica somente neste dispositivo e não é compartilhado.</span>
-    <input id="gName" placeholder="Nome do grupo">
-    <input id="gMem" placeholder="Membros (apelido ou telefone, separados por vírgula)">
+    <h3>👥 Grupos sincronizados</h3>
+    <span class="mut">Os grupos exigem internet e conta. Compartilhe a chave por outro canal seguro: quem tiver a chave poderá ler as mensagens, inclusive nos grupos públicos. Nomes, participantes e horários não são secretos. Não há moderação automática.</span>
+    <div id="cloudGroupsStatus" role="status" class="mut"></div>
+    <div id="cloudGroupsList"></div>
+    <label>Novo grupo privado<input id="gName" maxlength="80" placeholder="Nome do grupo"></label>
     <div class="row">
-      <button type="button" class="btn-a" onclick="createGroup()">Criar Grupo</button>
-      <button type="button" onclick="closeM('m-group')">Cancelar</button>
+      <button type="button" class="btn-a" onclick="createGroup()">Criar grupo privado</button>
+      <button type="button" onclick="loadCloudGroups()">Atualizar</button>
+      <button type="button" onclick="closeM('m-group')">Fechar</button>
     </div>
   </div>
 </div>
@@ -907,7 +1095,6 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const KEY = 'zapnick_v12_nexus';
 const LEGACY_KEY = 'zapnick_v11_ultra';
 const THEME_COLORS = { dark:'#0b101b', light:'#eef3f9', gold:'#0d0a04', neon:'#05030d', aurora:'#041114' };
-const NICK_REGISTRY_KEY = 'zapnick_nick_reservations_v1';
 
 const I18N = {
   pt: { navFeed:'Hub', navChat:'Chats', navVid:'Vídeos', navSenior:'Saúde', navTools:'Estúdio', publish:'Publicar', chatsTitle:'Conversas', hello:'Olá', sub:'ZapNick v12.1 NEXUS — dados locais, sem sincronização' },
@@ -916,10 +1103,10 @@ const I18N = {
 };
 
 const DEF = {
-  nick:'Usuário', mode:'', theme:'dark', lang:'', vip:false, isAdm:false, pin:'1234',
+  nick:'Usuário', mode:'', ageGroup:'', theme:'dark', lang:'', vip:false, pin:'1234',
   deviceId:'', friends:[], friendRequests:[], discoveredUsers:{},
   ui:{ fontScale:1, iconSize:1.75 },
-  adm:{ pass:'ADMIN2026', pix:'seu-pix@email.com', priceL:'30,00', wpp:'5554999999999', familyTel:'192' },
+  adm:{ wpp:'', familyTel:'192' },
   tiles:{ call:true, guardian:true, meds:true, bp:true, scam:true },
   groups:[
     { id:'amizade', name:'🤝 Amizade', type:'pub', members:[] },
@@ -943,18 +1130,47 @@ const DEF = {
   notes:[{ id:1, title:'Nota Inicial', body:'Use o Estúdio v12.1 para salvar textos, planilhas, desenhos e backups offline.' }],
   sheet:[['Item','Qtd','Valor','Total'],['Exemplo 1',2,15,''],['Exemplo 2',3,10,''],['',0,0,'']],
   meds:[{ id:1, name:'Vitamina', time:'08:00', done:false }],
-  bp:[]
+  bp:[],
+  skyObservations:[],
+  planningProjects:[]
 };
 
+function validPlanningDate(value) {
+  if (value === '') return true;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+function sanitizePlanningProjects(projects) {
+  if (!Array.isArray(projects)) return [];
+  const seen = new Set();
+  return projects.filter(project => {
+    if (!project || !Number.isSafeInteger(project.id) || project.id < 1 || seen.has(project.id) ||
+        typeof project.name !== 'string' || !project.name.trim() || project.name.length > 80 ||
+        !(project.budget === null || (Number.isSafeInteger(project.budget) && project.budget >= 0 && project.budget <= 99999999999))) return false;
+    seen.add(project.id);
+    return true;
+  }).slice(0, 20).map(project => ({
+    id:project.id, name:project.name, budget:project.budget,
+    tasks:Array.isArray(project.tasks) ? project.tasks.filter(task =>
+      task && typeof task.name === 'string' && task.name.trim() && task.name.length <= 160 &&
+      validPlanningDate(task.deadline) && ['baixa','normal','alta'].includes(task.priority) &&
+      typeof task.done === 'boolean').slice(0, 100) : [],
+    expenses:Array.isArray(project.expenses) ? project.expenses.filter(expense =>
+      expense && typeof expense.name === 'string' && expense.name.trim() && expense.name.length <= 80 &&
+      Number.isSafeInteger(expense.cents) && expense.cents > 0 && expense.cents <= 99999999999).slice(0, 100) : []
+  }));
+}
 function loadDB() {
   try {
     const raw = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
     if (!raw) return clone(DEF);
     const s = JSON.parse(raw);
     if (!s || typeof s !== 'object') return clone(DEF);
+    const adm = { ...DEF.adm, ...(s.adm || {}) };
+    delete adm.pass;
     return {
-      ...clone(DEF), ...s,
-      adm:{ ...DEF.adm, ...(s.adm || {}) },
+      ...clone(DEF), ...s, isAdm:false, adm,
       tiles:{ ...DEF.tiles, ...(s.tiles || {}) },
       ui:{ ...DEF.ui, ...(s.ui || {}) },
       friends:Array.isArray(s.friends) ? s.friends : [],
@@ -968,29 +1184,51 @@ function loadDB() {
       notes:Array.isArray(s.notes) ? s.notes : clone(DEF.notes),
       sheet:Array.isArray(s.sheet) && s.sheet.length ? s.sheet : clone(DEF.sheet),
       meds:Array.isArray(s.meds) ? s.meds : clone(DEF.meds),
-      bp:Array.isArray(s.bp) ? s.bp : []
+      bp:Array.isArray(s.bp) ? s.bp : [],
+      skyObservations:Array.isArray(s.skyObservations) ? s.skyObservations.filter(item =>
+        item && typeof item.description === 'string' && typeof item.conditions === 'string' &&
+        typeof item.time === 'string').slice(0, 40) : [],
+      planningProjects:sanitizePlanningProjects(s.planningProjects)
     };
   } catch { return clone(DEF); }
 }
 
 let DB = loadDB();
-let recorder = null, chunks = [], calcExp = '', disgExp = '';
+let adminAccess = false;
+let paidAccess = false;
+let paymentSettings = { pixKey:'', cashInstructions:'' };
+const businessAdPages = { approved:0, mine:0, pending:0, moderated:0 };
+let recorder = null, calcExp = '', disgExp = '';
+let chatRecordingGeneration = 0;
 let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
 let vidTab = 'short', activeLongId = null, waFilter = 'all', deferredPrompt = null, ephemeralMode = false;
 let pomoSecs = 1500, pomoTimer = null, drawReady = false, drawing = false, lastAlarmMin = '';
 const blobCache = {};
 const roomCryptoKeys = new Map();
 const directMessageSnapshots = new Map();
+let cloudGroups = [], cloudGroupsSession = null, groupLoadGeneration = 0;
 const roomEnc = new TextEncoder();
 const ROOM_KDF_ITERATIONS = 310000;
+const CHAT_ATTACHMENT_LIMIT = 1024 * 1024;
 let msgRenderGeneration = 0;
 let friendRenderGeneration = 0;
 let liveKitModule = null;
 let liveRoom = null;
 let liveRoomName = '';
-let mediaMicrophoneEnabled = true;
-let mediaCameraEnabled = true;
+const mediaWorkers = new WeakMap();
+let mediaJoining = false;
+let mediaGeneration = 0;
+let mediaMicrophoneEnabled = false;
+let mediaCameraEnabled = false;
+let mediaRequiresPaidAccess = false, mediaAudioOnly = false;
+let nearbyPeer = null, nearbyChannel = null, nearbyStream = null, nearbyGeneration = 0, nearbyBusy = false;
 let directMessagePollTimer = null;
+let radioDevice = null, radioWriter = null, radioReceiver = null, radioBuffer = '', radioDecoder = null;
+let radioConnecting = false, radioGeneration = 0;
+// O rádio permanece bloqueado enquanto não tiver criptografia ponta a ponta.
+const MEDIA_E2EE_READY = true, RADIO_E2EE_READY = false;
+let activePlanningProjectId = null;
+const isCloudRoom = roomId => typeof roomId === 'string' && (roomId.startsWith('dm_') || roomId.startsWith('grp_'));
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(DB)); }
@@ -1077,26 +1315,30 @@ async function decryptRoomPayload(roomId, envelope, keyOverride) {
 }
 function openE2EEModal() {
   $('e2eeKeyIn').value = '';
-  const direct = DB.activeRoom.startsWith('dm_');
+  const direct = DB.activeRoom.startsWith('dm_'), group = DB.activeRoom.startsWith('grp_');
   $('e2eeRecoveryIn').value = '';
   $('dmRecoveryControls').classList.toggle('hide', !direct);
   $('dmRecoveryStatus').textContent = 'A cópia fica cifrada no Supabase e só pode ser aberta com sua senha de recuperação.';
-  $('e2eeHeading').textContent = direct ? '🔐 Chave da conversa' : '🔐 Proteção das mensagens locais';
-  $('e2eeKeyIn').placeholder = direct
+  $('e2eeHeading').textContent = direct || group ? '🔐 Chave da conversa' : '🔐 Proteção das mensagens locais';
+  $('e2eeKeyIn').placeholder = direct || group
     ? 'Chave compartilhada de pelo menos 32 caracteres'
     : 'Cole uma chave compartilhada (mín. 16 caracteres)';
-  $('e2eeExplanation').textContent = direct
+  $('e2eeExplanation').textContent = direct || group
     ? 'Nas conversas com amigos, o app cifra cada mensagem no aparelho antes de enviá-la. O Supabase guarda somente o texto cifrado.'
     : 'As mensagens novas são cifradas neste aparelho e permanecem apenas neste dispositivo.';
-  $('e2eeRecoveryHint').textContent = direct
+  $('e2eeRecoveryHint').textContent = group
+    ? 'Todos precisam da mesma chave. Gere, copie e guarde a chave antes de ativar; compartilhe-a por outro canal seguro. O app não a envia nem a recupera. Quem tiver a chave poderá ler as mensagens.'
+    : direct
     ? 'Combine uma chave forte com seu amigo por outro canal seguro e guarde sua cópia para recuperar o histórico em outro aparelho. A chave não é enviada nem salva pelo app.'
     : 'A chave fica somente na memória desta sessão; após recarregar, informe-a novamente.';
-  $('setRoomKeyBtn').textContent = direct ? 'Usar chave da conversa' : 'Ativar proteção local';
-  $('e2eeDisclaimer').textContent = direct
+  $('setRoomKeyBtn').textContent = direct || group ? 'Usar chave da conversa' : 'Ativar proteção local';
+  $('e2eeDisclaimer').textContent = group
+    ? 'Nomes, participantes e horários não são secretos. Participantes podem guardar e compartilhar a chave e o conteúdo. Não há sigilo futuro nem troca automática de chave.'
+    : direct
     ? 'A chave compartilhada cifra as mensagens. A cópia de recuperação também fica cifrada, com uma senha sua. Não há sigilo futuro.'
     : 'Mensagens antigas não são cifradas retroativamente. Esta proteção local não oferece comunicação ponta a ponta.';
   $('e2eeStatus').textContent = roomCryptoKeys.has(DB.activeRoom)
-    ? direct ? '🔐 Chave da conversa ativa nesta sessão.' : '🔐 Proteção local ativa até fechar ou recarregar o app.'
+    ? direct || group ? '🔐 Chave da conversa ativa nesta sessão.' : '🔐 Proteção local ativa até fechar ou recarregar o app.'
     : 'Criptografia não configurada nesta sala.';
   openM('m-e2ee');
 }
@@ -1114,7 +1356,7 @@ function generateRoomKey() {
 }
 async function copyRoomKey() {
   const key = $('e2eeKeyIn').value;
-  const minimumLength = DB.activeRoom.startsWith('dm_') ? 32 : 16;
+  const minimumLength = isCloudRoom(DB.activeRoom) ? 32 : 16;
   if (key.length < minimumLength) return toast(`Gere ou informe uma chave de pelo menos ${minimumLength} caracteres.`);
   if (navigator.clipboard && window.isSecureContext) {
     try { await navigator.clipboard.writeText(key); toast('Chave copiada. Envie-a somente por um canal seguro.'); }
@@ -1127,20 +1369,24 @@ async function copyRoomKey() {
 async function setRoomKey() {
   const roomId = DB.activeRoom, passphrase = $('e2eeKeyIn').value;
   if (!roomId) return toast('Selecione uma sala antes de configurar a chave.');
-  const minimumLength = roomId.startsWith('dm_') ? 32 : 16;
+  const account = isCloudRoom(roomId) ? ZapNickCloud.getSession() : null;
+  if (isCloudRoom(roomId) && !account) return toast('Entre na conta antes de configurar a chave.');
+  const minimumLength = isCloudRoom(roomId) ? 32 : 16;
   if (passphrase.length < minimumLength) return toast(`Use uma chave com pelo menos ${minimumLength} caracteres.`);
   try {
     const key = await deriveRoomKey(roomId, passphrase, roomId.startsWith('dm_'));
-    if (DB.activeRoom !== roomId) return toast('A sala mudou. Configure a chave novamente.');
+    if (DB.activeRoom !== roomId || (isCloudRoom(roomId) && ZapNickCloud.getSession() !== account)) {
+      return toast('A conta ou sala mudou. Configure a chave novamente.');
+    }
     roomCryptoKeys.set(roomId, key);
-    if (roomId.startsWith('dm_')) directMessageSnapshots.delete(roomId);
+    if (isCloudRoom(roomId)) directMessageSnapshots.delete(roomId);
     if ($('e2eeKeyIn').value === passphrase) $('e2eeKeyIn').value = '';
-    $('e2eeStatus').textContent = roomId.startsWith('dm_')
+    $('e2eeStatus').textContent = isCloudRoom(roomId)
       ? '🔐 Chave da conversa ativa nesta sessão.'
       : '🔐 Proteção local ativa até fechar ou recarregar o app.';
     updateE2EEButton();
     renderMsgs();
-    toast(roomId.startsWith('dm_')
+    toast(isCloudRoom(roomId)
       ? 'Chave da conversa configurada neste aparelho.'
       : 'Proteção local ativada. Nenhuma mensagem será enviada a outros aparelhos.');
   } catch (error) {
@@ -1260,10 +1506,16 @@ function clearRoomKey() {
   renderMsgs();
 }
 function openM(id) {
-  if (id === 'm-vip') { $('vPriceL').textContent = DB.adm.priceL || '30,00'; $('vPix').textContent = DB.adm.pix || ''; }
+  if (id === 'm-adm' && !adminAccess) return toast('Entre na conta administradora para abrir o painel.');
+  if (id === 'm-vip') {
+    $('paymentContact').value = '';
+    loadPurchasePanel();
+  }
   if (id === 'm-age') {
+    $('ageIn').value = '';
     $('nickIn').value = DB.nick || '';
     $('phoneIn').value = DB.phone || '';
+    previewAgeMode();
   }
   $(id)?.classList.add('on');
 }
@@ -1271,10 +1523,16 @@ function closeM(id) { $(id)?.classList.remove('on'); }
 function toggleEl(id) { $(id)?.classList.toggle('hide'); }
 
 function go(viewId) {
+  if (!paidAccess && !['v-access', 'v-senior', 'v-chat'].includes(viewId)) {
+    viewId = 'v-access';
+    toast('Acesso completo: R$ 29,90 vitalício. Mensagens individuais, voz, SOS e saúde são gratuitos.');
+  }
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   $(viewId)?.classList.add('on');
   document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === viewId));
   if (viewId !== 'v-videos') document.querySelectorAll('#v-videos video').forEach(v => v.pause());
+  if (viewId === 'v-business') loadBusinessAds();
+  if (viewId === 'v-chat' && paidAccess && ZapNickCloud.getSession() && DB.mode !== 'kids') loadCloudGroups();
 }
 
 function detectDevice() {
@@ -1314,8 +1572,82 @@ function setLang(l) {
 }
 function updateCloudStatus() {
   const active = ZapNickCloud.getSession();
+  if (!active) setAdminAccess(false);
   $('accountStatus').textContent = active ? 'Conectado. Defina seu apelido no perfil.' : ZapNickCloud.isExpired() ? 'Sessão expirada. Entre novamente.' : 'Não conectado.';
-  $('cloudVipStatus').textContent = active ? 'Consulte o VIP vinculado à sua conta.' : 'Entre na sua conta para consultar o VIP.';
+  $('cloudVipStatus').textContent = active ? 'Consulte o acesso vinculado à sua conta.' : 'Entre na sua conta para solicitar o acesso.';
+  $('accountAgeNotice').textContent = DB.ageGroup === 'kids'
+    ? 'Para menores de 13 anos, um responsável deve criar ou acompanhar a conta.'
+    : '';
+  if (!active) $('accessStatus').textContent = 'Entre na conta usada para solicitar e receber a liberação.';
+}
+function setPaidAccess(allowed) {
+  paidAccess = !!allowed;
+  if (!paidAccess) {
+    if (mediaRequiresPaidAccess && (liveRoom || mediaJoining)) closeMediaRoom(false);
+    if (radioDevice || radioConnecting) disconnectRadio();
+    cloudGroups = [];
+    cloudGroupsSession = null;
+    groupLoadGeneration++;
+    $('cloudGroupsList').textContent = '';
+    $('cloudGroupsStatus').textContent = 'Entre na conta com acesso confirmado para ver os grupos.';
+    for (const roomId of roomCryptoKeys.keys()) {
+      if (roomId.startsWith('grp_')) {
+        roomCryptoKeys.delete(roomId);
+        directMessageSnapshots.delete(roomId);
+      }
+    }
+    businessAdPages.approved = 0;
+    businessAdPages.mine = 0;
+    $('businessForm').reset();
+    $('businessSubmitStatus').textContent = '';
+    $('myBusinessAds').textContent = '';
+    $('businessAdsList').textContent = '';
+  }
+  renderAll();
+  updatePaymentInstructions();
+  $('accessStatus').textContent = paidAccess
+    ? 'Acesso vitalício confirmado nesta conta.'
+    : ZapNickCloud.getSession()
+      ? 'Esta conta ainda não tem acesso confirmado. Mensagens individuais, voz, SOS e saúde são gratuitos.'
+      : 'Entre na conta usada para solicitar e receber a liberação.';
+  const currentView = document.querySelector('.view.on')?.id;
+  if (paidAccess && currentView === 'v-access') go('v-feed');
+  else if (!paidAccess && !['v-access', 'v-senior', 'v-chat'].includes(currentView)) go('v-access');
+}
+function setAdminAccess(allowed) {
+  const changed = adminAccess !== !!allowed;
+  adminAccess = !!allowed;
+  $('admAccessBtn')?.classList.toggle('hide', !adminAccess);
+  if (!adminAccess) {
+    $('admPanel')?.classList.add('hide');
+    $('m-adm')?.classList.remove('on');
+    $('adminBusinessForm').reset();
+    $('adminBusinessSubmitStatus').textContent = '';
+    $('admBusinessAds').textContent = '';
+    businessAdPages.pending = 0;
+    businessAdPages.moderated = 0;
+  }
+  if (changed) renderAll();
+}
+async function refreshAdminAccess() {
+  const account = ZapNickCloud.getSession();
+  setAdminAccess(false);
+  if (!account) return false;
+  const allowed = await ZapNickCloud.isAdmin();
+  if (ZapNickCloud.getSession() !== account) return false;
+  setAdminAccess(allowed);
+  return allowed;
+}
+async function refreshPaidAccess() {
+  const account = ZapNickCloud.getSession();
+  if (!account) {
+    setPaidAccess(false);
+    return false;
+  }
+  const allowed = await ZapNickCloud.getVipStatus();
+  if (ZapNickCloud.getSession() !== account) return false;
+  setPaidAccess(allowed);
+  return allowed;
 }
 function clearRoomKeys() {
   roomCryptoKeys.clear();
@@ -1332,35 +1664,291 @@ async function checkCloudVip() {
   try {
     const active = await ZapNickCloud.getVipStatus();
     if (ZapNickCloud.getSession() === account) {
-      status.textContent = active ? 'VIP da conta confirmado.' : 'Esta conta ainda não tem VIP confirmado.';
+      setPaidAccess(active);
+      status.textContent = active ? 'Acesso vitalício confirmado nesta conta.' : 'Pagamento ainda não confirmado nesta conta.';
     }
   } catch (error) {
     if (ZapNickCloud.getSession() === account || !ZapNickCloud.getSession()) {
       status.textContent = 'Não foi possível verificar o VIP: ' + (error.message || 'tente novamente.');
+      $('accessStatus').textContent = account
+        ? 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.'
+        : 'Entre na conta usada para receber a liberação.';
     }
   } finally {
     button.disabled = false;
   }
 }
+function updatePaymentInstructions() {
+  const method = $('paymentMethod').value;
+  $('pixPaymentInfo').textContent = !ZapNickCloud.getSession()
+    ? 'Entre na sua conta para carregar a chave Pix.'
+    : paymentSettings.pixKey
+      ? `Chave Pix: ${paymentSettings.pixKey}`
+      : 'A chave Pix ainda não foi configurada pelo responsável.';
+  $('cashPaymentInfo').textContent = paymentSettings.cashInstructions || 'Informe um contato para combinar o pagamento em dinheiro.';
+  $('pixPaymentInfo').classList.toggle('hide', method !== 'pix');
+  $('cashPaymentInfo').classList.toggle('hide', method !== 'cash');
+  $('copyPixBtn').classList.toggle('hide', method !== 'pix' || !paymentSettings.pixKey);
+  $('requestPaymentBtn').textContent = method === 'pix'
+    ? 'Já paguei — pedir confirmação'
+    : 'Pedir para combinar pagamento em dinheiro';
+  $('requestPaymentBtn').disabled = paidAccess ||
+    (!!ZapNickCloud.getSession() && method === 'pix' && !paymentSettings.pixKey);
+}
+async function renderMyPaymentRequests() {
+  const target = $('myPaymentRequests');
+  const requests = await ZapNickCloud.getMyPaymentRequests();
+  if (!requests.length) {
+    target.textContent = 'Nenhum pedido de pagamento enviado nesta conta.';
+    return;
+  }
+  const statusText = { pending:'Aguardando confirmação', approved:'Pagamento confirmado — acesso liberado', rejected:'Pedido recusado' };
+  target.innerHTML = requests.map(item => {
+    const date = new Date(item.created_at);
+    const formatted = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('pt-BR');
+    return `<div>${esc(statusText[item.status])} • ${item.method === 'pix' ? 'Pix' : 'Dinheiro'} • R$ 29,90${formatted ? ` • ${esc(formatted)}` : ''}</div>`;
+  }).join('');
+}
+async function loadPurchasePanel() {
+  updatePaymentInstructions();
+  const account = ZapNickCloud.getSession();
+  if (!account) {
+    $('myPaymentRequests').textContent = 'Entre ou crie uma conta para solicitar o pagamento.';
+    return;
+  }
+  try {
+    paymentSettings = await ZapNickCloud.getPaymentSettings();
+    if (ZapNickCloud.getSession() !== account) return;
+    updatePaymentInstructions();
+    await renderMyPaymentRequests();
+  } catch (error) {
+    $('cloudVipStatus').textContent = error.message || 'Não foi possível carregar as instruções de pagamento.';
+  }
+}
+async function requestPayment() {
+  if (!ZapNickCloud.getSession()) {
+    closeM('m-vip');
+    openM('m-account');
+    return toast('Entre ou crie uma conta antes de solicitar a liberação.');
+  }
+  const button = $('requestPaymentBtn');
+  button.disabled = true;
+  $('cloudVipStatus').textContent = 'Enviando pedido de pagamento...';
+  try {
+    await ZapNickCloud.createPaymentRequest($('paymentMethod').value, $('paymentContact').value);
+    $('paymentContact').value = '';
+    $('cloudVipStatus').textContent = 'Pedido enviado. O acesso só é liberado após a confirmação manual do pagamento.';
+    await renderMyPaymentRequests();
+  } catch (error) {
+    $('cloudVipStatus').textContent = error.message || 'Não foi possível enviar o pedido.';
+  } finally {
+    button.disabled = false;
+    updatePaymentInstructions();
+  }
+}
+async function loadPaymentRequests() {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  const target = $('admPaymentRequests');
+  target.textContent = 'Carregando pedidos pendentes...';
+  try {
+    const requests = await ZapNickCloud.getPaymentRequests();
+    target.innerHTML = requests.length ? requests.map(item => {
+      const date = new Date(item.created_at);
+      const formatted = Number.isNaN(date.getTime()) ? '' : date.toLocaleString('pt-BR');
+      return `<div style="border-bottom:1px solid var(--brd);padding:8px 0">
+        <strong>${esc(item.nickname)}</strong> • ${item.method === 'pix' ? 'Pix' : 'Dinheiro'} • R$ 29,90${formatted ? ` • ${esc(formatted)}` : ''}
+        <div>${esc(item.contact_reference)}</div>
+        <div class="row">
+          <button type="button" class="btn-a btn-sm" onclick="reviewPayment('${item.id}',true)">Confirmar pagamento</button>
+          <button type="button" class="btn-d btn-sm" onclick="reviewPayment('${item.id}',false)">Recusar pedido</button>
+        </div>
+      </div>`;
+    }).join('') : 'Nenhum pedido pendente.';
+  } catch (error) {
+    target.textContent = error.message || 'Não foi possível carregar os pedidos.';
+  }
+}
+async function reviewPayment(requestId, approve) {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  const promptText = approve
+    ? 'Confirme somente se o pagamento de R$ 29,90 foi recebido e verificado.'
+    : 'Recusar este pedido de pagamento?';
+  if (!confirm(promptText)) return;
+  try {
+    await ZapNickCloud.reviewPaymentRequest(requestId, approve);
+    await loadPaymentRequests();
+    if (approve) await refreshPaidAccess();
+    toast(approve ? 'Pagamento confirmado e acesso liberado.' : 'Pedido recusado.');
+  } catch (error) {
+    toast(error.message || 'Não foi possível revisar o pedido.');
+  }
+}
+function businessAdDetails(ad) {
+  let link = '';
+  if (ad.website) {
+    try {
+      const url = new URL(ad.website);
+      if (url.protocol === 'https:' && url.hostname && !url.username && !url.password) {
+        link = `<div><a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer nofollow">Visitar site</a></div>`;
+      }
+    } catch {
+      link = '<div>Site inválido; não exibido.</div>';
+    }
+  }
+  return `<strong>${esc(ad.business_name)}</strong><div>${esc(ad.description)}</div><div>Contato: ${esc(ad.contact)}</div>${link}`;
+}
+function businessAdPager(kind, count) {
+  const previous = businessAdPages[kind] > 0
+    ? `<button type="button" class="btn-sm" onclick="changeBusinessAdPage('${kind}',-1)">Anterior</button>` : '';
+  const next = count === 100
+    ? `<button type="button" class="btn-sm" onclick="changeBusinessAdPage('${kind}',1)">Próxima</button>` : '';
+  return previous || next ? `<div class="row">${previous}${next}</div>` : '';
+}
+function changeBusinessAdPage(kind, direction) {
+  if (!Object.prototype.hasOwnProperty.call(businessAdPages, kind) || ![-1, 1].includes(direction)) return;
+  businessAdPages[kind] = Math.max(0, Math.min(10000000, businessAdPages[kind] + direction * 100));
+  if (kind === 'pending' || kind === 'moderated') loadBusinessModeration();
+  else loadBusinessAds();
+}
+async function loadBusinessAds() {
+  if (!paidAccess || !ZapNickCloud.getSession()) return;
+  const account = ZapNickCloud.getSession();
+  const list = $('businessAdsList'), mine = $('myBusinessAds');
+  const approvedOffset = businessAdPages.approved, mineOffset = businessAdPages.mine;
+  list.textContent = 'Carregando empresas...';
+  mine.textContent = 'Carregando suas divulgações...';
+  try {
+    const [approved, owned] = await Promise.all([
+      ZapNickCloud.getBusinessAds('approved', approvedOffset),
+      ZapNickCloud.getBusinessAds('mine', mineOffset)
+    ]);
+    if (ZapNickCloud.getSession() !== account || !paidAccess ||
+        businessAdPages.approved !== approvedOffset || businessAdPages.mine !== mineOffset) return;
+    const state = { pending:'Em análise', approved:'Publicada', rejected:'Não aprovada' };
+    list.innerHTML = (approved.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:10px 0">${businessAdDetails(ad)}</div>`
+    ).join('') || 'Nenhuma empresa nesta página.') + businessAdPager('approved', approved.length);
+    mine.innerHTML = (owned.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:10px 0">${businessAdDetails(ad)}<div>Situação: ${state[ad.status]}</div><button type="button" class="btn-sm" onclick="removeBusinessAd('${ad.id}',false)">Remover minha divulgação</button></div>`
+    ).join('') || 'Nenhuma divulgação nesta página.') + businessAdPager('mine', owned.length);
+  } catch (error) {
+    if (ZapNickCloud.getSession() === account) {
+      list.textContent = 'Não foi possível carregar as divulgações: ' + (error.message || 'tente novamente.');
+      mine.textContent = 'Não foi possível carregar suas divulgações.';
+    }
+  }
+}
+async function submitBusinessAd(event, asAdmin = false) {
+  event.preventDefault();
+  if (!ZapNickCloud.getSession() || (asAdmin ? !adminAccess : !paidAccess)) {
+    return toast(asAdmin ? 'Entre com a conta ADM para cadastrar divulgações.' : 'Entre com acesso ativo para divulgar sua empresa.');
+  }
+  const prefix = asAdmin ? 'adminBusiness' : 'business';
+  const field = name => $(prefix + name);
+  const button = field('Submit');
+  const status = field('SubmitStatus');
+  button.disabled = true;
+  status.textContent = 'Enviando divulgação...';
+  try {
+    await ZapNickCloud.submitBusinessAd(
+      field('Name').value, field('Description').value,
+      field('Contact').value, field('Website').value
+    );
+    $(asAdmin ? 'adminBusinessForm' : 'businessForm').reset();
+    status.textContent = 'Enviada para análise. A divulgação aparecerá após a aprovação do ADM.';
+    if (asAdmin) await loadBusinessModeration();
+    else await loadBusinessAds();
+  } catch (error) {
+    status.textContent = error.message || 'Não foi possível enviar a divulgação.';
+  } finally {
+    button.disabled = false;
+  }
+}
+async function loadBusinessModeration() {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  const account = ZapNickCloud.getSession(), target = $('admBusinessAds');
+  const pendingOffset = businessAdPages.pending, approvedOffset = businessAdPages.moderated;
+  target.textContent = 'Carregando divulgações...';
+  try {
+    const [pending, approved] = await Promise.all([
+      ZapNickCloud.getBusinessAds('pending', pendingOffset),
+      ZapNickCloud.getBusinessAds('approved', approvedOffset)
+    ]);
+    if (ZapNickCloud.getSession() !== account || !adminAccess ||
+        businessAdPages.pending !== pendingOffset || businessAdPages.moderated !== approvedOffset) return;
+    const pendingCards = pending.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:8px 0">${businessAdDetails(ad)}<div class="row"><button type="button" class="btn-a btn-sm" onclick="reviewBusinessAd('${ad.id}',true)">Aprovar</button><button type="button" class="btn-d btn-sm" onclick="reviewBusinessAd('${ad.id}',false)">Recusar</button></div></div>`
+    ).join('');
+    const approvedCards = approved.map(ad =>
+      `<div style="border-bottom:1px solid var(--brd);padding:8px 0">${businessAdDetails(ad)}<button type="button" class="btn-d btn-sm" onclick="removeBusinessAd('${ad.id}',true)">Remover publicação</button></div>`
+    ).join('');
+    target.innerHTML = `<strong>Em análise</strong>${pendingCards || '<div>Nenhuma divulgação nesta página.</div>'}${businessAdPager('pending', pending.length)}<strong>Publicadas</strong>${approvedCards || '<div>Nenhuma divulgação nesta página.</div>'}${businessAdPager('moderated', approved.length)}`;
+  } catch (error) {
+    if (ZapNickCloud.getSession() === account) {
+      target.textContent = 'Não foi possível carregar as divulgações: ' + (error.message || 'tente novamente.');
+    }
+  }
+}
+async function reviewBusinessAd(id, approve) {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  try {
+    await ZapNickCloud.reviewBusinessAd(id, approve);
+    toast(approve ? 'Divulgação aprovada.' : 'Divulgação recusada.');
+    await loadBusinessModeration();
+  } catch (error) {
+    toast(error.message || 'Não foi possível revisar a divulgação.');
+  }
+}
+async function removeBusinessAd(id, asAdmin) {
+  if (asAdmin && !adminAccess) return toast('Acesso ADM não autorizado.');
+  if (!confirm('Remover esta divulgação?')) return;
+  try {
+    await ZapNickCloud.removeBusinessAd(id);
+    toast('Divulgação removida.');
+    if (asAdmin) await loadBusinessModeration();
+    else await loadBusinessAds();
+  } catch (error) {
+    toast(error.message || 'Não foi possível remover a divulgação.');
+  }
+}
 async function cloudSignIn() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  cancelChatRecording();
+  setAdminAccess(false);
+  setPaidAccess(false);
   clearRoomKeys();
   renderMsgs();
-  if (liveRoom) await closeMediaRoom();
+  if (liveRoom || mediaJoining) await closeMediaRoom(false);
   try {
     await ZapNickCloud.signIn(email, password);
     $('accountPassword').value = '';
     updateCloudStatus();
+    const account = ZapNickCloud.getSession();
     const profile = await ZapNickCloud.getProfile();
+    if (ZapNickCloud.getSession() !== account) return;
     if (profile?.nickname) {
       DB.nick = profile.nickname;
       save(); renderAll();
       $('accountStatus').textContent = 'Conectado como @' + profile.nickname + '.';
     } else {
-      $('accountStatus').textContent = 'Conectado. Abra Perfil para registrar um apelido único.';
+      $('accountStatus').textContent = 'Conectado. Escolha um apelido no Perfil para registrar nesta conta.';
     }
     toast('Conta conectada.');
+    try {
+      await refreshAdminAccess();
+    } catch (error) {
+      $('accountStatus').textContent = 'Conectado, mas não foi possível verificar o acesso ADM.';
+      toast('Conta conectada, mas não foi possível verificar o acesso ADM: ' + (error.message || 'tente novamente.'));
+    }
+    try {
+      await refreshPaidAccess();
+      await loadPurchasePanel();
+    } catch (error) {
+      setPaidAccess(false);
+      $('cloudVipStatus').textContent = 'Não foi possível confirmar o acesso: ' + (error.message || 'tente novamente.');
+      $('accessStatus').textContent = 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.';
+    }
   } catch (error) {
     updateCloudStatus();
     toast(error.message || 'Não foi possível conectar a conta.');
@@ -1369,20 +1957,50 @@ async function cloudSignIn() {
 async function cloudSignUp() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  if (!DB.ageGroup) {
+    closeM('m-account');
+    openM('m-age');
+    return toast('Informe sua idade para adaptar o app antes de criar a conta.');
+  }
+  if (DB.ageGroup === 'kids' &&
+      !confirm('Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável. Continuar?')) return;
+  cancelChatRecording();
+  setAdminAccess(false);
+  setPaidAccess(false);
   clearRoomKeys();
   renderMsgs();
-  if (liveRoom) await closeMediaRoom();
+  if (liveRoom || mediaJoining) await closeMediaRoom(false);
   try {
     const signedIn = await ZapNickCloud.signUp(email, password);
     $('accountPassword').value = '';
     updateCloudStatus();
-    toast(signedIn ? 'Conta criada. Abra Perfil para registrar seu apelido.' : 'Confira seu e-mail para confirmar a conta e depois entre.');
+    if (signedIn) {
+      try {
+        await ZapNickCloud.saveProfile(normalizeNick(DB.nick));
+        toast('Conta criada e apelido registrado.');
+      } catch (error) {
+        $('accountStatus').textContent = 'Conta criada, mas não foi possível registrar o apelido: ' + (error.message || 'tente novamente.');
+        toast('Conta criada, mas o apelido não foi registrado. Confira o Perfil e tente novamente.');
+      }
+      try { await refreshAdminAccess(); }
+      catch (error) {
+        $('accountStatus').textContent = 'Conta criada, mas a autorização ADM não pôde ser consultada.';
+      }
+      try {
+        await refreshPaidAccess();
+        await loadPurchasePanel();
+      } catch (error) {
+        $('cloudVipStatus').textContent = 'Conta criada, mas não foi possível verificar o acesso: ' + (error.message || 'tente novamente.');
+        $('accessStatus').textContent = 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.';
+      }
+    } else toast('Confirme seu e-mail e entre para registrar o apelido. Até lá ele não está reservado.');
   } catch (error) {
     updateCloudStatus();
     toast(error.message || 'Não foi possível criar a conta.');
   }
 }
 async function cloudSignOut() {
+  cancelChatRecording();
   try {
     await ZapNickCloud.signOut();
     toast('Conta desconectada.');
@@ -1390,8 +2008,10 @@ async function cloudSignOut() {
     toast('Sessão removida deste app, mas não foi possível encerrá-la no servidor.');
   } finally {
     $('accountPassword').value = '';
+    setAdminAccess(false);
+    setPaidAccess(false);
     clearRoomKeys();
-    if (liveRoom) await closeMediaRoom();
+    if (liveRoom || mediaJoining) await closeMediaRoom(false);
     updateCloudStatus();
     renderMsgs();
     if ($('m-friend').classList.contains('on')) renderFriendRequests();
@@ -1400,146 +2020,557 @@ async function cloudSignOut() {
 async function loadLiveKit() {
   if (liveKitModule) return liveKitModule;
   $('mediaRoomStatus').textContent = 'Carregando LiveKit...';
-  liveKitModule = await import('https://esm.sh/livekit-client@2.13.1');
+  try { liveKitModule = await import('./vendor/livekit-client.esm.mjs'); }
+  catch { throw new Error('Não foi possível carregar o serviço de chamadas. Confira sua internet e tente novamente.'); }
   return liveKitModule;
 }
 function randomMediaRoom(prefix) {
-  const bytes = crypto?.getRandomValues ? crypto.getRandomValues(new Uint8Array(8)) : new Uint8Array(8);
+  if (!globalThis.crypto?.getRandomValues) throw new Error('Este aparelho não permite gerar um convite seguro.');
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
   const id = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
   return `${prefix}_${id}`;
+}
+function createMediaInvite(roomName) {
+  const key = crypto.getRandomValues(new Uint8Array(32));
+  return roomName + '.' + bytesToBase64(key).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function parseMediaInvite(invite) {
+  const match = typeof invite === 'string' && invite.trim().match(/^((?:live|call_audio|call_video)_[a-f0-9]{16})\.([A-Za-z0-9_-]{43})$/);
+  if (!match) throw new Error('Convite inválido. Solicite um novo convite seguro.');
+  const bytes = base64ToBytes(match[2].replace(/-/g, '+').replace(/_/g, '/') + '=');
+  if (bytes.length !== 32 || bytesToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '') !== match[2]) {
+    throw new Error('Chave do convite inválida.');
+  }
+  return { roomName:match[1], key:bytes };
 }
 function clearMediaGrid() {
   if ($('mediaGrid')) $('mediaGrid').replaceChildren();
 }
-function copyMediaInvite() {
+async function copyMediaInvite() {
   if (!liveRoomName) return toast('Nenhuma sala ativa.');
-  copyText(liveRoomName, 'Código da sala copiado para compartilhar.');
-}
-async function closeMediaRoom() {
-  if (liveRoom) {
-    try { await liveRoom.disconnect(true); } catch (_) {}
+  if (!navigator.clipboard || !window.isSecureContext) return toast('Não foi possível copiar o convite com segurança neste aparelho.');
+  try {
+    await navigator.clipboard.writeText(liveRoomName);
+    toast('Convite com chave copiado. Compartilhe por um canal seguro.');
+  } catch {
+    toast('Não foi possível copiar o convite. Verifique a permissão da área de transferência.');
   }
-  liveRoom = null;
-  liveRoomName = '';
-  clearMediaGrid();
-  $('mediaInviteBtn').classList.add('hide');
-  closeM('m-media');
-  toast('Sala de chamada encerrada.');
 }
-async function joinMediaRoom(roomName, role, title, videoEnabled) {
+async function disposeMediaRoom(room) {
+  if (!room) return;
+  const worker = mediaWorkers.get(room);
+  mediaWorkers.delete(room);
+  try {
+    for (const publication of room.localParticipant.trackPublications.values()) publication.track?.stop();
+    await room.disconnect(true);
+  } finally { worker?.terminate(); }
+}
+async function closeMediaRoom(notify = true) {
+  ++mediaGeneration;
+  const room = liveRoom;
+  liveRoom = null;
+  mediaJoining = false;
+  liveRoomName = '';
+  mediaRequiresPaidAccess = false;
+  mediaAudioOnly = false;
+  clearMediaGrid();
+  $('mediaRoomCode').textContent = '';
+  $('mediaInviteBtn').classList.add('hide');
+  $('mediaAudioBtn').classList.add('hide');
+  closeM('m-media');
+  try { await disposeMediaRoom(room); }
+  catch (error) {
+    console.warn('Não foi possível encerrar a conexão de mídia.', error);
+    if (notify) toast('Não foi possível encerrar a conexão corretamente.');
+    return;
+  }
+  if (notify) toast('Você saiu da sala.');
+}
+async function joinMediaRoom(invite, role, title, videoEnabled) {
+  if (!MEDIA_E2EE_READY) return toast('Chamadas e lives bloqueadas até terem criptografia ponta a ponta.');
+  let roomName, key;
+  try { ({ roomName, key } = parseMediaInvite(invite)); }
+  catch (error) { return toast(error.message); }
+  const audioOnly = roomName.startsWith('call_audio_');
+  if (audioOnly && videoEnabled) return toast('Esta sala permite apenas áudio.');
+  if (liveRoom || mediaJoining) return toast('Encerre a sala atual antes de entrar em outra.');
   if (DB.mode === 'kids') return toast('Chamadas e lives estão desativadas no Modo Kids.');
+  if (!audioOnly && !paidAccess) {
+    openM('m-vip');
+    return toast('Chamadas de vídeo e lives fazem parte do acesso vitalício.');
+  }
   if (!ZapNickCloud.getSession()) {
     openM('m-account');
     return toast('Entre na sua conta para usar chamadas ou lives.');
   }
+  const account = ZapNickCloud.getSession();
+  const generation = ++mediaGeneration;
+  const isCurrent = () => generation === mediaGeneration && ZapNickCloud.getSession() === account && (audioOnly || paidAccess) && DB.mode !== 'kids';
+  let room, worker;
+  mediaRequiresPaidAccess = !audioOnly;
+  mediaAudioOnly = audioOnly;
+  mediaJoining = true;
   try {
     $('mediaRoomTitle').textContent = title;
     $('mediaRoomStatus').textContent = 'Solicitando acesso seguro...';
     $('mediaInviteBtn').classList.add('hide');
+    $('mediaAudioBtn').classList.add('hide');
+    $('mediaRoomCode').textContent = '';
+    $('mediaMuteBtn').disabled = true;
+    $('mediaCameraBtn').disabled = true;
     clearMediaGrid();
     openM('m-media');
     const authorization = await ZapNickCloud.createLiveToken(roomName, role);
+    if (!isCurrent()) return;
     if (!authorization?.token || !authorization?.url) throw new Error('O servidor não retornou os dados da sala.');
     const livekit = await loadLiveKit();
-    const room = new livekit.Room({ adaptiveStream:true, dynacast:true });
+    if (!isCurrent()) return;
+    const keyProvider = new livekit.ExternalE2EEKeyProvider();
+    await keyProvider.setKey(key.buffer);
+    if (!isCurrent()) return;
+    worker = new Worker('./livekit-e2ee-worker.js', { type:'module' });
+    const failEncryption = () => {
+      if (!isCurrent()) return;
+      closeMediaRoom(false).catch(error => console.warn('Não foi possível encerrar a sala.', error));
+      toast('Sala encerrada: não foi possível garantir a criptografia ponta a ponta.');
+    };
+    worker.addEventListener('error', failEncryption);
+    worker.addEventListener('messageerror', failEncryption);
+    room = new livekit.Room({ adaptiveStream:true, dynacast:true, e2ee:{ keyProvider, worker } });
+    mediaWorkers.set(room, worker);
     liveRoom = room;
-    liveRoomName = roomName;
-    const attachTrack = (track, participant) => {
-      if (!track?.attach) return;
+    await room.setE2EEEnabled(true);
+    if (!isCurrent() || liveRoom !== room) { await disposeMediaRoom(room); return; }
+    const attachTrack = (track, participant, local = false) => {
+      if (!isCurrent() || !track?.attach || (local && track.kind !== 'video')) return;
       const element = track.attach();
       element.dataset.participant = participant?.identity || 'participante';
       element.playsInline = true;
-      if (element.tagName === 'VIDEO') element.autoplay = true;
+      element.autoplay = true;
+      if (local) element.muted = true;
       $('mediaGrid').appendChild(element);
     };
-    room.on(livekit.RoomEvent.TrackSubscribed, (track, _publication, participant) => attachTrack(track, participant));
+    room.on(livekit.RoomEvent.TrackSubscribed, (track, publication, participant) => {
+      if (!publication?.isEncrypted) return failEncryption();
+      attachTrack(track, participant);
+    });
     room.on(livekit.RoomEvent.TrackUnsubscribed, track => {
       track?.detach?.().forEach(element => element.remove());
     });
+    room.on(livekit.RoomEvent.LocalTrackPublished, publication => {
+      if (!publication?.isEncrypted) return failEncryption();
+      attachTrack(publication.track, room.localParticipant, true);
+    });
+    room.on(livekit.RoomEvent.EncryptionError, failEncryption);
+    room.on(livekit.RoomEvent.ParticipantEncryptionStatusChanged, enabled => { if (!enabled) failEncryption(); });
+    room.on(livekit.RoomEvent.LocalTrackUnpublished, publication => {
+      publication.track?.detach?.().forEach(element => element.remove());
+    });
+    room.on(livekit.RoomEvent.AudioPlaybackStatusChanged, () => {
+      if (isCurrent()) $('mediaAudioBtn').classList.toggle('hide', room.canPlaybackAudio);
+    });
+    room.on(livekit.RoomEvent.Reconnecting, () => {
+      if (isCurrent()) $('mediaRoomStatus').textContent = 'Conexão interrompida. Tentando reconectar...';
+    });
+    room.on(livekit.RoomEvent.Reconnected, () => {
+      if (isCurrent()) $('mediaRoomStatus').textContent = 'Conexão restabelecida.';
+    });
     room.on(livekit.RoomEvent.Disconnected, () => {
-      $('mediaRoomStatus').textContent = 'Você saiu da sala.';
+      if (isCurrent() && liveRoom === room) {
+        liveRoom = null;
+        liveRoomName = '';
+        mediaJoining = false;
+        mediaRequiresPaidAccess = false;
+        mediaAudioOnly = false;
+        clearMediaGrid();
+        $('mediaRoomCode').textContent = '';
+        $('mediaInviteBtn').classList.add('hide');
+        $('mediaAudioBtn').classList.add('hide');
+        $('mediaMuteBtn').disabled = true;
+        $('mediaCameraBtn').disabled = true;
+        $('mediaRoomStatus').textContent = 'A conexão terminou. Feche esta janela e tente entrar novamente.';
+        disposeMediaRoom(room).catch(error => console.warn('Não foi possível encerrar a conexão de mídia.', error));
+      }
     });
     await room.connect(authorization.url, authorization.token);
-    mediaMicrophoneEnabled = true;
-    mediaCameraEnabled = role === 'audience' ? false : videoEnabled;
-    await room.localParticipant.setMicrophoneEnabled(mediaMicrophoneEnabled);
-    await room.localParticipant.setCameraEnabled(mediaCameraEnabled);
+    if (!isCurrent() || liveRoom !== room) { await disposeMediaRoom(room); return; }
+    mediaMicrophoneEnabled = false;
+    mediaCameraEnabled = false;
+    if (role !== 'audience') {
+      await room.localParticipant.setMicrophoneEnabled(true);
+      if (!isCurrent() || liveRoom !== room) { await disposeMediaRoom(room); return; }
+      mediaMicrophoneEnabled = true;
+      if (videoEnabled) {
+        await room.localParticipant.setCameraEnabled(true);
+        if (!isCurrent() || liveRoom !== room) { await disposeMediaRoom(room); return; }
+        mediaCameraEnabled = true;
+      }
+    }
+    liveRoomName = invite;
     $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Mutar' : '🎙️ Ativar';
     $('mediaCameraBtn').textContent = mediaCameraEnabled ? '📷 Câmera Off' : '📷 Câmera On';
-    $('mediaCameraBtn').disabled = role === 'audience';
-    $('mediaRoomStatus').textContent = `${title} • compartilhe o código com quem vai entrar.`;
+    $('mediaMuteBtn').disabled = role === 'audience';
+    $('mediaCameraBtn').disabled = role === 'audience' || audioOnly;
+    $('mediaRoomStatus').textContent = 'Conectado. Compartilhe o convite apenas por um canal seguro.';
+    $('mediaRoomCode').textContent = 'O convite contém a chave privada da sala.';
     $('mediaInviteBtn').classList.remove('hide');
+    $('mediaAudioBtn').classList.toggle('hide', room.canPlaybackAudio);
   } catch (error) {
-    closeMediaRoom();
-    toast(error.message || 'Não foi possível entrar na sala.');
+    if (worker && !room) worker.terminate();
+    if (!isCurrent()) {
+      if (room) await disposeMediaRoom(room).catch(cleanupError => console.warn('Não foi possível encerrar a conexão de mídia.', cleanupError));
+      return;
+    }
+    await closeMediaRoom(false);
+    const message = error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError'
+      ? 'Permita o acesso à câmera e ao microfone nas configurações do aparelho e tente novamente.'
+      : error.name === 'NotFoundError'
+        ? 'Câmera ou microfone não encontrado. Verifique o aparelho e tente novamente.'
+        : error.message || 'Não foi possível entrar na sala. Confira sua internet e tente novamente.';
+    toast(message);
+  } finally {
+    if (generation === mediaGeneration) mediaJoining = false;
   }
+}
+async function enableMediaAudio() {
+  if (!liveRoom) return;
+  try {
+    await liveRoom.startAudio();
+    $('mediaAudioBtn').classList.add('hide');
+  } catch { toast('Não foi possível ativar o som. Verifique o volume e tente novamente.'); }
 }
 async function toggleMediaMicrophone() {
   if (!liveRoom) return toast('Nenhuma sala ativa.');
+  const room = liveRoom, button = $('mediaMuteBtn'), enabled = !mediaMicrophoneEnabled;
+  button.disabled = true;
   try {
-    mediaMicrophoneEnabled = !mediaMicrophoneEnabled;
-    await liveRoom.localParticipant.setMicrophoneEnabled(mediaMicrophoneEnabled);
-    $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Mutar' : '🎙️ Ativar';
+    await room.localParticipant.setMicrophoneEnabled(enabled);
+    if (liveRoom !== room) { await disposeMediaRoom(room); return; }
+    mediaMicrophoneEnabled = enabled;
+    button.textContent = enabled ? '🎙️ Mutar' : '🎙️ Ativar';
   } catch (_) { toast('Não foi possível alterar o microfone.'); }
+  finally { if (liveRoom === room) button.disabled = false; }
 }
 async function toggleMediaCamera() {
   if (!liveRoom) return toast('Nenhuma sala ativa.');
-  if (mediaCameraEnabled === false && liveRoom.state === 'disconnected') return;
+  if (mediaAudioOnly) return toast('Esta sala permite apenas áudio.');
+  const room = liveRoom, button = $('mediaCameraBtn'), enabled = !mediaCameraEnabled;
+  button.disabled = true;
   try {
-    mediaCameraEnabled = !mediaCameraEnabled;
-    await liveRoom.localParticipant.setCameraEnabled(mediaCameraEnabled);
-    $('mediaCameraBtn').textContent = mediaCameraEnabled ? '📷 Câmera Off' : '📷 Câmera On';
+    await room.localParticipant.setCameraEnabled(enabled);
+    if (liveRoom !== room) { await disposeMediaRoom(room); return; }
+    mediaCameraEnabled = enabled;
+    button.textContent = enabled ? '📷 Câmera Off' : '📷 Câmera On';
   } catch (_) { toast('Não foi possível alterar a câmera.'); }
+  finally { if (liveRoom === room) button.disabled = false; }
 }
 async function startAudioCall() {
+  if (!MEDIA_E2EE_READY) return toast('Chamadas e lives bloqueadas até terem criptografia ponta a ponta.');
   closeM('m-vip');
-  await joinMediaRoom(randomMediaRoom('call_audio'), 'participant', '🎧 Chamada de áudio VIP', false);
+  try { await joinMediaRoom(createMediaInvite(randomMediaRoom('call_audio')), 'participant', '🎧 Chamada de áudio gratuita', false); }
+  catch (error) { toast(error.message); }
 }
 async function startVideoCall() {
+  if (!MEDIA_E2EE_READY) return toast('Chamadas e lives bloqueadas até terem criptografia ponta a ponta.');
   closeM('m-vip');
-  await joinMediaRoom(randomMediaRoom('call_video'), 'participant', '📹 Vídeo chamada VIP', true);
+  try { await joinMediaRoom(createMediaInvite(randomMediaRoom('call_video')), 'participant', '📹 Chamada de vídeo VIP', true); }
+  catch (error) { toast(error.message); }
 }
 async function joinCallPrompt() {
+  if (!MEDIA_E2EE_READY) return toast('Chamadas e lives bloqueadas até terem criptografia ponta a ponta.');
   const roomName = prompt('Cole o código de chamada recebido.');
   if (!roomName) return;
   const clean = roomName.trim();
-  const match = clean.match(/^call_(audio|video)_([a-f0-9]{16})$/);
+  const match = clean.match(/^call_(audio|video)_[a-f0-9]{16}\.[A-Za-z0-9_-]{43}$/);
   if (!match) {
     return toast('Código de chamada inválido.');
   }
   const video = match[1] === 'video';
-  await joinMediaRoom(clean, 'participant', video ? '📹 Chamada de vídeo VIP' : '🎧 Chamada de áudio VIP', video);
+  await joinMediaRoom(clean, 'participant', video ? '📹 Chamada de vídeo VIP' : '🎧 Chamada de áudio gratuita', video);
 }
 async function startLiveHost() {
-  await joinMediaRoom(randomMediaRoom('live'), 'host', '🔴 Live pública', true);
+  if (!MEDIA_E2EE_READY) return toast('Chamadas e lives bloqueadas até terem criptografia ponta a ponta.');
+  try { await joinMediaRoom(createMediaInvite(randomMediaRoom('live')), 'host', '🔴 Live por convite', true); }
+  catch (error) { toast(error.message); }
 }
 async function joinLivePrompt() {
+  if (!MEDIA_E2EE_READY) return toast('Chamadas e lives bloqueadas até terem criptografia ponta a ponta.');
   const roomName = prompt('Informe o código da live');
   if (!roomName) return;
   const clean = roomName.trim();
-  if (!/^live_[a-f0-9]{16}$/.test(clean)) return toast('Código de live inválido.');
-  await joinMediaRoom(clean, 'audience', '🔴 Assistindo live pública', false);
+  if (!/^live_[a-f0-9]{16}\.[A-Za-z0-9_-]{43}$/.test(clean)) return toast('Convite de live inválido.');
+  await joinMediaRoom(clean, 'audience', '🔴 Assistindo live', false);
+}
+function stopNearby(status = 'Desconectado.') {
+  ++nearbyGeneration;
+  const peer = nearbyPeer, channel = nearbyChannel, stream = nearbyStream;
+  nearbyPeer = null;
+  nearbyChannel = null;
+  nearbyStream = null;
+  nearbyBusy = false;
+  channel?.close();
+  peer?.close();
+  stream?.getTracks().forEach(track => track.stop());
+  $('nearbyAudio').srcObject = null;
+  $('nearbyLocal').value = '';
+  $('nearbyStatus').textContent = status;
+}
+function closeNearby() {
+  stopNearby();
+  $('nearbyRemote').value = '';
+  $('nearbyInput').value = '';
+  $('nearbyMessages').replaceChildren();
+  closeM('m-nearby');
+}
+function appendNearbyMessage(sender, text) {
+  const box = $('nearbyMessages'), row = document.createElement('div');
+  row.textContent = `${sender}: ${text}`;
+  box.appendChild(row);
+  while (box.children.length > 100) box.firstElementChild.remove();
+  box.scrollTop = box.scrollHeight;
+}
+function attachNearbyChannel(channel, peer, generation) {
+  if (nearbyChannel || channel.label !== 'zapnick-nearby-v1') {
+    channel.close();
+    return;
+  }
+  nearbyChannel = channel;
+  channel.onopen = () => {
+    if (nearbyPeer === peer && nearbyGeneration === generation) {
+      $('nearbyStatus').textContent = 'Conectado diretamente. Confirme a identidade pelo canal usado para trocar os convites.';
+    }
+  };
+  channel.onclose = () => {
+    if (nearbyPeer === peer && nearbyGeneration === generation) {
+      $('nearbyStatus').textContent = 'A conversa foi encerrada. Toque em Encerrar para começar novamente.';
+    }
+  };
+  channel.onerror = () => {
+    if (nearbyPeer === peer && nearbyGeneration === generation) toast('Erro na conversa local.');
+  };
+  channel.onmessage = event => {
+    if (nearbyPeer !== peer || nearbyGeneration !== generation) return;
+    try {
+      if (typeof event.data !== 'string' || event.data.length > 10000) throw new Error('Mensagem local inválida.');
+      const message = JSON.parse(event.data);
+      if (message?.type !== 'message' || typeof message.text !== 'string' ||
+          !message.text.trim() || new TextEncoder().encode(message.text).length > 4096) {
+        throw new Error('Mensagem local inválida.');
+      }
+      appendNearbyMessage('Outra pessoa', message.text);
+    } catch (error) { toast(error.message || 'Mensagem local inválida.'); }
+  };
+}
+function makeNearbyPeer(generation) {
+  if (!window.isSecureContext || !window.RTCPeerConnection) {
+    throw new Error('A conexão local exige navegador atualizado em HTTPS.');
+  }
+  const peer = new RTCPeerConnection({ iceServers:[] });
+  nearbyPeer = peer;
+  peer.ondatachannel = event => attachNearbyChannel(event.channel, peer, generation);
+  peer.ontrack = event => {
+    if (nearbyPeer !== peer || nearbyGeneration !== generation || DB.mode === 'kids' || event.track.kind !== 'audio') {
+      event.track.stop();
+      return;
+    }
+    if (event.track.kind === 'audio') $('nearbyAudio').srcObject = event.streams[0] || new MediaStream([event.track]);
+  };
+  peer.onconnectionstatechange = () => {
+    if (nearbyPeer !== peer || nearbyGeneration !== generation) return;
+    if (peer.connectionState === 'failed') stopNearby('A conexão local falhou. Confira a rede e tente novamente.');
+    else if (peer.connectionState === 'disconnected') $('nearbyStatus').textContent = 'Conexão interrompida. Verifique a rede.';
+  };
+  return peer;
+}
+async function addNearbyMicrophone(peer, generation) {
+  if (!$('nearbyVoice').checked) return;
+  if (DB.mode === 'kids') throw new Error('Chamadas de voz estão desativadas no Modo Kids.');
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Microfone indisponível neste aparelho.');
+  const stream = await navigator.mediaDevices.getUserMedia({ audio:true, video:false });
+  if (nearbyPeer !== peer || nearbyGeneration !== generation) {
+    stream.getTracks().forEach(track => track.stop());
+    throw new Error('Conexão local cancelada.');
+  }
+  nearbyStream = stream;
+  stream.getAudioTracks().forEach(track => peer.addTrack(track, stream));
+}
+function readNearbySignal(type) {
+  const input = $('nearbyRemote').value.trim();
+  if (!input || input.length > 50000) throw new Error('Cole um convite ou resposta válido.');
+  let signal;
+  try { signal = JSON.parse(input); }
+  catch { throw new Error('Convite ou resposta inválido.'); }
+  if (signal?.version !== 1 || signal.type !== type || typeof signal.sdp !== 'string' ||
+      !signal.sdp || signal.sdp.length > 45000) throw new Error('Convite ou resposta inválido.');
+  return { type:signal.type, sdp:signal.sdp };
+}
+async function writeNearbySignal(peer, generation) {
+  if (peer.iceGatheringState !== 'complete') {
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        peer.removeEventListener('icegatheringstatechange', changed);
+        reject(new Error('Não foi possível preparar a conexão local. Confira a rede.'));
+      }, 10000);
+      function changed() {
+        if (peer.iceGatheringState !== 'complete') return;
+        clearTimeout(timeout);
+        peer.removeEventListener('icegatheringstatechange', changed);
+        resolve();
+      }
+      peer.addEventListener('icegatheringstatechange', changed);
+      changed();
+    });
+  }
+  if (nearbyPeer !== peer || nearbyGeneration !== generation) throw new Error('Conexão local cancelada.');
+  const description = peer.localDescription;
+  if (!description?.sdp || !/^a=candidate:/m.test(description.sdp)) {
+    throw new Error('Nenhum endereço local encontrado. Confira a rede do aparelho.');
+  }
+  $('nearbyLocal').value = JSON.stringify({ version:1, type:description.type, sdp:description.sdp });
+  $('nearbyStatus').textContent = description.type === 'offer'
+    ? 'Envie seu convite pelo canal confiável e cole aqui a resposta recebida.'
+    : 'Envie sua resposta pelo canal confiável a quem criou o convite.';
+}
+async function createNearbyOffer() {
+  if (nearbyPeer || nearbyBusy) return toast('Encerre a conexão local atual antes de começar outra.');
+  nearbyBusy = true;
+  const generation = ++nearbyGeneration;
+  try {
+    const peer = makeNearbyPeer(generation);
+    attachNearbyChannel(peer.createDataChannel('zapnick-nearby-v1'), peer, generation);
+    peer.addTransceiver('audio', { direction:DB.mode === 'kids' ? 'inactive' : 'sendrecv' });
+    await addNearbyMicrophone(peer, generation);
+    await peer.setLocalDescription(await peer.createOffer());
+    await writeNearbySignal(peer, generation);
+  } catch (error) {
+    if (nearbyGeneration === generation) {
+      stopNearby();
+      toast(error.message || 'Não foi possível criar o convite local.');
+    }
+  } finally { if (nearbyGeneration === generation) nearbyBusy = false; }
+}
+async function answerNearbyOffer() {
+  if (nearbyPeer || nearbyBusy) return toast('Encerre a conexão local atual antes de começar outra.');
+  nearbyBusy = true;
+  const generation = ++nearbyGeneration;
+  try {
+    const offer = readNearbySignal('offer');
+    const peer = makeNearbyPeer(generation);
+    await peer.setRemoteDescription(offer);
+    peer.getTransceivers().forEach(transceiver => {
+      if (DB.mode === 'kids' || transceiver.receiver.track.kind !== 'audio') transceiver.direction = 'inactive';
+    });
+    if ($('nearbyVoice').checked && !peer.getTransceivers().some(transceiver => transceiver.receiver.track.kind === 'audio')) {
+      throw new Error('O convite não permite chamada de voz.');
+    }
+    await addNearbyMicrophone(peer, generation);
+    await peer.setLocalDescription(await peer.createAnswer());
+    await writeNearbySignal(peer, generation);
+  } catch (error) {
+    if (nearbyGeneration === generation) {
+      stopNearby();
+      toast(error.message || 'Não foi possível responder ao convite local.');
+    }
+  } finally { if (nearbyGeneration === generation) nearbyBusy = false; }
+}
+async function finishNearbyAnswer() {
+  if (!nearbyPeer || nearbyPeer.signalingState !== 'have-local-offer' || nearbyBusy) {
+    return toast('Crie um convite antes de aceitar a resposta.');
+  }
+  const peer = nearbyPeer, generation = nearbyGeneration;
+  nearbyBusy = true;
+  try {
+    await peer.setRemoteDescription(readNearbySignal('answer'));
+    if (nearbyPeer === peer && nearbyGeneration === generation) $('nearbyStatus').textContent = 'Conectando pela rede local...';
+  } catch (error) { toast(error.message || 'Não foi possível aceitar a resposta.'); }
+  finally { if (nearbyGeneration === generation) nearbyBusy = false; }
+}
+function sendNearbyMessage() {
+  const input = $('nearbyInput'), text = input.value.trim();
+  if (!text) return;
+  if (new TextEncoder().encode(text).length > 4096) return toast('Mensagem muito longa para a conexão local.');
+  if (nearbyChannel?.readyState !== 'open') return toast('Conecte os aparelhos antes de enviar.');
+  try {
+    nearbyChannel.send(JSON.stringify({ type:'message', text }));
+    appendNearbyMessage('Você', text);
+    input.value = '';
+  } catch { toast('Não foi possível enviar a mensagem local.'); }
+}
+async function copyNearbySignal() {
+  const text = $('nearbyLocal').value;
+  if (!text) return toast('Crie um convite ou resposta primeiro.');
+  if (!window.isSecureContext || !navigator.clipboard) return toast('A cópia segura não está disponível. Selecione e copie o texto.');
+  try { await navigator.clipboard.writeText(text); toast('Copiado. Compartilhe apenas por um canal confiável.'); }
+  catch { toast('Não foi possível copiar. Selecione e copie o texto.'); }
+}
+async function shareNearbySignal() {
+  const text = $('nearbyLocal').value;
+  if (!text) return toast('Crie um convite ou resposta primeiro.');
+  if (!navigator.share) return toast('Compartilhamento indisponível. Copie e envie por um canal confiável.');
+  try { await navigator.share({ title:'Convite local ZapNick', text }); }
+  catch { toast('Compartilhamento cancelado ou indisponível.'); }
+}
+async function playNearbyAudio() {
+  try { await $('nearbyAudio').play(); }
+  catch { toast('Não foi possível ativar o som. Verifique o volume do aparelho.'); }
 }
 async function setMode(m) {
+  if (!['kids', 'superapp', 'senior'].includes(m)) return false;
   const requested = normalizeNick($('nickIn').value);
-  if (!requested) return toast('Digite um apelido válido.');
+  if (!requested) { toast('Digite um apelido válido.'); return false; }
   const phone = normalizePhone($('phoneIn').value);
-  if ($('phoneIn').value.trim() && phone.length < 8) return toast('Digite um número válido ou deixe o campo vazio.');
-  if (ZapNickCloud.isExpired()) { updateCloudStatus(); return toast('Sua sessão expirou. Entre novamente ou saia da conta para continuar localmente.'); }
-  const reserve = await reserveNickname(requested);
-  if (!reserve.ok) return toast(reserve.reason);
-  if (ZapNickCloud.getSession()) {
+  if ($('phoneIn').value.trim() && phone.length < 8) { toast('Digite um número válido ou deixe o campo vazio.'); return false; }
+  if (ZapNickCloud.isExpired()) { updateCloudStatus(); toast('Sua sessão expirou. Entre novamente ou saia da conta para continuar localmente.'); return false; }
+  const reserve = validateNickname(requested);
+  if (!reserve.ok) { toast(reserve.reason); return false; }
+  const account = ZapNickCloud.getSession();
+  if (account) {
     try { await ZapNickCloud.saveProfile(reserve.nick); }
-    catch (error) { updateCloudStatus(); return toast(error.message || 'Não foi possível registrar o apelido.'); }
+    catch (error) { updateCloudStatus(); toast(error.message || 'Não foi possível registrar o apelido.'); return false; }
+    if (ZapNickCloud.getSession() !== account) { toast('A conta mudou. Tente novamente.'); return false; }
   }
   const newNick = reserve.nick;
   DB.nick = newNick;
   DB.phone = phone;
   DB.mode = m; document.body.dataset.mode = m;
+  if (m === 'kids' && (liveRoom || mediaJoining)) await closeMediaRoom(false);
+  if (m === 'kids' && nearbyPeer) stopNearby('Conexão encerrada ao ativar o Modo Kids.');
   if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
   save(); closeM('m-age'); renderAll();
   if (m === 'senior') go('v-senior');
-  toast('Modo ' + m.toUpperCase() + ' ativado!');
+  toast(account ? 'Modo ' + m.toUpperCase() + ' ativado!' : 'Modo ativado. Apelido local ainda não reservado.');
+  return true;
+}
+async function continueOnboarding() {
+  const age = Number($('ageIn').value);
+  if (!Number.isInteger(age) || age < 1 || age > 120) return toast('Informe uma idade entre 1 e 120 anos.');
+  const ageGroup = age <= 12 ? 'kids' : age >= 60 ? 'senior' : 'adult';
+  const mode = ageGroup === 'kids' ? 'kids' : ageGroup === 'senior' ? 'senior' : 'superapp';
+  const firstSetup = !DB.mode || !DB.ageGroup;
+  $('accountAgeNotice').textContent = ageGroup === 'kids'
+    ? 'Para menores de 13 anos, um responsável deve criar ou acompanhar a conta.'
+    : '';
+  if (!await setMode(mode)) return;
+  DB.ageGroup = ageGroup;
+  save();
+  if (firstSetup) {
+    openM('m-account');
+    $('accountStatus').textContent = ageGroup === 'kids'
+      ? 'Peça a um responsável para criar ou acompanhar sua conta.'
+      : 'Crie uma conta para solicitar o acesso completo.';
+  }
+}
+function previewAgeMode() {
+  const age = Number($('ageIn').value);
+  if (!Number.isInteger(age) || age < 1 || age > 120) {
+    $('ageModeHelp').textContent = 'Usamos a faixa etária apenas neste aparelho para adaptar a interface; a idade exata não é enviada à conta.';
+  } else if (age <= 12) {
+    $('ageModeHelp').textContent = 'Modo Kids. Peça a um responsável para criar ou acompanhar a conta.';
+  } else if (age >= 60) {
+    $('ageModeHelp').textContent = 'Modo Idoso, com botões maiores e recursos de saúde.';
+  } else {
+    $('ageModeHelp').textContent = 'SuperApp Completo.';
+  }
 }
 
 function copyText(text, msg) {
@@ -1558,29 +2589,12 @@ function normalizePhone(value) {
   const digits = raw.replace(/\D/g, '');
   return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
 }
-function getDeviceId() {
-  if (!DB.deviceId) {
-    DB.deviceId = 'dev_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    save();
-  }
-  return DB.deviceId;
-}
-function getLocalNickRegistry() {
-  try { return JSON.parse(localStorage.getItem(NICK_REGISTRY_KEY) || '{}'); }
-  catch { return {}; }
-}
-async function reserveNickname(nick) {
+function validateNickname(nick) {
   const clean = normalizeNick(nick);
   if (clean.length < 3) return { ok:false, reason:'O apelido deve ter pelo menos 3 caracteres.' };
   if (/^(usuario|user|admin|zapnick|suporte|official)$/.test(clean)) {
     return { ok:false, reason:'Este apelido reservado não pode ser usado.' };
   }
-  const local = getLocalNickRegistry();
-  if (local[clean] && local[clean] !== getDeviceId()) {
-    return { ok:false, reason:'Este apelido já está em uso.' };
-  }
-  local[clean] = getDeviceId();
-  localStorage.setItem(NICK_REGISTRY_KEY, JSON.stringify(local));
   return { ok:true, nick:clean };
 }
 function fallbackCopy(text, msg) {
@@ -1591,7 +2605,10 @@ function fallbackCopy(text, msg) {
   document.body.removeChild(ta);
 }
 
-function openCmd() { $('cmdIn').value = ''; openM('m-cmd'); renderCmd(); setTimeout(() => $('cmdIn').focus(), 60); }
+function openCmd() {
+  if (!paidAccess) return go('v-access');
+  $('cmdIn').value = ''; openM('m-cmd'); renderCmd(); setTimeout(() => $('cmdIn').focus(), 60);
+}
 function renderCmd() {
   const q = ($('cmdIn').value || '').toLowerCase().trim();
   const actions = [
@@ -1607,7 +2624,7 @@ function renderCmd() {
     { lbl:'🥷 Ativar Modo Camuflagem', fn:() => enterDisguise() },
     { lbl:'🆘 Disparar SOS Emergência', fn:() => triggerSOS() },
     { lbl:'🔄 Verificar Atualização', fn:() => checkAutoUpdate(true) },
-    { lbl:'💎 Ver ZapNick VIP (R$ ' + DB.adm.priceL + ')', fn:() => openM('m-vip') },
+    { lbl:'💎 Ver acesso ZapNick (R$ 29,90)', fn:() => openM('m-vip') },
     ...DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult')).map(g => ({ lbl:'💬 Sala: ' + g.name, fn:() => { go('v-chat'); openChat(g.id); } }))
   ].filter(a => !q || a.lbl.toLowerCase().includes(q));
   window._cmdActs = actions;
@@ -1792,7 +2809,7 @@ function createPost() {
   const opts = [$('poll1').value, $('poll2').value, $('poll3').value].map(s => s.trim()).filter(Boolean);
   if (!text && !pendingPostImg && opts.length < 2) return toast('Escreva algo, anexe foto ou preencha 2 opções de enquete');
   const post = {
-    id:Date.now(), user:DB.nick, verified:!!(DB.vip || DB.isAdm), text, img:pendingPostImg,
+    id:Date.now(), user:DB.nick, verified:paidAccess, text, img:pendingPostImg,
     poll:opts.length >= 2 ? opts.map(txt => ({ txt, votes:0 })) : null, voted:-1,
     likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})
   };
@@ -1827,7 +2844,6 @@ function sharePost(id) {
 }
 function renderFeed() {
   $('meAv').textContent = (DB.nick || 'U')[0].toUpperCase();
-  $('railPrice').textContent = DB.adm.priceL || '30,00';
   $('feedList').innerHTML = DB.posts.map(p => {
     const pid = esc(p.id), cmts = Array.isArray(p.comments) ? p.comments : [];
     let pollHtml = '';
@@ -1870,7 +2886,7 @@ function renderFeed() {
 }
 
 function toggleEphemeral() {
-  if (DB.activeRoom.startsWith('dm_')) {
+  if (isCloudRoom(DB.activeRoom)) {
     return toast('Mensagens temporárias ainda não estão disponíveis nas conversas entre aparelhos.');
   }
   ephemeralMode = !ephemeralMode;
@@ -1882,7 +2898,8 @@ function setWaFilter(f) { waFilter = f; ['all','pub','priv'].forEach(k => $('wf-
 function openChat(id) { bindRoom(id); $('chatShell').classList.add('open'); }
 function bindRoom(id) {
   if (DB.mode === 'kids' && id === 'namoro') id = 'amizade';
-  if (id.startsWith('dm_') && ephemeralMode) {
+  if (id !== DB.activeRoom) cancelChatRecording();
+  if (isCloudRoom(id) && ephemeralMode) {
     ephemeralMode = false;
     $('btnEph').textContent = '⏱️ Off';
     $('btnEph').classList.remove('btn-d');
@@ -1892,7 +2909,9 @@ function bindRoom(id) {
 }
 function renderRooms() {
   const q = ($('waSearch')?.value || '').toLowerCase().trim();
-  const base = DB.groups.filter(g => !(DB.mode === 'kids' && g.type === 'adult'));
+  const base = [...DB.groups, ...(DB.mode === 'kids' ? [] : cloudGroups.filter(g => g.is_member).map(g => ({
+    id:'grp_' + g.id, name:'🌐 ' + g.name, type:g.is_public ? 'pub' : 'priv'
+  })))].filter(g => !(DB.mode === 'kids' && g.type === 'adult'));
   const list = base.filter(g => (waFilter !== 'pub' || g.type !== 'priv') && (waFilter !== 'priv' || g.type === 'priv') && (!q || String(g.name || '').toLowerCase().includes(q)));
   $('waList').innerHTML = list.map(g => {
     const last = (DB.msgs[g.id] || []).slice(-1)[0];
@@ -1900,7 +2919,7 @@ function renderRooms() {
       <div class="avatar on" style="width:42px;height:42px">${esc([...(g.name || '💬')][0])}</div>
       <div style="min-width:0;flex:1">
         <div class="row between"><strong style="font-size:.92em">${esc(g.name)}</strong><span class="mut" style="font-size:.72em">${esc(last?.time || '')}</span></div>
-        <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78em">${esc(last?.e2ee ? '🔐 Mensagem criptografada' : last?.text || 'Abrir conversa')}</div>
+        <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.78em">${esc(last?.e2ee ? '🔐 Mensagem criptografada' : last?.text || (isCloudRoom(g.id) ? 'Conversa sincronizada' : 'Somente neste dispositivo'))}</div>
       </div>
     </button>`;
   }).join('') || '<p class="mut" style="padding:14px;text-align:center">Nenhuma sala.</p>';
@@ -1912,11 +2931,32 @@ function renderRooms() {
     DB.activeRoom = cur.id;
     $('roomTitle').textContent = cur.name;
     $('chatAv').textContent = [...(cur.name || '💬')][0];
-    $('roomMeta').textContent = cur.id.startsWith('dm_')
+    $('roomMeta').textContent = cur.id.startsWith('grp_')
+      ? 'Grupo sincronizado • chave compartilhada externamente'
+      : cur.id.startsWith('dm_')
       ? 'Conversa cifrada • chave compartilhada externamente'
       : 'Somente neste dispositivo';
   }
   updateE2EEButton();
+}
+function renderChatAttachment(file) {
+  if (!file || typeof file.name !== 'string' || typeof file.type !== 'string' ||
+      typeof file.data !== 'string' || file.data.length > Math.ceil(CHAT_ATTACHMENT_LIMIT / 3) * 4 ||
+      !/^[a-z0-9+/]+={0,2}$/i.test(file.data)) {
+    return '<span>Arquivo inválido ou indisponível.</span>';
+  }
+  const name = esc(file.name.slice(0, 160));
+  const types = /^(image\/(?:png|jpeg|gif|webp)|audio\/(?:mpeg|ogg|webm|mp4|wav)|video\/(?:mp4|webm|ogg))$/i;
+  const type = types.test(file.type) ? file.type.toLowerCase() : '';
+  const source = type ? `data:${type};base64,${file.data}` : '';
+  const preview = type.startsWith('image/')
+    ? `<img src="${source}" alt="Imagem anexada" style="max-width:240px;border-radius:10px;display:block">`
+    : type.startsWith('audio/')
+      ? `<audio controls src="${source}" style="max-width:220px"></audio>`
+      : type.startsWith('video/')
+        ? `<video controls playsinline src="${source}" style="max-width:240px"></video>`
+        : '';
+  return `${preview}<a href="data:application/octet-stream;base64,${file.data}" download="${name}">📎 ${name}</a>`;
 }
 async function renderMsgs() {
   const generation = ++msgRenderGeneration;
@@ -1926,16 +2966,17 @@ async function renderMsgs() {
   const wasNearBottom = messageBox.scrollHeight - messageBox.scrollTop - messageBox.clientHeight < 60;
   let raw;
   let directMessageSnapshot = null;
-  if (roomId.startsWith('dm_')) {
+  if (isCloudRoom(roomId)) {
     try {
       const session = ZapNickCloud.getSession();
       if (!session) throw new Error('Entre na sua conta para carregar esta conversa.');
-      const messages = await ZapNickCloud.getDirectMessages(roomId.slice(3));
+      const group = roomId.startsWith('grp_');
+      const messages = group ? await ZapNickCloud.getGroupMessages(roomId.slice(4)) : await ZapNickCloud.getDirectMessages(roomId.slice(3));
       directMessageSnapshot = messages.map(message => message.id).join(',');
       if (directMessageSnapshots.get(roomId) === directMessageSnapshot) return;
       const friend = DB.groups.find(group => group.id === roomId);
       raw = messages.map(message => ({
-        user: message.sender_id === session.userId ? DB.nick : '@' + (friend?.friendNick || 'amigo'),
+        user: message.sender_id === session.userId ? DB.nick : group ? '@' + (message.sender_nickname || 'participante') : '@' + (friend?.friendNick || 'amigo'),
         time: new Date(message.created_at).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' }),
         e2ee: message.ciphertext
       }));
@@ -1963,6 +3004,8 @@ async function renderMsgs() {
     const image = typeof payload.img === 'string' && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/]*={0,2}$/i.test(payload.img) ? payload.img : '';
     const body = locked
       ? '🔒 Mensagem protegida. Informe a chave correta desta sala.'
+      : payload.file
+      ? renderChatAttachment(payload.file)
       : audio
       ? `<audio controls src="${audio}" style="max-width:220px"></audio>`
       : image
@@ -1976,15 +3019,17 @@ async function renderMsgs() {
     </div>`;
   }));
   if (DB.activeRoom !== roomId || generation !== msgRenderGeneration) return;
-  messageBox.innerHTML = rendered.join('') || `<div class="msg sys">${roomId.startsWith('dm_')
+  messageBox.innerHTML = rendered.join('') || `<div class="msg sys">${isCloudRoom(roomId)
     ? 'Configure a chave compartilhada 🔐 para ler e enviar mensagens nesta conversa.'
     : 'Configure a chave 🔐 e envie a primeira mensagem.'}</div>`;
-  if (roomId.startsWith('dm_')) directMessageSnapshots.set(roomId, directMessageSnapshot);
+  if (isCloudRoom(roomId)) directMessageSnapshots.set(roomId, directMessageSnapshot);
   if (wasNearBottom) messageBox.scrollTop = messageBox.scrollHeight;
 }
 async function pushMsg(payload) {
   const roomId = DB.activeRoom;
+  const account = isCloudRoom(roomId) ? ZapNickCloud.getSession() : null;
   if (payload.type === 'sys') {
+    if (isCloudRoom(roomId)) { toast('Esse recurso ainda não envia mensagens em grupos ou conversas sincronizados.'); return false; }
     const msg = { user:'ZapNick', time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), ...payload };
     (DB.msgs[roomId] ||= []).push(msg); save(); renderMsgs(); renderRooms();
     return true;
@@ -1994,19 +3039,24 @@ async function pushMsg(payload) {
     return false;
   }
   if (!roomCryptoKeys.has(roomId)) {
-    toast('Configure uma chave de proteção local antes de salvar a mensagem.');
+    toast(isCloudRoom(roomId) ? 'Configure a chave compartilhada antes de enviar.' : 'Configure uma chave de proteção local antes de salvar a mensagem.');
     return false;
   }
-  if (roomId.startsWith('dm_') && ephemeralMode) {
+  if (isCloudRoom(roomId) && ephemeralMode) {
     toast('Mensagens temporárias ainda não estão disponíveis nas conversas entre aparelhos.');
     return false;
   }
   let e2ee;
   try { e2ee = await encryptRoomPayload(roomId, payload); }
   catch (error) { toast(error.message || 'Falha ao criptografar. Mensagem não enviada.'); return false; }
-  if (roomId.startsWith('dm_')) {
+  if (isCloudRoom(roomId)) {
+    if (!account || ZapNickCloud.getSession() !== account || DB.activeRoom !== roomId) {
+      toast('A conta ou conversa mudou. Mensagem não enviada.');
+      return false;
+    }
     try {
-      await ZapNickCloud.sendDirectMessage(roomId.slice(3), e2ee);
+      if (roomId.startsWith('grp_')) await ZapNickCloud.sendGroupMessage(roomId.slice(4), e2ee);
+      else await ZapNickCloud.sendDirectMessage(roomId.slice(3), e2ee);
     } catch (error) {
       toast(error.message || 'Não foi possível enviar a mensagem cifrada.');
       return false;
@@ -2030,11 +3080,127 @@ async function sendMsg() {
   if (!text) return;
   if (await pushMsg({ text })) $('msgIn').value = '';
 }
-function createGroup() {
-  const name = $('gName').value.trim(); if (!name) return toast('Informe o nome do grupo');
-  const members = $('gMem').value.split(',').map(s => s.trim()).filter(Boolean), id = 'priv_' + Date.now();
-  DB.groups.push({ id, name:'🔐 ' + name, type:'priv', members }); $('gName').value = $('gMem').value = '';
-  save(); closeM('m-group'); go('v-chat'); openChat(id); toast('Grupo criado somente neste dispositivo.');
+async function sendChatFile(input) {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  const roomId = DB.activeRoom, account = ZapNickCloud.getSession();
+  if (!isCloudRoom(roomId) || !account) return toast('Envie arquivos em uma conversa com um amigo conectado ou grupo sincronizado.');
+  if (!roomCryptoKeys.has(roomId)) return toast('Configure a chave de proteção da conversa antes de enviar.');
+  if (!file.size || file.size > CHAT_ATTACHMENT_LIMIT) return toast('Escolha um arquivo de até 1 MB.');
+  input.disabled = true;
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
+      reader.onabort = () => reject(new Error('A leitura do arquivo foi cancelada.'));
+      reader.readAsDataURL(file);
+    });
+    if (DB.activeRoom !== roomId || ZapNickCloud.getSession() !== account) {
+      return toast('A conta ou conversa mudou. Arquivo não enviado.');
+    }
+    if (typeof dataUrl !== 'string' || !dataUrl.includes(',')) throw new Error('Não foi possível ler o arquivo.');
+    const sent = await pushMsg({ file: {
+      name: file.name.slice(0, 160), type: file.type.slice(0, 100), data: dataUrl.slice(dataUrl.indexOf(',') + 1)
+    } });
+    if (sent) toast('Arquivo enviado.');
+  } catch (error) {
+    toast(error.message || 'Não foi possível enviar o arquivo.');
+  } finally {
+    input.disabled = false;
+  }
+}
+function openGroupModal() {
+  if (DB.mode === 'kids') return toast('Grupos sincronizados não estão disponíveis no Modo Kids.');
+  openM('m-group');
+  loadCloudGroups();
+}
+async function loadCloudGroups() {
+  const account = ZapNickCloud.getSession();
+  const generation = ++groupLoadGeneration;
+  if (!account || !paidAccess || DB.mode === 'kids') {
+    $('cloudGroupsStatus').textContent = 'Entre na conta com acesso confirmado para ver os grupos.';
+    return;
+  }
+  $('cloudGroupsStatus').textContent = 'Carregando grupos...';
+  try {
+    const groups = await ZapNickCloud.listGroups();
+    if (generation !== groupLoadGeneration || ZapNickCloud.getSession() !== account || !paidAccess || DB.mode === 'kids') return;
+    if (cloudGroupsSession !== account) {
+      for (const roomId of roomCryptoKeys.keys()) if (roomId.startsWith('grp_')) {
+        roomCryptoKeys.delete(roomId);
+        directMessageSnapshots.delete(roomId);
+      }
+    }
+    cloudGroupsSession = account;
+    cloudGroups = groups;
+    $('cloudGroupsStatus').textContent = 'Entre em um grupo ou aceite um convite para conversar.';
+    $('cloudGroupsList').innerHTML = groups.map(group => `<div class="card" style="box-shadow:none">
+      <strong>${esc(group.name)}</strong> <span class="mut">${group.is_public ? 'Público' : 'Privado'}</span>
+      <button type="button" class="btn-sm" onclick="enterCloudGroup('${group.id}')">${group.is_member ? 'Abrir' : group.invited ? 'Aceitar convite' : 'Entrar'}</button>
+      ${group.is_member && group.owner_id !== account.userId ? `<button type="button" class="btn-sm" onclick="leaveCloudGroup('${group.id}')">Sair</button>` : ''}
+      ${group.owner_id === account.userId ? `<label>Convidar amigo aceito<input id="groupInvite-${group.id}" placeholder="@apelido"></label>
+      <button type="button" class="btn-sm" onclick="inviteCloudGroup('${group.id}')">Convidar</button>` : ''}
+    </div>`).join('') || '<span class="mut">Nenhum grupo disponível.</span>';
+    renderRooms();
+  } catch (error) {
+    if (generation === groupLoadGeneration && ZapNickCloud.getSession() === account) $('cloudGroupsStatus').textContent = 'Não foi possível carregar grupos: ' + error.message;
+  }
+}
+async function enterCloudGroup(id) {
+  const group = cloudGroups.find(item => item.id === id);
+  const account = ZapNickCloud.getSession();
+  if (!group || !account || DB.mode === 'kids') return toast('Atualize os grupos e entre na conta.');
+  try {
+    if (!group.is_member) await ZapNickCloud.joinGroup(id);
+    if (ZapNickCloud.getSession() !== account || !paidAccess || DB.mode === 'kids') return;
+    await loadCloudGroups();
+    if (!cloudGroups.some(item => item.id === id && item.is_member) || ZapNickCloud.getSession() !== account) return;
+    closeM('m-group'); go('v-chat'); openChat('grp_' + id);
+    toast('Configure a mesma chave compartilhada com os participantes.');
+  } catch (error) { toast(error.message || 'Não foi possível entrar no grupo.'); }
+}
+async function createGroup() {
+  if (DB.mode === 'kids' || !paidAccess || !ZapNickCloud.getSession()) return toast('Entre na conta com acesso confirmado.');
+  const name = $('gName').value.trim();
+  try {
+    const account = ZapNickCloud.getSession();
+    const id = await ZapNickCloud.createPrivateGroup(name);
+    if (ZapNickCloud.getSession() !== account || !paidAccess) return;
+    $('gName').value = '';
+    await loadCloudGroups();
+    if (!cloudGroups.some(item => item.id === id && item.is_member)) return;
+    toast('Grupo criado. Convide amigos aceitos pelo apelido.');
+  } catch (error) { toast(error.message || 'Não foi possível criar o grupo.'); }
+}
+async function leaveCloudGroup(id) {
+  const account = ZapNickCloud.getSession();
+  if (!account || !paidAccess || !cloudGroups.some(group => group.id === id && group.is_member)) return;
+  if (!confirm('Sair do grupo? Você deixará de receber as mensagens. Quem já possui a chave ainda pode guardar cópias.')) return;
+  try {
+    await ZapNickCloud.leaveGroup(id);
+    if (ZapNickCloud.getSession() !== account) return;
+    roomCryptoKeys.delete('grp_' + id);
+    directMessageSnapshots.delete('grp_' + id);
+    cloudGroups = cloudGroups.map(group => group.id === id ? { ...group, is_member:false } : group);
+    if (DB.activeRoom === 'grp_' + id) {
+      DB.activeRoom = DB.groups.find(group => DB.mode !== 'kids' || group.type !== 'adult')?.id || '';
+      renderRooms();
+      renderMsgs();
+    }
+    await loadCloudGroups();
+    toast('Você saiu do grupo.');
+  } catch (error) { toast(error.message || 'Não foi possível sair do grupo.'); }
+}
+async function inviteCloudGroup(id) {
+  const input = $('groupInvite-' + id);
+  if (!input || !paidAccess || DB.mode === 'kids') return;
+  try {
+    await ZapNickCloud.inviteGroupMember(id, input.value);
+    input.value = '';
+    toast('Convite enviado. Compartilhe a chave por outro canal seguro.');
+  } catch (error) { toast(error.message || 'Não foi possível convidar.'); }
 }
 function openFriendModal() {
   $('friendNick').value = '';
@@ -2156,24 +3322,79 @@ async function acceptFriendRequest(id, button) {
     toast(error.message || 'Não foi possível aceitar o pedido.');
   }
 }
+function cancelChatRecording() {
+  ++chatRecordingGeneration;
+  if (recorder?.state === 'recording') recorder.stop();
+}
 async function toggleRec() {
   if (recorder && recorder.state === 'recording') { recorder.stop(); $('recBtn').textContent = '🎙️'; return; }
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Áudio não suportado neste navegador');
+  const roomId = DB.activeRoom, account = ZapNickCloud.getSession(), button = $('recBtn');
+  if (isCloudRoom(roomId) && !account) return toast('Entre na sua conta para enviar áudio.');
+  if (!roomCryptoKeys.has(roomId)) return toast('Configure a chave de proteção da conversa antes de gravar.');
+  const generation = ++chatRecordingGeneration;
+  button.disabled = true;
+  let stream;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    if (generation !== chatRecordingGeneration || DB.activeRoom !== roomId ||
+        (isCloudRoom(roomId) && ZapNickCloud.getSession() !== account)) {
+      stream.getTracks().forEach(track => track.stop());
+      return toast('A conta ou conversa mudou. Gravação cancelada.');
+    }
     const mimeType = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
       .find(type => MediaRecorder.isTypeSupported(type));
     const opts = mimeType ? { mimeType } : undefined;
-    recorder = new MediaRecorder(stream, opts); chunks = [];
-    recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
-    recorder.onstop = () => {
-      const r = new FileReader();
-      r.onload = () => pushMsg({ audio:r.result, text:'🎙️ Áudio' });
-      r.readAsDataURL(new Blob(chunks, { type:recorder.mimeType || chunks[0]?.type || 'audio/mp4' }));
-      stream.getTracks().forEach(t => t.stop());
+    const activeRecorder = new MediaRecorder(stream, opts);
+    recorder = activeRecorder;
+    const chunks = [];
+    let size = 0, tooLarge = false, failed = false;
+    activeRecorder.ondataavailable = e => {
+      if (e.data?.size) {
+        size += e.data.size;
+        if (size > CHAT_ATTACHMENT_LIMIT) {
+          tooLarge = true;
+          if (activeRecorder.state === 'recording') activeRecorder.stop();
+        } else chunks.push(e.data);
+      }
     };
-    recorder.start(); $('recBtn').textContent = '⏹️'; toast('Gravando áudio...');
-  } catch { toast('Permissão de microfone indisponível'); }
+    activeRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      $('recBtn').textContent = '🎙️';
+      if (failed) return;
+      if (tooLarge) return toast('Áudio maior que 1 MB. Grave uma mensagem mais curta.');
+      if (generation !== chatRecordingGeneration || DB.activeRoom !== roomId ||
+          (isCloudRoom(roomId) && ZapNickCloud.getSession() !== account)) {
+        return toast('A conta ou conversa mudou. Áudio não enviado.');
+      }
+      const r = new FileReader();
+      r.onload = () => {
+        if (generation !== chatRecordingGeneration || DB.activeRoom !== roomId ||
+            (isCloudRoom(roomId) && ZapNickCloud.getSession() !== account)) {
+          return toast('A conta ou conversa mudou. Áudio não enviado.');
+        }
+        if (typeof r.result !== 'string' || !r.result.includes(',')) return toast('Não foi possível ler o áudio. Ele não foi enviado.');
+        const type = (activeRecorder.mimeType || chunks[0]?.type || 'audio/mp4').split(';')[0];
+        pushMsg({ file: {
+          name: type === 'audio/webm' ? 'audio.webm' : 'audio.mp4',
+          type, data: r.result.slice(r.result.indexOf(',') + 1)
+        } });
+      };
+      r.onerror = () => toast('Não foi possível ler o áudio. Ele não foi enviado.');
+      r.readAsDataURL(new Blob(chunks, { type:activeRecorder.mimeType || chunks[0]?.type || 'audio/mp4' }));
+    };
+    activeRecorder.onerror = () => {
+      failed = true;
+      stream.getTracks().forEach(track => track.stop());
+      $('recBtn').textContent = '🎙️';
+      toast('Não foi possível gravar o áudio. Ele não foi enviado.');
+    };
+    activeRecorder.start(1000); $('recBtn').textContent = '⏹️'; toast('Gravando áudio...');
+  } catch {
+    stream?.getTracks().forEach(track => track.stop());
+    toast('Permissão de microfone indisponível');
+  }
+  finally { button.disabled = false; }
 }
 function sendGuardian() {
   const send = async loc => {
@@ -2212,7 +3433,7 @@ async function publishVideo() {
   if (!url && !pendingVideoFile) return toast('Cole um link ou selecione um vídeo');
   const id = Date.now(); let localKey = '';
   if (pendingVideoFile) { localKey = 'vid_' + id; blobCache[localKey] = URL.createObjectURL(pendingVideoFile); await idbPut(localKey, pendingVideoFile); }
-  const item = { id, type, user:DB.nick, verified:!!(DB.vip || DB.isAdm), title, desc, url, localKey, likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
+  const item = { id, type, user:DB.nick, verified:paidAccess, title, desc, url, localKey, likes:0, liked:false, comments:[], time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) };
   DB.videos.unshift(item); DB.videos = DB.videos.slice(0, 50); save();
   $('vTitle').value = $('vDesc').value = $('vUrl').value = ''; $('vFile').value = ''; $('vFileStatus').textContent = ''; pendingVideoFile = null;
   closeM('m-video'); go('v-videos'); if (type === 'long') activeLongId = id; switchVidTab(type); toast('Vídeo publicado!');
@@ -2309,11 +3530,299 @@ function checkScam() {
 }
 
 function switchTool(t) {
-  ['texto','folha','calc','draw','pomo'].forEach(k => {
+  ['texto','folha','calc','draw','pomo','planning','radio','sky'].forEach(k => {
     $('tool-' + k).classList.toggle('hide', k !== t);
     $('tBtn-' + k).classList.toggle('on', k === t);
   });
   if (t === 'draw') initDraw();
+  if (t === 'planning') renderPlanning();
+  if (t === 'sky') renderSkyObservations();
+}
+function planningMoney(value) {
+  const match = /^(\d{1,9})(?:[,.](\d{1,2}))?$/.exec(value.trim());
+  if (!match) return null;
+  return Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+}
+function planningCurrency(cents) {
+  return new Intl.NumberFormat('pt-BR', { style:'currency', currency:'BRL' }).format(cents / 100);
+}
+function persistPlanning(projects) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...DB, planningProjects:projects }));
+    DB.planningProjects = projects;
+    return true;
+  } catch {
+    toast('Não foi possível salvar o planejamento neste aparelho.');
+    return false;
+  }
+}
+function currentPlanningProject() {
+  return DB.planningProjects.find(project => project.id === activePlanningProjectId);
+}
+function updatePlanningProject(change) {
+  const projects = clone(DB.planningProjects);
+  const project = projects.find(item => item.id === activePlanningProjectId);
+  if (!project) { toast('Selecione um projeto.'); return false; }
+  change(project);
+  if (!persistPlanning(projects)) return false;
+  renderPlanning();
+  return true;
+}
+function renderPlanning() {
+  const projects = DB.planningProjects;
+  if (!projects.some(project => project.id === activePlanningProjectId)) activePlanningProjectId = projects[0]?.id ?? null;
+  const project = currentPlanningProject();
+  $('planningEmpty').classList.toggle('hide', !!project);
+  $('planningWorkspace').classList.toggle('hide', !project);
+  if (!project) return;
+  const select = $('planSelect'), previous = select.value;
+  select.innerHTML = projects.map(item => `<option value="${item.id}">${esc(item.name)}</option>`).join('');
+  select.value = String(project.id);
+  if (previous !== select.value) $('planBudget').value = project.budget === null ? '' : (project.budget / 100).toFixed(2).replace('.', ',');
+  const total = project.expenses.reduce((sum, expense) => sum + expense.cents, 0);
+  const remaining = project.budget === null ? '' : ` • Saldo estimado: ${planningCurrency(project.budget - total)}${project.budget < total ? ' (acima do limite)' : ''}`;
+  const done = project.tasks.filter(task => task.done).length;
+  $('planningSummary').textContent = `Limite: ${project.budget === null ? 'não definido' : planningCurrency(project.budget)} • Despesas estimadas: ${planningCurrency(total)}${remaining} • Tarefas concluídas: ${done}/${project.tasks.length}`;
+  $('planningExpenses').innerHTML = project.expenses.map((expense, index) =>
+    `<div class="row between"><span>${esc(expense.name)} — ${planningCurrency(expense.cents)}</span><button type="button" class="btn-sm" aria-label="Excluir despesa" onclick="deletePlanningExpense(${index})">✕</button></div>`
+  ).join('') || '<span class="mut">Nenhuma despesa estimada.</span>';
+  $('planningTasks').innerHTML = project.tasks.map((task, index) =>
+    `<div class="row between"><label><input type="checkbox" ${task.done ? 'checked' : ''} onchange="togglePlanningTask(${index})"> ${esc(task.name)} • prioridade ${esc(task.priority)}${task.deadline ? ' • prazo ' + esc(task.deadline.split('-').reverse().join('/')) : ''}</label><button type="button" class="btn-sm" aria-label="Excluir tarefa" onclick="deletePlanningTask(${index})">✕</button></div>`
+  ).join('') || '<span class="mut">Nenhuma tarefa cadastrada.</span>';
+}
+function createPlanningProject() {
+  const name = $('planName').value.trim();
+  if (!name || name.length > 80) return toast('Informe o nome do projeto, com até 80 caracteres.');
+  if (DB.planningProjects.length >= 20) return toast('O limite é de 20 projetos neste aparelho.');
+  let id = 1;
+  while (DB.planningProjects.some(project => project.id === id)) id++;
+  if (!persistPlanning([...DB.planningProjects, { id, name, budget:null, tasks:[], expenses:[] }])) return;
+  activePlanningProjectId = id;
+  $('planName').value = '';
+  renderPlanning();
+  toast('Projeto salvo neste aparelho.');
+}
+function selectPlanningProject(value) {
+  const id = Number(value);
+  if (!DB.planningProjects.some(project => project.id === id)) return;
+  activePlanningProjectId = id;
+  $('planBudget').value = '';
+  renderPlanning();
+  const budget = currentPlanningProject().budget;
+  $('planBudget').value = budget === null ? '' : (budget / 100).toFixed(2).replace('.', ',');
+}
+function deletePlanningProject() {
+  const project = currentPlanningProject();
+  if (!project || !confirm('Excluir este projeto e todas as suas tarefas e despesas deste aparelho?')) return;
+  if (!persistPlanning(DB.planningProjects.filter(item => item.id !== project.id))) return;
+  activePlanningProjectId = null;
+  renderPlanning();
+  toast('Projeto excluído deste aparelho.');
+}
+function savePlanningBudget() {
+  const cents = planningMoney($('planBudget').value);
+  if (cents === null) return toast('Informe um valor válido, com até duas casas decimais.');
+  if (updatePlanningProject(project => { project.budget = cents; })) toast('Limite salvo neste aparelho.');
+}
+function clearPlanningBudget() {
+  if (updatePlanningProject(project => { project.budget = null; })) {
+    $('planBudget').value = '';
+    toast('Limite removido.');
+  }
+}
+function addPlanningExpense() {
+  const name = $('planExpense').value.trim(), cents = planningMoney($('planExpenseValue').value);
+  const project = currentPlanningProject();
+  if (!project) return toast('Selecione um projeto.');
+  if (!name || name.length > 80 || cents === null || cents === 0) return toast('Informe a descrição e um valor maior que zero.');
+  if (project.expenses.length >= 100) return toast('O limite é de 100 despesas por projeto.');
+  if (updatePlanningProject(item => item.expenses.push({ name, cents }))) {
+    $('planExpense').value = $('planExpenseValue').value = '';
+    toast('Despesa estimada salva.');
+  }
+}
+function deletePlanningExpense(index) {
+  const project = currentPlanningProject();
+  if (!project || !Number.isInteger(index) || index < 0 || index >= project.expenses.length) return;
+  updatePlanningProject(item => item.expenses.splice(index, 1));
+}
+function addPlanningTask() {
+  const name = $('planTask').value.trim(), deadline = $('planDeadline').value, priority = $('planPriority').value;
+  const project = currentPlanningProject();
+  if (!project) return toast('Selecione um projeto.');
+  if (!name || name.length > 160 || !validPlanningDate(deadline) || !['baixa','normal','alta'].includes(priority)) return toast('Confira a tarefa, o prazo e a prioridade.');
+  if (project.tasks.length >= 100) return toast('O limite é de 100 tarefas por projeto.');
+  if (updatePlanningProject(item => item.tasks.push({ name, deadline, priority, done:false }))) {
+    $('planTask').value = $('planDeadline').value = '';
+    toast('Tarefa salva neste aparelho.');
+  }
+}
+function togglePlanningTask(index) {
+  const project = currentPlanningProject();
+  if (!project || !Number.isInteger(index) || index < 0 || index >= project.tasks.length) return;
+  if (!updatePlanningProject(item => { item.tasks[index].done = !item.tasks[index].done; })) renderPlanning();
+}
+function deletePlanningTask(index) {
+  const project = currentPlanningProject();
+  if (!project || !Number.isInteger(index) || index < 0 || index >= project.tasks.length) return;
+  updatePlanningProject(item => item.tasks.splice(index, 1));
+}
+function appendRadioLog(message) {
+  const box = $('radioLog');
+  const line = document.createElement('div');
+  line.textContent = message;
+  box.appendChild(line);
+  while (box.children.length > 30) box.firstElementChild.remove();
+}
+function receiveRadio(event) {
+  if (!radioDecoder || event.target !== radioReceiver) return;
+  const data = event.target.value;
+  radioBuffer += radioDecoder.decode(data, { stream:true });
+  if (radioBuffer.length > 1024) {
+    radioBuffer = '';
+    radioDecoder = new TextDecoder();
+    return appendRadioLog('Mensagem da placa muito longa; descartada.');
+  }
+  const lines = radioBuffer.split('\n');
+  radioBuffer = lines.pop();
+  lines.forEach(line => { if (line.trim()) appendRadioLog('Placa: ' + line.trim()); });
+}
+function resetRadio(device) {
+  if (radioDevice !== device) return;
+  radioDevice = null;
+  radioWriter = null;
+  if (radioReceiver) radioReceiver.removeEventListener('characteristicvaluechanged', receiveRadio);
+  radioReceiver = null;
+  radioBuffer = '';
+  radioDecoder = null;
+  $('radioSend').disabled = true;
+  $('radioDisconnect').disabled = true;
+  $('radioStatus').textContent = 'Placa desconectada.';
+}
+async function connectRadio() {
+  if (!RADIO_E2EE_READY) return toast('Rádio bloqueado até ter criptografia ponta a ponta.');
+  if (radioDevice || radioConnecting) return toast('Uma conexão com placa já está em andamento.');
+  if (!paidAccess || !ZapNickCloud.getSession()) return toast('Entre na conta com acesso confirmado para usar este recurso.');
+  if (!navigator.bluetooth) {
+    $('radioStatus').textContent = 'Bluetooth para placas indisponível neste navegador ou APK.';
+    return;
+  }
+  const connectButton = $('radioConnect');
+  const generation = ++radioGeneration;
+  const account = ZapNickCloud.getSession();
+  const isCurrent = () => generation === radioGeneration && paidAccess && ZapNickCloud.getSession() === account;
+  radioConnecting = true;
+  connectButton.disabled = true;
+  let device;
+  try {
+    const serviceId = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+    device = await navigator.bluetooth.requestDevice({
+      filters:[{ namePrefix:'ZapNick-LoRa' }], optionalServices:[serviceId]
+    });
+    if (!isCurrent()) return;
+    radioDevice = device;
+    device.addEventListener('gattserverdisconnected', () => {
+      if (generation === radioGeneration) resetRadio(device);
+    }, { once:true });
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(serviceId);
+    const writer = await service.getCharacteristic('6e400002-b5a3-f393-e0a9-e50e24dcca9e');
+    const receiver = await service.getCharacteristic('6e400003-b5a3-f393-e0a9-e50e24dcca9e');
+    if (!isCurrent() || radioDevice !== device || !device.gatt.connected) throw new Error('A placa desconectou durante a conexão.');
+    radioReceiver = receiver;
+    radioDecoder = new TextDecoder();
+    receiver.addEventListener('characteristicvaluechanged', receiveRadio);
+    await receiver.startNotifications();
+    if (!isCurrent() || radioDevice !== device || !device.gatt.connected) throw new Error('A placa desconectou durante a conexão.');
+    radioWriter = writer;
+    $('radioSend').disabled = false;
+    $('radioDisconnect').disabled = false;
+    $('radioStatus').textContent = 'Bluetooth conectado. O rádio e a entrega ainda não foram confirmados.';
+  } catch (error) {
+    if (device?.gatt?.connected && (generation === radioGeneration || radioDevice !== device)) device.gatt.disconnect();
+    if (device && generation === radioGeneration) resetRadio(device);
+    if (generation === radioGeneration) $('radioStatus').textContent = 'Não foi possível conectar à placa: ' + (error.message || 'tente novamente.');
+  } finally {
+    if (generation === radioGeneration) radioConnecting = false;
+    connectButton.disabled = radioConnecting;
+  }
+}
+function disconnectRadio() {
+  ++radioGeneration;
+  radioConnecting = false;
+  $('radioConnect').disabled = !RADIO_E2EE_READY;
+  const device = radioDevice;
+  if (!device) return;
+  if (device.gatt.connected) device.gatt.disconnect();
+  resetRadio(device);
+}
+async function sendRadio() {
+  if (!RADIO_E2EE_READY) return toast('Rádio bloqueado até ter criptografia ponta a ponta.');
+  if (!radioDevice || !radioWriter) return toast('Conecte uma placa primeiro.');
+  if (!$('radioCompliance').checked) return toast('Confira as regras locais e confirme antes de transmitir.');
+  const text = $('radioText').value.trim();
+  if (!text || /[\r\n]/.test(text)) return toast('Digite uma mensagem curta, em uma linha.');
+  const bytes = new TextEncoder().encode(text);
+  if (bytes.length > 20) return toast('A mensagem deve ter no máximo 20 bytes; acentos e emojis ocupam mais espaço.');
+  const writer = radioWriter, device = radioDevice, button = $('radioSend');
+  button.disabled = true;
+  try {
+    if (writer.writeValueWithResponse) await writer.writeValueWithResponse(bytes);
+    else await writer.writeValue(bytes);
+    if (radioDevice !== device) return toast('A placa desconectou; não é possível confirmar o envio.');
+    $('radioText').value = '';
+    appendRadioLog('Enviado à placa: ' + text + ' (entrega não confirmada).');
+  } catch (error) {
+    toast('Não foi possível enviar à placa: ' + (error.message || 'tente novamente.'));
+  } finally {
+    if (radioDevice === device) button.disabled = false;
+  }
+}
+function persistSkyObservations(observations) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...DB, skyObservations:observations }));
+    DB.skyObservations = observations;
+    return true;
+  } catch {
+    toast('Não foi possível salvar o registro no aparelho.');
+    return false;
+  }
+}
+function saveSkyObservation() {
+  const description = $('skyDescription').value.trim();
+  const conditions = $('skyConditions').value.trim();
+  if (!description || description.length > 500 || conditions.length > 120) return toast('Descreva a observação em até 500 caracteres.');
+  const observations = [{ description, conditions, time:new Date().toISOString() }, ...DB.skyObservations].slice(0, 40);
+  if (!persistSkyObservations(observations)) return;
+  $('skyDescription').value = '';
+  $('skyConditions').value = '';
+  renderSkyObservations();
+  toast('Observação salva neste aparelho.');
+}
+function removeSkyObservation(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= DB.skyObservations.length) return;
+  if (persistSkyObservations(DB.skyObservations.filter((_, i) => i !== index))) renderSkyObservations();
+}
+function renderSkyObservations() {
+  const box = $('skyList');
+  box.replaceChildren();
+  if (!DB.skyObservations.length) {
+    box.textContent = 'Nenhum registro neste aparelho.';
+    return;
+  }
+  DB.skyObservations.forEach((item, index) => {
+    const row = document.createElement('div');
+    const text = document.createElement('span');
+    const time = new Date(item.time);
+    text.textContent = `${Number.isNaN(time.getTime()) ? '' : time.toLocaleString('pt-BR')} • ${item.description || ''}${item.conditions ? ' • ' + item.conditions : ''}`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'btn-sm';
+    remove.textContent = 'Excluir';
+    remove.addEventListener('click', () => removeSkyObservation(index));
+    row.append(text, remove);
+    box.appendChild(row);
+  });
 }
 function saveNote() { const title = $('noteTitle').value.trim() || 'Sem título', body = $('noteBody').value; DB.notes.unshift({ id:Date.now(), title, body }); save(); renderNotes(); toast('Nota salva!'); }
 function loadNote(id) { const n = DB.notes.find(x => x.id === id); if (!n) return; $('noteTitle').value = n.title; $('noteBody').value = n.body; }
@@ -2415,28 +3924,41 @@ function importBackup(inp) {
   r.readAsText(f);
 }
 
-function copyPix() { copyText(DB.adm.pix || '', 'Chave PIX copiada!'); }
-function sendWpp() {
-  const num = String(DB.adm.wpp || '').replace(/\D/g, '');
-  if (!num) return toast('Configure o WhatsApp no Painel ADM');
-  const txt = encodeURIComponent(`Olá! Quero ativar meu ZapNick VIP Vitalício (${DB.nick}) — pagamento único de R$ ${DB.adm.priceL}. Segue o comprovante PIX.`);
-  window.open(`https://wa.me/${num}?text=${txt}`, '_blank');
+function copyPix() {
+  if (!paymentSettings.pixKey) return toast('A chave Pix ainda não foi configurada.');
+  copyText(paymentSettings.pixKey, 'Chave Pix copiada!');
 }
-function loginAdm() {
-  if ($('admPass').value === DB.adm.pass) {
-    DB.isAdm = true; DB.vip = true; save();
-    $('admLogin').classList.add('hide'); $('admPanel').classList.remove('hide');
-    $('aPix').value = DB.adm.pix || ''; $('aPL').value = DB.adm.priceL || '30,00';
-    $('aWpp').value = DB.adm.wpp || ''; $('aFam').value = DB.adm.familyTel || '192';
-    renderAll(); toast('Master ADM liberado!');
-  } else toast('Senha incorreta');
+async function openAdminPanel() {
+  try {
+    if (!await refreshAdminAccess()) return toast('Esta conta não tem acesso ao Painel ADM.');
+    const settings = await ZapNickCloud.getPaymentSettings();
+    paymentSettings = settings;
+    $('aPix').value = settings.pixKey;
+    $('aCashInstructions').value = settings.cashInstructions;
+    $('aWpp').value = DB.adm.wpp || '';
+    $('aFam').value = DB.adm.familyTel || '192';
+    $('admPanel').classList.remove('hide');
+    openM('m-adm');
+    await Promise.all([loadPaymentRequests(), loadBusinessModeration()]);
+  } catch (error) {
+    toast('Não foi possível confirmar o acesso ADM: ' + (error.message || 'tente novamente.'));
+  }
 }
-function saveAdm() {
-  DB.adm.pix = $('aPix').value.trim(); DB.adm.priceL = $('aPL').value.trim() || '30,00';
-  DB.adm.wpp = $('aWpp').value.trim(); DB.adm.familyTel = $('aFam').value.trim() || '192';
-  delete DB.adm.priceM; save(); renderAll(); toast('Configurações salvas!');
+async function saveAdm() {
+  if (!adminAccess) return toast('Acesso ADM não autorizado.');
+  try {
+    await ZapNickCloud.savePaymentSettings($('aPix').value, $('aCashInstructions').value);
+    paymentSettings = {
+      pixKey: $('aPix').value.trim(),
+      cashInstructions: $('aCashInstructions').value.trim()
+    };
+    DB.adm.wpp = $('aWpp').value.trim(); DB.adm.familyTel = $('aFam').value.trim() || '192';
+    save(); renderAll(); updatePaymentInstructions();
+    toast('Configurações de pagamento salvas para todos.');
+  } catch (error) {
+    toast(error.message || 'Não foi possível salvar as configurações de pagamento.');
+  }
 }
-function toggleVipAdm() { DB.vip = !DB.vip; save(); renderAll(); toast(DB.vip ? 'VIP Ativado' : 'VIP Desativado'); }
 function resetLocal() {
   if (confirm('Apagar todos os dados locais?')) {
     localStorage.removeItem(KEY);
@@ -2492,9 +4014,13 @@ function renderAll() {
   setLang(I18N[autoLang] ? autoLang : 'pt');
   document.body.dataset.mode = DB.mode || 'superapp';
   document.querySelectorAll('[data-media-action]').forEach(button => {
-    button.classList.toggle('hide', DB.mode === 'kids');
+    button.classList.toggle('hide', DB.mode === 'kids' || (!paidAccess && button.dataset.mediaAction !== 'free'));
+    button.disabled = !MEDIA_E2EE_READY;
   });
-  $('vipBadge').classList.toggle('hide', !(DB.vip || DB.isAdm));
+  document.querySelectorAll('[data-paid-nav]').forEach(button => button.classList.toggle('hide', !paidAccess));
+  $('accessNav').classList.toggle('hide', paidAccess);
+  $('vipBadge').textContent = 'ACESSO';
+  $('vipBadge').classList.toggle('hide', !paidAccess);
   updateInstallButton();
   renderStories(); renderFeed(); renderVideos(); renderRooms(); renderMsgs(); renderSenior(); renderNotes(); renderSheet(); renderPomo();
 }
@@ -2502,18 +4028,20 @@ function renderAll() {
 directMessagePollTimer = setInterval(() => {
   const session = ZapNickCloud.getSession();
   if (!session) {
-    const hadDirectKey = [...roomCryptoKeys.keys()].some(roomId => roomId.startsWith('dm_'));
+    if (adminAccess) setAdminAccess(false);
+    if (paidAccess) setPaidAccess(false);
+    const hadDirectKey = [...roomCryptoKeys.keys()].some(isCloudRoom);
     for (const roomId of roomCryptoKeys.keys()) {
-      if (roomId.startsWith('dm_')) {
+      if (isCloudRoom(roomId)) {
         roomCryptoKeys.delete(roomId);
         directMessageSnapshots.delete(roomId);
       }
     }
-    if (hadDirectKey && DB.activeRoom?.startsWith('dm_')) renderMsgs();
-    if (liveRoom) closeMediaRoom();
+    if (hadDirectKey && isCloudRoom(DB.activeRoom)) renderMsgs();
+    if (liveRoom || mediaJoining) closeMediaRoom(false);
     return;
   }
-  if (DB.activeRoom?.startsWith('dm_') &&
+  if (isCloudRoom(DB.activeRoom) &&
       document.getElementById('v-chat')?.classList.contains('on')) renderMsgs();
 }, 5000);
 window.addEventListener('resize', detectDevice);
@@ -2521,7 +4049,7 @@ detectDevice();
 checkAutoUpdate(false);
 renderAll();
 hydrateLocalVideos();
-if (!DB.mode) openM('m-age');
+if (!DB.mode || !DB.ageGroup) openM('m-age');
 else bindRoom(DB.activeRoom);
 </script>
 </body>

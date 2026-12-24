@@ -9,7 +9,7 @@ const { test } = require('node:test');
 const userId = '11111111-1111-4111-8111-111111111111';
 const liveKitSecret = 'test-livekit-secret-with-enough-entropy';
 
-function createHandler({ authenticated = true, vip = false, configured = true } = {}) {
+function createHandler({ authenticated = true, vip = false, configured = true, disabledFixture = false } = {}) {
   let handler;
   const calls = [];
   const env = {
@@ -51,7 +51,8 @@ function createHandler({ authenticated = true, vip = false, configured = true } 
     .replace(/: Response/g, '')
     .replace(/: Record<string, unknown>/g, '')
     .replace('request: Request', 'request')
-    .replace('body as { room?; role? }', 'body');
+    .replace('body as { room?; role?; e2ee? }', 'body');
+  if (disabledFixture) source = source.replace('const MEDIA_E2EE_READY = true;', 'const MEDIA_E2EE_READY = false;');
   vm.runInContext(source, context);
   return {
     calls,
@@ -67,6 +68,27 @@ function createHandler({ authenticated = true, vip = false, configured = true } 
   };
 }
 
+test('the function refuses media tokens if media protection is disabled', async () => {
+  const { handler, calls } = createHandler({ vip:true, disabledFixture:true });
+  const response = await handler({
+    method:'POST', headers:new Headers({ Authorization:'Bearer user-access-token' }),
+    text:async () => JSON.stringify({ room:'live_0123456789abcdef', role:'host' })
+  });
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /criptografia ponta a ponta/);
+  assert.equal(calls.length, 0);
+});
+
+test('legacy clients without the encryption capability marker are refused', async () => {
+  const { handler, calls } = createHandler({ vip:true });
+  const response = await handler({
+    method:'POST', headers:new Headers({ Authorization:'Bearer user-access-token' }),
+    text:async () => JSON.stringify({ room:'live_0123456789abcdef', role:'host' })
+  });
+  assert.equal(response.status, 400);
+  assert.equal(calls.length, 0);
+});
+
 async function decodeToken(response) {
   const { token } = await response.json();
   const [headerPart, claimsPart, signature] = token.split('.');
@@ -79,12 +101,12 @@ async function decodeToken(response) {
   };
 }
 
-test('public live viewers receive a signed subscribe-only token without VIP', async () => {
-  const { handler, calls } = createHandler();
+test('paid public live viewers receive a signed subscribe-only token', async () => {
+  const { handler, calls } = createHandler({ vip: true });
   const response = await handler({
     method: 'POST',
     headers: new Headers({ Authorization: 'Bearer user-access-token' }),
-    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience' }),
+    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience', e2ee:1 }),
   });
   assert.equal(response.status, 200);
   const { header, claims } = await decodeToken(response);
@@ -98,15 +120,15 @@ test('public live viewers receive a signed subscribe-only token without VIP', as
   assert.equal(claims.video.canPublishData, false);
   assert.equal(calls[0].options.headers.apikey, 'test-anon-key');
   assert.equal(calls[0].options.headers.Authorization, 'Bearer user-access-token');
-  assert.equal(calls.some(call => call.url.includes('vip_memberships')), false);
+  assert.equal(calls.some(call => call.url.includes('vip_memberships')), true);
 });
 
-test('authenticated users can host public lives without VIP but can publish only there', async () => {
-  const { handler } = createHandler();
+test('paid users can host public lives and publish only there', async () => {
+  const { handler } = createHandler({ vip: true });
   const response = await handler({
     method: 'POST',
     headers: new Headers({ Authorization: 'Bearer user-access-token' }),
-    text: async () => JSON.stringify({ room: 'live_fedcba9876543210', role: 'host' }),
+    text: async () => JSON.stringify({ room: 'live_fedcba9876543210', role: 'host', e2ee:1 }),
   });
   assert.equal(response.status, 200);
   const { claims } = await decodeToken(response);
@@ -114,30 +136,50 @@ test('authenticated users can host public lives without VIP but can publish only
   assert.equal(claims.video.canPublish, true);
 });
 
-test('VIP calls are denied unless the authenticated account has a server membership', async () => {
-  const denied = createHandler({ vip: false });
-  const deniedResponse = await denied.handler({
-    method: 'POST',
-    headers: new Headers({ Authorization: 'Bearer user-access-token' }),
-    text: async () => JSON.stringify({ room: 'call_audio_0123456789abcdef', role: 'participant' }),
-  });
-  assert.equal(deniedResponse.status, 403);
-  assert.equal((await deniedResponse.json()).token, undefined);
-  assert.equal(denied.calls.some(call => call.url.includes('vip_memberships')), true);
-  assert.equal(denied.calls[1].options.headers.apikey, 'test-service-role-key');
-  assert.equal(denied.calls[1].options.headers.Authorization, 'Bearer test-service-role-key');
+test('lives and video calls require server-confirmed paid access', async () => {
+  for (const [room, role] of [
+    ['live_0123456789abcdef', 'audience'],
+    ['live_0123456789abcdef', 'host'],
+    ['call_video_0123456789abcdef', 'participant'],
+  ]) {
+    const denied = createHandler({ vip: false });
+    const deniedResponse = await denied.handler({
+      method: 'POST',
+      headers: new Headers({ Authorization: 'Bearer user-access-token' }),
+      text: async () => JSON.stringify({ room, role, e2ee:1 }),
+    });
+    assert.equal(deniedResponse.status, 403);
+    assert.equal((await deniedResponse.json()).token, undefined);
+    assert.equal(denied.calls.some(call => call.url.includes('vip_memberships')), true);
+    assert.equal(denied.calls[1].options.headers.apikey, 'test-service-role-key');
+    assert.equal(denied.calls[1].options.headers.Authorization, 'Bearer test-service-role-key');
 
-  const allowed = createHandler({ vip: true });
-  const allowedResponse = await allowed.handler({
-    method: 'POST',
-    headers: new Headers({ Authorization: 'Bearer user-access-token' }),
-    text: async () => JSON.stringify({ room: 'call_video_0123456789abcdef', role: 'participant' }),
-  });
-  assert.equal(allowedResponse.status, 200);
-  const { claims } = await decodeToken(allowedResponse);
-  assert.equal(claims.video.room, 'call_video_0123456789abcdef');
+    const allowed = createHandler({ vip: true });
+    const allowedResponse = await allowed.handler({
+      method: 'POST',
+      headers: new Headers({ Authorization: 'Bearer user-access-token' }),
+      text: async () => JSON.stringify({ room, role, e2ee:1 }),
+    });
+    assert.equal(allowedResponse.status, 200);
+    const { claims } = await decodeToken(allowedResponse);
+    assert.equal(claims.video.room, room);
+    assert.equal(claims.video.canPublish, role !== 'audience');
+    assert.equal(claims.exp - claims.nbf, 605);
+  }
+});
+
+test('authenticated unpaid users receive an audio-only token without a membership lookup', async () => {
+  const { request, calls } = createHandler({ vip:false });
+  const response = await request(
+    { room:'call_audio_0123456789abcdef', role:'participant', e2ee:1 },
+    { auth:true },
+  );
+  assert.equal(response.status, 200);
+  const { claims } = await decodeToken(response);
   assert.equal(claims.video.canPublish, true);
-  assert.equal(claims.exp - claims.nbf, 605);
+  assert.equal(claims.video.canPublishData, false);
+  assert.deepEqual(claims.video.canPublishSources, ['microphone']);
+  assert.equal(calls.some(call => call.url.includes('vip_memberships')), false);
 });
 
 test('invalid room roles and room names are rejected before token minting', async () => {
@@ -151,7 +193,7 @@ test('invalid room roles and room names are rejected before token minting', asyn
     assert.equal((await handler({
       method: 'POST',
       headers: new Headers({ Authorization: 'Bearer user-access-token' }),
-      text: async () => JSON.stringify(body),
+      text: async () => JSON.stringify({ ...body, e2ee:1 }),
     })).status, 400);
   }
   assert.equal(calls.length, 0);
@@ -162,14 +204,14 @@ test('invalid or missing authentication fails closed', async () => {
   assert.equal((await missing.handler({
     method: 'POST',
     headers: new Headers(),
-    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience' }),
+    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience', e2ee:1 }),
   })).status, 401);
 
   const invalid = createHandler({ authenticated: false });
   assert.equal((await invalid.handler({
     method: 'POST',
     headers: new Headers({ Authorization: 'Bearer invalid-token' }),
-    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience' }),
+    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience', e2ee:1 }),
   })).status, 401);
 });
 
@@ -178,7 +220,7 @@ test('missing server secrets and unsupported HTTP methods fail closed', async ()
   const response = await handler({
     method: 'POST',
     headers: new Headers({ Authorization: 'Bearer user-access-token' }),
-    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience' }),
+    text: async () => JSON.stringify({ room: 'live_0123456789abcdef', role: 'audience', e2ee:1 }),
   });
   assert.equal(response.status, 503);
   assert.equal((await response.json()).token, undefined);
@@ -187,9 +229,9 @@ test('missing server secrets and unsupported HTTP methods fail closed', async ()
 });
 
 test('only the app and local development origins can request media tokens', async () => {
-  const local = createHandler();
+  const local = createHandler({ vip: true });
   const localResponse = await local.request(
-    { room: 'live_0123456789abcdef', role: 'audience' },
+    { room: 'live_0123456789abcdef', role: 'audience', e2ee:1 },
     { auth: true, origin: 'http://127.0.0.1:8767' },
   );
   assert.equal(localResponse.status, 200);
