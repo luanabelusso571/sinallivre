@@ -69,11 +69,24 @@ const ZapNickCloud = (() => {
 
   async function signUp(email, password) {
     session = null;
-    const data = await request('/auth/v1/signup', {
+    const redirect = encodeURIComponent('https://luanabelusso571.github.io/sinallivre/');
+    const data = await request(`/auth/v1/signup?redirect_to=${redirect}`, {
       method: 'POST', body: JSON.stringify({ email, password })
     });
     if (data?.access_token) setSession(data);
     return !!getSession();
+  }
+
+  async function resendSignupConfirmation(email) {
+    const cleanEmail = typeof email === 'string' ? email.trim() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error('Informe um endereço de e-mail válido para reenviar a confirmação.');
+    }
+    const redirect = encodeURIComponent('https://luanabelusso571.github.io/sinallivre/');
+    await request(`/auth/v1/resend?redirect_to=${redirect}`, {
+      method: 'POST',
+      body: JSON.stringify({ type: 'signup', email: cleanEmail })
+    });
   }
 
   async function signOut() {
@@ -604,5 +617,5 @@ const ZapNickCloud = (() => {
     return result;
   }
 
-  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getPaymentSettings, savePaymentSettings, createPaymentRequest, getPaymentRequests, getMyPaymentRequests, reviewPaymentRequest, getBusinessAds, submitBusinessAd, reviewBusinessAd, removeBusinessAd, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, listGroups, createPrivateGroup, joinGroup, leaveGroup, inviteGroupMember, getGroupMessages, sendGroupMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
+  return { signIn, signUp, resendSignupConfirmation, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getPaymentSettings, savePaymentSettings, createPaymentRequest, getPaymentRequests, getMyPaymentRequests, reviewPaymentRequest, getBusinessAds, submitBusinessAd, reviewBusinessAd, removeBusinessAd, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, listGroups, createPrivateGroup, joinGroup, leaveGroup, inviteGroupMember, getGroupMessages, sendGroupMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
 })();

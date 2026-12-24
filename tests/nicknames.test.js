@@ -105,6 +105,7 @@ test('signup requiring email confirmation does not claim the nickname', async ()
   const elements = new Map([
     ['accountEmail', { value:'bob@example.test' }],
     ['accountPassword', { value:'password' }],
+    ['accountStatus', { textContent:'' }],
   ]);
   let claims = 0;
   const context = vm.createContext({
@@ -120,7 +121,8 @@ test('signup requiring email confirmation does not claim the nickname', async ()
     '\nglobalThis.signUp = cloudSignUp;', context);
   await context.signUp();
   assert.equal(claims, 0);
-  assert.match(notices.at(-1), /não está reservado/);
+  assert.match(elements.get('accountStatus').textContent, /link mais recente enviado por e-mail/);
+  assert.match(notices.at(-1), /confirmação/);
 });
 
 test('signup reports whether the connected account registered its nickname', async () => {
@@ -151,5 +153,31 @@ test('signup reports whether the connected account registered its nickname', asy
     await context.signUp();
     assert.match(elements.get('accountStatus').textContent, fail ? /não foi possível registrar.*já está em uso/ : /Conectado como @bob/);
     assert.match(notices.at(-1), fail ? /apelido não foi registrado/ : /apelido registrado/);
+  }
+});
+
+test('resending email confirmation reports the outcome without exposing account existence', async () => {
+  for (const fail of [false, true]) {
+    const elements = new Map([
+      ['accountEmail', { value:' alice@example.test ' }],
+      ['accountStatus', { textContent:'' }],
+    ]);
+    let requestedEmail = null;
+    const context = vm.createContext({
+      $:id => elements.get(id),
+      ZapNickCloud:{
+        resendSignupConfirmation:async email => {
+          requestedEmail = email;
+          if (fail) throw new Error('Serviço temporariamente indisponível.');
+        },
+      },
+      toast:() => {},
+    });
+    const html = fs.readFileSync('index.html', 'utf8');
+    vm.runInContext(html.slice(html.indexOf('async function cloudResendConfirmation('), html.indexOf('async function cloudSignOut(')) +
+      '\nglobalThis.resend = cloudResendConfirmation;', context);
+    await context.resend();
+    assert.equal(requestedEmail, 'alice@example.test');
+    assert.match(elements.get('accountStatus').textContent, fail ? /temporariamente indisponível/ : /Se houver uma conta aguardando confirmação/);
   }
 });

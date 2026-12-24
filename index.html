@@ -930,10 +930,11 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     <div class="row">
       <button type="button" class="btn-a" onclick="cloudSignIn()">Entrar</button>
       <button type="button" onclick="cloudSignUp()">Criar conta</button>
+      <button type="button" onclick="cloudResendConfirmation()">Reenviar confirmação</button>
       <button type="button" onclick="cloudSignOut()">Sair</button>
       <button type="button" onclick="closeM('m-account')">Fechar</button>
     </div>
-    <small class="mut">A sessão fica apenas na memória e termina ao recarregar ou expirar.</small>
+    <small class="mut">Se o cadastro pedir confirmação, abra o link mais recente recebido por e-mail. Confira Spam/Lixo eletrônico; depois volte aqui e toque em Entrar. A sessão fica apenas na memória e termina ao recarregar ou expirar.</small>
   </div>
 </div>
 
@@ -2071,10 +2072,26 @@ async function cloudSignUp() {
         $('cloudVipStatus').textContent = 'Conta criada, mas não foi possível verificar o acesso: ' + (error.message || 'tente novamente.');
         $('accessStatus').textContent = 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.';
       }
-    } else toast('Confirme seu e-mail e entre para registrar o apelido. Até lá ele não está reservado.');
+    } else {
+      $('accountStatus').textContent = 'Cadastro recebido. Abra o link mais recente enviado por e-mail; depois volte e toque em Entrar. Confira Spam/Lixo eletrônico.';
+      toast('Enviamos a confirmação se o e-mail estiver válido. Confira também Spam/Lixo eletrônico.');
+    }
   } catch (error) {
     updateCloudStatus();
     toast(error.message || 'Não foi possível criar a conta.');
+  }
+}
+async function cloudResendConfirmation() {
+  const email = $('accountEmail').value.trim();
+  if (!email) return toast('Digite seu e-mail para reenviar a confirmação.');
+  const status = $('accountStatus');
+  try {
+    await ZapNickCloud.resendSignupConfirmation(email);
+    status.textContent = 'Se houver uma conta aguardando confirmação para esse e-mail, enviaremos um novo link. Confira Spam/Lixo eletrônico e use o link mais recente.';
+    toast('Solicitação enviada. Confira sua caixa de entrada e Spam/Lixo eletrônico.');
+  } catch (error) {
+    status.textContent = error.message || 'Não foi possível reenviar a confirmação.';
+    toast(status.textContent);
   }
 }
 async function cloudSignOut() {

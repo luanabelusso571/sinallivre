@@ -118,9 +118,26 @@ test('profile reads and writes cannot complete for a different signed-in account
 });
 
 test('confirmation-required signup does not create a session', async () => {
-  const { client } = createClient([{ status: 200, body: { user: { id: 'user-id' } } }]);
+  const { client, calls } = createClient([{ status: 200, body: { user: { id: 'user-id' } } }]);
   assert.equal(await client.signUp('alice@example.test', 'test-password'), false);
   assert.equal(client.getSession(), null);
+  const signupUrl = new URL(calls[0].url);
+  assert.equal(signupUrl.pathname, '/auth/v1/signup');
+  assert.equal(signupUrl.searchParams.get('redirect_to'), 'https://luanabelusso571.github.io/sinallivre/');
+});
+
+test('resend confirmation validates email and requests a signup link for the app', async () => {
+  const { client, calls } = createClient([{ status: 200 }]);
+  await assert.rejects(client.resendSignupConfirmation('invalid-email'), /e-mail válido/);
+  assert.equal(calls.length, 0);
+  await client.resendSignupConfirmation(' alice@example.test ');
+  const resendUrl = new URL(calls[0].url);
+  assert.equal(resendUrl.pathname, '/auth/v1/resend');
+  assert.equal(resendUrl.searchParams.get('redirect_to'), 'https://luanabelusso571.github.io/sinallivre/');
+  assert.deepEqual(JSON.parse(calls[0].options.body), {
+    type: 'signup',
+    email: 'alice@example.test'
+  });
 });
 
 test('expired sessions cannot update profiles and explicit sign-out clears expiration', async () => {
