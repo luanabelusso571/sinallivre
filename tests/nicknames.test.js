@@ -88,6 +88,7 @@ test('signing into an account without a profile does not claim a previous local 
     },
     cancelChatRecording:() => {}, setAdminAccess:() => {}, setPaidAccess:() => {},
     clearRoomKeys:() => {}, renderMsgs:() => {}, updateCloudStatus:() => {},
+    startFriendRequestPolling:() => {},
     refreshAdminAccess:async () => {}, refreshPaidAccess:async () => {}, loadPurchasePanel:async () => {},
     toast:() => {}, liveRoom:null, mediaJoining:false,
   });
@@ -111,6 +112,7 @@ test('signup requiring email confirmation does not claim the nickname', async ()
     ZapNickCloud:{ signUp:async () => false, saveProfile:async () => { claims++; } },
     cancelChatRecording:() => {}, setAdminAccess:() => {}, setPaidAccess:() => {},
     clearRoomKeys:() => {}, renderMsgs:() => {}, updateCloudStatus:() => {},
+    startFriendRequestPolling:() => {},
     toast:message => notices.push(message), liveRoom:null, mediaJoining:false,
   });
   const html = fs.readFileSync('index.html', 'utf8');
@@ -139,6 +141,7 @@ test('signup reports whether the connected account registered its nickname', asy
       normalizeNick:value => value,
       cancelChatRecording:() => {}, setAdminAccess:() => {}, setPaidAccess:() => {},
       clearRoomKeys:() => {}, renderMsgs:() => {}, updateCloudStatus:() => {},
+      startFriendRequestPolling:() => {},
       refreshAdminAccess:async () => {}, refreshPaidAccess:async () => {}, loadPurchasePanel:async () => {},
       toast:message => notices.push(message), liveRoom:null, mediaJoining:false,
     });

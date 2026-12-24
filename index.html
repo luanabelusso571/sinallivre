@@ -1238,6 +1238,9 @@ const CHAT_ATTACHMENT_LIMIT = 1024 * 1024;
 let msgRenderGeneration = 0;
 let friendRenderGeneration = 0;
 let friendRefreshTimer = null;
+let friendRequestSnapshotAccount = null;
+let friendRequestSnapshot = new Set();
+let friendPollingError = '';
 let liveKitModule = null;
 let liveRoom = null;
 let liveRoomName = '';
@@ -1544,10 +1547,7 @@ function openM(id) {
   }
   $(id)?.classList.add('on');
 }
-function closeM(id) {
-  $(id)?.classList.remove('on');
-  if (id === 'm-friend') stopFriendRequestPolling();
-}
+function closeM(id) { $(id)?.classList.remove('on'); }
 function toggleEl(id) { $(id)?.classList.toggle('hide'); }
 
 function go(viewId) {
@@ -1993,6 +1993,7 @@ async function cloudSignIn() {
   if (liveRoom || mediaJoining) await closeMediaRoom(false);
   try {
     await ZapNickCloud.signIn(email, password);
+    startFriendRequestPolling();
     $('accountPassword').value = '';
     updateCloudStatus();
     const account = ZapNickCloud.getSession();
@@ -2058,6 +2059,7 @@ async function cloudSignUp() {
         $('accountStatus').textContent = 'Conta criada, mas não foi possível registrar o apelido: ' + (error.message || 'tente novamente.');
         toast('Conta criada, mas o apelido não foi registrado. Confira o Perfil e tente novamente.');
       }
+      startFriendRequestPolling();
       try { await refreshAdminAccess(); }
       catch (error) {
         $('accountStatus').textContent = 'Conta criada, mas a autorização ADM não pôde ser consultada.';
@@ -2083,6 +2085,7 @@ async function cloudSignOut() {
   } catch (error) {
     toast('Sessão removida deste app, mas não foi possível encerrá-la no servidor.');
   } finally {
+    stopFriendRequestPolling();
     $('accountPassword').value = '';
     setAdminAccess(false);
     setPaidAccess(false);
@@ -3273,21 +3276,54 @@ function openFriendModal() {
   $('friendNick').value = '';
   openM('m-friend');
   renderFriendRequests();
-  if (!friendRefreshTimer) {
-    friendRefreshTimer = setInterval(() => {
-      if (!$('m-friend')?.classList.contains('on') || !ZapNickCloud.getSession()) {
-        stopFriendRequestPolling();
-        return;
-      }
-      renderFriendRequests();
-    }, 15000);
-  }
+  if (!friendRefreshTimer && ZapNickCloud.getSession()) startFriendRequestPolling();
   setTimeout(() => $('friendNick').focus(), 60);
 }
 function stopFriendRequestPolling() {
   if (friendRefreshTimer) clearInterval(friendRefreshTimer);
   friendRefreshTimer = null;
+  friendRequestSnapshotAccount = null;
+  friendRequestSnapshot = new Set();
   friendRenderGeneration++;
+}
+function startFriendRequestPolling() {
+  if (friendRefreshTimer || !ZapNickCloud.getSession()) return;
+  friendRequestSnapshotAccount = ZapNickCloud.getSession().userId;
+  checkIncomingFriendRequests();
+  friendRefreshTimer = setInterval(checkIncomingFriendRequests, 15000);
+}
+async function checkIncomingFriendRequests() {
+  const account = ZapNickCloud.getSession();
+  if (!account) {
+    stopFriendRequestPolling();
+    return;
+  }
+  try {
+    const data = await ZapNickCloud.getFriendData();
+    if (ZapNickCloud.getSession() !== account) return;
+    if (friendRequestSnapshotAccount !== account.userId) {
+      friendRequestSnapshotAccount = account.userId;
+      friendRequestSnapshot = new Set();
+    }
+    const currentRequests = new Set(data.requests.map(friend => friend.id));
+    const incoming = data.requests.filter(friend => !friendRequestSnapshot.has(friend.id));
+    friendRequestSnapshot = currentRequests;
+    friendPollingError = '';
+    if (incoming.length) {
+      const names = incoming.map(friend => '@' + friend.nickname).join(', ');
+      toast(`Novo pedido de amizade: ${names}. Abra Chats → Adicionar pessoa para aceitar.`);
+    }
+    if ($('m-friend')?.classList.contains('on')) await renderFriendRequests(data);
+  } catch (error) {
+    if (ZapNickCloud.getSession() !== account) return;
+    const message = error.message || 'Não foi possível verificar pedidos de amizade.';
+    if (message !== friendPollingError) {
+      friendPollingError = message;
+      if ($('m-friend')?.classList.contains('on')) {
+        $('friendRequests').textContent = 'Não foi possível carregar amizades: ' + message;
+      } else toast('Não foi possível verificar pedidos de amizade: ' + message);
+    }
+  }
 }
 async function openFriendChat(friend) {
   try {
@@ -3310,7 +3346,7 @@ async function openFriendChat(friend) {
     toast(error.message || 'Não foi possível abrir a conversa.');
   }
 }
-async function renderFriendRequests() {
+async function renderFriendRequests(loadedData = null) {
   const box = $('friendRequests');
   if (!box) return;
   const generation = ++friendRenderGeneration;
@@ -3318,7 +3354,7 @@ async function renderFriendRequests() {
   box.textContent = account ? 'Carregando amizades...' : 'Entre na sua conta para ver amizades.';
   if (!account) return;
   try {
-    const data = await ZapNickCloud.getFriendData();
+    const data = loadedData || await ZapNickCloud.getFriendData();
     if (generation !== friendRenderGeneration || ZapNickCloud.getSession() !== account) return;
     box.replaceChildren();
     const title = document.createElement('strong');
