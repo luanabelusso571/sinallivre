@@ -341,7 +341,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M12 8v4m0 4h.01"/></svg>
       <span>Acesso</span>
     </button>
-    <button type="button" data-paid-nav data-v="v-chat" onclick="go('v-chat')">
+    <button type="button" data-v="v-chat" onclick="go('v-chat')">
       <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
       <span data-i18n="navChat">Chats</span>
     </button>
@@ -373,6 +373,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
           <div class="row">
             <button type="button" class="btn-p" onclick="openM('m-vip')">Ver formas de pagamento</button>
             <button type="button" class="btn-a" onclick="openM('m-account')">Entrar ou criar conta</button>
+            <button type="button" onclick="checkCloudVip()">Verificar meu acesso</button>
           </div>
           <span id="accessStatus" class="mut" role="status">Entre na conta usada para solicitar e receber a liberação.</span>
         </div>
@@ -518,8 +519,9 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <div class="row" style="gap:5px">
               <button type="button" class="btn-sm btn-a" onclick="openFriendModal()" title="Adicionar amigo pelo apelido">➕ Amigo</button>
               <button type="button" id="e2eeBtn" class="btn-sm" onclick="openE2EEModal()" title="Configurar chave de criptografia">🔐 Proteção</button>
-              <button type="button" class="btn-sm" data-media-action onclick="startAudioCall()" title="Iniciar chamada de áudio">🎧</button>
-              <button type="button" class="btn-sm" data-media-action onclick="startVideoCall()" title="Iniciar videochamada">📹</button>
+              <button type="button" class="btn-sm" data-media-action onclick="startAudioCall()" title="Iniciar chamada de áudio">🎧 Áudio</button>
+              <button type="button" class="btn-sm" data-media-action onclick="startVideoCall()" title="Iniciar videochamada">📹 Vídeo</button>
+              <button type="button" class="btn-sm" data-media-action onclick="joinCallPrompt()">Entrar em chamada</button>
               <button type="button" id="btnEph" class="btn-sm" onclick="toggleEphemeral()" title="Mensagem temporária 30s">⏱️ Off</button>
               <button type="button" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
               <button type="button" class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
@@ -528,6 +530,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
           <div id="msgBox" class="msgs"></div>
           <div class="c-bar">
             <button type="button" id="recBtn" class="ic-btn" onclick="toggleRec()" title="Áudio">🎙️</button>
+            <button type="button" class="ic-btn" onclick="$('chatFile').click()" title="Enviar arquivo de até 1 MB" aria-label="Enviar arquivo de até 1 MB">📎</button>
+            <input id="chatFile" type="file" class="hide" onchange="sendChatFile(this)">
             <button type="button" class="ic-btn" onclick="go('v-tools');switchTool('draw')" title="Desenhar">🎨</button>
             <input id="msgIn" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
             <button type="button" class="ic-btn btn-p" onclick="sendMsg()" title="Enviar">➤</button>
@@ -1060,7 +1064,8 @@ let adminAccess = false;
 let paidAccess = false;
 let paymentSettings = { pixKey:'', cashInstructions:'' };
 const businessAdPages = { approved:0, mine:0, pending:0, moderated:0 };
-let recorder = null, chunks = [], calcExp = '', disgExp = '';
+let recorder = null, calcExp = '', disgExp = '';
+let chatRecordingGeneration = 0;
 let pendingPostImg = '', pendingStoryImg = '', pendingVideoFile = null, storyTimer = null;
 let vidTab = 'short', activeLongId = null, waFilter = 'all', deferredPrompt = null, ephemeralMode = false;
 let pomoSecs = 1500, pomoTimer = null, drawReady = false, drawing = false, lastAlarmMin = '';
@@ -1069,6 +1074,7 @@ const roomCryptoKeys = new Map();
 const directMessageSnapshots = new Map();
 const roomEnc = new TextEncoder();
 const ROOM_KDF_ITERATIONS = 310000;
+const CHAT_ATTACHMENT_LIMIT = 1024 * 1024;
 let msgRenderGeneration = 0;
 let friendRenderGeneration = 0;
 let liveKitModule = null;
@@ -1499,6 +1505,9 @@ async function checkCloudVip() {
   } catch (error) {
     if (ZapNickCloud.getSession() === account || !ZapNickCloud.getSession()) {
       status.textContent = 'Não foi possível verificar o VIP: ' + (error.message || 'tente novamente.');
+      $('accessStatus').textContent = account
+        ? 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.'
+        : 'Entre na conta usada para receber a liberação.';
     }
   } finally {
     button.disabled = false;
@@ -1740,6 +1749,7 @@ async function removeBusinessAd(id, asAdmin) {
 async function cloudSignIn() {
   const email = $('accountEmail').value.trim(), password = $('accountPassword').value;
   if (!email || !password) return toast('Informe e-mail e senha.');
+  cancelChatRecording();
   setAdminAccess(false);
   setPaidAccess(false);
   clearRoomKeys();
@@ -1780,6 +1790,7 @@ async function cloudSignIn() {
     } catch (error) {
       setPaidAccess(false);
       $('cloudVipStatus').textContent = 'Não foi possível confirmar o acesso: ' + (error.message || 'tente novamente.');
+      $('accessStatus').textContent = 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.';
     }
   } catch (error) {
     updateCloudStatus();
@@ -1796,6 +1807,7 @@ async function cloudSignUp() {
   }
   if (DB.ageGroup === 'kids' &&
       !confirm('Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável. Continuar?')) return;
+  cancelChatRecording();
   setAdminAccess(false);
   setPaidAccess(false);
   clearRoomKeys();
@@ -1823,6 +1835,7 @@ async function cloudSignUp() {
         await loadPurchasePanel();
       } catch (error) {
         $('cloudVipStatus').textContent = 'Conta criada, mas não foi possível verificar o acesso: ' + (error.message || 'tente novamente.');
+        $('accessStatus').textContent = 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.';
       }
     }
   } catch (error) {
@@ -1831,6 +1844,7 @@ async function cloudSignUp() {
   }
 }
 async function cloudSignOut() {
+  cancelChatRecording();
   try {
     await ZapNickCloud.signOut();
     toast('Conta desconectada.');
@@ -2465,6 +2479,7 @@ function setWaFilter(f) { waFilter = f; ['all','pub','priv'].forEach(k => $('wf-
 function openChat(id) { bindRoom(id); $('chatShell').classList.add('open'); }
 function bindRoom(id) {
   if (DB.mode === 'kids' && id === 'namoro') id = 'amizade';
+  if (id !== DB.activeRoom) cancelChatRecording();
   if (id.startsWith('dm_') && ephemeralMode) {
     ephemeralMode = false;
     $('btnEph').textContent = '⏱️ Off';
@@ -2500,6 +2515,25 @@ function renderRooms() {
       : 'Somente neste dispositivo';
   }
   updateE2EEButton();
+}
+function renderChatAttachment(file) {
+  if (!file || typeof file.name !== 'string' || typeof file.type !== 'string' ||
+      typeof file.data !== 'string' || file.data.length > Math.ceil(CHAT_ATTACHMENT_LIMIT / 3) * 4 ||
+      !/^[a-z0-9+/]+={0,2}$/i.test(file.data)) {
+    return '<span>Arquivo inválido ou indisponível.</span>';
+  }
+  const name = esc(file.name.slice(0, 160));
+  const types = /^(image\/(?:png|jpeg|gif|webp)|audio\/(?:mpeg|ogg|webm|mp4|wav)|video\/(?:mp4|webm|ogg))$/i;
+  const type = types.test(file.type) ? file.type.toLowerCase() : '';
+  const source = type ? `data:${type};base64,${file.data}` : '';
+  const preview = type.startsWith('image/')
+    ? `<img src="${source}" alt="Imagem anexada" style="max-width:240px;border-radius:10px;display:block">`
+    : type.startsWith('audio/')
+      ? `<audio controls src="${source}" style="max-width:220px"></audio>`
+      : type.startsWith('video/')
+        ? `<video controls playsinline src="${source}" style="max-width:240px"></video>`
+        : '';
+  return `${preview}<a href="data:application/octet-stream;base64,${file.data}" download="${name}">📎 ${name}</a>`;
 }
 async function renderMsgs() {
   const generation = ++msgRenderGeneration;
@@ -2546,6 +2580,8 @@ async function renderMsgs() {
     const image = typeof payload.img === 'string' && /^data:image\/[a-z0-9.+-]+;base64,[a-z0-9+/]*={0,2}$/i.test(payload.img) ? payload.img : '';
     const body = locked
       ? '🔒 Mensagem protegida. Informe a chave correta desta sala.'
+      : payload.file
+      ? renderChatAttachment(payload.file)
       : audio
       ? `<audio controls src="${audio}" style="max-width:220px"></audio>`
       : image
@@ -2567,6 +2603,7 @@ async function renderMsgs() {
 }
 async function pushMsg(payload) {
   const roomId = DB.activeRoom;
+  const account = roomId?.startsWith('dm_') ? ZapNickCloud.getSession() : null;
   if (payload.type === 'sys') {
     const msg = { user:'ZapNick', time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}), ...payload };
     (DB.msgs[roomId] ||= []).push(msg); save(); renderMsgs(); renderRooms();
@@ -2588,6 +2625,10 @@ async function pushMsg(payload) {
   try { e2ee = await encryptRoomPayload(roomId, payload); }
   catch (error) { toast(error.message || 'Falha ao criptografar. Mensagem não enviada.'); return false; }
   if (roomId.startsWith('dm_')) {
+    if (!account || ZapNickCloud.getSession() !== account || DB.activeRoom !== roomId) {
+      toast('A conta ou conversa mudou. Mensagem não enviada.');
+      return false;
+    }
     try {
       await ZapNickCloud.sendDirectMessage(roomId.slice(3), e2ee);
     } catch (error) {
@@ -2612,6 +2653,37 @@ async function sendMsg() {
   const text = $('msgIn').value.trim();
   if (!text) return;
   if (await pushMsg({ text })) $('msgIn').value = '';
+}
+async function sendChatFile(input) {
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  const roomId = DB.activeRoom, account = ZapNickCloud.getSession();
+  if (!roomId?.startsWith('dm_') || !account) return toast('Envie arquivos em uma conversa com um amigo conectado.');
+  if (!roomCryptoKeys.has(roomId)) return toast('Configure a chave de proteção da conversa antes de enviar.');
+  if (!file.size || file.size > CHAT_ATTACHMENT_LIMIT) return toast('Escolha um arquivo de até 1 MB.');
+  input.disabled = true;
+  try {
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
+      reader.onabort = () => reject(new Error('A leitura do arquivo foi cancelada.'));
+      reader.readAsDataURL(file);
+    });
+    if (DB.activeRoom !== roomId || ZapNickCloud.getSession() !== account) {
+      return toast('A conta ou conversa mudou. Arquivo não enviado.');
+    }
+    if (typeof dataUrl !== 'string' || !dataUrl.includes(',')) throw new Error('Não foi possível ler o arquivo.');
+    const sent = await pushMsg({ file: {
+      name: file.name.slice(0, 160), type: file.type.slice(0, 100), data: dataUrl.slice(dataUrl.indexOf(',') + 1)
+    } });
+    if (sent) toast('Arquivo enviado.');
+  } catch (error) {
+    toast(error.message || 'Não foi possível enviar o arquivo.');
+  } finally {
+    input.disabled = false;
+  }
 }
 function createGroup() {
   const name = $('gName').value.trim(); if (!name) return toast('Informe o nome do grupo');
@@ -2739,24 +2811,79 @@ async function acceptFriendRequest(id, button) {
     toast(error.message || 'Não foi possível aceitar o pedido.');
   }
 }
+function cancelChatRecording() {
+  ++chatRecordingGeneration;
+  if (recorder?.state === 'recording') recorder.stop();
+}
 async function toggleRec() {
   if (recorder && recorder.state === 'recording') { recorder.stop(); $('recBtn').textContent = '🎙️'; return; }
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Áudio não suportado neste navegador');
+  const roomId = DB.activeRoom, account = ZapNickCloud.getSession(), button = $('recBtn');
+  if (roomId.startsWith('dm_') && !account) return toast('Entre na sua conta para enviar áudio.');
+  if (!roomCryptoKeys.has(roomId)) return toast('Configure a chave de proteção da conversa antes de gravar.');
+  const generation = ++chatRecordingGeneration;
+  button.disabled = true;
+  let stream;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    if (generation !== chatRecordingGeneration || DB.activeRoom !== roomId ||
+        (roomId.startsWith('dm_') && ZapNickCloud.getSession() !== account)) {
+      stream.getTracks().forEach(track => track.stop());
+      return toast('A conta ou conversa mudou. Gravação cancelada.');
+    }
     const mimeType = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
       .find(type => MediaRecorder.isTypeSupported(type));
     const opts = mimeType ? { mimeType } : undefined;
-    recorder = new MediaRecorder(stream, opts); chunks = [];
-    recorder.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
-    recorder.onstop = () => {
-      const r = new FileReader();
-      r.onload = () => pushMsg({ audio:r.result, text:'🎙️ Áudio' });
-      r.readAsDataURL(new Blob(chunks, { type:recorder.mimeType || chunks[0]?.type || 'audio/mp4' }));
-      stream.getTracks().forEach(t => t.stop());
+    const activeRecorder = new MediaRecorder(stream, opts);
+    recorder = activeRecorder;
+    const chunks = [];
+    let size = 0, tooLarge = false, failed = false;
+    activeRecorder.ondataavailable = e => {
+      if (e.data?.size) {
+        size += e.data.size;
+        if (size > CHAT_ATTACHMENT_LIMIT) {
+          tooLarge = true;
+          if (activeRecorder.state === 'recording') activeRecorder.stop();
+        } else chunks.push(e.data);
+      }
     };
-    recorder.start(); $('recBtn').textContent = '⏹️'; toast('Gravando áudio...');
-  } catch { toast('Permissão de microfone indisponível'); }
+    activeRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      $('recBtn').textContent = '🎙️';
+      if (failed) return;
+      if (tooLarge) return toast('Áudio maior que 1 MB. Grave uma mensagem mais curta.');
+      if (generation !== chatRecordingGeneration || DB.activeRoom !== roomId ||
+          (roomId.startsWith('dm_') && ZapNickCloud.getSession() !== account)) {
+        return toast('A conta ou conversa mudou. Áudio não enviado.');
+      }
+      const r = new FileReader();
+      r.onload = () => {
+        if (generation !== chatRecordingGeneration || DB.activeRoom !== roomId ||
+            (roomId.startsWith('dm_') && ZapNickCloud.getSession() !== account)) {
+          return toast('A conta ou conversa mudou. Áudio não enviado.');
+        }
+        if (typeof r.result !== 'string' || !r.result.includes(',')) return toast('Não foi possível ler o áudio. Ele não foi enviado.');
+        const type = (activeRecorder.mimeType || chunks[0]?.type || 'audio/mp4').split(';')[0];
+        pushMsg({ file: {
+          name: type === 'audio/webm' ? 'audio.webm' : 'audio.mp4',
+          type, data: r.result.slice(r.result.indexOf(',') + 1)
+        } });
+      };
+      r.onerror = () => toast('Não foi possível ler o áudio. Ele não foi enviado.');
+      r.readAsDataURL(new Blob(chunks, { type:activeRecorder.mimeType || chunks[0]?.type || 'audio/mp4' }));
+    };
+    activeRecorder.onerror = () => {
+      failed = true;
+      stream.getTracks().forEach(track => track.stop());
+      $('recBtn').textContent = '🎙️';
+      toast('Não foi possível gravar o áudio. Ele não foi enviado.');
+    };
+    activeRecorder.start(1000); $('recBtn').textContent = '⏹️'; toast('Gravando áudio...');
+  } catch {
+    stream?.getTracks().forEach(track => track.stop());
+    toast('Permissão de microfone indisponível');
+  }
+  finally { button.disabled = false; }
 }
 function sendGuardian() {
   const send = async loc => {
