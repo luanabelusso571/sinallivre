@@ -66,6 +66,13 @@ test('unpaid users can open chat and health, but not paid views', () => {
   assert.match(app.notices.at(-1), /mensagens individuais/i);
 });
 
+test('adding a person is available from the conversation list', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const list = html.match(/<aside class="chat-list-pane">([\s\S]*?)<\/aside>/);
+  assert.ok(list, 'conversation list not found');
+  assert.match(list[1], /<button\b[^>]*onclick="openFriendModal\(\)"[^>]*>[^<]*Adicionar pessoa<\/button>/);
+});
+
 test('loss of paid access keeps a free call and chat open, but closes a paid room', () => {
   const app = setup();
   app.go('v-chat');
