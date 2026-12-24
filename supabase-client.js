@@ -94,12 +94,16 @@ const ZapNickCloud = (() => {
     const active = getSession();
     if (!active) throw new Error('Entre na sua conta novamente.');
     try {
-      await request('/rest/v1/zapnick_profiles?on_conflict=id', {
+      const profiles = await request('/rest/v1/zapnick_profiles?on_conflict=id&select=id,nickname', {
         method: 'POST',
-        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
         body: JSON.stringify({ id: active.userId, nickname })
       });
       ensureSameSession(active);
+      if (!Array.isArray(profiles) || profiles.length !== 1 ||
+          profiles[0]?.id !== active.userId || profiles[0]?.nickname !== nickname) {
+        throw new Error('Não foi possível confirmar o registro do apelido. Confira o perfil e tente novamente.');
+      }
     } catch (error) {
       ensureSameSession(active);
       if (error.code === '23505') throw new Error('Este apelido já está em uso.');

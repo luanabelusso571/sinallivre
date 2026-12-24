@@ -31,6 +31,21 @@ $$;
 create unique index if not exists zapnick_profiles_nickname_canonical_uq
   on public.zapnick_profiles (lower(nickname));
 
+do $$
+begin
+  if not exists (
+    select 1 from pg_index i
+    where i.indexrelid = 'public.zapnick_profiles_nickname_canonical_uq'::regclass
+      and i.indrelid = 'public.zapnick_profiles'::regclass
+      and i.indisunique and i.indisvalid and i.indisready
+      and i.indnkeyatts = 1 and i.indnatts = 1 and i.indpred is null
+      and pg_get_expr(i.indexprs, i.indrelid) = 'lower(nickname)'
+  ) then
+    raise exception 'O índice de apelidos existente não garante a unicidade. Corrija-o antes de continuar.';
+  end if;
+end;
+$$;
+
 alter table public.zapnick_profiles enable row level security;
 revoke all on public.zapnick_profiles from anon, authenticated;
 grant select on public.zapnick_profiles to authenticated;
