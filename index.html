@@ -920,6 +920,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <input id="ageIn" type="number" inputmode="numeric" min="1" max="120" placeholder="Idade em anos" oninput="previewAgeMode()" style="width:100%">
     </label>
     <input id="nickIn" placeholder="Seu nome ou apelido">
+    <small class="mut">O apelido é exclusivo depois de registrado na conta. Sem conexão ou antes de confirmar a conta, ele é apenas local e não fica reservado.</small>
     <input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Número de telefone (opcional)">
     <span id="ageModeHelp" class="mut">Usamos a faixa etária apenas neste aparelho para adaptar a interface; a idade exata não é enviada à conta.</span>
     <button type="button" class="btn-p" onclick="continueOnboarding()">Continuar e criar conta</button>
@@ -1094,7 +1095,6 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const KEY = 'zapnick_v12_nexus';
 const LEGACY_KEY = 'zapnick_v11_ultra';
 const THEME_COLORS = { dark:'#0b101b', light:'#eef3f9', gold:'#0d0a04', neon:'#05030d', aurora:'#041114' };
-const NICK_REGISTRY_KEY = 'zapnick_nick_reservations_v1';
 
 const I18N = {
   pt: { navFeed:'Hub', navChat:'Chats', navVid:'Vídeos', navSenior:'Saúde', navTools:'Estúdio', publish:'Publicar', chatsTitle:'Conversas', hello:'Olá', sub:'ZapNick v12.1 NEXUS — dados locais, sem sincronização' },
@@ -1924,23 +1924,15 @@ async function cloudSignIn() {
     await ZapNickCloud.signIn(email, password);
     $('accountPassword').value = '';
     updateCloudStatus();
+    const account = ZapNickCloud.getSession();
     const profile = await ZapNickCloud.getProfile();
+    if (ZapNickCloud.getSession() !== account) return;
     if (profile?.nickname) {
       DB.nick = profile.nickname;
       save(); renderAll();
       $('accountStatus').textContent = 'Conectado como @' + profile.nickname + '.';
     } else {
-      const nickname = normalizeNick(DB.nick);
-      if (nickname.length >= 3 && !/^(usuario|user|admin|zapnick|suporte|official)$/.test(nickname)) {
-        try {
-          await ZapNickCloud.saveProfile(nickname);
-          $('accountStatus').textContent = 'Conectado como @' + nickname + '.';
-        } catch (error) {
-          $('accountStatus').textContent = 'Conectado; não foi possível registrar o apelido: ' + (error.message || 'tente novamente.');
-        }
-      } else {
-        $('accountStatus').textContent = 'Conectado. Informe um apelido no Perfil para identificar sua conta.';
-      }
+      $('accountStatus').textContent = 'Conectado. Escolha um apelido no Perfil para registrar nesta conta.';
     }
     toast('Conta conectada.');
     try {
@@ -1982,14 +1974,13 @@ async function cloudSignUp() {
     const signedIn = await ZapNickCloud.signUp(email, password);
     $('accountPassword').value = '';
     updateCloudStatus();
-    toast(signedIn
-      ? 'Conta criada. Solicite o pagamento nesta conta para liberar o acesso.'
-      : 'Confira seu e-mail para confirmar a conta e depois entre.');
     if (signedIn) {
       try {
         await ZapNickCloud.saveProfile(normalizeNick(DB.nick));
+        toast('Conta criada e apelido registrado.');
       } catch (error) {
         $('accountStatus').textContent = 'Conta criada, mas não foi possível registrar o apelido: ' + (error.message || 'tente novamente.');
+        toast('Conta criada, mas o apelido não foi registrado. Confira o Perfil e tente novamente.');
       }
       try { await refreshAdminAccess(); }
       catch (error) {
@@ -2002,7 +1993,7 @@ async function cloudSignUp() {
         $('cloudVipStatus').textContent = 'Conta criada, mas não foi possível verificar o acesso: ' + (error.message || 'tente novamente.');
         $('accessStatus').textContent = 'Não foi possível verificar seu acesso. Confira sua internet e tente novamente.';
       }
-    }
+    } else toast('Confirme seu e-mail e entre para registrar o apelido. Até lá ele não está reservado.');
   } catch (error) {
     updateCloudStatus();
     toast(error.message || 'Não foi possível criar a conta.');
@@ -2530,11 +2521,13 @@ async function setMode(m) {
   const phone = normalizePhone($('phoneIn').value);
   if ($('phoneIn').value.trim() && phone.length < 8) { toast('Digite um número válido ou deixe o campo vazio.'); return false; }
   if (ZapNickCloud.isExpired()) { updateCloudStatus(); toast('Sua sessão expirou. Entre novamente ou saia da conta para continuar localmente.'); return false; }
-  const reserve = await reserveNickname(requested);
+  const reserve = validateNickname(requested);
   if (!reserve.ok) { toast(reserve.reason); return false; }
-  if (ZapNickCloud.getSession()) {
+  const account = ZapNickCloud.getSession();
+  if (account) {
     try { await ZapNickCloud.saveProfile(reserve.nick); }
     catch (error) { updateCloudStatus(); toast(error.message || 'Não foi possível registrar o apelido.'); return false; }
+    if (ZapNickCloud.getSession() !== account) { toast('A conta mudou. Tente novamente.'); return false; }
   }
   const newNick = reserve.nick;
   DB.nick = newNick;
@@ -2545,7 +2538,7 @@ async function setMode(m) {
   if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
   save(); closeM('m-age'); renderAll();
   if (m === 'senior') go('v-senior');
-  toast('Modo ' + m.toUpperCase() + ' ativado!');
+  toast(account ? 'Modo ' + m.toUpperCase() + ' ativado!' : 'Modo ativado. Apelido local ainda não reservado.');
   return true;
 }
 async function continueOnboarding() {
@@ -2596,29 +2589,12 @@ function normalizePhone(value) {
   const digits = raw.replace(/\D/g, '');
   return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
 }
-function getDeviceId() {
-  if (!DB.deviceId) {
-    DB.deviceId = 'dev_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    save();
-  }
-  return DB.deviceId;
-}
-function getLocalNickRegistry() {
-  try { return JSON.parse(localStorage.getItem(NICK_REGISTRY_KEY) || '{}'); }
-  catch { return {}; }
-}
-async function reserveNickname(nick) {
+function validateNickname(nick) {
   const clean = normalizeNick(nick);
   if (clean.length < 3) return { ok:false, reason:'O apelido deve ter pelo menos 3 caracteres.' };
   if (/^(usuario|user|admin|zapnick|suporte|official)$/.test(clean)) {
     return { ok:false, reason:'Este apelido reservado não pode ser usado.' };
   }
-  const local = getLocalNickRegistry();
-  if (local[clean] && local[clean] !== getDeviceId()) {
-    return { ok:false, reason:'Este apelido já está em uso.' };
-  }
-  local[clean] = getDeviceId();
-  localStorage.setItem(NICK_REGISTRY_KEY, JSON.stringify(local));
   return { ok:true, nick:clean };
 }
 function fallbackCopy(text, msg) {

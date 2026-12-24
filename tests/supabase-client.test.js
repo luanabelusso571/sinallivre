@@ -88,6 +88,24 @@ test('duplicate nicknames are rejected and do not clear a valid session', async 
   assert.ok(client.getSession());
 });
 
+test('profile reads and writes cannot complete for a different signed-in account', async () => {
+  for (const action of ['getProfile', 'saveProfile']) {
+    let finish;
+    const pendingReply = new Promise(resolve => { finish = resolve; });
+    const { client } = createClient([
+      { status:200, body:{ access_token:'old-token', expires_in:60, user:{ id:'old-user' } } },
+      pendingReply,
+      { status:200, body:{ access_token:'new-token', expires_in:60, user:{ id:'new-user' } } },
+    ]);
+    await client.signIn('old@example.test', 'password');
+    const pending = action === 'getProfile' ? client.getProfile() : client.saveProfile('alice');
+    await client.signIn('new@example.test', 'password');
+    finish(action === 'getProfile' ? { status:200, body:[{ nickname:'alice' }] } : { status:201 });
+    await assert.rejects(pending, /conta mudou/);
+    assert.equal(client.getSession().userId, 'new-user');
+  }
+});
+
 test('confirmation-required signup does not create a session', async () => {
   const { client } = createClient([{ status: 200, body: { user: { id: 'user-id' } } }]);
   assert.equal(await client.signUp('alice@example.test', 'test-password'), false);

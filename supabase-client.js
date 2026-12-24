@@ -86,6 +86,7 @@ const ZapNickCloud = (() => {
     const active = getSession();
     if (!active) throw new Error('Entre na sua conta novamente.');
     const data = await request(`/rest/v1/zapnick_profiles?id=eq.${encodeURIComponent(active.userId)}&select=nickname`);
+    ensureSameSession(active);
     return data?.[0] || null;
   }
 
@@ -98,7 +99,9 @@ const ZapNickCloud = (() => {
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify({ id: active.userId, nickname })
       });
+      ensureSameSession(active);
     } catch (error) {
+      ensureSameSession(active);
       if (error.code === '23505') throw new Error('Este apelido já está em uso.');
       throw error;
     }
