@@ -91,7 +91,7 @@ test('signing into an account without a profile does not claim a previous local 
     '\nglobalThis.signIn = cloudSignIn;', context);
   await context.signIn();
   assert.equal(claims, 0);
-  assert.match(elements.get('accountStatus').textContent, /Escolha um apelido/);
+  assert.match(elements.get('accountStatus').textContent, /nome local não está registrado/);
 });
 
 test('signup requiring email confirmation does not claim the nickname', async () => {
@@ -114,4 +114,34 @@ test('signup requiring email confirmation does not claim the nickname', async ()
   await context.signUp();
   assert.equal(claims, 0);
   assert.match(notices.at(-1), /não está reservado/);
+});
+
+test('signup reports whether the connected account registered its nickname', async () => {
+  for (const fail of [false, true]) {
+    const account = { userId:'bob' };
+    const notices = [];
+    const elements = new Map([
+      ['accountEmail', { value:'bob@example.test' }],
+      ['accountPassword', { value:'password' }],
+      ['accountStatus', { textContent:'' }],
+    ]);
+    const context = vm.createContext({
+      $:id => elements.get(id), DB:{ nick:'bob', ageGroup:'adult' },
+      ZapNickCloud:{
+        signUp:async () => true, getSession:() => account,
+        saveProfile:async () => { if (fail) throw new Error('Este apelido já está em uso.'); },
+      },
+      normalizeNick:value => value,
+      cancelChatRecording:() => {}, setAdminAccess:() => {}, setPaidAccess:() => {},
+      clearRoomKeys:() => {}, renderMsgs:() => {}, updateCloudStatus:() => {},
+      refreshAdminAccess:async () => {}, refreshPaidAccess:async () => {}, loadPurchasePanel:async () => {},
+      toast:message => notices.push(message), liveRoom:null, mediaJoining:false,
+    });
+    const html = fs.readFileSync('index.html', 'utf8');
+    vm.runInContext(html.slice(html.indexOf('async function cloudSignUp('), html.indexOf('async function cloudSignOut(')) +
+      '\nglobalThis.signUp = cloudSignUp;', context);
+    await context.signUp();
+    assert.match(elements.get('accountStatus').textContent, fail ? /não foi possível registrar.*já está em uso/ : /Conectado como @bob/);
+    assert.match(notices.at(-1), fail ? /apelido não foi registrado/ : /apelido registrado/);
+  }
 });

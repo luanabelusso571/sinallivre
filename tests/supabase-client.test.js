@@ -66,7 +66,7 @@ test('sign-in and profile requests use an in-memory authenticated session', asyn
   const { client, calls } = createClient([
     { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
     { status: 200, body: [{ nickname: 'alice' }] },
-    { status: 201 }
+    { status: 201, body: [{ id:'user-id', nickname:'alice' }] }
   ]);
   await client.signIn('alice@example.test', 'test-password');
   assert.equal(new URL(calls[0].url).origin, 'https://ommibdidkjftxudogzbw.supabase.co');
@@ -74,8 +74,19 @@ test('sign-in and profile requests use an in-memory authenticated session', asyn
   await client.saveProfile('alice');
   assert.equal(calls[0].options.cache, 'no-store');
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
-  assert.equal(calls[2].options.headers.Prefer, 'resolution=merge-duplicates,return=minimal');
+  assert.equal(calls[2].options.headers.Prefer, 'resolution=merge-duplicates,return=representation');
   assert.equal(JSON.parse(calls[2].options.body).id, 'user-id');
+});
+
+test('a profile write must be confirmed for the current account and nickname', async () => {
+  for (const body of [undefined, [], [{ id:'another-user', nickname:'alice' }], [{ id:'user-id', nickname:'bob' }]]) {
+    const { client } = createClient([
+      { status:200, body:{ access_token:'token', expires_in:60, user:{ id:'user-id' } } },
+      { status:201, body },
+    ]);
+    await client.signIn('alice@example.test', 'password');
+    await assert.rejects(client.saveProfile('alice'), /confirmar o registro/);
+  }
 });
 
 test('duplicate nicknames are rejected and do not clear a valid session', async () => {

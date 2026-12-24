@@ -1933,7 +1933,7 @@ async function cloudSignIn() {
       save(); renderAll();
       $('accountStatus').textContent = 'Conectado como @' + profile.nickname + '.';
     } else {
-      $('accountStatus').textContent = 'Conectado. Escolha um apelido no Perfil para registrar nesta conta.';
+      $('accountStatus').textContent = 'Conectado. O nome local não está registrado nesta conta. Escolha um apelido no Perfil.';
     }
     toast('Conta conectada.');
     try {
@@ -1976,10 +1976,15 @@ async function cloudSignUp() {
     $('accountPassword').value = '';
     updateCloudStatus();
     if (signedIn) {
+      const account = ZapNickCloud.getSession();
+      const nickname = normalizeNick(DB.nick);
       try {
-        await ZapNickCloud.saveProfile(normalizeNick(DB.nick));
+        await ZapNickCloud.saveProfile(nickname);
+        if (ZapNickCloud.getSession() !== account) return;
+        $('accountStatus').textContent = 'Conectado como @' + nickname + '.';
         toast('Conta criada e apelido registrado.');
       } catch (error) {
+        if (ZapNickCloud.getSession() !== account) return;
         $('accountStatus').textContent = 'Conta criada, mas não foi possível registrar o apelido: ' + (error.message || 'tente novamente.');
         toast('Conta criada, mas o apelido não foi registrado. Confira o Perfil e tente novamente.');
       }
@@ -2539,7 +2544,7 @@ async function setMode(m) {
   if (m === 'kids' && DB.activeRoom === 'namoro') DB.activeRoom = 'amizade';
   save(); closeM('m-age'); renderAll();
   if (m === 'senior') go('v-senior');
-  toast(account ? 'Modo ' + m.toUpperCase() + ' ativado!' : 'Modo ativado. Apelido local ainda não reservado.');
+  toast(account ? 'Apelido @' + newNick + ' registrado. Modo ' + m.toUpperCase() + ' ativado!' : 'Modo ativado. Apelido local ainda não reservado.');
   return true;
 }
 async function continueOnboarding() {
