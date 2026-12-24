@@ -90,16 +90,25 @@ jobs:
       - name: Baixar repositorio
         uses: actions/checkout@v4
 
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar dependencias fixadas
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Montar pasta www e carimbar versao
         env:
           FULL_VER: ${{ needs.preparar.outputs.full_ver }}
           RUN_NUM: ${{ github.run_number }}
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js livekit-e2ee-worker.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           [ -d icons ] && cp -r icons www/ || true
+          node scripts/prepare-livekit.js www/vendor
           touch www/.nojekyll
 
           node << 'EOF'
@@ -190,7 +199,7 @@ jobs:
           RUN_NUM: ${{ github.run_number }}
         run: |
           mkdir -p www
-          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
+          for f in index.html 404.html privacidade.html app-ads.txt manifest.json sw.js supabase-client.js livekit-e2ee-worker.js force-update.js version.json banner.png gemini-svg.svg icon.svg apple-touch-icon.png icon-192.png icon-512.png; do
             [ -f "$f" ] && cp "$f" www/ || true
           done
           [ -d icons ] && cp -r icons www/ || true
@@ -216,11 +225,8 @@ jobs:
           }
           EOF
 
-          rm -f package-lock.json
-          if [ ! -f package.json ] || ! npm install --no-audit --no-fund; then
-            [ -f package.json ] || npm init -y >/dev/null 2>&1
-            npm install --no-audit --no-fund @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
-          fi
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/prepare-livekit.js www/vendor
 
           rm -rf android
           npx cap add android

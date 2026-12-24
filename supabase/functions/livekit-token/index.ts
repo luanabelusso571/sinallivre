@@ -1,6 +1,7 @@
 const encoder = new TextEncoder();
 const ROOM_PATTERN = /^(?:live|call_audio|call_video)_[a-f0-9]{16}$/;
 const TOKEN_LIFETIME_SECONDS = 10 * 60;
+const MEDIA_E2EE_READY = true;
 const DEFAULT_ORIGIN = "https://luanabelusso571.github.io";
 const ALLOWED_ORIGINS = new Set([
   DEFAULT_ORIGIN,
@@ -74,6 +75,9 @@ Deno.serve(async (request: Request) => {
     });
   }
   if (request.method !== "POST") return jsonResponse({ error: "Método não permitido." }, 405, origin);
+  if (!MEDIA_E2EE_READY) {
+    return jsonResponse({ error: "Chamadas e lives estão bloqueadas até terem criptografia ponta a ponta." }, 503, origin);
+  }
 
   const authorization = request.headers.get("authorization") || "";
   const accessToken = authorization.match(/^Bearer ([^\s]+)$/i)?.[1];
@@ -88,11 +92,15 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Solicitação inválida." }, 400, origin);
   }
   if (!body || typeof body !== "object") return jsonResponse({ error: "Solicitação inválida." }, 400, origin);
-  const { room, role } = body as { room?: unknown; role?: unknown };
+  const { room, role, e2ee } = body as { room?: unknown; role?: unknown; e2ee?: unknown };
+  if (e2ee !== 1) {
+    return jsonResponse({ error: "Atualize o aplicativo para usar mídia protegida." }, 400, origin);
+  }
   if (typeof room !== "string" || !ROOM_PATTERN.test(room)) {
     return jsonResponse({ error: "Código de sala inválido." }, 400, origin);
   }
   const isLive = room.startsWith("live_");
+  const isAudioCall = room.startsWith("call_audio_");
   if ((role === "host" && !isLive) ||
       (role === "audience" && !isLive) ||
       (role === "participant" && isLive) ||
@@ -106,7 +114,7 @@ Deno.serve(async (request: Request) => {
   const liveKitUrl = Deno.env.get("LIVEKIT_URL");
   const liveKitApiKey = Deno.env.get("LIVEKIT_API_KEY");
   const liveKitApiSecret = Deno.env.get("LIVEKIT_API_SECRET");
-  if (!supabaseUrl || !supabaseAnonKey || !serviceRoleKey ||
+  if (!supabaseUrl || !supabaseAnonKey ||
       !liveKitUrl || !liveKitApiKey || !liveKitApiSecret ||
       !/^https:\/\//.test(supabaseUrl) || !/^wss:\/\//.test(liveKitUrl)) {
     return jsonResponse({ error: "O serviço de chamadas não está configurado." }, 503, origin);
@@ -128,30 +136,35 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Não foi possível verificar sua conta." }, 401, origin);
   }
 
-  let membershipResponse: Response;
-  try {
-    membershipResponse = await fetch(
-      `${supabaseUrl}/rest/v1/zapnick_vip_memberships?user_id=eq.${encodeURIComponent(user.id)}&select=user_id&limit=1`,
-      {
-        headers: {
-          apikey: serviceRoleKey,
-          Authorization: `Bearer ${serviceRoleKey}`,
+  if (!isAudioCall) {
+    if (!serviceRoleKey) {
+      return jsonResponse({ error: "A verificação do acesso vitalício não está configurada." }, 503, origin);
+    }
+    let membershipResponse: Response;
+    try {
+      membershipResponse = await fetch(
+        `${supabaseUrl}/rest/v1/zapnick_vip_memberships?user_id=eq.${encodeURIComponent(user.id)}&select=user_id&limit=1`,
+        {
+          headers: {
+            apikey: serviceRoleKey,
+            Authorization: `Bearer ${serviceRoleKey}`,
+          },
+          cache: "no-store",
         },
-        cache: "no-store",
-      },
-    );
-  } catch {
-    return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
-  }
-  if (!membershipResponse.ok) {
-    return jsonResponse({ error: "A verificação do acesso vitalício não está configurada." }, 503, origin);
-  }
-  const memberships = await membershipResponse.json().catch(() => null);
-  if (!Array.isArray(memberships)) {
-    return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
-  }
-  if (!memberships.some((membership) => membership?.user_id === user.id)) {
-    return jsonResponse({ error: "Este recurso exige o acesso vitalício confirmado na sua conta." }, 403, origin);
+      );
+    } catch {
+      return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
+    }
+    if (!membershipResponse.ok) {
+      return jsonResponse({ error: "A verificação do acesso vitalício não está configurada." }, 503, origin);
+    }
+    const memberships = await membershipResponse.json().catch(() => null);
+    if (!Array.isArray(memberships)) {
+      return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
+    }
+    if (!memberships.some((membership) => membership?.user_id === user.id)) {
+      return jsonResponse({ error: "Este recurso exige o acesso vitalício confirmado na sua conta." }, 403, origin);
+    }
   }
 
   const now = Math.floor(Date.now() / 1000);
@@ -167,7 +180,8 @@ Deno.serve(async (request: Request) => {
         room,
         canPublish,
         canSubscribe: true,
-        canPublishData: canPublish,
+        canPublishData: canPublish && !isAudioCall,
+        ...(isAudioCall ? { canPublishSources: ["microphone"] } : {}),
       },
     });
     return jsonResponse({ token, url: liveKitUrl }, 200, origin);

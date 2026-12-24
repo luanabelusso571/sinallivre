@@ -2,6 +2,9 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
@@ -18,4 +21,27 @@ test('Android installation icons exist, have the declared dimensions and are cac
     assert.equal(file.readUInt32BE(20), size);
     assert.ok(context.assets.includes(icon.src), `${icon.src} must be available offline`);
   }
+});
+
+test('the official media SDK and worker can be prepared for local use', () => {
+  const context = vm.createContext({ self:{ addEventListener:() => {} } });
+  vm.runInContext(fs.readFileSync('sw.js', 'utf8') + '\nglobalThis.assets = ASSETS;', context);
+  assert.ok(fs.existsSync('livekit-e2ee-worker.js'));
+  assert.ok(context.assets.includes('./livekit-e2ee-worker.js'));
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'zapnick-livekit-'));
+  try {
+    execFileSync(process.execPath, ['scripts/prepare-livekit.js', output]);
+    for (const file of ['livekit-client.esm.mjs', 'livekit-client.e2ee.worker.mjs']) {
+      assert.ok(context.assets.includes('./vendor/' + file));
+      assert.deepEqual(fs.readFileSync(path.join(output, file)), fs.readFileSync(path.join('node_modules/livekit-client/dist', file)));
+    }
+    assert.ok(fs.existsSync(path.join(output, 'livekit-LICENSE')));
+  } finally {
+    fs.rmSync(output, { recursive:true, force:true });
+  }
+  const workflow = fs.readFileSync('.github/workflows/main.yml', 'utf8');
+  const bundles = [...workflow.matchAll(/for f in ([^\n]+); do/g)];
+  assert.equal(bundles.length, 2);
+  assert.ok(bundles.every(match => match[1].split(/\s+/).includes('livekit-e2ee-worker.js')));
+  assert.equal((workflow.match(/node scripts\/prepare-livekit\.js www\/vendor/g) || []).length, 2);
 });

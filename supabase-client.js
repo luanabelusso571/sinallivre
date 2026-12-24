@@ -333,6 +333,95 @@ const ZapNickCloud = (() => {
     return room;
   }
 
+  async function listGroups() {
+    const active = requireSession();
+    const groups = await request('/rest/v1/rpc/zapnick_list_groups', { method:'POST', body:'{}' });
+    ensureSameSession(active);
+    if (!Array.isArray(groups) || groups.length > 200 || groups.some(group =>
+      !group || !isBusinessAdId(group.id) || typeof group.name !== 'string' ||
+      typeof group.is_public !== 'boolean' || typeof group.is_member !== 'boolean' ||
+      typeof group.invited !== 'boolean' || (group.owner_id !== null && !isBusinessAdId(group.owner_id))
+    )) throw new Error('Resposta inválida ao carregar grupos.');
+    return groups;
+  }
+
+  async function createPrivateGroup(name) {
+    const active = requireSession();
+    if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 80) {
+      throw new Error('Informe um nome com 2 a 80 caracteres.');
+    }
+    const id = await request('/rest/v1/rpc/zapnick_create_private_group', {
+      method:'POST', body:JSON.stringify({ p_name:name.trim() })
+    });
+    ensureSameSession(active);
+    if (!isBusinessAdId(id)) throw new Error('O servidor não retornou um grupo válido.');
+    return id;
+  }
+
+  async function joinGroup(id) {
+    const active = requireSession();
+    if (!isBusinessAdId(id)) throw new Error('Grupo inválido.');
+    await request('/rest/v1/rpc/zapnick_join_group', {
+      method:'POST', body:JSON.stringify({ p_group_id:id })
+    });
+    ensureSameSession(active);
+  }
+
+  async function leaveGroup(id) {
+    const active = requireSession();
+    if (!isBusinessAdId(id)) throw new Error('Grupo inválido.');
+    await request('/rest/v1/rpc/zapnick_leave_group', {
+      method:'POST', body:JSON.stringify({ p_group_id:id })
+    });
+    ensureSameSession(active);
+  }
+
+  async function inviteGroupMember(id, nickname) {
+    const active = requireSession();
+    const name = typeof nickname === 'string' ? nickname.trim().replace(/^@/, '').toLowerCase() : '';
+    if (!isBusinessAdId(id) || !/^[a-z0-9_]{3,20}$/.test(name)) throw new Error('Informe um apelido válido.');
+    await request('/rest/v1/rpc/zapnick_invite_group_member', {
+      method:'POST', body:JSON.stringify({ p_group_id:id, p_nickname:name })
+    });
+    ensureSameSession(active);
+  }
+
+  async function getGroupMessages(id) {
+    const active = requireSession();
+    if (!isBusinessAdId(id)) throw new Error('Grupo inválido.');
+    const messages = await request(
+      `/rest/v1/zapnick_group_messages?group_id=eq.${encodeURIComponent(id)}&select=id,sender_id,ciphertext,created_at&order=created_at.desc&limit=200`
+    );
+    ensureSameSession(active);
+    if (!Array.isArray(messages) || messages.length > 200 || messages.some(message =>
+      !message || !isBusinessAdId(message.id) || !isBusinessAdId(message.sender_id) ||
+      typeof message.created_at !== 'string' || !message.ciphertext || typeof message.ciphertext !== 'object'
+    )) throw new Error('Resposta inválida ao carregar mensagens.');
+    const ids = [...new Set(messages.map(message => message.sender_id))];
+    const names = new Map();
+    for (let offset = 0; offset < ids.length; offset += 100) {
+      const batch = ids.slice(offset, offset + 100);
+      const profiles = await request(`/rest/v1/zapnick_profiles?id=in.(${batch.map(encodeURIComponent).join(',')})&select=id,nickname`);
+      ensureSameSession(active);
+      if (!Array.isArray(profiles) || profiles.some(profile =>
+        !profile || !batch.includes(profile.id) || typeof profile.nickname !== 'string'
+      )) throw new Error('Resposta inválida ao carregar participantes.');
+      profiles.forEach(profile => names.set(profile.id, profile.nickname));
+    }
+    return messages.reverse().map(message => ({ ...message, sender_nickname:names.get(message.sender_id) || '' }));
+  }
+
+  async function sendGroupMessage(id, ciphertext) {
+    const active = requireSession();
+    if (!isBusinessAdId(id) || !ciphertext || typeof ciphertext !== 'object' ||
+        JSON.stringify(ciphertext).length > 2 * 1024 * 1024) throw new Error('Mensagem ou grupo inválido.');
+    await request('/rest/v1/zapnick_group_messages', {
+      method:'POST', headers:{ Prefer:'return=minimal' },
+      body:JSON.stringify({ group_id:id, sender_id:active.userId, ciphertext })
+    });
+    ensureSameSession(active);
+  }
+
   async function getDirectMessages(roomId) {
     const active = requireSession();
     if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(roomId)) {
@@ -471,11 +560,11 @@ const ZapNickCloud = (() => {
     if (!(cleanRoom.startsWith('live_') ? ['host', 'audience'] : ['participant']).includes(role)) throw new Error('Tipo de participação inválido.');
     const result = await request('/functions/v1/livekit-token', {
       method: 'POST',
-      body: JSON.stringify({ room: cleanRoom, role })
+      body: JSON.stringify({ room: cleanRoom, role, e2ee:1 })
     });
     ensureSameSession(active);
     return result;
   }
 
-  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getPaymentSettings, savePaymentSettings, createPaymentRequest, getPaymentRequests, getMyPaymentRequests, reviewPaymentRequest, getBusinessAds, submitBusinessAd, reviewBusinessAd, removeBusinessAd, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
+  return { signIn, signUp, signOut, getSession, isExpired: () => { getSession(); return expired; }, getProfile, saveProfile, getVipStatus, getPaymentSettings, savePaymentSettings, createPaymentRequest, getPaymentRequests, getMyPaymentRequests, reviewPaymentRequest, getBusinessAds, submitBusinessAd, reviewBusinessAd, removeBusinessAd, isAdmin, getOrCreateFriendRoom, getDirectMessages, sendDirectMessage, listGroups, createPrivateGroup, joinGroup, leaveGroup, inviteGroupMember, getGroupMessages, sendGroupMessage, getConversationKeyBackup, saveConversationKeyBackup, deleteConversationKeyBackup, sendFriendRequest, getFriendData, acceptFriendRequest, createLiveToken, liveKitUrl };
 })();

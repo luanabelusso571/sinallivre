@@ -26,6 +26,42 @@ function createClient(replies) {
   return { client: context.client, calls, advance: ms => { now += ms; } };
 }
 
+test('group discovery, membership and invitations use the authenticated server APIs', async () => {
+  const id = 'e44ff4cb-24ab-4bdf-b390-65f34ba00001';
+  const user = '11111111-1111-4111-8111-111111111111';
+  const { client, calls } = createClient([
+    { status:200, body:{ access_token:'token', expires_in:60, user:{ id:user } } },
+    { status:200, body:[{ id, name:'Universo', is_public:true, owner_id:null, is_member:false, invited:false }] },
+    { status:200 }, { status:200 }, { status:200, body:id }
+  ]);
+  await assert.rejects(client.listGroups(), /Entre na sua conta/);
+  await client.signIn('alice@example.test', 'password');
+  assert.equal((await client.listGroups())[0].id, id);
+  await client.joinGroup(id);
+  await client.inviteGroupMember(id, '@BRUNO');
+  assert.equal(await client.createPrivateGroup(' Amigos '), id);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { p_group_id:id, p_nickname:'bruno' });
+  assert.deepEqual(JSON.parse(calls[4].options.body), { p_name:'Amigos' });
+  await assert.rejects(client.joinGroup('not-a-uuid'), /Grupo inválido/);
+});
+
+test('group message requests resolve senders and only send the provided envelope', async () => {
+  const id = 'e44ff4cb-24ab-4bdf-b390-65f34ba00001';
+  const sender = '11111111-1111-4111-8111-111111111111';
+  const messageId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const envelope = { version:1, iv:'abc', ciphertext:'encrypted' };
+  const { client, calls } = createClient([
+    { status:200, body:{ access_token:'token', expires_in:60, user:{ id:sender } } },
+    { status:200, body:[{ id:messageId, sender_id:sender, ciphertext:envelope, created_at:'2026-01-01' }] },
+    { status:200, body:[{ id:sender, nickname:'alice' }] },
+    { status:201 }
+  ]);
+  await client.signIn('alice@example.test', 'password');
+  assert.equal((await client.getGroupMessages(id))[0].sender_nickname, 'alice');
+  await client.sendGroupMessage(id, envelope);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { group_id:id, sender_id:sender, ciphertext:envelope });
+});
+
 test('sign-in and profile requests use an in-memory authenticated session', async () => {
   const { client, calls } = createClient([
     { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
@@ -217,6 +253,7 @@ test('LiveKit token requests validate the exact room and role and use the authen
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
   assert.equal(JSON.parse(calls[1].options.body).room, 'live_0123456789abcdef');
   assert.equal(JSON.parse(calls[1].options.body).role, 'host');
+  assert.equal(JSON.parse(calls[1].options.body).e2ee, 1);
 });
 
 test('LiveKit errors are shown and a token cannot outlive its account', async () => {

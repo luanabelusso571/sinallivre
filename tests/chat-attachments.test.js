@@ -23,6 +23,7 @@ function setup({ dataUrl = 'data:image/png;base64,YQ==', deferRead = false } = {
     FileReader, DB: { activeRoom: 'dm_room' },
     roomCryptoKeys: new Map([['dm_room', true]]),
     ZapNickCloud: { getSession: () => account },
+    isCloudRoom: id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_')),
     toast: message => notices.push(message),
     pushMsg: async payload => { messages.push(payload); return true; },
     CHAT_ATTACHMENT_LIMIT: 1024 * 1024,
@@ -31,7 +32,7 @@ function setup({ dataUrl = 'data:image/png;base64,YQ==', deferRead = false } = {
   });
   vm.runInContext(
     extract('function renderChatAttachment(', 'async function renderMsgs()') +
-    extract('async function sendChatFile(', 'function createGroup()') +
+    extract('async function sendChatFile(', 'function openGroupModal()') +
     '\nglobalThis.handlers = { renderChatAttachment, sendChatFile };', context
   );
   const input = (file = { name:'foto.png', size:1, type:'image/png' }) =>
@@ -127,6 +128,7 @@ test('recorded webm audio is sent as a playable attachment and stops its microph
     DB: { activeRoom:'dm_room' },
     roomCryptoKeys: new Map([['dm_room', true]]),
     ZapNickCloud: { getSession: () => account },
+    isCloudRoom: id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_')),
     navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => { stopped++; } }] }) } },
     $: () => button,
     toast: message => notices.push(message),
