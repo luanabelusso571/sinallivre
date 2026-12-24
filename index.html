@@ -1237,6 +1237,7 @@ const ROOM_KDF_ITERATIONS = 310000;
 const CHAT_ATTACHMENT_LIMIT = 1024 * 1024;
 let msgRenderGeneration = 0;
 let friendRenderGeneration = 0;
+let friendRefreshTimer = null;
 let liveKitModule = null;
 let liveRoom = null;
 let liveRoomName = '';
@@ -1543,7 +1544,10 @@ function openM(id) {
   }
   $(id)?.classList.add('on');
 }
-function closeM(id) { $(id)?.classList.remove('on'); }
+function closeM(id) {
+  $(id)?.classList.remove('on');
+  if (id === 'm-friend') stopFriendRequestPolling();
+}
 function toggleEl(id) { $(id)?.classList.toggle('hide'); }
 
 function go(viewId) {
@@ -3269,7 +3273,21 @@ function openFriendModal() {
   $('friendNick').value = '';
   openM('m-friend');
   renderFriendRequests();
+  if (!friendRefreshTimer) {
+    friendRefreshTimer = setInterval(() => {
+      if (!$('m-friend')?.classList.contains('on') || !ZapNickCloud.getSession()) {
+        stopFriendRequestPolling();
+        return;
+      }
+      renderFriendRequests();
+    }, 15000);
+  }
   setTimeout(() => $('friendNick').focus(), 60);
+}
+function stopFriendRequestPolling() {
+  if (friendRefreshTimer) clearInterval(friendRefreshTimer);
+  friendRefreshTimer = null;
+  friendRenderGeneration++;
 }
 async function openFriendChat(friend) {
   try {
