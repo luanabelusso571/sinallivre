@@ -327,6 +327,19 @@ test('friend requests reject self and duplicate pending requests', async () => {
   await assert.rejects(client.sendFriendRequest('bob'), /pedido pendente/);
 });
 
+test('friend request reports when the Supabase friendship schema is missing', async () => {
+  const { client } = createClient([
+    { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: 'user-id' } } },
+    { status: 200, body: [{ id: 'friend-id' }] },
+    { status: 404, body: { code: 'PGRST205', message: 'table missing' } }
+  ]);
+  await client.signIn('alice@example.test', 'test-password');
+  await assert.rejects(
+    client.sendFriendRequest('bob'),
+    /Execute supabase\/friends\.sql depois de supabase\/schema\.sql/
+  );
+});
+
 test('friendship results map request and friendship IDs to nicknames', async () => {
   const me = '11111111-1111-4111-8111-111111111111';
   const sender = '22222222-2222-4222-8222-222222222222';
@@ -334,15 +347,18 @@ test('friendship results map request and friendship IDs to nicknames', async () 
   const { client, calls } = createClient([
     { status: 200, body: { access_token: 'test-token', expires_in: 60, user: { id: me } } },
     { status: 200, body: [{ sender_id: sender }] },
+    { status: 200, body: [{ recipient_id: friend }] },
     { status: 200, body: [{ user_low: me, user_high: friend }] },
     { status: 200, body: [{ id: sender, nickname: 'bob' }, { id: friend, nickname: 'carol' }] }
   ]);
   await client.signIn('alice@example.test', 'test-password');
   const data = await client.getFriendData();
   assert.equal(data.requests[0].nickname, 'bob');
+  assert.equal(data.sentRequests[0].nickname, 'carol');
   assert.equal(data.friends[0].nickname, 'carol');
   assert.match(calls[1].url, new RegExp(`recipient_id=eq\\.${me}`));
-  assert.match(calls[3].url, /zapnick_profiles\?id=in\./);
+  assert.match(calls[2].url, new RegExp(`sender_id=eq\\.${me}`));
+  assert.match(calls[4].url, /zapnick_profiles\?id=in\./);
 });
 
 test('accepting a request requires an authenticated, valid requester ID', async () => {

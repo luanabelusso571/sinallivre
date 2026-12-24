@@ -499,10 +499,22 @@ const ZapNickCloud = (() => {
     ensureSameSession(active);
   }
 
+  function explainFriendBackendError(error) {
+    if (['42P01', 'PGRST202', 'PGRST205', '42501'].includes(error?.code)) {
+      return new Error('O recurso de amizades não está habilitado no Supabase. Execute supabase/friends.sql depois de supabase/schema.sql no SQL Editor e tente novamente.');
+    }
+    return error;
+  }
+
   async function sendFriendRequest(nickname) {
     const active = requireSession();
     if (!/^[a-z0-9_]{3,20}$/.test(nickname)) throw new Error('Digite um apelido válido com pelo menos 3 caracteres.');
-    const matches = await request(`/rest/v1/zapnick_profiles?nickname=eq.${encodeURIComponent(nickname)}&select=id&limit=1`);
+    let matches;
+    try {
+      matches = await request(`/rest/v1/zapnick_profiles?nickname=eq.${encodeURIComponent(nickname)}&select=id&limit=1`);
+    } catch (error) {
+      throw explainFriendBackendError(error);
+    }
     ensureSameSession(active);
     if (!Array.isArray(matches) || !matches[0]?.id) throw new Error('Nenhuma conta encontrada com este apelido.');
     if (matches[0].id === active.userId) throw new Error('Você não pode adicionar a si mesmo.');
@@ -514,34 +526,49 @@ const ZapNickCloud = (() => {
       });
     } catch (error) {
       if (error.code === '23505') throw new Error('Já existe um pedido pendente entre vocês.');
-      throw error;
+      throw explainFriendBackendError(error);
     }
     ensureSameSession(active);
   }
 
   async function getFriendData() {
     const active = requireSession();
-    const [requests, friendships] = await Promise.all([
-      request(`/rest/v1/zapnick_friend_requests?recipient_id=eq.${encodeURIComponent(active.userId)}&select=sender_id&limit=100`),
-      request('/rest/v1/zapnick_friendships?select=user_low,user_high&limit=100')
-    ]);
+    let requests, sentRequests, friendships;
+    try {
+      [requests, sentRequests, friendships] = await Promise.all([
+        request(`/rest/v1/zapnick_friend_requests?recipient_id=eq.${encodeURIComponent(active.userId)}&select=sender_id&limit=100`),
+        request(`/rest/v1/zapnick_friend_requests?sender_id=eq.${encodeURIComponent(active.userId)}&select=recipient_id&limit=100`),
+        request('/rest/v1/zapnick_friendships?select=user_low,user_high&limit=100')
+      ]);
+    } catch (error) {
+      throw explainFriendBackendError(error);
+    }
     ensureSameSession(active);
-    if (!Array.isArray(requests) || !Array.isArray(friendships)) throw new Error('Resposta inválida ao carregar amizades.');
+    if (!Array.isArray(requests) || !Array.isArray(sentRequests) || !Array.isArray(friendships)) {
+      throw new Error('Resposta inválida ao carregar amizades.');
+    }
     const ids = [...new Set([
       ...requests.map(item => item.sender_id),
+      ...sentRequests.map(item => item.recipient_id),
       ...friendships.map(item => item.user_low === active.userId ? item.user_high : item.user_low)
     ])];
     if (ids.some(id => typeof id !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))) {
       throw new Error('Resposta inválida ao carregar amizades.');
     }
-    const profiles = ids.length
-      ? await request(`/rest/v1/zapnick_profiles?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,nickname`)
-      : [];
+    let profiles;
+    try {
+      profiles = ids.length
+        ? await request(`/rest/v1/zapnick_profiles?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,nickname`)
+        : [];
+    } catch (error) {
+      throw explainFriendBackendError(error);
+    }
     ensureSameSession(active);
     if (!Array.isArray(profiles)) throw new Error('Resposta inválida ao carregar apelidos.');
     const names = new Map(profiles.map(profile => [profile.id, profile.nickname]));
     return {
       requests: requests.map(item => ({ id: item.sender_id, nickname: names.get(item.sender_id) || 'Conta indisponível' })),
+      sentRequests: sentRequests.map(item => ({ id: item.recipient_id, nickname: names.get(item.recipient_id) || 'Conta indisponível' })),
       friends: friendships.map(item => {
         const id = item.user_low === active.userId ? item.user_high : item.user_low;
         return { id, nickname: names.get(id) || 'Conta indisponível' };
@@ -552,10 +579,14 @@ const ZapNickCloud = (() => {
   async function acceptFriendRequest(requester) {
     const active = requireSession();
     if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requester)) throw new Error('Pedido inválido.');
-    await request('/rest/v1/rpc/zapnick_accept_friend_request', {
-      method: 'POST',
-      body: JSON.stringify({ requester })
-    });
+    try {
+      await request('/rest/v1/rpc/zapnick_accept_friend_request', {
+        method: 'POST',
+        body: JSON.stringify({ requester })
+      });
+    } catch (error) {
+      throw explainFriendBackendError(error);
+    }
     ensureSameSession(active);
   }
 

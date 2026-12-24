@@ -1056,6 +1056,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     <input id="friendNick" placeholder="@apelido" autocomplete="nickname">
     <div class="row">
       <button type="button" id="sendFriendBtn" class="btn-a" onclick="addFriendByNick()">Enviar pedido</button>
+      <button type="button" onclick="renderFriendRequests()">Atualizar lista</button>
       <button type="button" onclick="closeM('m-friend')">Cancelar</button>
     </div>
 
@@ -3324,6 +3325,21 @@ async function renderFriendRequests() {
       row.append(name, button);
       box.appendChild(row);
     });
+    const sentTitle = document.createElement('strong');
+    sentTitle.textContent = 'Pedidos enviados';
+    box.appendChild(sentTitle);
+    if (!data.sentRequests.length) {
+      const emptySent = document.createElement('span');
+      emptySent.className = 'mut';
+      emptySent.textContent = 'Nenhum pedido aguardando resposta.';
+      box.appendChild(emptySent);
+    }
+    data.sentRequests.forEach(friend => {
+      const pending = document.createElement('span');
+      pending.className = 'mut';
+      pending.textContent = '@' + friend.nickname + ' — aguardando resposta';
+      box.appendChild(pending);
+    });
     const friendsTitle = document.createElement('strong');
     friendsTitle.textContent = 'Amigos';
     box.appendChild(friendsTitle);
@@ -3365,7 +3381,7 @@ async function addFriendByNick() {
   try {
     await ZapNickCloud.sendFriendRequest(nick);
     $('friendNick').value = '';
-    toast('Pedido enviado para @' + nick + '.');
+    toast('Pedido enviado para @' + nick + '. A pessoa precisa aceitar para aparecer como amizade.');
     await renderFriendRequests();
   } catch (error) {
     toast(error.message || 'Não foi possível enviar o pedido.');
