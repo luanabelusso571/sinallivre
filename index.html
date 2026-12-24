@@ -95,7 +95,7 @@ main{flex:1;overflow:hidden;display:flex;min-height:0}
 
 nav.dock{
   position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  width:min(94vw,430px);display:grid;grid-template-columns:repeat(6,1fr);gap:4px;
+  width:min(94vw,430px);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(56px,1fr);gap:4px;overflow-x:auto;
   padding:6px;border-radius:24px;background:var(--glass);
   backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
   border:1px solid var(--brd-hi);box-shadow:0 12px 34px rgba(0,0,0,.42);z-index:35
@@ -230,7 +230,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   .h-acts{width:100%;max-width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
   .h-acts::-webkit-scrollbar{display:none}
   .h-acts>*{flex:0 0 auto}
-  nav.dock{grid-template-columns:repeat(6,minmax(0,1fr));width:calc(100% - 16px);bottom:calc(6px + env(safe-area-inset-bottom));padding:5px}
+  nav.dock{width:calc(100% - 16px);bottom:calc(6px + env(safe-area-inset-bottom));padding:5px}
   nav.dock button{min-width:0;font-size:clamp(.55rem,2.5vw,.67rem);overflow:hidden}
   nav.dock button svg{width:clamp(16px,5vw,20px);height:clamp(16px,5vw,20px)}
   .nexus-grid,.page-wrap,.long-wrap{padding:clamp(8px,3vw,14px)}
@@ -251,7 +251,7 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
   .view,#v-chat{padding-bottom:16px}
   nav.dock{
     position:static;transform:none;width:210px;height:auto;border-radius:0;
-    display:flex;flex-direction:column;justify-content:flex-start;gap:6px;
+    display:flex;flex-direction:column;justify-content:flex-start;gap:6px;overflow:visible;
     padding:14px 10px;border:none;border-right:1px solid var(--brd);box-shadow:none;flex-shrink:0
   }
   nav.dock button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:.94rem;padding:11px 14px;border-radius:14px}
@@ -341,6 +341,10 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
       <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M12 8v4m0 4h.01"/></svg>
       <span>Acesso</span>
     </button>
+    <button type="button" data-v="v-donations" onclick="go('v-donations')">
+      <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>
+      <span>Doações</span>
+    </button>
     <button type="button" data-v="v-chat" onclick="go('v-chat')">
       <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
       <span data-i18n="navChat">Chats</span>
@@ -383,6 +387,25 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
           <div class="row">
             <button type="button" class="btn-d" onclick="triggerSOS()">🆘 Enviar SOS</button>
             <button type="button" class="btn-a" onclick="go('v-senior')">Saúde e proteção</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-donations" class="view">
+      <div class="page-wrap">
+        <div class="card">
+          <h2>💜 Apoie o ZapNick</h2>
+          <p>As doações são voluntárias e ajudam a melhorar o aplicativo. Escolha o valor no seu banco.</p>
+          <p class="mut">Doar não libera o acesso vitalício e não gera confirmação dentro do aplicativo. Antes de concluir o Pix, confira o destinatário no seu banco.</p>
+          <span id="donationStatus" class="mut" role="status" aria-live="polite">Entre na sua conta para ver a chave Pix.</span>
+          <label id="donationPixLabel" class="hide">Chave Pix para doação
+            <input id="donationPix" readonly style="width:100%">
+          </label>
+          <div class="row">
+            <button type="button" id="donationLoginBtn" class="btn-a" onclick="openM('m-account')">Entrar na conta</button>
+            <button type="button" id="donationCopyBtn" class="btn-p" onclick="copyDonationPix()" disabled>Copiar chave Pix</button>
+            <button type="button" onclick="loadDonationInfo()">Atualizar</button>
           </div>
         </div>
       </div>
@@ -922,7 +945,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
     </label>
     <input id="nickIn" placeholder="Seu nome ou apelido">
     <small class="mut">O apelido é exclusivo depois de registrado na conta. Sem conexão ou antes de confirmar a conta, ele é apenas local e não fica reservado.</small>
-    <input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="Número de telefone (opcional)">
     <span id="ageModeHelp" class="mut">Usamos a faixa etária apenas neste aparelho para adaptar a interface; a idade exata não é enviada à conta.</span>
     <button type="button" class="btn-p" onclick="continueOnboarding()">Continuar e criar conta</button>
     <button type="button" class="btn-g" onclick="closeM('m-age')">Agora não</button>
@@ -1198,6 +1220,7 @@ let DB = loadDB();
 let adminAccess = false;
 let paidAccess = false;
 let paymentSettings = { pixKey:'', cashInstructions:'' };
+let donationPixKey = '', donationSession = null, donationLoadGeneration = 0;
 const businessAdPages = { approved:0, mine:0, pending:0, moderated:0 };
 let recorder = null, calcExp = '', disgExp = '';
 let chatRecordingGeneration = 0;
@@ -1515,7 +1538,6 @@ function openM(id) {
   if (id === 'm-age') {
     $('ageIn').value = '';
     $('nickIn').value = DB.nick || '';
-    $('phoneIn').value = DB.phone || '';
     previewAgeMode();
   }
   $(id)?.classList.add('on');
@@ -1524,7 +1546,7 @@ function closeM(id) { $(id)?.classList.remove('on'); }
 function toggleEl(id) { $(id)?.classList.toggle('hide'); }
 
 function go(viewId) {
-  if (!paidAccess && !['v-access', 'v-senior', 'v-chat'].includes(viewId)) {
+  if (!paidAccess && !['v-access', 'v-senior', 'v-chat', 'v-donations'].includes(viewId)) {
     viewId = 'v-access';
     toast('Acesso completo: R$ 29,90 vitalício. Mensagens individuais, voz, SOS e saúde são gratuitos.');
   }
@@ -1533,6 +1555,7 @@ function go(viewId) {
   document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === viewId));
   if (viewId !== 'v-videos') document.querySelectorAll('#v-videos video').forEach(v => v.pause());
   if (viewId === 'v-business') loadBusinessAds();
+  if (viewId === 'v-donations') loadDonationInfo();
   if (viewId === 'v-chat' && paidAccess && ZapNickCloud.getSession() && DB.mode !== 'kids') loadCloudGroups();
 }
 
@@ -1580,6 +1603,7 @@ function updateCloudStatus() {
     ? 'Para menores de 13 anos, um responsável deve criar ou acompanhar a conta.'
     : '';
   if (!active) $('accessStatus').textContent = 'Entre na conta usada para solicitar e receber a liberação.';
+  if (document.querySelector('.view.on')?.id === 'v-donations') loadDonationInfo();
 }
 function setPaidAccess(allowed) {
   paidAccess = !!allowed;
@@ -1613,7 +1637,7 @@ function setPaidAccess(allowed) {
       : 'Entre na conta usada para solicitar e receber a liberação.';
   const currentView = document.querySelector('.view.on')?.id;
   if (paidAccess && currentView === 'v-access') go('v-feed');
-  else if (!paidAccess && !['v-access', 'v-senior', 'v-chat'].includes(currentView)) go('v-access');
+  else if (!paidAccess && !['v-access', 'v-senior', 'v-chat', 'v-donations'].includes(currentView)) go('v-access');
 }
 function setAdminAccess(allowed) {
   const changed = adminAccess !== !!allowed;
@@ -1695,6 +1719,47 @@ function updatePaymentInstructions() {
     : 'Pedir para combinar pagamento em dinheiro';
   $('requestPaymentBtn').disabled = paidAccess ||
     (!!ZapNickCloud.getSession() && method === 'pix' && !paymentSettings.pixKey);
+}
+async function loadDonationInfo() {
+  const generation = ++donationLoadGeneration;
+  const account = ZapNickCloud.getSession();
+  donationPixKey = '';
+  donationSession = null;
+  $('donationPix').value = '';
+  $('donationPixLabel').classList.add('hide');
+  $('donationCopyBtn').disabled = true;
+  $('donationLoginBtn').classList.toggle('hide', !!account);
+  if (!account) {
+    $('donationStatus').textContent = 'Entre na sua conta para ver a chave Pix.';
+    return;
+  }
+  $('donationStatus').textContent = 'Carregando a chave Pix...';
+  try {
+    const settings = await ZapNickCloud.getPaymentSettings();
+    if (generation !== donationLoadGeneration || ZapNickCloud.getSession() !== account) return;
+    const pixKey = settings.pixKey.trim();
+    if (!pixKey) {
+      $('donationStatus').textContent = 'A chave Pix ainda não foi configurada pelo responsável.';
+      return;
+    }
+    donationPixKey = pixKey;
+    donationSession = account;
+    $('donationPix').value = pixKey;
+    $('donationPixLabel').classList.remove('hide');
+    $('donationCopyBtn').disabled = false;
+    $('donationStatus').textContent = 'Use a chave abaixo para enviar sua doação por Pix.';
+  } catch (error) {
+    if (generation !== donationLoadGeneration) return;
+    $('donationLoginBtn').classList.toggle('hide', !!ZapNickCloud.getSession());
+    $('donationStatus').textContent = 'Não foi possível carregar a chave Pix: ' + (error.message || 'tente novamente.');
+  }
+}
+function copyDonationPix() {
+  if (!donationPixKey || ZapNickCloud.getSession() !== donationSession) {
+    loadDonationInfo();
+    return toast('Atualize a chave Pix antes de copiar.');
+  }
+  copyText(donationPixKey, 'Chave Pix copiada!');
 }
 async function renderMyPaymentRequests() {
   const target = $('myPaymentRequests');
@@ -2524,8 +2589,6 @@ async function setMode(m) {
   if (!['kids', 'superapp', 'senior'].includes(m)) return false;
   const requested = normalizeNick($('nickIn').value);
   if (!requested) { toast('Digite um apelido válido.'); return false; }
-  const phone = normalizePhone($('phoneIn').value);
-  if ($('phoneIn').value.trim() && phone.length < 8) { toast('Digite um número válido ou deixe o campo vazio.'); return false; }
   if (ZapNickCloud.isExpired()) { updateCloudStatus(); toast('Sua sessão expirou. Entre novamente ou saia da conta para continuar localmente.'); return false; }
   const reserve = validateNickname(requested);
   if (!reserve.ok) { toast(reserve.reason); return false; }
@@ -2537,7 +2600,6 @@ async function setMode(m) {
   }
   const newNick = reserve.nick;
   DB.nick = newNick;
-  DB.phone = phone;
   DB.mode = m; document.body.dataset.mode = m;
   if (m === 'kids' && (liveRoom || mediaJoining)) await closeMediaRoom(false);
   if (m === 'kids' && nearbyPeer) stopNearby('Conexão encerrada ao ativar o Modo Kids.');
@@ -2588,12 +2650,6 @@ function normalizeNick(value) {
   return String(value || '').trim().replace(/^@/, '').toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9_]/g, '').slice(0, 20);
-}
-function normalizePhone(value) {
-  const raw = String(value || '').trim();
-  if (!raw) return '';
-  const digits = raw.replace(/\D/g, '');
-  return digits.length >= 8 && digits.length <= 15 ? '+' + digits : '';
 }
 function validateNickname(nick) {
   const clean = normalizeNick(nick);

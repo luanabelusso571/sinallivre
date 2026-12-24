@@ -52,6 +52,7 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - Depois de criar a conta proprietária no Supabase, execute `supabase/admin.sql` no SQL Editor. Em seguida, execute nesse mesmo editor o `insert` comentado no final do arquivo, substituindo `OWNER_SUPABASE_EMAIL` pelo e-mail da sua conta Auth. Não compartilhe esse e-mail ou credenciais no app/repositório.
 - A tabela não permite que usuários do app concedam nem removam acesso; somente uma operação administrativa no banco pode alterar os titulares. Se a conta não tiver a linha de autorização, o botão e o painel permanecem bloqueados.
 - O painel permite configurar a chave Pix e as instruções para pagamento em dinheiro para todos os usuários. A chave Pix é pública; não coloque credenciais bancárias ou segredos nesse campo.
+- Em **Doações**, contas conectadas podem copiar a mesma chave Pix configurada no painel e escolher o valor no aplicativo do banco. Doações são voluntárias, não são registradas pelo ZapNick e não liberam o acesso vitalício. Se a chave não estiver configurada, ela não será exibida.
 
 ## Pagamentos manuais e acesso
 - No SQL Editor, execute `supabase/schema.sql`, `supabase/vip.sql`, `supabase/admin.sql` e, por último, `supabase/manual-payments.sql`. Em `admin.sql`, autorize a conta proprietária conforme as instruções do arquivo.

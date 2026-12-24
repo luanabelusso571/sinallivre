@@ -15,7 +15,6 @@ test('the application inline script parses as a whole', () => {
 function setup({ account = null, saveProfile = async () => {} } = {}) {
   const elements = new Map([
     ['nickIn', { value:'José_123' }],
-    ['phoneIn', { value:'' }],
   ]);
   const notices = [], saved = [];
   let current = account;
@@ -44,6 +43,12 @@ test('an offline nickname is explicitly local rather than globally reserved', as
   assert.equal(app.context.DB.nick, 'jose_123');
   assert.match(app.notices.at(-1), /local.*não reservado/);
   assert.equal(app.validateNickname('admin').ok, false);
+});
+
+test('onboarding does not request a phone number', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const onboarding = html.slice(html.indexOf('<div id="m-age"'), html.indexOf('<div id="m-vip"'));
+  assert.doesNotMatch(onboarding, /type="tel"|phoneIn/i);
 });
 
 test('a nickname conflict leaves the previous profile unchanged', async () => {
