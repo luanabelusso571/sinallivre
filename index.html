@@ -384,7 +384,6 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
           <span id="accessStatus" class="mut" role="status">Entre na conta usada para solicitar e receber a liberação.</span>
         </div>
         <div class="card">
-<div class="card">
           <h3>🆘 Emergência e proteção — gratuitos</h3>
           <p class="mut">O SOS pode abrir o WhatsApp para você enviar um pedido de ajuda; não substitui os serviços de emergência.</p>
           <div class="row">
@@ -392,9 +391,8 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
             <button type="button" class="btn-a" onclick="go('v-senior')">Saúde e proteção</button>
           </div>
         </div>
-
-        <!-- Bloco de anúncio AdSense (zapnick) -->
         <div class="card" style="align-items:center;overflow:hidden">
+          <!-- zapnick -->
           <ins class="adsbygoogle"
                style="display:block;width:100%"
                data-ad-client="ca-pub-6062926380660566"
@@ -407,7 +405,25 @@ td input{width:100%;background:transparent;border:none;padding:5px;min-height:34
         </div>
       </div>
     </section>
-             
+
+    <section id="v-donations" class="view">
+      <div class="page-wrap">
+        <div class="card">
+          <h2>💜 Apoie o ZapNick</h2>
+          <p>As doações são voluntárias e ajudam a melhorar o aplicativo. Escolha o valor no seu banco.</p>
+          <p class="mut">Doar não libera o acesso vitalício e não gera confirmação dentro do aplicativo. Antes de concluir o Pix, confira o destinatário no seu banco.</p>
+          <span id="donationStatus" class="mut" role="status" aria-live="polite">Entre na sua conta para ver a chave Pix.</span>
+          <label id="donationPixLabel" class="hide">Chave Pix para doação
+            <input id="donationPix" readonly style="width:100%">
+          </label>
+          <div class="row">
+            <button type="button" id="donationLoginBtn" class="btn-a" onclick="openM('m-account')">Entrar na conta</button>
+            <button type="button" id="donationCopyBtn" class="btn-p" onclick="copyDonationPix()" disabled>Copiar chave Pix</button>
+            <button type="button" onclick="loadDonationInfo()">Atualizar</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section id="v-feed" class="view">
       <div class="nexus-grid">
@@ -3104,7 +3120,8 @@ async function renderMsgs() {
     </div>`;
   }));
   if (DB.activeRoom !== roomId || generation !== msgRenderGeneration) return;
-  messageBox.innerHTML = rendered.join('') || `<div class="msg sys">${isCloudRoom(roomId)
+  messageBox.innerHTML = rendered. 
+      messageBox.innerHTML = rendered.join('') || `<div class="msg sys">${isCloudRoom(roomId)
     ? 'Configure a chave compartilhada 🔐 para ler e enviar mensagens nesta conversa.'
     : 'Configure a chave 🔐 e envie a primeira mensagem.'}</div>`;
   if (isCloudRoom(roomId)) directMessageSnapshots.set(roomId, directMessageSnapshot);
@@ -4200,4 +4217,4 @@ if (!DB.mode || !DB.ageGroup) openM('m-age');
 else bindRoom(DB.activeRoom);
 </script>
 </body>
-</html>
+</html> 
