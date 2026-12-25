@@ -42,6 +42,8 @@ test('the official media SDK and worker can be prepared for local use', () => {
   const workflow = fs.readFileSync('.github/workflows/main.yml', 'utf8');
   const bundles = [...workflow.matchAll(/for f in ([^\n]+); do/g)];
   assert.equal(bundles.length, 2);
+  assert.equal(fs.readFileSync('CNAME', 'utf8').trim(), 'zapnick.com.br');
+  assert.ok(bundles[0][1].split(/\s+/).includes('CNAME'));
   assert.ok(bundles.every(match => match[1].split(/\s+/).includes('livekit-e2ee-worker.js')));
   assert.equal((workflow.match(/node scripts\/prepare-livekit\.js www\/vendor/g) || []).length, 2);
 });
