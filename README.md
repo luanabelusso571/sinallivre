@@ -17,7 +17,7 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - Builds Android: aba **Releases** do repositório.
 
 ## Instalação e limitações
-- Android: use a opção de instalação do navegador ou o APK disponível nas Releases. O APK carrega o site publicado no GitHub Pages.
+- Android: use a opção de instalação do navegador ou o APK disponível nas Releases. O APK abre os arquivos incluídos nele, sem depender do domínio do site na inicialização; funções conectadas ainda precisam de internet. Como o armazenamento local do APK usa uma origem diferente da versão que carregava o site, dados salvos somente no aparelho não aparecem automaticamente: se a versão anterior ainda abrir, exporte um backup antes de atualizar e importe-o na nova versão. Atualizações do APK precisam ser instaladas novamente.
 - iPhone/iPad: no Safari, use Compartilhar → Adicionar à Tela de Início. No Mac, use Safari → Arquivo → Adicionar ao Dock.
 - O GitHub Pages hospeda arquivos estáticos; o Supabase fornece contas, apelidos, pedidos de amizade e mensagens criptografadas. Mensagens entre aparelhos exigem que amigos compartilhem a mesma chave da conversa por um canal externo seguro. Cada participante pode manter uma cópia cifrada com sua própria senha de recuperação. Não há sigilo futuro (forward secrecy).
 - Em **Estúdio → Planejamento**, crie até 20 projetos com até 100 tarefas e 100 despesas em cada um. Esses dados ficam sem criptografia no armazenamento local, não sincronizam e são incluídos nos backups locais. Não registre informações sigilosas; limpar os dados do aplicativo apaga os projetos. O saldo compara o limite com despesas planejadas, não acompanha pagamentos reais.

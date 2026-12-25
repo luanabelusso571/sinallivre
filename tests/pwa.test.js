@@ -23,6 +23,19 @@ test('Android installation icons exist, have the declared dimensions and are cac
   }
 });
 
+test('Android starts from bundled assets rather than a remote site', () => {
+  const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+  assert.equal(config.webDir, 'www');
+  assert.equal(config.server.url, undefined);
+  assert.equal(config.server.androidScheme, 'https');
+  const workflow = fs.readFileSync('.github/workflows/main.yml', 'utf8');
+  const bundles = [...workflow.matchAll(/for f in ([^\n]+); do/g)];
+  const androidFiles = bundles[1][1].split(/\s+/);
+  for (const file of ['index.html', 'supabase-client.js', 'livekit-e2ee-worker.js']) {
+    assert.ok(androidFiles.includes(file), `${file} must be bundled in Android`);
+  }
+});
+
 test('the official media SDK and worker can be prepared for local use', () => {
   const context = vm.createContext({ self:{ addEventListener:() => {} } });
   vm.runInContext(fs.readFileSync('sw.js', 'utf8') + '\nglobalThis.assets = ASSETS;', context);
