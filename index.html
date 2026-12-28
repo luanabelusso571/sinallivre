@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b101b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ZapNick v12.3 NEXUS</title>
+<title>ZapNick v12.4 NEXUS</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <script>
@@ -22,6 +22,7 @@ if (!new URLSearchParams(location.search).has('app')) {
   --txt:#f1f5f9;--mut:#94a3b8;--pri:#38bdf8;--acc:#10b981;--dan:#f43f5e;--warn:#f59e0b;
   --grad:linear-gradient(135deg,#38bdf8,#818cf8 55%,#c084fc);
   --grad-a:linear-gradient(135deg,#10b981,#06b6d4);
+  --grad-g:linear-gradient(135deg,#f59e0b,#eab308);
   --brd:rgba(148,163,184,.18);--hi:rgba(56,189,248,.4);--scale:1;
 }
 [data-theme="light"]{--bg:#eef3f9;--card:#fff;--card2:#e5edf7;--solid:#fff;--txt:#0f172a;--mut:#5b6b82;--brd:rgba(15,23,42,.1)}
@@ -35,7 +36,7 @@ header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:calc(8px +
 .brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:1.05rem;cursor:pointer}
 .brand span.t{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .chip{font-size:.66rem;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut);border:1px solid var(--brd);font-weight:700}
-.chip.vip{background:linear-gradient(90deg,#f59e0b,#facc15);color:#111;border:none}
+.chip.vip{background:var(--grad-g);color:#111;border:none}
 .chip.free{background:rgba(148,163,184,.18);color:var(--txt)}
 .h-acts{display:flex;gap:5px;margin-left:auto;align-items:center;overflow-x:auto}
 button,input,select,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:13px;padding:8px 11px;font-size:.92em;outline:none;max-width:100%}
@@ -44,6 +45,7 @@ button{cursor:pointer;font-weight:600;min-height:36px}
 button:active{transform:scale(.97)}
 .btn-p{background:var(--grad);border:none;color:#fff;border-radius:99px}
 .btn-a{background:var(--grad-a);border:none;color:#fff;border-radius:99px}
+.btn-g{background:var(--grad-g);border:none;color:#111;border-radius:99px}
 .btn-d{background:linear-gradient(135deg,#f43f5e,#e11d48);border:none;color:#fff;border-radius:99px}
 .btn-sm{padding:5px 10px;font-size:.82em;min-height:32px}
 .ic{width:35px;height:35px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px}
@@ -56,9 +58,13 @@ nav.dock{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));
 nav.dock button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;padding:6px 2px;border-radius:16px}
 nav.dock button.on{background:var(--grad);color:#fff}
 nav.dock button.locked{opacity:.55}
-.wrap{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.wrap{width:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.card.vip-box{border-color:rgba(245,158,11,.45);background:linear-gradient(155deg,var(--card),rgba(245,158,11,.08))}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.plan-card{background:var(--card2);border:1px solid var(--brd);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.plan-card.best{border-color:rgba(245,158,11,.6);background:linear-gradient(160deg,var(--card2),rgba(245,158,11,.12))}
+.price-big{font-size:1.35rem;font-weight:800;color:var(--pri)}
+.plan-card.best .price-big{color:#fbbf24}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .mut{color:var(--mut);font-size:.84em}
@@ -107,7 +113,7 @@ td input{width:100%;background:transparent;border:none;padding:4px}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:8px 16px;border-radius:99px;font-size:.84rem;font-weight:700;z-index:99;display:none;max-width:92vw;text-align:center}
 details{border:1px dashed var(--brd);border-radius:12px;padding:8px 10px}
 summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
-ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.88em;color:var(--mut)}
+ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.82em;color:var(--mut)}
 @media(min-width:768px){
   .shell{flex-direction:row}
   nav.dock{position:static;transform:none;width:190px;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;border:none;border-right:1px solid var(--brd);box-shadow:none;padding:12px 8px}
@@ -143,14 +149,14 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
     <span id="netChip" class="chip">Local</span>
   </div>
   <div class="h-acts">
-    <button id="btnDisguise" class="ic" onclick="enterDisguise()" title="Modo Camuflagem (VIP)">🥷</button>
+    <button id="btnDisguise" class="ic" onclick="enterDisguise()" title="Camuflagem (VIP)">🥷</button>
     <select id="themeSel" onchange="setTheme(this.value)" aria-label="Tema">
       <option value="dark">🌙 Escuro</option>
       <option value="light">☀️ Claro</option>
       <option value="gold">👑 Ouro (VIP)</option>
       <option value="neon">⚡ Neon (VIP)</option>
     </select>
-    <button class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
+    <button class="btn-sm btn-g" onclick="openVipModal('vitalicio')">💎 VIP</button>
     <button class="btn-sm" id="accBtn" onclick="openM('m-account')">👤 Entrar</button>
     <button class="ic hide" id="admBtn" onclick="openAdminPanel()" title="Painel ADM">⚙️</button>
   </div>
@@ -158,7 +164,7 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
 
 <div class="shell">
   <nav class="dock">
-    <button class="on" data-v="v-access" onclick="go('v-access')"><span>💎</span><span>Plano</span></button>
+    <button class="on" data-v="v-access" onclick="go('v-access')"><span>💎</span><span>Planos</span></button>
     <button data-v="v-chat" onclick="go('v-chat')"><span>💬</span><span>Chats</span></button>
     <button data-paid data-v="v-feed" onclick="go('v-feed')"><span>🏠</span><span id="lblFeed">🔒 Hub</span></button>
     <button data-v="v-senior" onclick="go('v-senior')"><span>🛡️</span><span>Saúde</span></button>
@@ -166,46 +172,63 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
   </nav>
 
   <main>
-    <!-- PLANO GRÁTIS vs VIP -->
+    <!-- PLANOS: GRÁTIS, MENSAL E VITALÍCIO -->
     <section id="v-access" class="view on">
       <div class="wrap">
-        <div class="card vip-box">
-          <h2>💎 ZapNick VIP Vitalício — <span class="vipPriceTxt">R$ 199,90</span></h2>
-          <p class="mut">Pagamento único sem mensalidade. Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Quem não é VIP fica automaticamente no plano gratuito básico.</p>
-          <div class="row">
-            <div style="flex:1;min-width:210px">
-              <strong>🆓 Plano Grátis (Básico)</strong>
+        <div class="card">
+          <h2>⚡ Escolha seu plano no ZapNick</h2>
+          <p class="mut">Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Sem pagamento confirmado, a conta volta imediatamente para a opção gratuita básica.</p>
+
+          <div class="plans">
+            <div class="plan-card">
+              <strong>🆓 Grátis (Básico)</strong>
+              <div class="price-big" style="color:var(--txt)">R$ 0</div>
               <ul class="feat">
                 <li>Chat de texto básico com criptografia automática</li>
                 <li>Botão SOS de emergência</li>
                 <li>Detector Anti-Golpe básico</li>
+                <li>Com anúncios</li>
               </ul>
+              <button class="btn-sm" onclick="go('v-chat')" style="margin-top:auto">Usar Grátis</button>
             </div>
-            <div style="flex:1;min-width:210px">
-              <strong>💎 Plano VIP (Completo)</strong>
+
+            <div class="plan-card">
+              <strong>🔄 VIP Mensal</strong>
+              <div class="price-big vipMonthlyTxt">R$ 29,90/mês</div>
               <ul class="feat">
-                <li>DMs com @amigos + Grupos privados na nuvem</li>
-                <li>Anexos, Áudios, Mensagens 30s, Acordos e Guardião GPS</li>
-                <li>Hub Social: Feed com fotos, Stories e Enquetes</li>
-                <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
-                <li>Saúde Pro: Alarme de Remédios e Pressão Arterial</li>
-                <li>Modo Camuflagem, Temas Ouro/Neon e <b>zero anúncios</b></li>
+                <li>DMs com @amigos + Grupos na nuvem</li>
+                <li>Áudios, Anexos, 30s, Acordos e Guardião GPS</li>
+                <li>Hub Social: Feed, Fotos, Stories e Enquetes</li>
+                <li>Estúdio Pro: Texto, Planilha, Lousa, Foco e Projetos</li>
+                <li>Saúde Pro, Camuflagem, Temas e sem anúncios</li>
               </ul>
+              <button class="btn-p" onclick="openVipModal('mensal')" style="margin-top:auto">Assinar Mensal</button>
+            </div>
+
+            <div class="plan-card best">
+              <div class="row between"><strong>👑 VIP Vitalício</strong><span class="chip vip">MELHOR</span></div>
+              <div class="price-big vipLifetimeTxt">R$ 199,90</div>
+              <ul class="feat">
+                <li><b>Pagamento único</b> — nunca mais paga mensalidade</li>
+                <li><b>Todas as funções VIP</b> liberadas para sempre</li>
+                <li>DMs, Grupos, Áudios, Hub, Estúdio e Backup</li>
+                <li>Modo Camuflagem, Temas Ouro/Neon e zero anúncios</li>
+              </ul>
+              <button class="btn-g" onclick="openVipModal('vitalicio')" style="margin-top:auto">Comprar Vitalício</button>
             </div>
           </div>
+
           <div class="row">
-            <button class="btn-p" onclick="openM('m-vip')">Quero ser VIP (<span class="vipPriceTxt">R$ 199,90</span>)</button>
             <button class="btn-a" onclick="openM('m-account')">Entrar com @nickname</button>
             <button onclick="checkCloudVip(true)">Verificar pagamento</button>
           </div>
-          <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano: <b id="planTxt">Gratuito (Básico)</b></span>
+          <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito (Básico)</b></span>
         </div>
 
         <div class="card">
           <h3>🆘 Emergência Rápida (Grátis)</h3>
           <div class="row">
             <button class="btn-d" onclick="triggerSOS()">🆘 Enviar SOS</button>
-            <button class="btn-a" onclick="go('v-chat')">Abrir Chat Básico</button>
             <button onclick="go('v-senior')">Abrir Anti-Golpe</button>
           </div>
         </div>
@@ -261,7 +284,7 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- HUB SOCIAL (EXCLUSIVO VIP) -->
+    <!-- HUB SOCIAL (VIP) -->
     <section id="v-feed" class="view">
       <div class="wrap">
         <div id="storyBar" class="stories"></div>
@@ -329,7 +352,7 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- ESTÚDIO PRO (EXCLUSIVO VIP) -->
+    <!-- ESTÚDIO PRO (VIP) -->
     <section id="v-tools" class="view">
       <div class="wrap">
         <div class="row between">
@@ -417,13 +440,20 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
   </div>
 </div>
 
-<!-- MODAL VIP -->
+<!-- MODAL VIP (ESCOLHA MENSAL OU VITALÍCIO) -->
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
-    <h3>💎 Ativar VIP Vitalício — <span class="vipPriceTxt">R$ 199,90</span></h3>
-    <p class="mut">Sem pagamento confirmado, o app volta automaticamente para o plano gratuito básico. Pague uma única vez para liberar todas as funções:</p>
+    <h3>💎 Ativar ZapNick VIP</h3>
+    <p class="mut">Escolha seu plano abaixo. Sem pagamento confirmado, o app volta imediatamente para a opção gratuita básica.</p>
+    <label class="mut">Escolha o plano:
+      <select id="vipPlan" onchange="updateVipPlanUI()" style="width:100%;margin-top:4px">
+        <option value="vitalicio">👑 Vitalício — R$ 199,90 (pagamento único)</option>
+        <option value="mensal">🔄 Mensal — R$ 29,90 por mês</option>
+      </select>
+    </label>
     <div class="card" style="padding:10px">
-      <strong>Chave Pix:</strong>
+      <div>Valor a pagar: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 199,90 (Vitalício)</strong></div>
+      <div class="mut">Chave Pix:</div>
       <div id="pixBox" style="word-break:break-all;font-weight:700;color:var(--pri)"></div>
       <div id="cashBox" class="mut"></div>
       <button class="btn-sm btn-a" onclick="copyPix()">📋 Copiar Pix</button>
@@ -431,14 +461,14 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
     <select id="payMethod"><option value="pix">Pix</option><option value="cash">Dinheiro físico</option></select>
     <input id="vipContact" placeholder="Seu @nickname ou nome do pagador">
     <div class="row">
-      <button class="btn-p" style="flex:1" onclick="requestVip()">Já paguei — pedir liberação</button>
-      <button onclick="closeM('m-vip')">Continuar no Grátis</button>
+      <button class="btn-g" style="flex:1" onclick="requestVip()">Já paguei — pedir liberação</button>
+      <button onclick="closeM('m-vip')">Ficar no Grátis</button>
     </div>
     <span id="vipReqStatus" class="mut" role="status"></span>
   </div>
 </div>
 
-<!-- MODAIS VIP (AMIGOS / GRUPOS / ACORDO / STORY / ADM) -->
+<!-- MODAIS VIP -->
 <div id="m-friend" class="modal" onclick="if(event.target===this)closeM('m-friend')">
   <div class="m-box">
     <h3>🤝 Adicionar por @nickname (VIP)</h3>
@@ -487,7 +517,8 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
     <h3>⚙️ Painel Master ADM</h3>
     <p id="admLockMsg" class="mut">Acesso exclusivo da conta ADM autenticada no Supabase.</p>
     <div id="admArea" class="hide" style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Valor VIP<input id="aPrice" style="width:100%"></label>
+      <label class="mut">Valor Mensal<input id="aMonthly" style="width:100%"></label>
+      <label class="mut">Valor Vitalício<input id="aLifetime" style="width:100%"></label>
       <label class="mut">Chave Pix<input id="aPix" style="width:100%"></label>
       <label class="mut">Instruções dinheiro<input id="aCash" style="width:100%"></label>
       <label class="mut">WhatsApp SOS/Suporte<input id="aWpp" style="width:100%"></label>
@@ -504,7 +535,8 @@ ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.
 <script src="./supabase-client.js"></script>
 <script>
 const CONFIG = {
-  vipPrice: 'R$ 199,90',
+  vipMonthly: 'R$ 29,90/mês',
+  vipLifetime: 'R$ 199,90',
   pixKey: 'luanabelusso9@gmail.com',
   wppSupport: '',
   familyTel: '192',
@@ -515,17 +547,18 @@ const CONFIG = {
 const FREE_ROOMS = ['amizade', 'natureza'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const KEY = 'zapnick_v123_strict';
+const KEY = 'zapnick_v124_plans';
 const DEF = {
   nick: '', optEmail: '', optPhone: '', mode: 'superapp', theme: 'dark', scale: 1,
-  pin: '1234', vipPrice: CONFIG.vipPrice, pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
+  pin: '1234', vipMonthly: CONFIG.vipMonthly, vipLifetime: CONFIG.vipLifetime,
+  pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
   activeRoom: 'amizade',
   groups: [{ id: 'amizade', name: '🤝 Amizade' }, { id: 'natureza', name: '🌿 Natureza' }],
-  msgs: { amizade: [{ user: 'ZapNick', text: 'Plano Grátis ativo (texto básico cifrado). Vire VIP para liberar todas as funções!', time: 'Agora', type: 'sys' }] },
+  msgs: { amizade: [{ user: 'ZapNick', text: 'Plano Grátis ativo (texto básico cifrado). Assine VIP Mensal (R$ 29,90/mês) ou Vitalício (R$ 199,90) para liberar tudo!', time: 'Agora', type: 'sys' }] },
   stories: [{ user: 'ZapNick', text: '⚡ Bem-vindo ao Hub VIP!', time: 'Agora' }],
   posts: [{ id: 1, user: 'ZapNick', text: 'Área VIP liberada! Crie posts, fotos e enquetes exclusivas.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
   notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
-  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['Venda VIP', 1, 199.90, ''], ['', 0, 0, '']],
+  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['VIP Vitalício', 1, 199.90, ''], ['VIP Mensal', 1, 29.90, '']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00' }],
   bp: [], projects: []
 };
@@ -539,9 +572,23 @@ const isCloudRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.
 const isVip = () => Boolean(paidAccess || adminAccess);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch { toast('Memória cheia.'); } };
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2800); };
-const openM = id => { if (id === 'm-vip') loadVipModal(); $(id)?.classList.add('on'); };
+const openM = id => $(id)?.classList.add('on');
 const closeM = id => $(id)?.classList.remove('on');
 const normNick = s => String(s || '').trim().replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+
+function openVipModal(plan = 'vitalicio') {
+  $('vipPlan').value = plan === 'mensal' ? 'mensal' : 'vitalicio';
+  updateVipPlanUI();
+  loadVipModal();
+  openM('m-vip');
+}
+
+function updateVipPlanUI() {
+  const isMonthly = $('vipPlan').value === 'mensal';
+  $('vipSelectedPrice').textContent = isMonthly
+    ? `${DB.vipMonthly} (Plano Mensal — 30 dias)`
+    : `${DB.vipLifetime} (Vitalício — pagamento único)`;
+}
 
 function toAuthIdentity(raw) {
   const s = String(raw || '').trim().toLowerCase();
@@ -565,15 +612,15 @@ function enforceFreeTier(notify = false) {
   if (['v-feed', 'v-tools'].includes(curView)) {
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-access'));
     document.querySelectorAll('nav.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === 'v-access'));
-    if (notify) toast('Plano gratuito ativo: acesso retornado imediatamente ao modo básico.');
+    if (notify) toast('Sem pagamento ativo: acesso retornado imediatamente ao plano gratuito.');
   }
 }
 
 function requireVip(featureName = 'Este recurso') {
   if (isVip()) return true;
   enforceFreeTier(false);
-  openM('m-vip');
-  toast(`🔒 ${featureName} é exclusivo do VIP (${DB.vipPrice}). Você voltou para a opção gratuita.`);
+  openVipModal('vitalicio');
+  toast(`🔒 ${featureName} é VIP (${DB.vipMonthly} ou ${DB.vipLifetime} vitalício). Você voltou ao plano gratuito.`);
   return false;
 }
 
@@ -685,7 +732,7 @@ async function cloudSignOut() {
   paidAccess = false; adminAccess = false;
   enforceFreeTier(true);
   $('accStatus').textContent = 'Desconectado.';
-  renderAll(); toast('Você saiu da conta e voltou ao modo gratuito.');
+  renderAll(); toast('Você saiu da conta e voltou ao plano gratuito.');
 }
 
 async function checkCloudVip(manual = false) {
@@ -709,10 +756,11 @@ async function checkCloudVip(manual = false) {
   }
 }
 
-// === VIP E ADM ===
+// === VIP (MENSAL + VITALÍCIO) E ADM ===
 async function loadVipModal() {
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('cashBox').textContent = DB.cashInfo || '';
+  updateVipPlanUI();
   if (hasCloud() && ZapNickCloud.getSession()) {
     try {
       const cfg = await ZapNickCloud.getPaymentSettings();
@@ -726,13 +774,16 @@ async function loadVipModal() {
 }
 
 async function requestVip() {
+  const planKey = $('vipPlan').value;
+  const planTag = planKey === 'mensal' ? `[MENSAL ${DB.vipMonthly}]` : `[VITALÍCIO ${DB.vipLifetime}]`;
   const method = $('payMethod').value;
   const extra = [DB.optEmail, DB.optPhone].filter(Boolean).join(' / ');
-  const ref = ($('vipContact').value.trim() || '@' + (DB.nick || 'usuario')) + (extra ? ` (${extra})` : '');
+  const who = $('vipContact').value.trim() || '@' + (DB.nick || 'usuario');
+  const ref = `${planTag} ${who}${extra ? ` (${extra})` : ''}`;
   if (hasCloud() && ZapNickCloud.getSession()) {
     try {
-      await ZapNickCloud.createPaymentRequest(method, ref.slice(0, 150));
-      $('vipReqStatus').textContent = `Pedido de ${DB.vipPrice} enviado! Enquanto o ADM não confirma, você segue no plano gratuito.`;
+      await ZapNickCloud.createPaymentRequest(method, ref.slice(0, 155));
+      $('vipReqStatus').textContent = `Pedido ${planTag} enviado! Enquanto o ADM não confirma, você segue no plano gratuito.`;
       toast('Pedido VIP enviado para o ADM!');
     } catch (e) { return toast(e.message || 'Erro ao enviar pedido.'); }
   } else {
@@ -741,7 +792,7 @@ async function requestVip() {
   }
   const num = (DB.wpp || '').replace(/\D/g, '');
   if (num && confirm('Enviar comprovante no WhatsApp do suporte?')) {
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(`Olá! Paguei o VIP do ZapNick (${DB.vipPrice}). Ref: ${ref}`)}`, '_blank');
+    window.open(`https://wa.me/${num}?text=${encodeURIComponent(`Olá! Paguei o ZapNick VIP ${planTag}. Ref: ${who}`)}`, '_blank');
   }
 }
 
@@ -755,13 +806,15 @@ async function openAdminPanel() {
   if (!adminAccess) return toast('Acesso restrito à conta ADM.');
   openM('m-adm');
   $('admLockMsg').classList.add('hide'); $('admArea').classList.remove('hide');
-  $('aPrice').value = DB.vipPrice; $('aPix').value = DB.pixKey; $('aCash').value = DB.cashInfo; $('aWpp').value = DB.wpp;
+  $('aMonthly').value = DB.vipMonthly; $('aLifetime').value = DB.vipLifetime;
+  $('aPix').value = DB.pixKey; $('aCash').value = DB.cashInfo; $('aWpp').value = DB.wpp;
   loadAdmRequests();
 }
 
 async function saveAdm() {
   if (!adminAccess) return toast('Não autorizado.');
-  DB.vipPrice = $('aPrice').value.trim() || CONFIG.vipPrice;
+  DB.vipMonthly = $('aMonthly').value.trim() || CONFIG.vipMonthly;
+  DB.vipLifetime = $('aLifetime').value.trim() || CONFIG.vipLifetime;
   DB.pixKey = $('aPix').value.trim() || CONFIG.pixKey;
   DB.cashInfo = $('aCash').value.trim();
   DB.wpp = $('aWpp').value.trim();
@@ -777,7 +830,7 @@ async function loadAdmRequests() {
   try {
     const reqs = await ZapNickCloud.getPaymentRequests();
     $('admReqs').innerHTML = reqs.length ? reqs.map(r => `<div class="card" style="padding:8px">
-      <strong>@${esc(r.nickname)}</strong> • ${esc(r.method)} • ${esc(DB.vipPrice)}
+      <strong>@${esc(r.nickname)}</strong> • ${esc(r.method)}
       <div class="mut">${esc(r.contact_reference)}</div>
       <div class="row">
         <button class="btn-sm btn-a" onclick="reviewVip('${r.id}',true)">Confirmar VIP</button>
@@ -789,7 +842,7 @@ async function loadAdmRequests() {
 
 async function reviewVip(id, ok) {
   if (!adminAccess) return;
-  if (!confirm(ok ? `Confirmar pagamento de ${DB.vipPrice} e liberar VIP?` : 'Recusar pedido?')) return;
+  if (!confirm(ok ? 'Confirmar pagamento recebido e liberar VIP?' : 'Recusar pedido?')) return;
   try { await ZapNickCloud.reviewPaymentRequest(id, ok); toast(ok ? 'VIP liberado!' : 'Pedido recusado.'); loadAdmRequests(); }
   catch (e) { toast(e.message || 'Erro ao revisar.'); }
 }
@@ -1053,7 +1106,7 @@ function dAct(k) {
   disgExp += k; $('dDisp').textContent = disgExp;
 }
 
-// === ESTÚDIO PRO (EXCLUSIVO VIP) ===
+// === ESTÚDIO PRO (VIP) ===
 function swTool(t) { if (!requireVip('Estúdio Pro')) return; ['txt', 'sh', 'dr', 'po', 'pr'].forEach(k => { $('t-' + k).classList.toggle('hide', k !== t); $('tb-' + k).classList.toggle('on', k === t); }); if (t === 'dr') initDraw(); }
 function saveNote() { if (!requireVip('Notas')) return; DB.notes.unshift({ id: Date.now(), title: $('noteTitle').value.trim() || 'Nota', body: $('noteBody').value }); save(); renderTools(); toast('Nota salva!'); }
 function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 800); }
@@ -1117,7 +1170,7 @@ function renderAll() {
   $('netChip').textContent = online ? '☁️ Nuvem' : 'Local';
   $('planChip').textContent = vip ? '💎 VIP' : 'GRÁTIS';
   $('planChip').className = 'chip ' + (vip ? 'vip' : 'free');
-  $('planTxt').textContent = vip ? 'VIP Vitalício (Completo)' : 'Gratuito (Básico)';
+  $('planTxt').textContent = vip ? 'VIP Ativo (Completo)' : 'Gratuito (Básico)';
   $('admBtn').classList.toggle('hide', !adminAccess);
   $('adCard').classList.toggle('hide', vip || new URLSearchParams(location.search).has('app'));
   $('accBtn').textContent = DB.nick ? '@' + DB.nick : '👤 Entrar';
@@ -1125,7 +1178,11 @@ function renderAll() {
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('lblFeed').textContent = vip ? 'Hub' : '🔒 Hub';
   $('lblTools').textContent = vip ? 'Estúdio' : '🔒 Estúdio';
-  document.querySelectorAll('.vipPriceTxt').forEach(el => el.textContent = DB.vipPrice);
+  document.querySelectorAll('.vipMonthlyTxt').forEach(el => el.textContent = DB.vipMonthly);
+  document.querySelectorAll('.vipLifetimeTxt').forEach(el => el.textContent = DB.vipLifetime);
+  $('vipPlan').options[0].text = `👑 Vitalício — ${DB.vipLifetime} (pagamento único)`;
+  $('vipPlan').options[1].text = `🔄 Mensal — ${DB.vipMonthly}`;
+  updateVipPlanUI();
   document.querySelectorAll('[data-paid]').forEach(b => b.classList.toggle('locked', !vip));
   ['btnEph', 'btnGuard', 'btnAgree', 'btnFile', 'btnAudio', 'btnDisguise'].forEach(id => {
     $(id).style.opacity = vip ? '1' : '.45';
@@ -1133,7 +1190,7 @@ function renderAll() {
   renderRooms(); renderMsgs(); renderFeed(); renderSenior(); renderTools();
 }
 
-// Revalida pagamento a cada 15s: se não pagou ou perdeu VIP, volta pro grátis imediatamente
+// Revalida pagamento a cada 15s: sem pagamento ativo, volta pro gratuito imediatamente
 setInterval(() => {
   if (hasCloud() && ZapNickCloud.getSession()) {
     checkCloudVip(false);
