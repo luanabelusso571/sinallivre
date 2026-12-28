@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b101b">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ZapNick v12.2 NEXUS</title>
+<title>ZapNick v12.3 NEXUS</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <script>
@@ -36,6 +36,7 @@ header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:calc(8px +
 .brand span.t{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .chip{font-size:.66rem;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut);border:1px solid var(--brd);font-weight:700}
 .chip.vip{background:linear-gradient(90deg,#f59e0b,#facc15);color:#111;border:none}
+.chip.free{background:rgba(148,163,184,.18);color:var(--txt)}
 .h-acts{display:flex;gap:5px;margin-left:auto;align-items:center;overflow-x:auto}
 button,input,select,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:13px;padding:8px 11px;font-size:.92em;outline:none;max-width:100%}
 input:focus,textarea:focus,select:focus{border-color:var(--pri)}
@@ -54,8 +55,10 @@ main{flex:1;display:flex;min-height:0;overflow:hidden}
 nav.dock{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,460px);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:22px;background:var(--solid);border:1px solid var(--hi);box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:30}
 nav.dock button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;padding:6px 2px;border-radius:16px}
 nav.dock button.on{background:var(--grad);color:#fff}
+nav.dock button.locked{opacity:.55}
 .wrap{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.vip-box{border-color:rgba(245,158,11,.45);background:linear-gradient(155deg,var(--card),rgba(245,158,11,.08))}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 .mut{color:var(--mut);font-size:.84em}
@@ -104,6 +107,7 @@ td input{width:100%;background:transparent;border:none;padding:4px}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:8px 16px;border-radius:99px;font-size:.84rem;font-weight:700;z-index:99;display:none;max-width:92vw;text-align:center}
 details{border:1px dashed var(--brd);border-radius:12px;padding:8px 10px}
 summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
+ul.feat{padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.88em;color:var(--mut)}
 @media(min-width:768px){
   .shell{flex-direction:row}
   nav.dock{position:static;transform:none;width:190px;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;border:none;border-right:1px solid var(--brd);box-shadow:none;padding:12px 8px}
@@ -118,7 +122,7 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
 <body>
 <div id="toast" class="toast" role="status"></div>
 
-<!-- CAMUFLAGEM (CALCULADORA) -->
+<!-- CAMUFLAGEM VIP (CALCULADORA) -->
 <div id="disguise">
   <h3 class="mut">CALCULADORA</h3>
   <div class="calc">
@@ -133,48 +137,76 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
 </div>
 
 <header>
-  <div class="brand" onclick="go('v-access')">⚡ <span class="t">ZapNick</span> <span id="netChip" class="chip">Local</span> <span id="vipBadge" class="chip vip hide">VIP</span></div>
+  <div class="brand" onclick="go('v-access')">
+    ⚡ <span class="t">ZapNick</span>
+    <span id="planChip" class="chip free">GRÁTIS</span>
+    <span id="netChip" class="chip">Local</span>
+  </div>
   <div class="h-acts">
-    <button class="ic" onclick="enterDisguise()" title="Camuflar">🥷</button>
+    <button id="btnDisguise" class="ic" onclick="enterDisguise()" title="Modo Camuflagem (VIP)">🥷</button>
     <select id="themeSel" onchange="setTheme(this.value)" aria-label="Tema">
-      <option value="dark">🌙</option><option value="light">☀️</option><option value="gold">👑</option><option value="neon">⚡</option>
+      <option value="dark">🌙 Escuro</option>
+      <option value="light">☀️ Claro</option>
+      <option value="gold">👑 Ouro (VIP)</option>
+      <option value="neon">⚡ Neon (VIP)</option>
     </select>
     <button class="btn-sm btn-p" onclick="openM('m-vip')">💎 VIP</button>
     <button class="btn-sm" id="accBtn" onclick="openM('m-account')">👤 Entrar</button>
-    <button class="ic" id="admBtn" onclick="openAdminPanel()" title="ADM">⚙️</button>
+    <button class="ic hide" id="admBtn" onclick="openAdminPanel()" title="Painel ADM">⚙️</button>
   </div>
 </header>
 
 <div class="shell">
   <nav class="dock">
-    <button class="on" data-v="v-access" onclick="go('v-access')"><span>💎</span><span>VIP</span></button>
+    <button class="on" data-v="v-access" onclick="go('v-access')"><span>💎</span><span>Plano</span></button>
     <button data-v="v-chat" onclick="go('v-chat')"><span>💬</span><span>Chats</span></button>
-    <button data-paid data-v="v-feed" onclick="go('v-feed')"><span>🏠</span><span>Hub</span></button>
+    <button data-paid data-v="v-feed" onclick="go('v-feed')"><span>🏠</span><span id="lblFeed">🔒 Hub</span></button>
     <button data-v="v-senior" onclick="go('v-senior')"><span>🛡️</span><span>Saúde</span></button>
-    <button data-paid data-v="v-tools" onclick="go('v-tools')"><span>✏️</span><span>Estúdio</span></button>
+    <button data-paid data-v="v-tools" onclick="go('v-tools')"><span>✏️</span><span id="lblTools">🔒 Estúdio</span></button>
   </nav>
 
   <main>
-    <!-- ACESSO / VIP -->
+    <!-- PLANO GRÁTIS vs VIP -->
     <section id="v-access" class="view on">
       <div class="wrap">
-        <div class="card">
+        <div class="card vip-box">
           <h2>💎 ZapNick VIP Vitalício — <span class="vipPriceTxt">R$ 199,90</span></h2>
-          <p class="mut">Pagamento único sem mensalidade. Funciona <b>só com @nickname</b> — não precisa de e-mail nem telefone.</p>
-          <p class="mut"><b>Grátis:</b> Chats com criptografia automática (AES-256-GCM), SOS e Saúde.<br><b>VIP:</b> Grupos sincronizados na nuvem, Hub/Feed, Stories, Enquetes e Estúdio completo.</p>
+          <p class="mut">Pagamento único sem mensalidade. Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Quem não é VIP fica automaticamente no plano gratuito básico.</p>
           <div class="row">
-            <button class="btn-p" onclick="openM('m-vip')">Liberar VIP (<span class="vipPriceTxt">R$ 199,90</span>)</button>
-            <button class="btn-a" onclick="openM('m-account')">Entrar com @nickname</button>
-            <button onclick="checkCloudVip()">Atualizar VIP</button>
+            <div style="flex:1;min-width:210px">
+              <strong>🆓 Plano Grátis (Básico)</strong>
+              <ul class="feat">
+                <li>Chat de texto básico com criptografia automática</li>
+                <li>Botão SOS de emergência</li>
+                <li>Detector Anti-Golpe básico</li>
+              </ul>
+            </div>
+            <div style="flex:1;min-width:210px">
+              <strong>💎 Plano VIP (Completo)</strong>
+              <ul class="feat">
+                <li>DMs com @amigos + Grupos privados na nuvem</li>
+                <li>Anexos, Áudios, Mensagens 30s, Acordos e Guardião GPS</li>
+                <li>Hub Social: Feed com fotos, Stories e Enquetes</li>
+                <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
+                <li>Saúde Pro: Alarme de Remédios e Pressão Arterial</li>
+                <li>Modo Camuflagem, Temas Ouro/Neon e <b>zero anúncios</b></li>
+              </ul>
+            </div>
           </div>
-          <span id="accessStatus" class="mut">Perfil atual: <b id="nickBadge">@visitante</b>.</span>
+          <div class="row">
+            <button class="btn-p" onclick="openM('m-vip')">Quero ser VIP (<span class="vipPriceTxt">R$ 199,90</span>)</button>
+            <button class="btn-a" onclick="openM('m-account')">Entrar com @nickname</button>
+            <button onclick="checkCloudVip(true)">Verificar pagamento</button>
+          </div>
+          <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano: <b id="planTxt">Gratuito (Básico)</b></span>
         </div>
 
         <div class="card">
-          <h3>🆘 Emergência e Proteção (Grátis)</h3>
+          <h3>🆘 Emergência Rápida (Grátis)</h3>
           <div class="row">
             <button class="btn-d" onclick="triggerSOS()">🆘 Enviar SOS</button>
-            <button class="btn-a" onclick="go('v-senior')">Saúde & Anti-Golpe</button>
+            <button class="btn-a" onclick="go('v-chat')">Abrir Chat Básico</button>
+            <button onclick="go('v-senior')">Abrir Anti-Golpe</button>
           </div>
         </div>
 
@@ -185,19 +217,19 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
       </div>
     </section>
 
-    <!-- CHATS (CRIPTOGRAFIA AUTOMÁTICA GERAL + SUPABASE) -->
+    <!-- CHATS (BÁSICO NO GRÁTIS / COMPLETO NO VIP) -->
     <section id="v-chat" class="view">
       <div id="chatShell" class="chat-shell">
         <aside class="chat-list">
           <div class="c-head">
             <strong>💬 Conversas</strong>
             <div class="row">
-              <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo</button>
-              <button class="btn-sm" onclick="openGroupModal()">+ Grupo</button>
+              <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo 💎</button>
+              <button class="btn-sm" onclick="openGroupModal()">+ Grupo 💎</button>
             </div>
           </div>
           <div style="padding:8px;border-bottom:1px solid var(--brd)">
-            <input id="waSearch" placeholder="🔍 Buscar sala ou @amigo..." oninput="renderRooms()" style="width:100%">
+            <input id="waSearch" placeholder="🔍 Buscar sala..." oninput="renderRooms()" style="width:100%">
           </div>
           <div id="waList" class="c-rooms"></div>
         </aside>
@@ -213,13 +245,14 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
             </div>
             <div class="row">
               <button id="btnEph" class="btn-sm" onclick="toggleEph()">⏱️ Off</button>
-              <button class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
-              <button class="btn-sm" onclick="openM('m-agreement')">📜 Acordo</button>
+              <button id="btnGuard" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
+              <button id="btnAgree" class="btn-sm" onclick="openAgreeModal()">📜 Acordo</button>
             </div>
           </div>
           <div id="msgBox" class="msgs"></div>
           <div class="c-bar">
-            <button class="ic" onclick="$('chatFile').click()" title="Anexo até 1MB">📎</button>
+            <button id="btnAudio" class="ic" onclick="toggleRec()" title="Áudio (VIP)">🎙️</button>
+            <button id="btnFile" class="ic" onclick="pickChatFile()" title="Anexo até 1MB (VIP)">📎</button>
             <input id="chatFile" type="file" class="hide" onchange="sendChatFile(this)">
             <input id="msgIn" placeholder="Mensagem cifrada..." onkeydown="if(event.key==='Enter')sendMsg()">
             <button class="ic btn-p" onclick="sendMsg()">➤</button>
@@ -228,12 +261,12 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
       </div>
     </section>
 
-    <!-- HUB / FEED (VIP) -->
+    <!-- HUB SOCIAL (EXCLUSIVO VIP) -->
     <section id="v-feed" class="view">
       <div class="wrap">
         <div id="storyBar" class="stories"></div>
         <div class="card">
-          <textarea id="postIn" rows="2" placeholder="Publique no Hub como @nickname..."></textarea>
+          <textarea id="postIn" rows="2" placeholder="Publique no Hub VIP como @nickname..."></textarea>
           <div id="pollBox" class="hide" style="display:flex;flex-direction:column;gap:6px">
             <input id="poll1" placeholder="Opção 1"><input id="poll2" placeholder="Opção 2">
           </div>
@@ -249,35 +282,43 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
       </div>
     </section>
 
-    <!-- SAÚDE E PROTEÇÃO (GRÁTIS) -->
+    <!-- SAÚDE (SOS E ANTI-GOLPE GRÁTIS / REMÉDIOS E PRESSÃO VIP) -->
     <section id="v-senior" class="view">
       <div class="wrap">
         <div class="card">
           <div class="row between">
-            <strong>🛡️ Launcher & Proteção</strong>
+            <strong>🛡️ Proteção & Saúde</strong>
             <div class="row">
-              <button class="btn-sm" onclick="adjScale(-0.1)">A−</button>
-              <button class="btn-sm" onclick="adjScale(0.1)">A+</button>
+              <button class="btn-sm" onclick="if(requireVip('Ajuste de fonte'))adjScale(-0.1)">A−</button>
+              <button class="btn-sm" onclick="if(requireVip('Ajuste de fonte'))adjScale(0.1)">A+</button>
               <button class="btn-sm btn-d" onclick="triggerSOS()">🆘 SOS</button>
             </div>
           </div>
           <div class="tiles">
-            <button class="tile btn-a" onclick="callFamily()"><span>📞</span><span>Ligar Família</span></button>
-            <button class="tile btn-p" onclick="go('v-chat');openChat(DB.activeRoom);sendGuardian()"><span>🛡️</span><span>Cheguei Bem</span></button>
-            <button class="tile" onclick="$('boxMeds').scrollIntoView({behavior:'smooth'})"><span>💊</span><span>Remédios</span></button>
+            <button class="tile btn-a" onclick="callFamily()"><span>📞</span><span>Ligar Emergência</span></button>
             <button class="tile btn-d" onclick="$('boxScam').scrollIntoView({behavior:'smooth'})"><span>🚨</span><span>Anti-Golpe</span></button>
+            <button class="tile btn-p" onclick="if(requireVip('Guardião Cheguei Bem')){go('v-chat');openChat(DB.activeRoom);sendGuardian();}"><span>🛡️</span><span>Cheguei Bem 💎</span></button>
+            <button class="tile" onclick="if(requireVip('Alarme de Remédios'))$('boxMeds').scrollIntoView({behavior:'smooth'})"><span>💊</span><span>Remédios 💎</span></button>
           </div>
         </div>
+
+        <div id="boxScam" class="card">
+          <strong>🚨 Detector Anti-Golpe (Grátis)</strong>
+          <textarea id="scamIn" rows="2" placeholder="Cole mensagem ou link suspeito..."></textarea>
+          <div class="row between"><button class="btn-d" onclick="checkScam()">Analisar</button><span id="scamOut" class="mut"></span></div>
+        </div>
+
         <div id="boxMeds" class="card">
-          <div class="row between"><strong>💊 Remédios</strong><button class="btn-sm" onclick="beep()">🔔 Som</button></div>
+          <div class="row between"><strong>💊 Remédios com Alarme 💎</strong><button class="btn-sm" onclick="if(requireVip('Alarme de Remédios'))beep()">🔔 Som</button></div>
           <div class="row">
             <input id="medName" placeholder="Remédio" style="flex:1"><input id="medTime" type="time" value="08:00">
             <button class="btn-p" onclick="addMed()">+</button>
           </div>
           <div id="medList" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
-        <div class="card">
-          <strong>❤️ Pressão Arterial</strong>
+
+        <div id="boxBp" class="card">
+          <strong>❤️ Pressão Arterial 💎</strong>
           <div class="row">
             <input id="bpSys" type="number" placeholder="Máx (12)" style="flex:1">
             <input id="bpDia" type="number" placeholder="Mín (8)" style="flex:1">
@@ -285,15 +326,10 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
           </div>
           <div id="bpList" class="mut"></div>
         </div>
-        <div id="boxScam" class="card">
-          <strong>🚨 Detector Anti-Golpe</strong>
-          <textarea id="scamIn" rows="2" placeholder="Cole mensagem ou link suspeito..."></textarea>
-          <div class="row between"><button class="btn-d" onclick="checkScam()">Analisar</button><span id="scamOut" class="mut"></span></div>
-        </div>
       </div>
     </section>
 
-    <!-- ESTÚDIO (VIP) -->
+    <!-- ESTÚDIO PRO (EXCLUSIVO VIP) -->
     <section id="v-tools" class="view">
       <div class="wrap">
         <div class="row between">
@@ -302,27 +338,48 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
             <button id="tb-sh" onclick="swTool('sh')">📊 Planilha</button>
             <button id="tb-dr" onclick="swTool('dr')">🎨 Lousa</button>
             <button id="tb-po" onclick="swTool('po')">🍅 Foco</button>
+            <button id="tb-pr" onclick="swTool('pr')">📋 Projetos</button>
           </div>
-          <button class="btn-sm btn-a" onclick="exportBackup()">💾 Backup</button>
+          <div class="row">
+            <button class="btn-sm btn-a" onclick="exportBackup()">💾 Backup</button>
+            <label class="btn-sm" style="cursor:pointer">📥 Restaurar<input type="file" accept=".json" class="hide" onchange="importBackup(this)"></label>
+          </div>
         </div>
+
         <div id="t-txt" class="card">
           <div class="row"><input id="noteTitle" placeholder="Título" style="flex:1"><button class="btn-sm btn-a" onclick="saveNote()">Salvar</button><button class="btn-sm" onclick="exportTxt()">.TXT</button></div>
           <textarea id="noteBody" rows="6" placeholder="Suas notas offline..."></textarea>
           <div id="noteList" class="row"></div>
         </div>
+
         <div id="t-sh" class="card hide">
-          <div class="row between"><strong>📊 Planilha</strong><div class="row"><button class="btn-sm" onclick="addRow()">+ Linha</button><button class="btn-sm btn-a" onclick="exportCSV()">.CSV</button></div></div>
+          <div class="row between"><strong>📊 Planilha Automática</strong><div class="row"><button class="btn-sm" onclick="addRow()">+ Linha</button><button class="btn-sm btn-a" onclick="exportCSV()">.CSV</button></div></div>
           <div style="overflow-x:auto"><table id="sheetTbl"></table></div>
           <strong id="sheetTot" style="text-align:right">Total: R$ 0,00</strong>
         </div>
+
         <div id="t-dr" class="card hide">
-          <div class="row between"><strong>🎨 Lousa</strong><div class="row"><input id="drCol" type="color" value="#38bdf8" style="width:40px;padding:2px"><button class="btn-sm" onclick="clearDraw()">Limpar</button></div></div>
+          <div class="row between"><strong>🎨 Lousa Criativa</strong><div class="row"><input id="drCol" type="color" value="#38bdf8" style="width:40px;padding:2px"><button class="btn-sm" onclick="clearDraw()">Limpar</button></div></div>
           <canvas id="drawCv"></canvas>
-          <button class="btn-a" onclick="sendDrawChat()">➤ Enviar desenho no Chat</button>
+          <div class="row">
+            <button class="btn-a" style="flex:1" onclick="sendDrawChat()">➤ Enviar no Chat</button>
+            <button class="btn-p" onclick="saveDrawPng()">⬇️ PNG</button>
+          </div>
         </div>
+
         <div id="t-po" class="card hide" style="align-items:center">
           <div id="pomoClk" style="font-size:3rem;font-weight:800">25:00</div>
           <div class="row"><button id="pomoBtn" class="btn-p" onclick="pomoToggle()">▶ Iniciar</button><button onclick="pomoReset(25)">25m</button><button onclick="pomoReset(5)">5m</button></div>
+        </div>
+
+        <div id="t-pr" class="card hide">
+          <strong>📋 Projetos & Orçamento VIP</strong>
+          <div class="row">
+            <input id="projName" placeholder="Nome do projeto / meta" style="flex:1">
+            <input id="projBudget" type="number" step="0.01" placeholder="Valor R$" style="width:120px">
+            <button class="btn-a" onclick="addProj()">+ Criar</button>
+          </div>
+          <div id="projList" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
       </div>
     </section>
@@ -333,7 +390,7 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
 <div id="m-account" class="modal" onclick="if(event.target===this)closeM('m-account')">
   <div class="m-box">
     <h3>👤 Conta por @nickname</h3>
-    <p class="mut">Sem precisar de e-mail nem telefone. Crie ou entre usando apenas seu <b>@nickname</b> e senha (mín. 6 caracteres).</p>
+    <p class="mut">Não precisa de e-mail nem telefone. Crie ou entre usando apenas seu <b>@nickname</b> e senha (mín. 6 caracteres).</p>
     <input id="accNick" placeholder="@seu_nickname" autocomplete="username">
     <input id="accPass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password">
     <select id="accMode">
@@ -363,8 +420,8 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
 <!-- MODAL VIP -->
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
-    <h3>💎 Acesso VIP Vitalício — <span class="vipPriceTxt">R$ 199,90</span></h3>
-    <p class="mut">Pagamento único por Pix ou dinheiro. Libera grupos na nuvem, Hub, Stories, Enquetes e Estúdio completo.</p>
+    <h3>💎 Ativar VIP Vitalício — <span class="vipPriceTxt">R$ 199,90</span></h3>
+    <p class="mut">Sem pagamento confirmado, o app volta automaticamente para o plano gratuito básico. Pague uma única vez para liberar todas as funções:</p>
     <div class="card" style="padding:10px">
       <strong>Chave Pix:</strong>
       <div id="pixBox" style="word-break:break-all;font-weight:700;color:var(--pri)"></div>
@@ -375,19 +432,19 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
     <input id="vipContact" placeholder="Seu @nickname ou nome do pagador">
     <div class="row">
       <button class="btn-p" style="flex:1" onclick="requestVip()">Já paguei — pedir liberação</button>
-      <button onclick="closeM('m-vip')">Fechar</button>
+      <button onclick="closeM('m-vip')">Continuar no Grátis</button>
     </div>
     <span id="vipReqStatus" class="mut" role="status"></span>
   </div>
 </div>
 
-<!-- MODAL AMIGOS (SUPABASE + LOCAL) -->
+<!-- MODAIS VIP (AMIGOS / GRUPOS / ACORDO / STORY / ADM) -->
 <div id="m-friend" class="modal" onclick="if(event.target===this)closeM('m-friend')">
   <div class="m-box">
-    <h3>🤝 Adicionar por @nickname</h3>
+    <h3>🤝 Adicionar por @nickname (VIP)</h3>
     <input id="frNick" placeholder="@apelido do amigo">
     <div class="row">
-      <button class="btn-a" style="flex:1" onclick="addFriend()">Enviar pedido / Abrir</button>
+      <button class="btn-a" style="flex:1" onclick="addFriend()">Enviar pedido</button>
       <button onclick="renderFriends()">Atualizar</button>
       <button onclick="closeM('m-friend')">Fechar</button>
     </div>
@@ -395,10 +452,9 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
   </div>
 </div>
 
-<!-- MODAL GRUPOS (SUPABASE + LOCAL) -->
 <div id="m-group" class="modal" onclick="if(event.target===this)closeM('m-group')">
   <div class="m-box">
-    <h3>👥 Grupos Criptografados</h3>
+    <h3>👥 Grupos Privados na Nuvem (VIP)</h3>
     <div id="cloudGroupStatus" class="mut"></div>
     <div id="cloudGroupList" style="display:flex;flex-direction:column;gap:6px"></div>
     <input id="grpName" placeholder="Nome do novo grupo">
@@ -409,10 +465,9 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
   </div>
 </div>
 
-<!-- MODAL ACORDO / STORY / ADM -->
 <div id="m-agreement" class="modal" onclick="if(event.target===this)closeM('m-agreement')">
   <div class="m-box">
-    <h3>📜 Acordo Verificado</h3>
+    <h3>📜 Acordo Verificado (VIP)</h3>
     <input id="agTitle" placeholder="Assunto"><input id="agParty" placeholder="@envolvido">
     <textarea id="agTerms" rows="3" placeholder="Detalhes do combinado..."></textarea>
     <div class="row"><button class="btn-a" style="flex:1" onclick="createAgreement()">Enviar no Chat</button><button onclick="closeM('m-agreement')">Cancelar</button></div>
@@ -421,7 +476,7 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
 
 <div id="m-story" class="modal" onclick="if(event.target===this)closeM('m-story')">
   <div class="m-box">
-    <h3>📸 Novo Story</h3>
+    <h3>📸 Novo Story (VIP)</h3>
     <textarea id="stTxt" rows="3" placeholder="Escreva seu Story..."></textarea>
     <div class="row"><button class="btn-p" style="flex:1" onclick="addStory()">Postar</button><button onclick="closeM('m-story')">Fechar</button></div>
   </div>
@@ -430,20 +485,15 @@ summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
 <div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
   <div class="m-box">
     <h3>⚙️ Painel Master ADM</h3>
-    <div id="admLockBox">
-      <p class="mut">Entre com sua conta ADM do Supabase ou use o PIN local (padrão 1234).</p>
-      <div class="row"><input id="admPinIn" type="password" inputmode="numeric" placeholder="PIN local" style="flex:1"><button class="btn-p" onclick="unlockAdmPin()">Desbloquear</button></div>
-    </div>
+    <p id="admLockMsg" class="mut">Acesso exclusivo da conta ADM autenticada no Supabase.</p>
     <div id="admArea" class="hide" style="display:flex;flex-direction:column;gap:8px">
       <label class="mut">Valor VIP<input id="aPrice" style="width:100%"></label>
       <label class="mut">Chave Pix<input id="aPix" style="width:100%"></label>
       <label class="mut">Instruções dinheiro<input id="aCash" style="width:100%"></label>
       <label class="mut">WhatsApp SOS/Suporte<input id="aWpp" style="width:100%"></label>
-      <label class="mut">Novo PIN<input id="aPin" inputmode="numeric" style="width:100%"></label>
       <div class="row">
         <button class="btn-a" onclick="saveAdm()">Salvar Config</button>
         <button class="btn-p" onclick="loadAdmRequests()">Atualizar Pedidos</button>
-        <button class="btn-sm" onclick="toggleLocalVip()">VIP Local</button>
       </div>
       <div id="admReqs" style="display:flex;flex-direction:column;gap:6px" class="mut"></div>
     </div>
@@ -462,37 +512,37 @@ const CONFIG = {
   autoSeed: 'ZapNick-NEXUS-v12.1-AutoE2EE-Global-Master-2026'
 };
 
+const FREE_ROOMS = ['amizade', 'natureza'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const KEY = 'zapnick_v122_cloud_nick';
+const KEY = 'zapnick_v123_strict';
 const DEF = {
   nick: '', optEmail: '', optPhone: '', mode: 'superapp', theme: 'dark', scale: 1,
-  vipLocal: false, pin: '1234', vipPrice: CONFIG.vipPrice, pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
+  pin: '1234', vipPrice: CONFIG.vipPrice, pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
   activeRoom: 'amizade',
   groups: [{ id: 'amizade', name: '🤝 Amizade' }, { id: 'natureza', name: '🌿 Natureza' }],
-  msgs: { amizade: [{ user: 'ZapNick', text: 'Bem-vindo! Criptografia automática AES-256-GCM ativa em todas as salas.', time: 'Agora', type: 'sys' }] },
-  stories: [{ user: 'ZapNick', text: '⚡ ZapNick só com @nickname!', time: 'Agora' }],
-  posts: [{ id: 1, user: 'ZapNick', text: 'Agora conectado à nuvem usando apenas @nickname — e-mail e telefone são opcionais!', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '👤 Só @nickname', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
-  notes: [{ id: 1, title: 'Bem-vindo', body: 'Suas anotações salvas offline.' }],
+  msgs: { amizade: [{ user: 'ZapNick', text: 'Plano Grátis ativo (texto básico cifrado). Vire VIP para liberar todas as funções!', time: 'Agora', type: 'sys' }] },
+  stories: [{ user: 'ZapNick', text: '⚡ Bem-vindo ao Hub VIP!', time: 'Agora' }],
+  posts: [{ id: 1, user: 'ZapNick', text: 'Área VIP liberada! Crie posts, fotos e enquetes exclusivas.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
+  notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
   sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['Venda VIP', 1, 199.90, ''], ['', 0, 0, '']],
-  meds: [{ id: 1, name: 'Vitamina', time: '08:00', done: false }],
-  bp: []
+  meds: [{ id: 1, name: 'Vitamina', time: '08:00' }],
+  bp: [], projects: []
 };
 
 let DB = (() => { try { return { ...structuredClone(DEF), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return structuredClone(DEF); } })();
-let paidAccess = false, adminAccess = false, cloudGroups = [];
+let paidAccess = false, adminAccess = false, cloudGroups = [], recorder = null;
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 const roomKeys = new Map(), keyPromises = new Map(), snapshots = new Map(), enc = new TextEncoder();
 const hasCloud = () => typeof window.ZapNickCloud !== 'undefined';
 const isCloudRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_'));
-const isVip = () => paidAccess || DB.vipLocal;
+const isVip = () => Boolean(paidAccess || adminAccess);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch { toast('Memória cheia.'); } };
-const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2700); };
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2800); };
 const openM = id => { if (id === 'm-vip') loadVipModal(); $(id)?.classList.add('on'); };
 const closeM = id => $(id)?.classList.remove('on');
 const normNick = s => String(s || '').trim().replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
 
-// Converte @nickname para identificador interno do Supabase sem exigir e-mail real
 function toAuthIdentity(raw) {
   const s = String(raw || '').trim().toLowerCase();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return { email: s, nick: normNick(s.split('@')[0]), isRealEmail: true };
@@ -500,7 +550,34 @@ function toAuthIdentity(raw) {
   return { email: nick ? `${nick}@${CONFIG.authDomain}` : '', nick, isRealEmail: false };
 }
 
-// === CRIPTOGRAFIA AUTOMÁTICA GERAL (AES-256-GCM COMPATÍVEL COM O SUPABASE) ===
+// === TRAVA IMEDIATA: NÃO PAGOU -> VOLTA NA HORA PARA A OPÇÃO GRATUITA BÁSICA ===
+function enforceFreeTier(notify = false) {
+  if (isVip()) return;
+  ephMode = false;
+  cloudGroups = [];
+  snapshots.clear();
+  if (recorder?.state === 'recording') { try { recorder.stop(); } catch {} }
+  ['m-friend', 'm-group', 'm-agreement', 'm-story'].forEach(closeM);
+  $('disguise').classList.remove('on');
+  if (!['dark', 'light'].includes(DB.theme)) { DB.theme = 'dark'; save(); }
+  if (!FREE_ROOMS.includes(DB.activeRoom)) { DB.activeRoom = 'amizade'; save(); }
+  const curView = document.querySelector('.view.on')?.id;
+  if (['v-feed', 'v-tools'].includes(curView)) {
+    document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-access'));
+    document.querySelectorAll('nav.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === 'v-access'));
+    if (notify) toast('Plano gratuito ativo: acesso retornado imediatamente ao modo básico.');
+  }
+}
+
+function requireVip(featureName = 'Este recurso') {
+  if (isVip()) return true;
+  enforceFreeTier(false);
+  openM('m-vip');
+  toast(`🔒 ${featureName} é exclusivo do VIP (${DB.vipPrice}). Você voltou para a opção gratuita.`);
+  return false;
+}
+
+// === CRIPTOGRAFIA AUTOMÁTICA GERAL (AES-256-GCM) ===
 function toB64(bytes) { let b = ''; for (let i = 0; i < bytes.length; i += 0x8000) b += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(b); }
 function fromB64(str) { const b = atob(str); return Uint8Array.from(b, c => c.charCodeAt(0)); }
 
@@ -521,7 +598,7 @@ async function ensureRoomKey(roomId) {
 
 async function encryptRoomPayload(roomId, payload) {
   const key = await ensureRoomKey(roomId);
-  if (!key) { if (isCloudRoom(roomId)) throw new Error('Abra o app em HTTPS para criptografia.'); return { plain: payload }; }
+  if (!key) { if (isCloudRoom(roomId)) throw new Error('Abra em HTTPS para criptografia.'); return { plain: payload }; }
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode(`ZapNick|${roomId}|v1`) }, key, enc.encode(JSON.stringify(payload)));
   return { version: 1, iv: toB64(iv), ciphertext: toB64(new Uint8Array(ct)) };
@@ -535,7 +612,7 @@ async function decryptRoomPayload(roomId, env) {
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-// === AUTENTICAÇÃO SÓ COM @NICKNAME (CONECTADA AO SUPABASE) ===
+// === CONTA SÓ COM @NICKNAME ===
 async function syncAfterLogin(fallbackNick) {
   DB.mode = $('accMode').value;
   DB.optEmail = $('accEmailOpt').value.trim();
@@ -548,6 +625,7 @@ async function syncAfterLogin(fallbackNick) {
   try { adminAccess = await ZapNickCloud.isAdmin(); } catch { adminAccess = false; }
   try { paidAccess = await ZapNickCloud.getVipStatus(); } catch { paidAccess = false; }
   try { const cfg = await ZapNickCloud.getPaymentSettings(); if (cfg?.pixKey) DB.pixKey = cfg.pixKey; if (cfg?.cashInstructions) DB.cashInfo = cfg.cashInstructions; } catch {}
+  enforceFreeTier(false);
   save(); renderAll();
   if (isVip()) loadCloudGroups();
 }
@@ -555,10 +633,11 @@ async function syncAfterLogin(fallbackNick) {
 async function cloudSignIn() {
   const id = toAuthIdentity($('accNick').value), pass = $('accPass').value;
   if (!id.email || (!id.isRealEmail && id.nick.length < 3)) return toast('Digite seu @nickname (mín. 3 letras).');
-  if (pass.length < 6) return toast('A senha precisa ter pelo menos 6 caracteres.');
+  if (pass.length < 6) return toast('Senha mínima de 6 caracteres.');
+  paidAccess = false; adminAccess = false; enforceFreeTier(false);
   if (!hasCloud()) {
     DB.nick = id.nick; DB.mode = $('accMode').value; save(); closeM('m-account'); renderAll();
-    return toast(`Entrou offline como @${DB.nick}`);
+    return toast(`Modo gratuito local: @${DB.nick}`);
   }
   $('accStatus').textContent = 'Conectando...';
   try {
@@ -566,7 +645,8 @@ async function cloudSignIn() {
     $('accPass').value = '';
     await syncAfterLogin(id.nick);
     $('accStatus').textContent = `Conectado como @${DB.nick}.`;
-    closeM('m-account'); toast(`Bem-vindo, @${DB.nick}!`);
+    closeM('m-account');
+    toast(isVip() ? `Bem-vindo VIP, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito Básico).`);
   } catch (e) {
     $('accStatus').textContent = e.message || 'Nickname ou senha incorretos.';
     toast($('accStatus').textContent);
@@ -576,11 +656,12 @@ async function cloudSignIn() {
 async function cloudSignUp() {
   const id = toAuthIdentity($('accNick').value), pass = $('accPass').value;
   if (id.nick.length < 3) return toast('Escolha um @nickname com pelo menos 3 caracteres.');
-  if (/^(usuario|user|admin|zapnick|suporte|official)$/.test(id.nick)) return toast('Esse apelido é reservado.');
+  if (/^(usuario|user|admin|zapnick|suporte|official)$/.test(id.nick)) return toast('Apelido reservado.');
   if (pass.length < 6) return toast('Crie uma senha com pelo menos 6 caracteres.');
+  paidAccess = false; adminAccess = false; enforceFreeTier(false);
   if (!hasCloud()) {
     DB.nick = id.nick; DB.mode = $('accMode').value; save(); closeM('m-account'); renderAll();
-    return toast(`Conta local @${DB.nick} criada!`);
+    return toast(`Conta local gratuita @${DB.nick} criada!`);
   }
   $('accStatus').textContent = 'Criando conta...';
   try {
@@ -588,31 +669,47 @@ async function cloudSignUp() {
     $('accPass').value = '';
     if (!signed) {
       $('accStatus').textContent = 'Desative "Confirm email" no Supabase Auth para criar contas sem e-mail.';
-      return toast('Desative a confirmação de e-mail no painel do Supabase.');
+      return toast('Desative Confirm email no painel do Supabase.');
     }
     await ZapNickCloud.saveProfile(id.nick);
     await syncAfterLogin(id.nick);
-    closeM('m-account'); toast(`Conta @${id.nick} criada na nuvem!`);
+    closeM('m-account'); toast(`Conta @${id.nick} criada no Plano Gratuito!`);
   } catch (e) {
-    $('accStatus').textContent = e.message || 'Não foi possível criar a conta (apelido já em uso?).';
+    $('accStatus').textContent = e.message || 'Erro ao criar conta.';
     toast($('accStatus').textContent);
   }
 }
 
 async function cloudSignOut() {
   if (hasCloud()) await ZapNickCloud.signOut().catch(() => {});
-  paidAccess = false; adminAccess = false; cloudGroups = []; snapshots.clear();
+  paidAccess = false; adminAccess = false;
+  enforceFreeTier(true);
   $('accStatus').textContent = 'Desconectado.';
-  renderAll(); toast('Você saiu da conta.');
+  renderAll(); toast('Você saiu da conta e voltou ao modo gratuito.');
 }
 
-async function checkCloudVip() {
-  if (!hasCloud() || !ZapNickCloud.getSession()) return toast('Entre na conta primeiro.');
-  try { paidAccess = await ZapNickCloud.getVipStatus(); renderAll(); toast(paidAccess ? 'VIP confirmado!' : 'Pagamento ainda não confirmado.'); }
-  catch (e) { toast(e.message || 'Erro ao verificar VIP.'); }
+async function checkCloudVip(manual = false) {
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    paidAccess = false; adminAccess = false; enforceFreeTier(manual); renderAll();
+    if (manual) toast('Entre com seu @nickname para verificar o pagamento.');
+    return;
+  }
+  try {
+    const wasVip = isVip();
+    paidAccess = await ZapNickCloud.getVipStatus();
+    if (!isVip()) {
+      enforceFreeTier(wasVip);
+      if (manual) toast('Pagamento ainda não confirmado. Continuando no plano gratuito básico.');
+    } else if (manual) {
+      toast('💎 Pagamento confirmado! Todas as funções VIP liberadas.');
+    }
+    renderAll();
+  } catch (e) {
+    if (manual) toast(e.message || 'Erro ao verificar VIP.');
+  }
 }
 
-// === VIP E PAINEL ADM ===
+// === VIP E ADM ===
 async function loadVipModal() {
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('cashBox').textContent = DB.cashInfo || '';
@@ -622,8 +719,8 @@ async function loadVipModal() {
       if (cfg?.pixKey) { DB.pixKey = cfg.pixKey; $('pixBox').textContent = cfg.pixKey; }
       if (cfg?.cashInstructions) { DB.cashInfo = cfg.cashInstructions; $('cashBox').textContent = cfg.cashInstructions; }
       const reqs = await ZapNickCloud.getMyPaymentRequests();
-      const map = { pending: 'Aguardando confirmação', approved: 'Confirmado — VIP ativo', rejected: 'Recusado' };
-      $('vipReqStatus').textContent = reqs.length ? `Último pedido: ${map[reqs[0].status]} (${reqs[0].method})` : '';
+      const map = { pending: 'Aguardando confirmação do ADM', approved: 'Confirmado — VIP ativo!', rejected: 'Recusado — plano gratuito ativo' };
+      $('vipReqStatus').textContent = reqs.length ? `Status: ${map[reqs[0].status]}` : '';
     } catch {}
   }
 }
@@ -635,12 +732,12 @@ async function requestVip() {
   if (hasCloud() && ZapNickCloud.getSession()) {
     try {
       await ZapNickCloud.createPaymentRequest(method, ref.slice(0, 150));
-      $('vipReqStatus').textContent = `Pedido de ${DB.vipPrice} enviado! Aguarde aprovação do ADM.`;
+      $('vipReqStatus').textContent = `Pedido de ${DB.vipPrice} enviado! Enquanto o ADM não confirma, você segue no plano gratuito.`;
       toast('Pedido VIP enviado para o ADM!');
     } catch (e) { return toast(e.message || 'Erro ao enviar pedido.'); }
   } else {
-    $('vipReqStatus').textContent = `Entre na conta com @nickname para registrar o pedido na nuvem.`;
-    toast('Entre na conta primeiro para registrar o pedido.');
+    closeM('m-vip'); openM('m-account');
+    return toast('Entre com seu @nickname primeiro para pedir a liberação VIP.');
   }
   const num = (DB.wpp || '').replace(/\D/g, '');
   if (num && confirm('Enviar comprovante no WhatsApp do suporte?')) {
@@ -655,38 +752,27 @@ function copyPix() {
 }
 
 async function openAdminPanel() {
+  if (!adminAccess) return toast('Acesso restrito à conta ADM.');
   openM('m-adm');
-  if (hasCloud() && ZapNickCloud.getSession()) {
-    try { adminAccess = await ZapNickCloud.isAdmin(); } catch {}
-  }
-  if (adminAccess) { showAdmFields(); loadAdmRequests(); }
-  else { $('admArea').classList.add('hide'); $('admLockBox').classList.remove('hide'); }
-}
-
-function unlockAdmPin() {
-  if ($('admPinIn').value.trim() !== DB.pin) return toast('PIN incorreto.');
-  showAdmFields();
-}
-
-function showAdmFields() {
-  $('admLockBox').classList.add('hide'); $('admArea').classList.remove('hide');
-  $('aPrice').value = DB.vipPrice; $('aPix').value = DB.pixKey; $('aCash').value = DB.cashInfo; $('aWpp').value = DB.wpp; $('aPin').value = DB.pin;
+  $('admLockMsg').classList.add('hide'); $('admArea').classList.remove('hide');
+  $('aPrice').value = DB.vipPrice; $('aPix').value = DB.pixKey; $('aCash').value = DB.cashInfo; $('aWpp').value = DB.wpp;
+  loadAdmRequests();
 }
 
 async function saveAdm() {
+  if (!adminAccess) return toast('Não autorizado.');
   DB.vipPrice = $('aPrice').value.trim() || CONFIG.vipPrice;
   DB.pixKey = $('aPix').value.trim() || CONFIG.pixKey;
   DB.cashInfo = $('aCash').value.trim();
   DB.wpp = $('aWpp').value.trim();
-  const np = $('aPin').value.trim(); if (np.length >= 4) DB.pin = np;
-  if (adminAccess && hasCloud()) {
-    try { await ZapNickCloud.savePaymentSettings(DB.pixKey, DB.cashInfo); } catch (e) { toast(e.message || 'Salvo só localmente.'); }
+  if (hasCloud()) {
+    try { await ZapNickCloud.savePaymentSettings(DB.pixKey, DB.cashInfo); } catch (e) { toast(e.message || 'Salvo localmente.'); }
   }
   save(); renderAll(); toast('Configurações ADM salvas!');
 }
 
 async function loadAdmRequests() {
-  if (!adminAccess || !hasCloud()) return $('admReqs').textContent = 'Entre com a conta ADM do Supabase para ver pedidos da nuvem.';
+  if (!adminAccess || !hasCloud()) return;
   $('admReqs').textContent = 'Carregando pedidos...';
   try {
     const reqs = await ZapNickCloud.getPaymentRequests();
@@ -694,7 +780,7 @@ async function loadAdmRequests() {
       <strong>@${esc(r.nickname)}</strong> • ${esc(r.method)} • ${esc(DB.vipPrice)}
       <div class="mut">${esc(r.contact_reference)}</div>
       <div class="row">
-        <button class="btn-sm btn-a" onclick="reviewVip('${r.id}',true)">Confirmar</button>
+        <button class="btn-sm btn-a" onclick="reviewVip('${r.id}',true)">Confirmar VIP</button>
         <button class="btn-sm btn-d" onclick="reviewVip('${r.id}',false)">Recusar</button>
       </div>
     </div>`).join('') : 'Nenhum pedido pendente.';
@@ -702,28 +788,32 @@ async function loadAdmRequests() {
 }
 
 async function reviewVip(id, ok) {
+  if (!adminAccess) return;
   if (!confirm(ok ? `Confirmar pagamento de ${DB.vipPrice} e liberar VIP?` : 'Recusar pedido?')) return;
   try { await ZapNickCloud.reviewPaymentRequest(id, ok); toast(ok ? 'VIP liberado!' : 'Pedido recusado.'); loadAdmRequests(); }
   catch (e) { toast(e.message || 'Erro ao revisar.'); }
 }
 
-function toggleLocalVip() { DB.vipLocal = !DB.vipLocal; save(); renderAll(); toast(DB.vipLocal ? 'VIP local ativado!' : 'VIP local desativado.'); }
-
-// === NAVEGAÇÃO ===
+// === NAVEGAÇÃO E TEMAS ===
 function go(v) {
-  if (!isVip() && ['v-feed', 'v-tools'].includes(v)) {
-    openM('m-vip'); return toast(`Recurso VIP (${DB.vipPrice} vitalício). Chats e Saúde são grátis!`);
-  }
+  if (['v-feed', 'v-tools'].includes(v) && !requireVip(v === 'v-feed' ? 'Hub Social' : 'Estúdio Pro')) return;
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === v));
   document.querySelectorAll('nav.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'v-chat' && hasCloud() && ZapNickCloud.getSession() && isVip()) loadCloudGroups();
+  if (v === 'v-chat' && isVip() && hasCloud() && ZapNickCloud.getSession()) loadCloudGroups();
 }
-function setTheme(t) { DB.theme = t; document.documentElement.dataset.theme = t; $('themeSel').value = t; save(); }
+function setTheme(t) {
+  if (['gold', 'neon'].includes(t) && !requireVip('Temas exclusivos')) { $('themeSel').value = DB.theme; return; }
+  DB.theme = t; document.documentElement.dataset.theme = t; $('themeSel').value = t; save();
+}
 function adjScale(d) { DB.scale = Math.min(1.4, Math.max(0.85, +(DB.scale + d).toFixed(2))); document.documentElement.style.setProperty('--scale', DB.scale); save(); }
 
-// === CHATS, AMIGOS E GRUPOS ===
-function openChat(id) { DB.activeRoom = id; save(); $('chatShell').classList.add('open'); renderRooms(); renderMsgs(); }
+// === CHATS (TRAVA IMEDIATA EM FUNÇÕES VIP) ===
+function openChat(id) {
+  if (!FREE_ROOMS.includes(id) && !requireVip('Conversas privadas e grupos')) return;
+  DB.activeRoom = id; save(); $('chatShell').classList.add('open'); renderRooms(); renderMsgs();
+}
 function allRooms() {
+  if (!isVip()) return DB.groups.filter(g => FREE_ROOMS.includes(g.id));
   return [...DB.groups, ...cloudGroups.filter(g => g.is_member).map(g => ({ id: 'grp_' + g.id, name: '🌐 ' + g.name }))];
 }
 function renderRooms() {
@@ -732,18 +822,19 @@ function renderRooms() {
     const last = (DB.msgs[g.id] || []).slice(-1)[0];
     return `<button class="c-row ${g.id === DB.activeRoom ? 'on' : ''}" onclick="openChat('${esc(g.id)}')">
       <div style="flex:1;min-width:0"><strong>${esc(g.name)}</strong>
-      <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last?.e2ee ? '🔒 Cifrada' : esc(last?.text || (isCloudRoom(g.id) ? 'Sincronizado na nuvem' : 'Toque para abrir'))}</div></div>
+      <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last?.e2ee ? '🔒 Cifrada' : esc(last?.text || (isCloudRoom(g.id) ? 'Nuvem VIP' : 'Chat básico'))}</div></div>
     </button>`;
   }).join('');
   const cur = rooms.find(g => g.id === DB.activeRoom) || rooms[0];
   if (cur) {
     DB.activeRoom = cur.id; $('roomTitle').textContent = cur.name;
-    $('roomMeta').textContent = isCloudRoom(cur.id) ? '🔒 Nuvem • AES-256-GCM automático' : '🔒 Local • AES-256-GCM automático';
+    $('roomMeta').textContent = isCloudRoom(cur.id) ? '🔒 Nuvem VIP • AES-256-GCM automático' : '🔒 AES-256-GCM automático';
   }
 }
 
 async function renderMsgs() {
   const gen = ++renderGen, id = DB.activeRoom, now = Date.now(), box = $('msgBox');
+  if (!FREE_ROOMS.includes(id) && !isVip()) { enforceFreeTier(false); return; }
   let raw = [], snap = null;
   if (isCloudRoom(id)) {
     const sess = hasCloud() ? ZapNickCloud.getSession() : null;
@@ -773,6 +864,7 @@ async function renderMsgs() {
     const cls = [p.type === 'agree' ? 'agree' : (isMe ? 'me' : ''), m.exp ? 'eph' : ''].join(' ');
     let body = esc(p.text || '');
     if (p.img) body = `<img src="${p.img}" style="max-width:220px;border-radius:10px;display:block"><div>${body}</div>`;
+    else if (p.audio) body = `<audio controls src="${p.audio}" style="max-width:210px"></audio>`;
     else if (p.file) {
       const src = p.file.data?.startsWith('data:') ? p.file.data : `data:${p.file.type || 'application/octet-stream'};base64,${p.file.data}`;
       body = `<a href="${src}" download="${esc(p.file.name)}" style="color:inherit">📎 ${esc(p.file.name)}</a>`;
@@ -787,6 +879,7 @@ async function renderMsgs() {
 
 async function pushMsg(payload) {
   const id = DB.activeRoom;
+  if (!FREE_ROOMS.includes(id) && !requireVip('Conversas privadas e grupos')) return false;
   let e2ee;
   try { e2ee = await encryptRoomPayload(id, payload); } catch (e) { return toast(e.message || 'Erro de criptografia.'); }
   if (isCloudRoom(id)) {
@@ -803,40 +896,60 @@ async function pushMsg(payload) {
   return true;
 }
 async function sendMsg() { const t = $('msgIn').value.trim(); if (!t) return; $('msgIn').value = ''; await pushMsg({ text: t }); }
+function pickChatFile() { if (requireVip('Envio de arquivos e fotos')) $('chatFile').click(); }
 function sendChatFile(inp) {
-  const f = inp.files?.[0]; inp.value = ''; if (!f) return;
+  const f = inp.files?.[0]; inp.value = ''; if (!f || !requireVip('Envio de arquivos')) return;
   if (f.size > 1048576) return toast('Máximo 1 MB.');
   const r = new FileReader();
   r.onload = () => { const s = String(r.result || ''); pushMsg({ file: { name: f.name.slice(0, 120), type: f.type, data: s.slice(s.indexOf(',') + 1) } }); };
   r.readAsDataURL(f);
 }
-function toggleEph() { if (isCloudRoom(DB.activeRoom)) return toast('Temporário disponível só em salas locais.'); ephMode = !ephMode; $('btnEph').textContent = ephMode ? '⏱️ 30s' : '⏱️ Off'; $('btnEph').classList.toggle('btn-d', ephMode); }
+async function toggleRec() {
+  if (!requireVip('Mensagens de áudio')) return;
+  if (recorder?.state === 'recording') { recorder.stop(); $('btnAudio').textContent = '🎙️'; return; }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Áudio indisponível neste navegador.');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const rec = new MediaRecorder(stream), chunks = []; recorder = rec;
+    rec.ondataavailable = e => { if (e.data?.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop()); $('btnAudio').textContent = '🎙️';
+      const r = new FileReader(); r.onload = () => pushMsg({ audio: r.result }); r.readAsDataURL(new Blob(chunks, { type: rec.mimeType || 'audio/webm' }));
+    };
+    rec.start(); $('btnAudio').textContent = '⏹️'; toast('Gravando áudio...');
+  } catch { toast('Sem permissão de microfone.'); }
+}
+function toggleEph() {
+  if (!requireVip('Mensagens temporárias 30s')) return;
+  if (isCloudRoom(DB.activeRoom)) return toast('Temporário disponível em salas locais.');
+  ephMode = !ephMode; $('btnEph').textContent = ephMode ? '⏱️ 30s' : '⏱️ Off'; $('btnEph').classList.toggle('btn-d', ephMode);
+}
+function openAgreeModal() { if (requireVip('Acordo Verificado')) openM('m-agreement'); }
+function openFriendModal() { if (requireVip('Conversas privadas com @amigos')) { openM('m-friend'); renderFriends(); } }
+function openGroupModal() { if (requireVip('Grupos privados na nuvem')) { openM('m-group'); loadCloudGroups(); } }
 
-function openFriendModal() { openM('m-friend'); renderFriends(); }
 async function renderFriends() {
   const box = $('friendList');
-  if (!hasCloud() || !ZapNickCloud.getSession()) { box.textContent = 'Entre com seu @nickname para adicionar amigos na nuvem.'; return; }
+  if (!hasCloud() || !ZapNickCloud.getSession()) { box.textContent = 'Entre com seu @nickname para adicionar amigos.'; return; }
   box.textContent = 'Carregando...';
   try {
     const d = await ZapNickCloud.getFriendData();
     const parts = [];
     if (d.requests.length) parts.push('<b>Pedidos recebidos:</b>' + d.requests.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-a" onclick="acceptFr('${f.id}')">Aceitar</button></div>`).join(''));
     if (d.friends.length) parts.push('<b>Amigos:</b>' + d.friends.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-p" onclick="openFr('${f.id}','${esc(f.nickname)}')">Conversar</button></div>`).join(''));
-    box.innerHTML = parts.join('') || 'Nenhum amigo ainda. Digite um @nickname acima.';
-  } catch (e) { box.textContent = e.message || 'Erro ao carregar amigos.'; }
+    box.innerHTML = parts.join('') || 'Nenhum amigo ainda.';
+  } catch (e) { box.textContent = e.message || 'Erro ao carregar.'; }
 }
 async function addFriend() {
+  if (!requireVip('Adicionar amigos')) return;
   const n = normNick($('frNick').value); if (n.length < 3) return toast('Digite um @nickname válido.');
-  if (hasCloud() && ZapNickCloud.getSession()) {
-    try { await ZapNickCloud.sendFriendRequest(n); $('frNick').value = ''; toast(`Pedido enviado para @${n}!`); renderFriends(); }
-    catch (e) { toast(e.message || 'Não foi possível enviar pedido.'); }
-  } else {
-    const id = 'local_' + n; if (!DB.groups.some(g => g.id === id)) DB.groups.push({ id, name: '@' + n });
-    $('frNick').value = ''; closeM('m-friend'); openChat(id);
-  }
+  if (!hasCloud() || !ZapNickCloud.getSession()) return toast('Entre na conta primeiro.');
+  try { await ZapNickCloud.sendFriendRequest(n); $('frNick').value = ''; toast(`Pedido enviado para @${n}!`); renderFriends(); }
+  catch (e) { toast(e.message || 'Erro ao enviar pedido.'); }
 }
-async function acceptFr(id) { try { await ZapNickCloud.acceptFriendRequest(id); toast('Amizade aceita!'); renderFriends(); } catch (e) { toast(e.message); } }
+async function acceptFr(id) { if (!requireVip('Aceitar amigo')) return; try { await ZapNickCloud.acceptFriendRequest(id); toast('Amizade aceita!'); renderFriends(); } catch (e) { toast(e.message); } }
 async function openFr(fid, nick) {
+  if (!requireVip('Chat privado')) return;
   try {
     const rid = await ZapNickCloud.getOrCreateFriendRoom(fid), id = 'dm_' + rid;
     let g = DB.groups.find(x => x.id === id);
@@ -845,59 +958,59 @@ async function openFr(fid, nick) {
   } catch (e) { toast(e.message || 'Erro ao abrir DM.'); }
 }
 
-function openGroupModal() { openM('m-group'); loadCloudGroups(); }
 async function loadCloudGroups() {
-  if (!hasCloud() || !ZapNickCloud.getSession() || !isVip()) {
-    $('cloudGroupStatus').textContent = 'Grupos na nuvem exigem conta conectada com VIP.'; $('cloudGroupList').innerHTML = ''; return;
-  }
+  if (!isVip() || !hasCloud() || !ZapNickCloud.getSession()) return;
   try {
     cloudGroups = await ZapNickCloud.listGroups();
     $('cloudGroupStatus').textContent = '';
     $('cloudGroupList').innerHTML = cloudGroups.map(g => `<div class="row between">
       <span>🌐 ${esc(g.name)}</span>
       <button class="btn-sm btn-a" onclick="enterGroup('${g.id}',${g.is_member})">${g.is_member ? 'Abrir' : 'Entrar'}</button>
-    </div>`).join('') || 'Nenhum grupo na nuvem ainda.';
+    </div>`).join('') || 'Nenhum grupo ainda.';
     renderRooms();
   } catch (e) { $('cloudGroupStatus').textContent = e.message || ''; }
 }
 async function enterGroup(id, isMember) {
+  if (!requireVip('Grupos na nuvem')) return;
   try { if (!isMember) await ZapNickCloud.joinGroup(id); await loadCloudGroups(); closeM('m-group'); openChat('grp_' + id); }
-  catch (e) { toast(e.message || 'Erro ao entrar no grupo.'); }
+  catch (e) { toast(e.message || 'Erro ao entrar.'); }
 }
 async function createGroup() {
+  if (!requireVip('Criar grupo')) return;
   const name = $('grpName').value.trim(); if (!name) return toast('Digite o nome do grupo.');
-  if (hasCloud() && ZapNickCloud.getSession() && isVip()) {
-    try { const id = await ZapNickCloud.createPrivateGroup(name); $('grpName').value = ''; await loadCloudGroups(); closeM('m-group'); openChat('grp_' + id); return; }
-    catch (e) { return toast(e.message || 'Erro ao criar grupo.'); }
-  }
-  const id = 'locgrp_' + Date.now(); DB.groups.push({ id, name: '👥 ' + name }); $('grpName').value = ''; save(); closeM('m-group'); openChat(id);
+  if (!hasCloud() || !ZapNickCloud.getSession()) return toast('Entre na conta primeiro.');
+  try { const id = await ZapNickCloud.createPrivateGroup(name); $('grpName').value = ''; await loadCloudGroups(); closeM('m-group'); openChat('grp_' + id); }
+  catch (e) { toast(e.message || 'Erro ao criar grupo.'); }
 }
 
 function sendGuardian() {
+  if (!requireVip('Guardião Cheguei Bem')) return;
   const send = loc => pushMsg({ type: 'agree', text: `🛡️ CHEGUEI BEM: @${DB.nick || 'Visitante'} confirmou segurança${loc}.` }).then(() => toast('Registrado!'));
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => send(` (GPS: ${p.coords.latitude.toFixed(4)}, ${p.coords.longitude.toFixed(4)})`), () => send(''), { timeout: 3500 });
   else send('');
 }
 function createAgreement() {
+  if (!requireVip('Acordo Verificado')) return;
   const t = $('agTitle').value.trim(), p = $('agParty').value.trim(), d = $('agTerms').value.trim();
   if (!t || !d) return toast('Preencha assunto e detalhes.');
   pushMsg({ type: 'agree', text: `📜 ACORDO [ZN-${Math.random().toString(36).slice(2, 7).toUpperCase()}] • ${t} (${p || '—'}): ${d}` });
   $('agTitle').value = $('agParty').value = $('agTerms').value = ''; closeM('m-agreement');
 }
 
-// === HUB, SAÚDE E ESTÚDIO ===
-function addStory() { const t = $('stTxt').value.trim(); if (!t) return; DB.stories.unshift({ user: DB.nick || 'Visitante', text: t, time: 'Agora' }); $('stTxt').value = ''; save(); closeM('m-story'); renderFeed(); }
+// === HUB VIP ===
+function addStory() { if (!requireVip('Stories')) return; const t = $('stTxt').value.trim(); if (!t) return; DB.stories.unshift({ user: DB.nick || 'VIP', text: t, time: 'Agora' }); $('stTxt').value = ''; save(); closeM('m-story'); renderFeed(); }
 function pickPostImg(inp) { const f = inp.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { pendingImg = r.result; toast('Foto anexada!'); }; r.readAsDataURL(f); }
 function createPost() {
+  if (!requireVip('Publicar no Hub')) return;
   const text = $('postIn').value.trim(), opts = [$('poll1').value, $('poll2').value].map(s => s.trim()).filter(Boolean);
   if (!text && !pendingImg && opts.length < 2) return toast('Escreva algo ou crie enquete.');
-  DB.posts.unshift({ id: Date.now(), user: DB.nick || 'Visitante', text, img: pendingImg, poll: opts.length >= 2 ? opts.map(txt => ({ txt, v: 0 })) : null, voted: -1, likes: 0, liked: false, time: 'Agora' });
+  DB.posts.unshift({ id: Date.now(), user: DB.nick || 'VIP', text, img: pendingImg, poll: opts.length >= 2 ? opts.map(txt => ({ txt, v: 0 })) : null, voted: -1, likes: 0, liked: false, time: 'Agora' });
   $('postIn').value = $('poll1').value = $('poll2').value = ''; pendingImg = ''; $('pollBox').classList.add('hide'); save(); renderFeed();
 }
-function votePoll(id, i) { const p = DB.posts.find(x => x.id === id); if (!p || p.voted === i) return; if (p.voted >= 0) p.poll[p.voted].v--; p.poll[i].v++; p.voted = i; save(); renderFeed(); }
-function likePost(id) { const p = DB.posts.find(x => x.id === id); if (!p) return; p.liked = !p.liked; p.likes += p.liked ? 1 : -1; save(); renderFeed(); }
+function votePoll(id, i) { if (!requireVip('Enquetes')) return; const p = DB.posts.find(x => x.id === id); if (!p || p.voted === i) return; if (p.voted >= 0) p.poll[p.voted].v--; p.poll[i].v++; p.voted = i; save(); renderFeed(); }
+function likePost(id) { if (!requireVip('Hub Social')) return; const p = DB.posts.find(x => x.id === id); if (!p) return; p.liked = !p.liked; p.likes += p.liked ? 1 : -1; save(); renderFeed(); }
 function renderFeed() {
-  $('storyBar').innerHTML = `<button class="st add" onclick="openM('m-story')">＋<br>Story</button>` + DB.stories.slice(0, 12).map(s => `<button class="st" onclick="toast('@${esc(s.user)}: ${esc(s.text)}')"><b>@${esc(s.user)}</b><span>${esc(s.text.slice(0, 28))}</span></button>`).join('');
+  $('storyBar').innerHTML = `<button class="st add" onclick="if(requireVip('Stories'))openM('m-story')">＋<br>Story</button>` + DB.stories.slice(0, 12).map(s => `<button class="st" onclick="toast('@${esc(s.user)}: ${esc(s.text)}')"><b>@${esc(s.user)}</b><span>${esc(s.text.slice(0, 28))}</span></button>`).join('');
   $('feedList').innerHTML = DB.posts.map(p => {
     const tot = (p.poll || []).reduce((a, b) => a + b.v, 0);
     const poll = p.poll ? p.poll.map((o, i) => { const pct = tot ? Math.round(o.v / tot * 100) : 0; return `<button class="poll-opt" onclick="votePoll(${p.id},${i})"><div class="poll-fill" style="width:${pct}%"></div><span>${p.voted === i ? '✓ ' : ''}${esc(o.txt)}</span><span>${pct}%</span></button>`; }).join('') : '';
@@ -905,27 +1018,30 @@ function renderFeed() {
   }).join('');
 }
 
+// === SAÚDE & CAMUFLAGEM ===
 function beep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(); o.frequency.value = 880; o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch {} }
 function callFamily() { location.href = 'tel:' + (DB.fam || '192').replace(/[^0-9+*#]/g, ''); }
 function triggerSOS() {
   beep(); const num = (DB.wpp || '').replace(/\D/g, '');
-  if (!num) return toast('Configure o WhatsApp SOS no Painel ADM (⚙️).');
+  if (!num) return toast('Contato SOS ainda não configurado pelo ADM.');
   const send = loc => window.open(`https://wa.me/${num}?text=${encodeURIComponent(`🆘 SOS de @${DB.nick || 'Usuário'}!${loc}`)}`, '_blank');
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => send(` https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`), () => send(''), { timeout: 3500 });
   else send('');
 }
-function addMed() { const n = $('medName').value.trim(); if (!n) return; DB.meds.push({ id: Date.now(), name: n, time: $('medTime').value || '08:00' }); $('medName').value = ''; save(); renderSenior(); }
-function addBP() { const s = +$('bpSys').value, d = +$('bpDia').value; if (!s || !d) return; DB.bp.unshift({ s, d, dt: new Date().toLocaleDateString('pt-BR') }); DB.bp = DB.bp.slice(0, 8); $('bpSys').value = $('bpDia').value = ''; save(); renderSenior(); }
+function addMed() { if (!requireVip('Alarme de Remédios')) return; const n = $('medName').value.trim(); if (!n) return; DB.meds.push({ id: Date.now(), name: n, time: $('medTime').value || '08:00' }); $('medName').value = ''; save(); renderSenior(); }
+function addBP() { if (!requireVip('Registro de Pressão Arterial')) return; const s = +$('bpSys').value, d = +$('bpDia').value; if (!s || !d) return; DB.bp.unshift({ s, d, dt: new Date().toLocaleDateString('pt-BR') }); DB.bp = DB.bp.slice(0, 8); $('bpSys').value = $('bpDia').value = ''; save(); renderSenior(); }
 function checkScam() {
   const t = $('scamIn').value.toLowerCase(); if (!t.trim()) return;
   const r = /(troquei|mudei) de n[uú]mero|pix urgente|c[oó]digo|6 d[ií]gitos|bit\.ly|central de seguran|cart[aã]o bloqueado/.test(t);
   $('scamOut').innerHTML = r ? '<b style="color:var(--dan)">🚨 ALTO RISCO DE GOLPE!</b>' : '<b style="color:var(--acc)">✅ Sem sinais óbvios (confirme por ligação).</b>';
 }
 function renderSenior() {
+  $('boxMeds').classList.toggle('hide', !isVip());
+  $('boxBp').classList.toggle('hide', !isVip());
   $('medList').innerHTML = DB.meds.map(m => `<div class="row between"><span>⏰ ${esc(m.time)} — ${esc(m.name)}</span><button class="btn-sm" onclick="DB.meds=DB.meds.filter(x=>x.id!==${m.id});save();renderSenior()">✕</button></div>`).join('') || '<span class="mut">Sem remédios.</span>';
   $('bpList').innerHTML = DB.bp.map(b => `<div>${esc(b.dt)}: <b>${b.s}/${b.d}</b></div>`).join('') || 'Nenhum registro.';
 }
-function enterDisguise() { disgExp = ''; $('dDisp').textContent = '0'; $('disguise').classList.add('on'); }
+function enterDisguise() { if (!requireVip('Modo Camuflagem')) return; disgExp = ''; $('dDisp').textContent = '0'; $('disguise').classList.add('on'); }
 function dAct(k) {
   if (k === 'C') { disgExp = ''; $('dDisp').textContent = '0'; return; }
   if (k === '=') {
@@ -937,13 +1053,27 @@ function dAct(k) {
   disgExp += k; $('dDisp').textContent = disgExp;
 }
 
-function swTool(t) { ['txt', 'sh', 'dr', 'po'].forEach(k => { $('t-' + k).classList.toggle('hide', k !== t); $('tb-' + k).classList.toggle('on', k === t); }); if (t === 'dr') initDraw(); }
-function saveNote() { DB.notes.unshift({ id: Date.now(), title: $('noteTitle').value.trim() || 'Nota', body: $('noteBody').value }); save(); renderTools(); toast('Nota salva!'); }
+// === ESTÚDIO PRO (EXCLUSIVO VIP) ===
+function swTool(t) { if (!requireVip('Estúdio Pro')) return; ['txt', 'sh', 'dr', 'po', 'pr'].forEach(k => { $('t-' + k).classList.toggle('hide', k !== t); $('tb-' + k).classList.toggle('on', k === t); }); if (t === 'dr') initDraw(); }
+function saveNote() { if (!requireVip('Notas')) return; DB.notes.unshift({ id: Date.now(), title: $('noteTitle').value.trim() || 'Nota', body: $('noteBody').value }); save(); renderTools(); toast('Nota salva!'); }
 function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 800); }
-function exportTxt() { dl(new Blob([`${$('noteTitle').value}\n\n${$('noteBody').value}`], { type: 'text/plain' }), 'nota.txt'); }
-function addRow() { DB.sheet.push(['', 0, 0, '']); save(); renderTools(); }
-function exportCSV() { dl(new Blob([DB.sheet.map(r => r.join(';')).join('\n')], { type: 'text/csv' }), 'planilha.csv'); }
-function exportBackup() { dl(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }), 'zapnick-backup.json'); toast('Backup salvo!'); }
+function exportTxt() { if (requireVip('Exportar .TXT')) dl(new Blob([`${$('noteTitle').value}\n\n${$('noteBody').value}`], { type: 'text/plain' }), 'nota.txt'); }
+function addRow() { if (!requireVip('Planilha')) return; DB.sheet.push(['', 0, 0, '']); save(); renderTools(); }
+function exportCSV() { if (requireVip('Exportar .CSV')) dl(new Blob([DB.sheet.map(r => r.join(';')).join('\n')], { type: 'text/csv' }), 'planilha.csv'); }
+function exportBackup() { if (requireVip('Backup')) { dl(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }), 'zapnick-backup.json'); toast('Backup salvo!'); } }
+function importBackup(inp) {
+  if (!requireVip('Restaurar Backup')) return;
+  const f = inp.files?.[0]; inp.value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { const o = JSON.parse(r.result); if (o && typeof o === 'object') { localStorage.setItem(KEY, JSON.stringify(o)); location.reload(); } } catch { toast('Backup inválido.'); } };
+  r.readAsText(f);
+}
+function addProj() {
+  if (!requireVip('Projetos')) return;
+  const n = $('projName').value.trim(), v = parseFloat($('projBudget').value) || 0; if (!n) return;
+  (DB.projects ||= []).unshift({ id: Date.now(), name: n, val: v, done: false });
+  $('projName').value = $('projBudget').value = ''; save(); renderTools();
+}
 function initDraw() {
   if (drawInit) return; drawInit = true;
   const cv = $('drawCv'), ctx = cv.getContext('2d');
@@ -954,8 +1084,10 @@ function initDraw() {
   window.onpointerup = () => drawing = false;
 }
 function clearDraw() { const cv = $('drawCv'), ctx = cv.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, cv.width, cv.height); }
-function sendDrawChat() { go('v-chat'); openChat(DB.activeRoom); pushMsg({ img: $('drawCv').toDataURL('image/png'), text: '🎨 Desenho' }); }
+function saveDrawPng() { if (requireVip('Lousa')) $('drawCv').toBlob(b => { if (b) dl(b, 'zapnick-lousa.png'); }); }
+function sendDrawChat() { if (!requireVip('Lousa')) return; go('v-chat'); openChat(DB.activeRoom); pushMsg({ img: $('drawCv').toDataURL('image/png'), text: '🎨 Desenho' }); }
 function pomoToggle() {
+  if (!requireVip('Timer Foco')) return;
   if (pomoT) { clearInterval(pomoT); pomoT = null; $('pomoBtn').textContent = '▶ Retomar'; return; }
   $('pomoBtn').textContent = '⏸ Pausar';
   pomoT = setInterval(() => {
@@ -972,27 +1104,44 @@ function renderTools() {
     return `<tr>${r.map((c, j) => i === 0 ? `<th>${esc(c)}</th>` : j === 3 ? `<td><b>${esc(c)}</b></td>` : `<td><input value="${esc(c)}" onchange="DB.sheet[${i}][${j}]=this.value;save();renderTools()"></td>`).join('')}</tr>`;
   }).join('');
   $('sheetTot').textContent = 'Total: R$ ' + tot.toFixed(2).replace('.', ',');
+  $('projList').innerHTML = (DB.projects || []).map(p => `<div class="row between"><label><input type="checkbox" ${p.done ? 'checked' : ''} onchange="const x=DB.projects.find(y=>y.id===${p.id});x.done=!x.done;save();renderTools()"> ${esc(p.name)} — R$ ${p.val.toFixed(2).replace('.', ',')}</label><button class="btn-sm" onclick="DB.projects=DB.projects.filter(y=>y.id!==${p.id});save();renderTools()">✕</button></div>`).join('') || '<span class="mut">Nenhum projeto cadastrado.</span>';
 }
 
 function renderAll() {
-  const online = hasCloud() && !!ZapNickCloud.getSession();
+  enforceFreeTier(false);
+  const online = hasCloud() && !!ZapNickCloud.getSession(), vip = isVip();
   document.documentElement.dataset.theme = DB.theme;
   document.documentElement.style.setProperty('--scale', DB.scale);
   document.body.dataset.mode = DB.mode;
   $('themeSel').value = DB.theme;
   $('netChip').textContent = online ? '☁️ Nuvem' : 'Local';
-  $('vipBadge').classList.toggle('hide', !isVip());
+  $('planChip').textContent = vip ? '💎 VIP' : 'GRÁTIS';
+  $('planChip').className = 'chip ' + (vip ? 'vip' : 'free');
+  $('planTxt').textContent = vip ? 'VIP Vitalício (Completo)' : 'Gratuito (Básico)';
+  $('admBtn').classList.toggle('hide', !adminAccess);
+  $('adCard').classList.toggle('hide', vip || new URLSearchParams(location.search).has('app'));
   $('accBtn').textContent = DB.nick ? '@' + DB.nick : '👤 Entrar';
   $('nickBadge').textContent = DB.nick ? '@' + DB.nick : '@visitante';
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
+  $('lblFeed').textContent = vip ? 'Hub' : '🔒 Hub';
+  $('lblTools').textContent = vip ? 'Estúdio' : '🔒 Estúdio';
   document.querySelectorAll('.vipPriceTxt').forEach(el => el.textContent = DB.vipPrice);
-  document.querySelectorAll('[data-paid]').forEach(b => b.style.opacity = isVip() ? '1' : '.6');
+  document.querySelectorAll('[data-paid]').forEach(b => b.classList.toggle('locked', !vip));
+  ['btnEph', 'btnGuard', 'btnAgree', 'btnFile', 'btnAudio', 'btnDisguise'].forEach(id => {
+    $(id).style.opacity = vip ? '1' : '.45';
+  });
   renderRooms(); renderMsgs(); renderFeed(); renderSenior(); renderTools();
 }
 
+// Revalida pagamento a cada 15s: se não pagou ou perdeu VIP, volta pro grátis imediatamente
 setInterval(() => {
-  if (hasCloud() && ZapNickCloud.getSession() && $('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom)) renderMsgs();
-}, 5000);
+  if (hasCloud() && ZapNickCloud.getSession()) {
+    checkCloudVip(false);
+    if (isVip() && $('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom)) renderMsgs();
+  } else {
+    if (paidAccess || adminAccess) { paidAccess = false; adminAccess = false; enforceFreeTier(true); renderAll(); }
+  }
+}, 15000);
 
 renderAll();
 if (!DB.nick) openM('m-account');
