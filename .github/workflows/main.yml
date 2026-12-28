@@ -1,104 +1,393 @@
-name: ZapNick Main
+name: ZapNick — Workflow Completo (Main)
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
+    inputs:
+      gerar_apk:
+        description: "Gerar e publicar APK Android assinado"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: true
+  group: zapnick-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  APP_NAME: ZapNick
+  APP_ID: com.zapnick.app
+  APP_VERSION_BASE: "12.4"
 
 jobs:
-  publicar-site:
-    name: Validar e Publicar Site
+  # ==========================================================
+  # 1. VALIDAR CÓDIGO E MONTAR PACOTE WEB / PWA
+  # ==========================================================
+  validar-e-preparar:
+    name: 1. Validar Código e Preparar Site
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
 
-      - name: Preparar arquivos do site
-        run: |
-          test -f index.html
-          mkdir -p _site
-          cp index.html _site/
-          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png; do
-            [ -f "$f" ] && cp "$f" _site/ || true
-          done
-          [ -d vendor ] && cp -r vendor _site/ || true
-          touch _site/.nojekyll
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-      - id: deploy
-        uses: actions/deploy-pages@v4
-
-  gerar-apk:
-    name: Gerar APK Assinado (Manual)
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - uses: actions/setup-java@v4
+
+      - name: Validar HTML, JavaScript e JSON
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const { execFileSync } = require('child_process');
+
+          if (!fs.existsSync('index.html')) {
+            console.error('ERRO: index.html não encontrado na raiz.');
+            process.exit(1);
+          }
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          if (!html.toLowerCase().includes('<html') || !html.toLowerCase().includes('</html>')) {
+            console.error('ERRO: index.html incompleto (faltando <html> ou </html>).');
+            process.exit(1);
+          }
+
+          // Valida todos os blocos <script> internos do index.html
+          const scriptRegex = /<script(?![^>]*\bsrc\b)(?![^>]*type=["']module["'])[^>]*>([\s\S]*?)<\/script>/gi;
+          let match;
+          let inlineCount = 0;
+          while ((match = scriptRegex.exec(html)) !== null) {
+            const code = match[1].trim();
+            if (!code) continue;
+            inlineCount++;
+            try {
+              new Function(code);
+            } catch (err) {
+              console.error(`ERRO de sintaxe no <script> #${inlineCount} do index.html:`, err.message);
+              process.exit(1);
+            }
+          }
+          console.log(`OK: index.html validado (${inlineCount} bloco(s) de script).`);
+
+          // Valida arquivos .js e .json da raiz
+          for (const file of fs.readdirSync('.')) {
+            if (!fs.statSync(file).isFile()) continue;
+
+            if (file.endsWith('.js')) {
+              try {
+                execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
+                console.log(`OK: ${file} (script válido).`);
+              } catch (err) {
+                const stderr = err.stderr?.toString() || '';
+                if (stderr.includes('Cannot use import statement') || stderr.includes("Unexpected token 'export'")) {
+                  try {
+                    const src = fs.readFileSync(file, 'utf8');
+                    execFileSync(process.execPath, ['--input-type=module', '--check'], { input: src, stdio: 'pipe' });
+                    console.log(`OK: ${file} (módulo ES válido).`);
+                  } catch (esmErr) {
+                    console.error(`ERRO de sintaxe em ${file}:`, esmErr.stderr?.toString() || esmErr.message);
+                    process.exit(1);
+                  }
+                } else {
+                  console.error(`ERRO de sintaxe em ${file}:`, stderr || err.message);
+                  process.exit(1);
+                }
+              }
+            }
+
+            if (file.endsWith('.json')) {
+              try {
+                JSON.parse(fs.readFileSync(file, 'utf8'));
+                console.log(`OK: ${file} (JSON válido).`);
+              } catch (err) {
+                console.error(`ERRO no JSON ${file}:`, err.message);
+                process.exit(1);
+              }
+            }
+          }
+          EOF
+
+      - name: Preparar pasta dist/ (Site, PWA, app-ads.txt e version.json)
+        env:
+          BUILD_NUM: ${{ github.run_number }}
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const dist = 'dist';
+          fs.rmSync(dist, { recursive: true, force: true });
+          fs.mkdirSync(dist, { recursive: true });
+
+          const ignore = new Set([
+            '.git', '.github', 'node_modules', 'android', 'android-build',
+            'dist', 'www', 'tests', 'test', 'package.json', 'package-lock.json'
+          ]);
+
+          for (const entry of fs.readdirSync('.')) {
+            if (ignore.has(entry)) continue;
+            if (entry.endsWith('.apk') || entry.endsWith('.aab') || entry.endsWith('.keystore') || entry.endsWith('.md')) continue;
+            fs.cpSync(entry, path.join(dist, entry), { recursive: true });
+          }
+
+          // Garante .nojekyll para o GitHub Pages servir todos os arquivos
+          fs.writeFileSync(path.join(dist, '.nojekyll'), '');
+
+          // Cria icon.svg padrão se não existir
+          const iconPath = path.join(dist, 'icon.svg');
+          if (!fs.existsSync(iconPath)) {
+            fs.writeFileSync(iconPath, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>
+            <rect width="512" height="512" rx="112" fill="#090d16"/>
+            <path d="M286 72L134 282h116l-24 158 152-210H262z" fill="url(#g)"/>
+          </svg>`);
+          }
+
+          // Cria manifest.json padrão se não existir
+          const manifestPath = path.join(dist, 'manifest.json');
+          if (!fs.existsSync(manifestPath)) {
+            fs.writeFileSync(manifestPath, JSON.stringify({
+              name: "ZapNick NEXUS",
+              short_name: "ZapNick",
+              start_url: "./index.html",
+              display: "standalone",
+              background_color: "#090d16",
+              theme_color: "#0b101b",
+              icons: [{ src: "./icon.svg", sizes: "any", type: "image/svg+xml" }]
+            }, null, 2));
+          }
+
+          // Cria sw.js padrão se não existir
+          const swPath = path.join(dist, 'sw.js');
+          if (!fs.existsSync(swPath)) {
+            fs.writeFileSync(swPath, `self.addEventListener('install', () => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', () => {});`);
+          }
+
+          // Atualiza version.json com o número da build
+          const buildNum = Number(process.env.BUILD_NUM || 1);
+          const version = `${process.env.APP_VERSION_BASE}.${buildNum}`;
+          fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({
+            app: process.env.APP_NAME,
+            version,
+            build: buildNum,
+            updatedAt: new Date().toISOString()
+          }, null, 2));
+
+          console.log(`Pacote dist/ pronto — versão ${version}`);
+          EOF
+
+      - name: Salvar pacote dist/ como artefato
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-bundle
+          path: dist
+          retention-days: 7
+
+  # ==========================================================
+  # 2. PUBLICAR SITE NO GITHUB PAGES (SOMENTE NA MAIN)
+  # ==========================================================
+  publicar-site:
+    name: 2. Publicar Site (GitHub Pages)
+    needs: validar-e-preparar
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Baixar pacote dist/
+        uses: actions/download-artifact@v4
+        with:
+          name: site-bundle
+          path: dist
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato do Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ==========================================================
+  # 3. COMPILAR, ASSINAR E PUBLICAR APK ANDROID (CAPACITOR 6)
+  # ==========================================================
+  gerar-apk:
+    name: 3. Gerar e Publicar APK Android
+    needs: validar-e-preparar
+    if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.gerar_apk == true)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Baixar pacote web
+        uses: actions/download-artifact@v4
+        with:
+          name: site-bundle
+          path: android-build/www
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
-      - name: Compilar APK
+      - name: Montar projeto Android (Capacitor 6)
+        working-directory: android-build
+        env:
+          BUILD_NUM: ${{ github.run_number }}
         run: |
-          mkdir -p build/www
-          cp index.html build/www/
-          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png; do
-            [ -f "$f" ] && cp "$f" build/www/ || true
-          done
-          [ -d vendor ] && cp -r vendor build/www/ || true
-          cd build
           npm init -y
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
-          printf '{"appId":"com.zapnick.app","appName":"ZapNick","webDir":"www"}\n' > capacitor.config.json
+
+          cat << EOF > capacitor.config.json
+          {
+            "appId": "${APP_ID}",
+            "appName": "${APP_NAME}",
+            "webDir": "www",
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
+
           npx cap add android
           npx cap sync android
-          cd android
-          sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"12.2.${GITHUB_RUN_NUMBER}\"/" app/build.gradle
+
+          node << 'EOF'
+          const fs = require('fs');
+
+          const buildNum = Number(process.env.BUILD_NUM || 1);
+          const versionName = `${process.env.APP_VERSION_BASE}.${buildNum}`;
+
+          // Atualiza versionCode e versionName no build.gradle
+          const gradlePath = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(gradlePath, 'utf8')
+            .replace(/versionCode\s+\d+/, `versionCode ${buildNum}`)
+            .replace(/versionName\s+"[^"]+"/, `versionName "${versionName}"`);
+          fs.writeFileSync(gradlePath, gradle);
+
+          // Garante permissões essenciais no AndroidManifest.xml
+          const manifestPath = 'android/app/src/main/AndroidManifest.xml';
+          let manifest = fs.readFileSync(manifestPath, 'utf8');
+          const perms = [
+            'android.permission.INTERNET',
+            'android.permission.ACCESS_NETWORK_STATE',
+            'android.permission.ACCESS_FINE_LOCATION',
+            'android.permission.ACCESS_COARSE_LOCATION',
+            'android.permission.CAMERA',
+            'android.permission.RECORD_AUDIO'
+          ];
+          const toAdd = perms
+            .filter(p => !manifest.includes(p))
+            .map(p => `    <uses-permission android:name="${p}" />`)
+            .join('\n');
+          if (toAdd) {
+            manifest = manifest.replace('<application', `${toAdd}\n\n    <application`);
+          }
+          fs.writeFileSync(manifestPath, manifest);
+          console.log(`Android pronto — versão ${versionName} (code ${buildNum})`);
+          EOF
+
+      - name: Compilar APK Release (Gradle)
+        working-directory: android-build/android
+        run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 
-      - name: Assinar APK
+      - name: Alinhar e Assinar APK
+        working-directory: android-build
         env:
-          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
-          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
-          K_PASS: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          BUILD_NUM: ${{ github.run_number }}
         run: |
-          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          BT=$(ls -d "${SDK}/build-tools/"* | sort -V | tail -n 1)
-          "${BT}/zipalign" -p 4 build/android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ]; then
-            printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > release.keystore
-            PASS="$KS_PASS"; ALIAS="$KS_ALIAS"; KPASS="${K_PASS:-$KS_PASS}"
-          else
-            PASS="zapnick123456"; ALIAS="zapnick"; KPASS="zapnick123456"
-            keytool -genkeypair -keystore release.keystore -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$KPASS" -dname "CN=ZapNick,O=ZapNick,C=BR"
-          fi
-          "${BT}/apksigner" sign --ks release.keystore --ks-pass "pass:$PASS" --ks-key-alias "$ALIAS" --key-pass "pass:$KPASS" --out "ZapNick-v12.2.${GITHUB_RUN_NUMBER}.apk" aligned.apk
-          "${BT}/apksigner" verify "ZapNick-v12.2.${GITHUB_RUN_NUMBER}.apk"
+          set -e
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS="$(ls -d "${SDK_DIR}/build-tools/"* | sort -V | tail -n 1)"
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="app-aligned.apk"
+          APK_NAME="ZapNick-v${APP_VERSION_BASE}.${BUILD_NUM}.apk"
+          FINAL_APK="${GITHUB_WORKSPACE}/${APK_NAME}"
 
-      - uses: actions/upload-artifact@v4
+          "${BUILD_TOOLS}/zipalign" -v -p 4 "${UNSIGNED_APK}" "${ALIGNED_APK}"
+
+          if [ -n "${KEYSTORE_BASE64}" ] && [ -n "${KEYSTORE_PASSWORD}" ] && [ -n "${KEY_ALIAS}" ]; then
+            echo "Assinando com a keystore fixa dos Secrets."
+            printf '%s' "${KEYSTORE_BASE64}" | tr -d '\r\n ' | base64 -d > release.keystore
+            KS_PASS="${KEYSTORE_PASSWORD}"
+            KS_ALIAS="${KEY_ALIAS}"
+            K_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          else
+            echo "Secrets não configurados: gerando keystore automática para assinatura."
+            KS_PASS="zapnick123456"
+            KS_ALIAS="zapnick"
+            K_PASS="zapnick123456"
+            keytool -genkeypair -v -keystore release.keystore -alias "${KS_ALIAS}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "${KS_PASS}" -keypass "${K_PASS}" \
+              -dname "CN=ZapNick, OU=Mobile, O=ZapNick, L=Brazil, S=BR, C=BR"
+          fi
+
+          "${BUILD_TOOLS}/apksigner" sign \
+            --ks release.keystore \
+            --ks-pass "pass:${KS_PASS}" \
+            --ks-key-alias "${KS_ALIAS}" \
+            --key-pass "pass:${K_PASS}" \
+            --out "${FINAL_APK}" \
+            "${ALIGNED_APK}"
+
+          "${BUILD_TOOLS}/apksigner" verify "${FINAL_APK}"
+          echo "APK_FILE=${FINAL_APK}" >> "${GITHUB_ENV}"
+          echo "APK_NAME=${APK_NAME}" >> "${GITHUB_ENV}"
+          echo "APK assinado com sucesso: ${APK_NAME}"
+
+      - name: Disponibilizar APK em Artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: ZapNick-APK-v12.2.${{ github.run_number }}
-          path: ZapNick-v12.2.${{ github.run_number }}.apk
+          name: ZapNick-APK-v${{ env.APP_VERSION_BASE }}.${{ github.run_number }}
+          path: ${{ env.APK_FILE }}
           retention-days: 30
+
+      - name: Publicar APK em GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: v${{ env.APP_VERSION_BASE }}.${{ github.run_number }}
+        run: |
+          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
+            gh release upload "${TAG_NAME}" "${APK_FILE}" --clobber
+          else
+            gh release create "${TAG_NAME}" "${APK_FILE}" \
+              --title "ZapNick ${TAG_NAME}" \
+              --notes "Build automático da branch main — Site atualizado no GitHub Pages e APK Android assinado pronto para download." \
+              --latest
+          fi
