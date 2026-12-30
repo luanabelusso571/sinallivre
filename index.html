@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b101b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ZapNick v12.4 NEXUS</title>
+<title>ZapNick v12.7 NEXUS</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
@@ -40,6 +40,7 @@ header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:calc(8px +
 .brand span.t{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .chip{font-size:.66rem;padding:2px 7px;border-radius:99px;background:var(--card2);color:var(--mut);border:1px solid var(--brd);font-weight:700}
 .chip.vip{background:var(--grad-g);color:#111;border:none}
+.chip.adm{background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;border:none}
 .chip.free{background:rgba(148,163,184,.18);color:var(--txt)}
 .h-acts{display:flex;gap:5px;margin-left:auto;align-items:center;overflow-x:auto}
 button,input,select,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:13px;padding:8px 11px;font-size:.92em;outline:none;max-width:100%}
@@ -91,6 +92,7 @@ nav.dock button.locked{opacity:.55}
 .msg.me{background:var(--grad);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
 .msg.sys{align-self:center;font-size:.78em;color:var(--mut);background:transparent;border:1px dashed var(--brd);border-radius:99px;padding:4px 12px;text-align:center}
 .msg.agree{border:1px solid var(--acc);background:rgba(16,185,129,.16);max-width:94%}
+.msg.adm-b{border:1px solid #ec4899;background:rgba(236,72,153,.14);max-width:94%}
 .msg.eph{border:1px dashed var(--warn)}
 .msg-meta{display:flex;justify-content:flex-end;gap:5px;font-size:.68em;opacity:.78;margin-top:3px}
 .c-bar{display:flex;gap:6px;padding:8px;border-top:1px solid var(--brd)}
@@ -111,15 +113,22 @@ th,td{border:1px solid var(--brd);padding:5px}
 td input{width:100%;background:transparent;border:none;padding:4px}
 .modal{position:fixed;inset:0;background:rgba(4,7,14,.84);display:none;align-items:center;justify-content:center;padding:12px;z-index:60}
 .modal.on{display:flex}
-.m-box{background:var(--solid);border:1px solid var(--hi);border-radius:20px;padding:16px;width:100%;max-width:420px;max-height:90vh;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.m-box{background:var(--solid);border:1px solid var(--hi);border-radius:20px;padding:16px;width:100%;max-width:440px;max-height:90vh;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.m-box.wide{max-width:560px}
 #m-adwall{z-index:85}
 #disguise{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
 #disguise.on{display:flex}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:8px 16px;border-radius:99px;font-size:.84rem;font-weight:700;z-index:99;display:none;max-width:92vw;text-align:center}
 details{border:1px dashed var(--brd);border-radius:12px;padding:8px 10px}
+details.danger{border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.06)}
 summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
+details.danger summary{color:var(--dan)}
 ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.84em;color:var(--mut)}
 .ad-cta{border:1px dashed var(--warn);background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(56,189,248,.1));align-items:center;text-align:center}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.stat-box{background:var(--card2);border:1px solid var(--brd);border-radius:12px;padding:9px;text-align:center}
+.stat-box b{display:block;font-size:1.15rem;color:var(--pri)}
+.adm-bar{background:linear-gradient(90deg,rgba(236,72,153,.22),rgba(139,92,246,.22));border-bottom:1px solid rgba(236,72,153,.4);padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8em}
 @media(min-width:768px){
   .shell{flex-direction:row}
   nav.dock{position:static;transform:none;width:190px;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;border:none;border-right:1px solid var(--brd);box-shadow:none;padding:12px 8px}
@@ -134,7 +143,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 <body>
 <div id="toast" class="toast" role="status"></div>
 
-<!-- CAMUFLAGEM VIP (CALCULADORA) -->
+<!-- CAMUFLAGEM VIP / ADM (CALCULADORA) -->
 <div id="disguise">
   <h3 class="mut">CALCULADORA</h3>
   <div class="calc">
@@ -146,6 +155,12 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     <button style="grid-column:span 2" onclick="dAct('0')">0</button><button onclick="dAct('.')">.</button><button class="btn-p" onclick="dAct('=')">=</button>
   </div>
   <span class="mut">PIN + "=" para voltar (padrão 1234)</span>
+</div>
+
+<!-- FAIXA DE SIMULAÇÃO DO ADM -->
+<div id="admPreviewBar" class="adm-bar hide">
+  <span>👁️ <b>@lulu</b> está testando a visão de usuário <b>GRÁTIS</b> (com anúncios e travas)</span>
+  <button class="btn-sm btn-p" onclick="toggleAdmPreview(false)">Voltar ao ADM</button>
 </div>
 
 <header>
@@ -164,7 +179,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     </select>
     <button class="btn-sm btn-g" onclick="openVipModal()">💎 VIP</button>
     <button class="btn-sm" id="accBtn" onclick="openAccountModal()">👤 Entrar</button>
-    <button class="ic hide" id="admBtn" onclick="openAdminPanel()" title="Painel ADM">⚙️</button>
+    <button class="btn-sm btn-p hide" id="admBtn" onclick="openAdminPanel()" title="Painel ADM @lulu">👑 ADM</button>
   </div>
 </header>
 
@@ -178,24 +193,24 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </nav>
 
   <main>
-    <!-- PLANOS: GRÁTIS (COM ANÚNCIOS) E VIP VITALÍCIO (SEM MENSALIDADE E SEM ANÚNCIOS) -->
+    <!-- PLANOS: GRÁTIS (COM AMIGOS LIBERADO) E VIP VITALÍCIO -->
     <section id="v-access" class="view on">
       <div class="wrap">
         <div class="card">
           <h2>⚡ ZapNick — Grátis ou VIP Vitalício</h2>
-          <p class="mut">Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Sem mensalidade: pague uma única vez para liberar tudo sem anúncios para sempre, ou use o plano gratuito com anúncios.</p>
+          <p class="mut">Funciona só com <b>@nickname exclusivo</b> (sem apelidos repetidos; e-mail e telefone opcionais). Adicionar <b>@amigos</b> e conversar no privado é grátis! Sem mensalidade: pague uma única vez para liberar tudo sem anúncios.</p>
 
           <div class="plans">
             <div class="plan-card">
               <strong>🆓 Grátis (Básico)</strong>
               <div class="price-big" style="color:var(--txt)">R$ 0</div>
               <ul class="feat">
-                <li>Chat de texto básico com criptografia automática</li>
-                <li>Botão SOS de emergência</li>
-                <li>Detector Anti-Golpe básico</li>
-                <li>Com anúncios frequentes no site e no app</li>
+                <li><b>Adicionar @amigos</b> e conversar no privado (DM) grátis</li>
+                <li>Salas abertas com criptografia automática AES-256-GCM</li>
+                <li>Botão SOS de emergência e Detector Anti-Golpe</li>
+                <li>Com anúncios no site e no app</li>
               </ul>
-              <button class="btn-sm" onclick="go('v-chat')" style="margin-top:auto">Usar Grátis</button>
+              <button class="btn-sm btn-a" onclick="go('v-chat')" style="margin-top:auto">Usar Grátis</button>
             </div>
 
             <div class="plan-card best">
@@ -204,10 +219,10 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <ul class="feat">
                 <li><b>Pagamento único</b> — nunca mais paga mensalidade</li>
                 <li><b>Zero anúncios</b> no site e no APK</li>
-                <li>DMs privadas com @amigos + Grupos na nuvem</li>
-                <li>Áudios, Anexos, 30s, Acordos e Guardião GPS</li>
+                <li>Grupos privados na nuvem + Áudios, Anexos, 30s, Acordos e GPS</li>
                 <li>Hub Social: Feed, Fotos, Stories e Enquetes</li>
-                <li>Estúdio Pro, Saúde Pro, Camuflagem e Temas Ouro/Neon</li>
+                <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
+                <li>Saúde Pro (Remédios e Pressão), Camuflagem e Temas Ouro/Neon</li>
               </ul>
               <button class="btn-g" onclick="openVipModal()" style="margin-top:auto">Ativar VIP Vitalício</button>
             </div>
@@ -215,6 +230,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 
           <div class="row">
             <button class="btn-a" onclick="openAccountModal()">Entrar com @nickname</button>
+            <button onclick="openFriendModal()">🤝 Adicionar @Amigo (Grátis)</button>
             <button onclick="checkCloudVip(true)">Verificar pagamento</button>
           </div>
           <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito (Com Anúncios)</b></span>
@@ -233,26 +249,26 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
           <strong>📢 Patrocinador do Plano Gratuito</strong>
           <p class="mut">Anúncios mantêm a versão gratuita no ar. Quer usar sem nenhuma interrupção?</p>
           <div class="row" style="justify-content:center">
-            <button class="btn-sm btn-p" onclick="openDirectAd()">🔥 Ver Oferta Patrocinada</button>
+            <button id="btnDirectAd" class="btn-sm btn-p hide" onclick="openDirectAd()">🔥 Ver Oferta Patrocinada</button>
             <button class="btn-sm btn-g" onclick="openVipModal()">👑 Remover Anúncios</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CHATS (BÁSICO NO GRÁTIS / COMPLETO NO VIP) -->
+    <!-- CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS E EXTRAS NO VIP) -->
     <section id="v-chat" class="view">
       <div id="chatShell" class="chat-shell">
         <aside class="chat-list">
           <div class="c-head">
             <strong>💬 Conversas</strong>
             <div class="row">
-              <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo 💎</button>
+              <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo</button>
               <button class="btn-sm" onclick="openGroupModal()">+ Grupo 💎</button>
             </div>
           </div>
           <div style="padding:8px;border-bottom:1px solid var(--brd)">
-            <input id="waSearch" placeholder="🔍 Buscar sala..." oninput="renderRooms()" style="width:100%">
+            <input id="waSearch" placeholder="🔍 Buscar sala ou @amigo..." oninput="renderRooms()" style="width:100%">
           </div>
           <div id="waList" class="c-rooms"></div>
         </aside>
@@ -284,7 +300,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- HUB SOCIAL (VIP) -->
+    <!-- HUB SOCIAL (VIP / ADM) -->
     <section id="v-feed" class="view">
       <div class="wrap">
         <div id="storyBar" class="stories"></div>
@@ -352,7 +368,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- ESTÚDIO PRO (VIP) -->
+    <!-- ESTÚDIO PRO (VIP / ADM) -->
     <section id="v-tools" class="view">
       <div class="wrap">
         <div class="row between">
@@ -416,16 +432,16 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     <p class="mut">Você está usando o ZapNick gratuito. Aguarde a contagem e toque em continuar para abrir o patrocinador, ou elimine todos os anúncios para sempre.</p>
     <div id="adWallTimer" style="font-size:2rem;font-weight:800;color:var(--warn)">5s</div>
     <button id="adWallBtn" class="btn-p" disabled onclick="finishAdWall()">Aguarde 5s...</button>
-    <button class="btn-g" onclick="closeM('m-adwall');openVipModal()">👑 Remover Anúncios — VIP R$ 199,90</button>
+    <button class="btn-g" onclick="closeM('m-adwall');openVipModal()">👑 Remover Anúncios — VIP <span class="vipLifetimeTxt">R$ 199,90</span></button>
   </div>
 </div>
 
-<!-- MODAL CONTA (SÓ @NICKNAME; E-MAIL E TELEFONE OPCIONAIS) -->
+<!-- MODAL CONTA (EXCLUSIVO POR @NICKNAME ÚNICO + OPÇÃO DE REMOVER CONTA) -->
 <div id="m-account" class="modal" onclick="if(event.target===this)closeM('m-account')">
   <div class="m-box">
-    <h3>👤 Conta por @nickname</h3>
-    <p class="mut">Não precisa de e-mail nem telefone. Crie ou entre usando apenas seu <b>@nickname</b> e senha (mín. 6 caracteres).</p>
-    <input id="accNick" placeholder="@seu_nickname" autocomplete="username">
+    <h3>👤 Conta por @nickname único</h3>
+    <p class="mut">Cada <b>@nickname</b> é exclusivo e não pode ser repetido. Digite apenas letras, números ou <code>_</code> (não digite e-mail aqui).</p>
+    <input id="accNick" placeholder="@seu_nickname (sem e-mail)" autocomplete="username">
     <input id="accPass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudSignIn()">
     <select id="accMode">
       <option value="superapp">Modo Completo (13+ anos)</option>
@@ -433,7 +449,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <option value="kids">Modo Kids (com responsável)</option>
     </select>
     <details>
-      <summary>E-mail ou telefone (opcional — não obrigatório)</summary>
+      <summary>E-mail ou telefone de contato (opcional)</summary>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
         <input id="accEmailOpt" type="email" placeholder="E-mail (opcional)">
         <input id="accPhoneOpt" type="tel" placeholder="WhatsApp / Telefone (opcional)">
@@ -447,6 +463,14 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <button class="btn-sm" onclick="cloudSignOut()">Sair da conta</button>
       <button class="btn-sm" onclick="closeM('m-account')">Fechar</button>
     </div>
+    <details id="delAccBox" class="danger">
+      <summary>🗑️ Excluir minha conta permanentemente</summary>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+        <p class="mut">Remove sua conta, libera seu <b>@nickname</b> e apaga seus dados locais (mensagens, notas, planilha e amigos). Esta ação não pode ser desfeita.</p>
+        <input id="delConfirmIn" placeholder="Digite EXCLUIR para confirmar">
+        <button class="btn-d" onclick="deleteMyAccount()">🗑️ Confirmar exclusão da conta</button>
+      </div>
+    </details>
     <span id="accStatus" class="mut" role="status"></span>
   </div>
 </div>
@@ -473,11 +497,12 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </div>
 </div>
 
-<!-- MODAIS VIP -->
+<!-- MODAL ADICIONAR AMIGOS (LIBERADO PARA O PLANO GRÁTIS) -->
 <div id="m-friend" class="modal" onclick="if(event.target===this)closeM('m-friend')">
   <div class="m-box">
-    <h3>🤝 Adicionar por @nickname (VIP)</h3>
-    <input id="frNick" placeholder="@apelido do amigo">
+    <h3>🤝 Adicionar por @nickname (Grátis)</h3>
+    <p class="mut">Livre no plano gratuito! Adicione amigos pelo @nickname e converse no privado com criptografia.</p>
+    <input id="frNick" placeholder="@apelido do amigo" onkeydown="if(event.key==='Enter')addFriend()">
     <div class="row">
       <button class="btn-a" style="flex:1" onclick="addFriend()">Enviar pedido</button>
       <button onclick="renderFriends()">Atualizar</button>
@@ -517,68 +542,166 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </div>
 </div>
 
+<!-- PAINEL MASTER ADM COMPLETO (@lulu) -->
 <div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
-  <div class="m-box">
-    <h3>⚙️ Painel Master ADM</h3>
-    <p id="admLockMsg" class="mut">Acesso exclusivo da conta ADM autenticada no Supabase.</p>
-    <div id="admArea" class="hide" style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Valor Vitalício (pagamento único)<input id="aLifetime" style="width:100%"></label>
-      <label class="mut">Chave Pix<input id="aPix" style="width:100%"></label>
-      <label class="mut">Instruções dinheiro<input id="aCash" style="width:100%"></label>
-      <label class="mut">WhatsApp SOS/Suporte<input id="aWpp" style="width:100%"></label>
-      <div class="row">
-        <button class="btn-a" onclick="saveAdm()">Salvar Config</button>
-        <button class="btn-p" onclick="loadAdmRequests()">Atualizar Pedidos</button>
-      </div>
-      <div id="admReqs" style="display:flex;flex-direction:column;gap:6px" class="mut"></div>
+  <div class="m-box wide">
+    <div class="row between">
+      <h3>👑 Painel Master ADM (@lulu)</h3>
+      <button class="btn-sm" onclick="closeM('m-adm')">✕</button>
     </div>
-    <button onclick="closeM('m-adm')">Fechar</button>
+
+    <div id="admPinGate" class="card hide">
+      <p class="mut">Conta <b>@lulu</b> sem sessão online verificada. Digite o PIN ADM para desbloquear localmente (padrão: <b>1234</b> — altere na aba Sistema).</p>
+      <div class="row">
+        <input id="admPinIn" type="password" placeholder="PIN ADM" style="flex:1" onkeydown="if(event.key==='Enter')unlockAdmPin()">
+        <button class="btn-p" onclick="unlockAdmPin()">Desbloquear</button>
+      </div>
+    </div>
+
+    <div id="admArea" class="hide" style="display:flex;flex-direction:column;gap:10px">
+      <div class="stat-grid" id="admStats"></div>
+
+      <div class="seg" style="width:100%">
+        <button id="at-vip" class="on" onclick="swAdmTab('vip')">💎 VIP & Pix</button>
+        <button id="at-ads" onclick="swAdmTab('ads')">📢 Anúncios</button>
+        <button id="at-mod" onclick="swAdmTab('mod')">🛡️ Moderação</button>
+        <button id="at-sys" onclick="swAdmTab('sys')">🔐 Sistema</button>
+      </div>
+
+      <!-- ABA 1: VIP, PIX E PEDIDOS -->
+      <div id="adm-vip" class="card">
+        <strong>💳 Pagamentos & Contato</strong>
+        <label class="mut">Valor Vitalício (pagamento único)<input id="aLifetime" style="width:100%"></label>
+        <label class="mut">Chave Pix<input id="aPix" style="width:100%"></label>
+        <label class="mut">Instruções em dinheiro físico<input id="aCash" style="width:100%"></label>
+        <label class="mut">WhatsApp SOS / Suporte (só números com DDD)<input id="aWpp" placeholder="5554999999999" style="width:100%"></label>
+        <label class="mut">Telefone de Emergência (Botão Ligar)<input id="aFam" placeholder="192" style="width:100%"></label>
+        <div class="row">
+          <button class="btn-a" onclick="saveAdm()">💾 Salvar Config</button>
+          <button class="btn-p" onclick="loadAdmRequests()">🔄 Atualizar Pedidos</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--brd)">
+        <strong>📥 Pedidos VIP Pendentes (Nuvem)</strong>
+        <div id="admReqs" style="display:flex;flex-direction:column;gap:6px" class="mut">Nenhum pedido carregado.</div>
+      </div>
+
+      <!-- ABA 2: ANÚNCIOS MONETAG & APK -->
+      <div id="adm-ads" class="card hide">
+        <strong>📢 Monetag (MultiTag 329610 + SW 12603591) + APK</strong>
+        <label class="row"><input id="aAdsEnabled" type="checkbox"> <span>Anúncios ativos para usuários gratuitos</span></label>
+        <label class="mut">MultiTag Script src (Site)<input id="aMultiTag" placeholder="https://quge5.com/88/tag.min.js" style="width:100%"></label>
+        <label class="mut">MultiTag data-zone (Site)<input id="aMultiTagZone" placeholder="329610" style="width:100%"></label>
+        <label class="mut">SmartLink / Direct Link (Site + APK)<input id="aSmartLink" placeholder="https://..." style="width:100%"></label>
+        <div class="row">
+          <label class="mut" style="flex:1">Trocas de tela / anúncio<input id="aNavPerAd" type="number" min="1" style="width:100%"></label>
+          <label class="mut" style="flex:1">Mensagens / anúncio<input id="aMsgPerAd" type="number" min="1" style="width:100%"></label>
+          <label class="mut" style="flex:1">Espera muro (seg)<input id="aWallSec" type="number" min="1" style="width:100%"></label>
+        </div>
+        <div class="mut">Service Worker: <b>./sw.js</b> • Domínio: <b>3nbf4.com</b> • Zona SW: <b>12603591</b> • MultiTag: <b>329610</b></div>
+        <div class="row">
+          <button class="btn-a" onclick="saveAdmAds()">💾 Salvar Anúncios</button>
+          <button class="btn-sm" onclick="testAdmAdWall()">🧪 Testar Muro</button>
+        </div>
+      </div>
+
+      <!-- ABA 3: MODERAÇÃO, SALAS E COMUNICADOS -->
+      <div id="adm-mod" class="card hide">
+        <strong>📣 Comunicado Oficial (@lulu ADM)</strong>
+        <textarea id="aBroadcast" rows="2" placeholder="Escreva um aviso oficial para o chat atual ou Hub..."></textarea>
+        <div class="row">
+          <button class="btn-p" onclick="sendAdmBroadcast('chat')">Enviar no Chat Atual</button>
+          <button class="btn-a" onclick="sendAdmBroadcast('feed')">Fixar no Hub Social</button>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--brd)">
+        <strong>💬 Gerenciar Salas Públicas (Grátis)</strong>
+        <div class="row">
+          <input id="aNewRoom" placeholder="Nome da nova sala (ex: Música)" style="flex:1">
+          <button class="btn-a" onclick="admAddRoom()">+ Criar Sala</button>
+        </div>
+        <div id="admRoomList" style="display:flex;flex-direction:column;gap:5px"></div>
+        <button class="btn-sm btn-d" onclick="admClearCurrentRoom()">🧹 Limpar mensagens da sala atual</button>
+        <hr style="border:none;border-top:1px solid var(--brd)">
+        <strong>🏠 Moderar Posts do Hub</strong>
+        <div id="admPostList" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+
+      <!-- ABA 4: SISTEMA E SEGURANÇA -->
+      <div id="adm-sys" class="card hide">
+        <strong>🔐 Segurança & Testes (@lulu)</strong>
+        <div class="row">
+          <label class="mut" style="flex:1">PIN Calculadora (Camuflagem)<input id="aCalcPin" style="width:100%"></label>
+          <label class="mut" style="flex:1">PIN ADM Local<input id="aAdmPin" style="width:100%"></label>
+        </div>
+        <button class="btn-a" onclick="saveAdmPins()">💾 Salvar PINs</button>
+        <hr style="border:none;border-top:1px solid var(--brd)">
+        <div class="row">
+          <button class="btn-p" id="btnSimFree" onclick="toggleAdmPreview(!admPreviewFree)">👁️ Simular Visão Grátis</button>
+          <button class="btn-a" onclick="exportBackup()">💾 Backup JSON</button>
+          <label class="btn-sm" style="cursor:pointer">📥 Restaurar<input type="file" accept=".json" class="hide" onchange="importBackup(this)"></label>
+        </div>
+        <button class="btn-sm btn-d" onclick="admResetLocal()">⚠️ Resetar dados locais</button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script src="./supabase-client.js"></script>
 <script>
-// === CONFIGURAÇÃO DE ANÚNCIOS (MONETAG SW + MULTITAG/SMARTLINK + START.IO NO APK) ===
-const AD_CONFIG = {
-  // Dados do arquivo sw.js anexado da Monetag (salve o arquivo na raiz como "sw.js")
-  monetagDomain: '3nbf4.com',
-  monetagZoneId: '12601298',
-  monetagSwPath: './sw.js',
-  // Opcional: cole aqui o src="..." do script MultiTag/Push da Monetag (Site)
-  monetagMultiTagSrc: '',
-  // Opcional: cole aqui o Direct Link / SmartLink da Monetag (Site + APK)
-  monetagSmartLink: '',
-  // Frequência agressiva no plano gratuito
-  navClicksPerAd: 2,    // Muro de anúncio a cada 2 trocas de tela
-  msgsPerAd: 3,         // Muro de anúncio a cada 3 mensagens enviadas
-  adWallSeconds: 5,     // Segundos travado antes de liberar o botão
-  adCooldownMs: 25000   // Intervalo mínimo de 25s entre muros de anúncio
-};
-
+// === CONFIGURAÇÃO BASE ===
 const CONFIG = {
+  adminNick: 'lulu',
   vipLifetime: 'R$ 199,90',
   pixKey: 'luanabelusso9@gmail.com',
   wppSupport: '',
   familyTel: '192',
   authDomain: 'users.zapnick.app',
-  autoSeed: 'ZapNick-NEXUS-v12.1-AutoE2EE-Global-Master-2026'
+  autoSeed: 'ZapNick-NEXUS-v12.1-AutoE2EE-Global-Master-2026',
+  monetagDomain: '3nbf4.com',
+  monetagSwZoneId: '12603591',
+  monetagSwPath: './sw.js'
 };
 
-const FREE_ROOMS = ['amizade', 'natureza'];
+// === ANÚNCIOS MONETAG ATIVOS PARA TODOS OS USUÁRIOS GRÁTIS ===
+const DEFAULT_ADS = {
+  enabled: true,
+  monetagMultiTagSrc: 'https://quge5.com/88/tag.min.js',
+  monetagMultiTagZoneId: '329610',
+  monetagSmartLink: '',
+  navClicksPerAd: 2,
+  msgsPerAd: 3,
+  adWallSeconds: 5,
+  adCooldownMs: 25000
+};
+
+const RESERVED_NICKS = /^(usuario|user|admin|administrador|zapnick|suporte|support|official|oficial|moderador|mod|root|system|sistema)$/;
 const $ = id => document.getElementById(id);
 const clone = o => typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeMedia = (u, re) => (typeof u === 'string' && re.test(u)) ? esc(u) : '';
-const KEY = 'zapnick_v125_vitalicio';
+const normNick = s => String(s || '').trim().replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+const KEY = 'zapnick_v126_adm_lulu';
+const LEGACY_KEYS = ['zapnick_v125_vitalicio', 'zapnick_v124_plans'];
 const DEF = {
   nick: '', optEmail: '', optPhone: '', mode: 'superapp', theme: 'dark', scale: 1,
-  pin: '1234', vipLifetime: CONFIG.vipLifetime,
+  pin: '1234', admPin: '1234', vipLifetime: CONFIG.vipLifetime,
   pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
+  ads: clone(DEFAULT_ADS),
   activeRoom: 'amizade',
-  groups: [{ id: 'amizade', name: '🤝 Amizade' }, { id: 'natureza', name: '🌿 Natureza' }],
-  msgs: { amizade: [{ user: 'ZapNick', text: `Plano Grátis ativo (texto básico cifrado). Ative o VIP Vitalício (${CONFIG.vipLifetime}, pagamento único sem mensalidade e sem anúncios) para liberar tudo!`, time: 'Agora', type: 'sys' }] },
-  stories: [{ user: 'ZapNick', text: '⚡ Bem-vindo ao Hub VIP!', time: 'Agora' }],
-  posts: [{ id: 1, user: 'ZapNick', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
+  groups: [
+    { id: 'amizade', name: '🤝 Amizade', free: true },
+    { id: 'natureza', name: '🌿 Natureza', free: true }
+  ],
+  localFriends: [],
+  msgs: {
+    amizade: [{
+      user: 'ZapNick',
+      text: `Plano Grátis ativo: adicione @amigos e converse no privado grátis! Ative o VIP Vitalício (${CONFIG.vipLifetime}, sem mensalidade e sem anúncios) para liberar Hub, Estúdio e Grupos.`,
+      time: 'Agora',
+      type: 'sys'
+    }]
+  },
+  stories: [{ user: 'lulu', text: '👑 Bem-vindo ao ZapNick Oficial!', time: 'Agora' }],
+  posts: [{ id: 1, user: 'lulu', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas sem anúncios.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
   notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
   sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['ZapNick VIP Vitalício', 1, 199.90, '']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00' }],
@@ -590,11 +713,16 @@ let DB = (() => {
     const saved = localStorage.getItem(KEY);
     if (saved) {
       const parsed = { ...clone(DEF), ...JSON.parse(saved) };
+      parsed.ads = { ...clone(DEFAULT_ADS), ...(parsed.ads || {}) };
+      if (!parsed.ads.monetagMultiTagSrc) parsed.ads.monetagMultiTagSrc = DEFAULT_ADS.monetagMultiTagSrc;
+      if (!parsed.ads.monetagMultiTagZoneId) parsed.ads.monetagMultiTagZoneId = DEFAULT_ADS.monetagMultiTagZoneId;
       if (!Array.isArray(parsed.groups) || !parsed.groups.some(g => g.id === 'amizade')) parsed.groups = clone(DEF.groups);
+      if (!Array.isArray(parsed.localFriends)) parsed.localFriends = [];
       if (!parsed.vipLifetime) parsed.vipLifetime = CONFIG.vipLifetime;
+      if (!parsed.admPin) parsed.admPin = '1234';
       return parsed;
     }
-    const prev = localStorage.getItem('zapnick_v124_plans');
+    const prev = localStorage.getItem('zapnick_v125_vitalicio') || localStorage.getItem('zapnick_v124_plans');
     if (prev) {
       const old = JSON.parse(prev);
       const base = clone(DEF);
@@ -609,70 +737,86 @@ let DB = (() => {
   }
 })();
 
-let paidAccess = false, adminAccess = false, cloudGroups = [], recorder = null, lastMedAlertMin = '';
+let paidAccess = false, adminAccess = false, admLocalUnlocked = false, admPreviewFree = false;
+let cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 let adWebLoaded = false, adNavCount = 0, adMsgCount = 0, lastAdWallAt = 0, adWallTick = null;
 const roomKeys = new Map(), keyPromises = new Map(), snapshots = new Map(), enc = new TextEncoder();
+
 const hasCloud = () => typeof window.ZapNickCloud !== 'undefined';
 const isCloudRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_'));
-const isVip = () => Boolean(paidAccess || adminAccess);
+const isDmRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('ldm_'));
+const isFreeRoom = id => {
+  if (id === 'amizade' || id === 'natureza' || isDmRoom(id)) return true;
+  const g = DB.groups.find(x => x.id === id);
+  return Boolean(g && g.free);
+};
+const isLuluNick = () => normNick(DB.nick) === CONFIG.adminNick;
+const isRealAdmin = () => Boolean(adminAccess || (isLuluNick() && admLocalUnlocked));
+const isVip = () => {
+  if (admPreviewFree) return false;
+  return Boolean(paidAccess || isRealAdmin());
+};
+const shouldServeAds = () => Boolean(DB.ads?.enabled && !isVip());
+
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch { toast('Memória cheia.'); } };
-const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2800); };
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 3200); };
 const openM = id => $(id)?.classList.add('on');
 const closeM = id => $(id)?.classList.remove('on');
 const safeOpenUrl = url => { const w = window.open(url, '_blank', 'noopener,noreferrer'); if (!w) location.href = url; };
-const normNick = s => String(s || '').trim().replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
 
-// === MOTOR DE MONETIZAÇÃO (MONETAG SW 12601298 + MULTITAG/SMARTLINK + START.IO NO APK) ===
+// === MOTOR DE MONETIZAÇÃO (MONETAG MULTITAG 329610 + SW 12603591 + START.IO NO APK) ===
 const hasNativeApkAds = () => Boolean(window.ZapNickNativeAds && typeof window.ZapNickNativeAds.showInterstitial === 'function');
-const hasAnyAdChannel = () => Boolean(AD_CONFIG.monetagSmartLink || hasNativeApkAds());
+const hasDirectAdChannel = () => Boolean(shouldServeAds() && (DB.ads.monetagSmartLink || hasNativeApkAds()));
 
 function syncMonetagServiceWorker() {
   if (window.__ZN_IS_APP || !('serviceWorker' in navigator) || location.protocol !== 'https:') return;
-  if (isVip()) {
+  if (!shouldServeAds()) {
     navigator.serviceWorker.getRegistrations()
       .then(regs => regs.forEach(r => r.unregister()))
       .catch(() => {});
     return;
   }
-  navigator.serviceWorker.register(AD_CONFIG.monetagSwPath, { scope: './' }).catch(() => {});
+  navigator.serviceWorker.register(CONFIG.monetagSwPath, { scope: './' }).catch(() => {});
 }
 
 function loadMonetagWebAds() {
-  if (isVip() || window.__ZN_IS_APP) return;
+  if (!shouldServeAds() || window.__ZN_IS_APP) return;
   syncMonetagServiceWorker();
-  if (adWebLoaded || !AD_CONFIG.monetagMultiTagSrc) return;
+  const src = DB.ads.monetagMultiTagSrc || DEFAULT_ADS.monetagMultiTagSrc;
+  const zone = DB.ads.monetagMultiTagZoneId || DEFAULT_ADS.monetagMultiTagZoneId;
+  if (adWebLoaded || !src) return;
   adWebLoaded = true;
   const s = document.createElement('script');
   s.async = true;
-  s.src = AD_CONFIG.monetagMultiTagSrc;
-  if (AD_CONFIG.monetagZoneId) s.setAttribute('data-zone', String(AD_CONFIG.monetagZoneId));
+  s.src = src;
+  s.setAttribute('data-zone', String(zone));
   s.setAttribute('data-cfasync', 'false');
-  document.head.appendChild(s);
+  (document.head || document.documentElement).appendChild(s);
 }
 
 function triggerNativeApkAd() {
-  if (isVip() || !hasNativeApkAds()) return false;
+  if (!shouldServeAds() || !hasNativeApkAds()) return false;
   try { window.ZapNickNativeAds.showInterstitial(); return true; } catch { return false; }
 }
 
 function openDirectAd() {
-  if (isVip()) return;
-  triggerNativeApkAd();
-  if (AD_CONFIG.monetagSmartLink) {
-    safeOpenUrl(AD_CONFIG.monetagSmartLink);
-  } else if (!hasNativeApkAds()) {
-    toast('Cole o SmartLink da Monetag no AD_CONFIG para abrir ofertas no clique.');
+  if (!shouldServeAds()) return;
+  const openedNative = triggerNativeApkAd();
+  if (DB.ads?.monetagSmartLink) {
+    safeOpenUrl(DB.ads.monetagSmartLink);
+  } else if (!openedNative && isRealAdmin()) {
+    toast('Cole o SmartLink da Monetag no Painel ADM (@lulu) para abrir ofertas no clique.');
   }
 }
 
-function showAdWall() {
-  if (isVip() || !hasAnyAdChannel()) return;
+function showAdWall(forceTest = false) {
+  if (!forceTest && !hasDirectAdChannel()) return;
   const now = Date.now();
-  if (now - lastAdWallAt < AD_CONFIG.adCooldownMs) return;
+  if (!forceTest && now - lastAdWallAt < (DB.ads?.adCooldownMs || 25000)) return;
   lastAdWallAt = now;
   clearInterval(adWallTick);
-  let left = AD_CONFIG.adWallSeconds;
+  let left = Math.max(1, Number(DB.ads?.adWallSeconds) || 5);
   const btn = $('adWallBtn'), tmr = $('adWallTimer');
   btn.disabled = true;
   tmr.textContent = left + 's';
@@ -698,13 +842,15 @@ function finishAdWall() {
 }
 
 function trackAdAction(kind) {
-  if (isVip() || !hasAnyAdChannel()) return;
+  if (!hasDirectAdChannel()) return;
+  const navN = Math.max(1, Number(DB.ads?.navClicksPerAd) || 2);
+  const msgN = Math.max(1, Number(DB.ads?.msgsPerAd) || 3);
   if (kind === 'nav') {
     adNavCount++;
-    if (adNavCount % AD_CONFIG.navClicksPerAd === 0) showAdWall();
+    if (adNavCount % navN === 0) showAdWall(false);
   } else if (kind === 'msg') {
     adMsgCount++;
-    if (adMsgCount % AD_CONFIG.msgsPerAd === 0) showAdWall();
+    if (adMsgCount % msgN === 0) showAdWall(false);
   }
 }
 
@@ -713,6 +859,9 @@ function openAccountModal() {
   $('accMode').value = DB.mode || 'superapp';
   $('accEmailOpt').value = DB.optEmail || '';
   $('accPhoneOpt').value = DB.optPhone || '';
+  $('delConfirmIn').value = '';
+  $('delAccBox').open = false;
+  $('accStatus').textContent = '';
   openM('m-account');
 }
 
@@ -726,24 +875,43 @@ function updateVipPlanUI() {
   $('vipSelectedPrice').textContent = `${DB.vipLifetime} (Vitalício — pagamento único, sem mensalidade)`;
 }
 
-function toAuthIdentity(raw) {
+// === VALIDAÇÃO RÍGIDA DE @NICKNAME ÚNICO (SEM BRECHA DE E-MAIL REAL) ===
+function toAuthIdentity(raw, allowLegacyEmailLogin = false) {
   const s = String(raw || '').trim().toLowerCase();
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return { email: s, nick: normNick(s.split('@')[0]), isRealEmail: true };
+  const isRealEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+  if (isRealEmail) {
+    if (!allowLegacyEmailLogin) return { email: '', nick: '', isRealEmail: true, blockedEmail: true };
+    return { email: s, nick: '', isRealEmail: true, blockedEmail: false };
+  }
+  if (s.includes('@', 1)) return { email: '', nick: '', isRealEmail: false, blockedEmail: true };
   const nick = normNick(s);
-  return { email: nick ? `${nick}@${CONFIG.authDomain}` : '', nick, isRealEmail: false };
+  return { email: nick ? `${nick}@${CONFIG.authDomain}` : '', nick, isRealEmail: false, blockedEmail: false };
 }
 
-// === TRAVA IMEDIATA: NÃO PAGOU -> VOLTA NA HORA PARA A OPÇÃO GRATUITA BÁSICA ===
+function friendlyAuthError(e, isSignUp = false) {
+  const msg = String(e?.message || e || '').toLowerCase();
+  if (msg.includes('already registered') || msg.includes('already exists') || msg.includes('duplicate') || msg.includes('23505') || msg.includes('unique')) {
+    return 'Esse @nickname já está em uso! Escolha outro apelido.';
+  }
+  if (msg.includes('invalid login') || msg.includes('invalid credentials')) {
+    return 'Nickname ou senha incorretos.';
+  }
+  if (msg.includes('rate limit')) {
+    return 'Muitas tentativas. Aguarde alguns instantes e tente de novo.';
+  }
+  return e?.message || (isSignUp ? 'Erro ao criar conta.' : 'Erro ao entrar.');
+}
+
+// === TRAVA DO PLANO GRÁTIS (MANTÉM @AMIGOS E DMs LIVRES!) ===
 function enforceFreeTier(notify = false) {
   if (isVip()) return;
   ephMode = false;
   cloudGroups = [];
-  snapshots.clear();
   if (recorder?.state === 'recording') { try { recorder.stop(); } catch {} }
-  ['m-friend', 'm-group', 'm-agreement', 'm-story'].forEach(closeM);
+  ['m-group', 'm-agreement', 'm-story'].forEach(closeM);
   $('disguise').classList.remove('on');
   if (!['dark', 'light'].includes(DB.theme)) { DB.theme = 'dark'; save(); }
-  if (!FREE_ROOMS.includes(DB.activeRoom)) { DB.activeRoom = 'amizade'; save(); }
+  if (!isFreeRoom(DB.activeRoom)) { DB.activeRoom = 'amizade'; save(); }
   const curView = document.querySelector('.view.on')?.id;
   if (['v-feed', 'v-tools'].includes(curView)) {
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-access'));
@@ -795,8 +963,19 @@ async function decryptRoomPayload(roomId, env) {
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-// === CONTA SÓ COM @NICKNAME ===
-async function syncAfterLogin(fallbackNick, fromForm = false) {
+// === CONTA POR @NICKNAME ÚNICO + PROTEÇÃO DO ADM @lulu + EXCLUSÃO DE CONTA ===
+function verifyCloudAdminMatch(cloudAdm, signedWithRealEmail = false) {
+  if (cloudAdm) return true;
+  if (signedWithRealEmail) return false;
+  if (!isLuluNick()) return false;
+  const sess = hasCloud() ? ZapNickCloud.getSession() : null;
+  if (!sess) return false;
+  const sessEmail = String(sess.email || sess.user?.email || '').toLowerCase();
+  if (sessEmail && sessEmail !== `${CONFIG.adminNick}@${CONFIG.authDomain}`) return false;
+  return true;
+}
+
+async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmail = false) {
   if (fromForm) {
     DB.mode = $('accMode').value;
     DB.optEmail = $('accEmailOpt').value.trim();
@@ -804,10 +983,18 @@ async function syncAfterLogin(fallbackNick, fromForm = false) {
   }
   try {
     const prof = await ZapNickCloud.getProfile();
-    if (prof?.nickname) DB.nick = prof.nickname;
-    else if (fallbackNick && fallbackNick.length >= 3) { await ZapNickCloud.saveProfile(fallbackNick).catch(() => {}); DB.nick = fallbackNick; }
-  } catch { if (fallbackNick) DB.nick = fallbackNick; }
-  try { adminAccess = await ZapNickCloud.isAdmin(); } catch { adminAccess = false; }
+    if (prof?.nickname) {
+      DB.nick = normNick(prof.nickname);
+    } else if (!signedWithRealEmail && fallbackNick && fallbackNick.length >= 3) {
+      await ZapNickCloud.saveProfile(fallbackNick);
+      DB.nick = fallbackNick;
+    }
+  } catch (e) {
+    if (fromForm && !signedWithRealEmail && fallbackNick) throw e;
+  }
+  let cloudAdm = false;
+  try { cloudAdm = await ZapNickCloud.isAdmin(); } catch { cloudAdm = false; }
+  adminAccess = verifyCloudAdminMatch(cloudAdm, signedWithRealEmail);
   try { paidAccess = await ZapNickCloud.getVipStatus(); } catch { paidAccess = false; }
   try {
     const cfg = await ZapNickCloud.getPaymentSettings();
@@ -817,83 +1004,173 @@ async function syncAfterLogin(fallbackNick, fromForm = false) {
   enforceFreeTier(false);
   save(); renderAll();
   if (isVip()) loadCloudGroups();
+  else loadMonetagWebAds();
 }
 
 async function cloudSignIn() {
-  const id = toAuthIdentity($('accNick').value), pass = $('accPass').value;
+  const id = toAuthIdentity($('accNick').value, true), pass = $('accPass').value;
+  if (id.blockedEmail) return toast('Digite apenas seu @nickname (ex: @lulu).');
   if (!id.email || (!id.isRealEmail && id.nick.length < 3)) return toast('Digite seu @nickname (mín. 3 letras).');
   if (pass.length < 6) return toast('Senha mínima de 6 caracteres.');
-  paidAccess = false; adminAccess = false; enforceFreeTier(false);
+  paidAccess = false; adminAccess = false; admLocalUnlocked = false; admPreviewFree = false;
   if (!hasCloud()) {
+    if (id.isRealEmail) return toast('Sem conexão com a nuvem: use seu @nickname.');
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
-    save(); closeM('m-account'); renderAll();
-    return toast(`Modo gratuito local: @${DB.nick}`);
+    save(); closeM('m-account'); renderAll(); loadMonetagWebAds();
+    return toast(isLuluNick() ? 'Modo local @lulu: clique em 👑 ADM e digite seu PIN.' : `Modo gratuito local: @${DB.nick}`);
   }
   $('accStatus').textContent = 'Conectando...';
   try {
     await ZapNickCloud.signIn(id.email, pass);
     $('accPass').value = '';
-    await syncAfterLogin(id.nick, true);
-    $('accStatus').textContent = `Conectado como @${DB.nick}.`;
+    await syncAfterLogin(id.nick, true, id.isRealEmail);
+    $('accStatus').textContent = `Conectado como @${DB.nick || 'usuario'}.`;
     closeM('m-account');
-    toast(isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito Básico).`);
+    toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Painel completo liberado.' : (isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
   } catch (e) {
-    $('accStatus').textContent = e.message || 'Nickname ou senha incorretos.';
-    toast($('accStatus').textContent);
+    const msg = friendlyAuthError(e, false);
+    $('accStatus').textContent = msg;
+    toast(msg);
   }
 }
 
 async function cloudSignUp() {
-  const id = toAuthIdentity($('accNick').value), pass = $('accPass').value;
-  if (id.nick.length < 3) return toast('Escolha um @nickname com pelo menos 3 caracteres.');
-  if (/^(usuario|user|admin|zapnick|suporte|official)$/.test(id.nick)) return toast('Apelido reservado.');
+  const id = toAuthIdentity($('accNick').value, false), pass = $('accPass').value;
+  if (id.blockedEmail) return toast('Não digite e-mail aqui! Escolha apenas um @nickname exclusivo (ex: @maria123).');
+  if (id.nick.length < 3) return toast('Escolha um @nickname com pelo menos 3 letras ou números.');
+  if (RESERVED_NICKS.test(id.nick)) return toast('Esse apelido é reservado. Escolha outro.');
   if (pass.length < 6) return toast('Crie uma senha com pelo menos 6 caracteres.');
-  paidAccess = false; adminAccess = false; enforceFreeTier(false);
+  paidAccess = false; adminAccess = false; admLocalUnlocked = false; admPreviewFree = false;
   if (!hasCloud()) {
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
-    save(); closeM('m-account'); renderAll();
-    return toast(`Conta local gratuita @${DB.nick} criada!`);
+    save(); closeM('m-account'); renderAll(); loadMonetagWebAds();
+    return toast('Sem nuvem: perfil salvo só neste aparelho. Conecte ao Supabase para garantir @nickname único global.');
   }
-  $('accStatus').textContent = 'Criando conta...';
+  $('accStatus').textContent = 'Verificando disponibilidade e criando conta...';
   try {
     const signed = await ZapNickCloud.signUp(id.email, pass);
     $('accPass').value = '';
     if (!signed) {
-      $('accStatus').textContent = 'Desative "Confirm email" no Supabase Auth para criar contas sem e-mail.';
+      $('accStatus').textContent = 'Desative "Confirm email" no Supabase Auth para criar contas só por @nickname.';
       return toast('Desative Confirm email no painel do Supabase.');
     }
-    await ZapNickCloud.saveProfile(id.nick);
-    await syncAfterLogin(id.nick, true);
-    closeM('m-account'); toast(`Conta @${DB.nick} criada no Plano Gratuito!`);
+    try {
+      await ZapNickCloud.saveProfile(id.nick);
+    } catch (profErr) {
+      await ZapNickCloud.signOut().catch(() => {});
+      throw profErr;
+    }
+    await syncAfterLogin(id.nick, true, false);
+    closeM('m-account');
+    toast(isRealAdmin() ? '👑 Conta ADM @lulu criada e blindada!' : `Conta exclusiva @${DB.nick} criada no Plano Gratuito!`);
   } catch (e) {
-    $('accStatus').textContent = e.message || 'Erro ao criar conta.';
-    toast($('accStatus').textContent);
+    const msg = friendlyAuthError(e, true);
+    $('accStatus').textContent = msg;
+    toast(msg);
   }
 }
 
 async function cloudSignOut() {
   if (hasCloud()) await ZapNickCloud.signOut().catch(() => {});
-  paidAccess = false; adminAccess = false;
+  paidAccess = false; adminAccess = false; admLocalUnlocked = false; admPreviewFree = false;
+  DB.nick = '';
+  save();
   enforceFreeTier(true);
   $('accStatus').textContent = 'Desconectado.';
   renderAll(); loadMonetagWebAds(); toast('Você saiu da conta e voltou ao plano gratuito.');
 }
 
+async function deleteMyAccount() {
+  const typed = ($('delConfirmIn').value || '').trim().toUpperCase();
+  if (typed !== 'EXCLUIR') {
+    $('accStatus').textContent = 'Digite EXCLUIR para confirmar a remoção da conta.';
+    return toast('Digite EXCLUIR no campo de confirmação.');
+  }
+  if (isLuluNick() && !confirm('ATENÇÃO: Você está removendo a conta ADM @lulu! Tem certeza absoluta?')) {
+    return;
+  }
+  if (!confirm('Remover permanentemente sua conta e apagar todos os seus dados? Esta ação não pode ser desfeita.')) {
+    return;
+  }
+
+  $('accStatus').textContent = 'Removendo conta...';
+  let cloudDeleted = false;
+  let cloudMissingHook = false;
+
+  if (hasCloud() && ZapNickCloud.getSession()) {
+    try {
+      if (typeof ZapNickCloud.deleteAccount === 'function') {
+        await ZapNickCloud.deleteAccount();
+        cloudDeleted = true;
+      } else if (typeof ZapNickCloud.rpc === 'function') {
+        await ZapNickCloud.rpc('delete_my_account');
+        cloudDeleted = true;
+      } else if (ZapNickCloud.supabase && typeof ZapNickCloud.supabase.rpc === 'function') {
+        const { error } = await ZapNickCloud.supabase.rpc('delete_my_account');
+        if (error) throw error;
+        cloudDeleted = true;
+      } else {
+        cloudMissingHook = true;
+      }
+    } catch (e) {
+      const msg = e?.message || 'Erro ao excluir conta no servidor.';
+      $('accStatus').textContent = msg;
+      return toast('Não foi possível excluir na nuvem: ' + msg);
+    }
+    await ZapNickCloud.signOut().catch(() => {});
+  }
+
+  paidAccess = false;
+  adminAccess = false;
+  admLocalUnlocked = false;
+  admPreviewFree = false;
+  cloudGroups = [];
+  snapshots.clear();
+  roomKeys.clear();
+  keyPromises.clear();
+
+  [KEY, ...LEGACY_KEYS].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+  try { sessionStorage.clear(); } catch {}
+
+  DB = clone(DEF);
+  $('accNick').value = '';
+  $('accPass').value = '';
+  $('delConfirmIn').value = '';
+  $('delAccBox').open = false;
+  closeM('m-account');
+  enforceFreeTier(false);
+  renderAll();
+  loadMonetagWebAds();
+
+  if (cloudDeleted) {
+    toast('Conta excluída permanentemente do servidor e deste aparelho.');
+  } else if (cloudMissingHook) {
+    toast('Dados locais apagados e sessão encerrada. Ative deleteAccount() no supabase-client.js para apagar também do servidor.');
+  } else {
+    toast('Conta local e todos os dados foram removidos!');
+  }
+}
+
 async function checkCloudVip(manual = false) {
   if (!hasCloud() || !ZapNickCloud.getSession()) {
-    paidAccess = false; adminAccess = false; enforceFreeTier(manual); renderAll();
+    paidAccess = false;
+    if (!admLocalUnlocked) adminAccess = false;
+    enforceFreeTier(manual); renderAll(); loadMonetagWebAds();
     if (manual) toast('Entre com seu @nickname para verificar o pagamento.');
     return;
   }
   try {
     const wasVip = isVip();
-    try { adminAccess = await ZapNickCloud.isAdmin(); } catch {}
+    let cloudAdm = false;
+    try { cloudAdm = await ZapNickCloud.isAdmin(); } catch {}
+    adminAccess = verifyCloudAdminMatch(cloudAdm, false);
     paidAccess = await ZapNickCloud.getVipStatus();
     if (!isVip()) {
       enforceFreeTier(wasVip);
-      if (manual) toast('Pagamento ainda não confirmado. Continuando no plano gratuito básico.');
+      loadMonetagWebAds();
+      if (manual) toast('Pagamento ainda não confirmado. Continuando no plano gratuito.');
     } else if (manual) {
-      toast('💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
+      toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa (acesso total sem anúncios).' : '💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
     }
     renderAll();
   } catch (e) {
@@ -901,7 +1178,7 @@ async function checkCloudVip(manual = false) {
   }
 }
 
-// === VIP VITALÍCIO E ADM ===
+// === VIP VITALÍCIO ===
 async function loadVipModal() {
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('cashBox').textContent = DB.cashInfo || '';
@@ -912,7 +1189,7 @@ async function loadVipModal() {
       if (cfg?.pixKey) { DB.pixKey = cfg.pixKey; $('pixBox').textContent = cfg.pixKey; }
       if (cfg?.cashInstructions) { DB.cashInfo = cfg.cashInstructions; $('cashBox').textContent = cfg.cashInstructions; }
       const reqs = await ZapNickCloud.getMyPaymentRequests();
-      const map = { pending: 'Aguardando confirmação do ADM', approved: 'Confirmado — VIP Vitalício ativo!', rejected: 'Recusado — plano gratuito ativo' };
+      const map = { pending: 'Aguardando confirmação do ADM (@lulu)', approved: 'Confirmado — VIP Vitalício ativo!', rejected: 'Recusado — plano gratuito ativo' };
       $('vipReqStatus').textContent = reqs.length ? `Status: ${map[reqs[0].status]}` : '';
     } catch {}
   }
@@ -927,7 +1204,7 @@ async function requestVip() {
   if (hasCloud() && ZapNickCloud.getSession()) {
     try {
       await ZapNickCloud.createPaymentRequest(method, ref.slice(0, 155));
-      $('vipReqStatus').textContent = `Pedido ${planTag} enviado! Enquanto o ADM não confirma, você segue no plano gratuito.`;
+      $('vipReqStatus').textContent = `Pedido ${planTag} enviado para @lulu! Enquanto não confirma, você segue no plano gratuito.`;
       toast('Pedido VIP Vitalício enviado para o ADM!');
     } catch (e) { return toast(e.message || 'Erro ao enviar pedido.'); }
   } else {
@@ -949,29 +1226,209 @@ function copyPix() {
   }
 }
 
-async function openAdminPanel() {
-  if (!adminAccess) return toast('Acesso restrito à conta ADM.');
+// === PAINEL MASTER ADM COMPLETO (@lulu) ===
+function openAdminPanel() {
+  if (!isLuluNick() && !adminAccess) return toast('Acesso restrito ao ADM @lulu.');
   openM('m-adm');
-  $('admLockMsg').classList.add('hide'); $('admArea').classList.remove('hide');
-  $('aLifetime').value = DB.vipLifetime;
-  $('aPix').value = DB.pixKey; $('aCash').value = DB.cashInfo; $('aWpp').value = DB.wpp;
+  if (isRealAdmin()) {
+    $('admPinGate').classList.add('hide');
+    $('admArea').classList.remove('hide');
+    populateAdmPanel();
+  } else {
+    $('admArea').classList.add('hide');
+    $('admPinGate').classList.remove('hide');
+    $('admPinIn').value = '';
+    setTimeout(() => $('admPinIn').focus(), 80);
+  }
+}
+
+function unlockAdmPin() {
+  if (!isLuluNick()) return toast('Apenas @lulu pode desbloquear o ADM.');
+  if ($('admPinIn').value.trim() === String(DB.admPin || '1234')) {
+    admLocalUnlocked = true;
+    $('admPinGate').classList.add('hide');
+    $('admArea').classList.remove('hide');
+    renderAll();
+    populateAdmPanel();
+    toast('👑 Painel Master ADM @lulu desbloqueado!');
+  } else {
+    toast('PIN ADM incorreto.');
+  }
+}
+
+function swAdmTab(tab) {
+  ['vip', 'ads', 'mod', 'sys'].forEach(k => {
+    $('adm-' + k).classList.toggle('hide', k !== tab);
+    $('at-' + k).classList.toggle('on', k === tab);
+  });
+}
+
+function populateAdmPanel() {
+  const online = hasCloud() && !!ZapNickCloud.getSession();
+  const totalMsgs = Object.values(DB.msgs || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
+  $('admStats').innerHTML = `
+    <div class="stat-box"><b>@${esc(DB.nick || CONFIG.adminNick)}</b><span class="mut">ADM Master</span></div>
+    <div class="stat-box"><b>${online ? '☁️ Online' : '📱 Local'}</b><span class="mut">Conexão</span></div>
+    <div class="stat-box"><b>${DB.groups.length}</b><span class="mut">Salas/DMs</span></div>
+    <div class="stat-box"><b>${totalMsgs}</b><span class="mut">Msgs locais</span></div>
+    <div class="stat-box"><b>${DB.ads?.enabled ? 'ON' : 'OFF'}</b><span class="mut">Anúncios Free</span></div>
+  `;
+  $('aLifetime').value = DB.vipLifetime || CONFIG.vipLifetime;
+  $('aPix').value = DB.pixKey || CONFIG.pixKey;
+  $('aCash').value = DB.cashInfo || '';
+  $('aWpp').value = DB.wpp || '';
+  $('aFam').value = DB.fam || '192';
+
+  $('aAdsEnabled').checked = Boolean(DB.ads?.enabled);
+  $('aMultiTag').value = DB.ads?.monetagMultiTagSrc || DEFAULT_ADS.monetagMultiTagSrc;
+  $('aMultiTagZone').value = DB.ads?.monetagMultiTagZoneId || DEFAULT_ADS.monetagMultiTagZoneId;
+  $('aSmartLink').value = DB.ads?.monetagSmartLink || '';
+  $('aNavPerAd').value = DB.ads?.navClicksPerAd || 2;
+  $('aMsgPerAd').value = DB.ads?.msgsPerAd || 3;
+  $('aWallSec').value = DB.ads?.adWallSeconds || 5;
+
+  $('aCalcPin').value = DB.pin || '1234';
+  $('aAdmPin').value = DB.admPin || '1234';
+  $('btnSimFree').textContent = admPreviewFree ? '👑 Sair da Simulação Grátis' : '👁️ Simular Visão Grátis';
+
+  renderAdmModLists();
   loadAdmRequests();
 }
 
+function renderAdmModLists() {
+  const pubRooms = DB.groups.filter(g => !isDmRoom(g.id));
+  $('admRoomList').innerHTML = pubRooms.map(g => `<div class="row between">
+    <span>${esc(g.name)} <span class="mut">(${esc(g.id)})</span></span>
+    ${['amizade', 'natureza'].includes(g.id) ? '<span class="chip">Padrão</span>' : `<button class="btn-sm btn-d" onclick="admDelRoom('${esc(g.id)}')">Apagar</button>`}
+  </div>`).join('');
+
+  $('admPostList').innerHTML = DB.posts.slice(0, 12).map(p => `<div class="row between">
+    <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>@${esc(p.user)}</b>: ${esc(p.text || '[Imagem/Enquete]')}</span>
+    <button class="btn-sm btn-d" onclick="admDelPost(${p.id})">✕</button>
+  </div>`).join('') || '<span class="mut">Nenhum post no Hub.</span>';
+}
+
 async function saveAdm() {
-  if (!adminAccess) return toast('Não autorizado.');
+  if (!isRealAdmin()) return toast('Não autorizado.');
   DB.vipLifetime = $('aLifetime').value.trim() || CONFIG.vipLifetime;
   DB.pixKey = $('aPix').value.trim() || CONFIG.pixKey;
   DB.cashInfo = $('aCash').value.trim();
   DB.wpp = $('aWpp').value.trim();
-  if (hasCloud()) {
-    try { await ZapNickCloud.savePaymentSettings(DB.pixKey, DB.cashInfo); } catch (e) { toast(e.message || 'Salvo localmente.'); }
+  DB.fam = $('aFam').value.trim() || '192';
+  if (hasCloud() && ZapNickCloud.getSession()) {
+    try { await ZapNickCloud.savePaymentSettings(DB.pixKey, DB.cashInfo); }
+    catch (e) { toast(e.message || 'Salvo localmente (confirme permissão ADM no Supabase).'); }
   }
-  save(); renderAll(); toast('Configurações ADM salvas!');
+  save(); renderAll(); populateAdmPanel(); toast('Configurações de pagamento salvas!');
+}
+
+function saveAdmAds() {
+  if (!isRealAdmin()) return toast('Não autorizado.');
+  DB.ads = {
+    ...clone(DEFAULT_ADS),
+    ...(DB.ads || {}),
+    enabled: $('aAdsEnabled').checked,
+    monetagMultiTagSrc: $('aMultiTag').value.trim() || DEFAULT_ADS.monetagMultiTagSrc,
+    monetagMultiTagZoneId: $('aMultiTagZone').value.trim() || DEFAULT_ADS.monetagMultiTagZoneId,
+    monetagSmartLink: $('aSmartLink').value.trim(),
+    navClicksPerAd: Math.max(1, parseInt($('aNavPerAd').value, 10) || 2),
+    msgsPerAd: Math.max(1, parseInt($('aMsgPerAd').value, 10) || 3),
+    adWallSeconds: Math.max(1, parseInt($('aWallSec').value, 10) || 5)
+  };
+  save();
+  syncMonetagServiceWorker();
+  renderAll();
+  populateAdmPanel();
+  toast('Configurações de anúncios salvas!');
+}
+
+function testAdmAdWall() {
+  closeM('m-adm');
+  showAdWall(true);
+}
+
+async function sendAdmBroadcast(target) {
+  if (!isRealAdmin()) return toast('Não autorizado.');
+  const txt = $('aBroadcast').value.trim();
+  if (!txt) return toast('Digite o comunicado oficial.');
+  $('aBroadcast').value = '';
+  if (target === 'feed') {
+    DB.posts.unshift({ id: Date.now(), user: CONFIG.adminNick + ' (ADM)', text: '📣 COMUNICADO OFICIAL: ' + txt, img: '', poll: null, voted: -1, likes: 0, liked: false, time: 'Agora' });
+    save(); renderFeed(); renderAdmModLists(); toast('Comunicado publicado no Hub!');
+  } else {
+    await pushMsg({ type: 'adm', text: `👑 COMUNICADO OFICIAL (@${CONFIG.adminNick}): ${txt}` });
+    toast('Comunicado enviado na sala atual!');
+  }
+}
+
+function admAddRoom() {
+  if (!isRealAdmin()) return;
+  const name = $('aNewRoom').value.trim();
+  if (!name) return toast('Digite o nome da sala.');
+  const id = 'pub_' + normNick(name) + '_' + Math.random().toString(36).slice(2, 5);
+  DB.groups.push({ id, name: '💬 ' + name, free: true });
+  $('aNewRoom').value = '';
+  save(); renderRooms(); renderAdmModLists(); populateAdmPanel(); toast('Sala pública gratuita criada!');
+}
+
+function admDelRoom(id) {
+  if (!isRealAdmin()) return;
+  if (!confirm('Remover esta sala?')) return;
+  DB.groups = DB.groups.filter(g => g.id !== id);
+  delete DB.msgs[id];
+  if (DB.activeRoom === id) DB.activeRoom = 'amizade';
+  save(); renderAll(); populateAdmPanel(); toast('Sala removida.');
+}
+
+function admClearCurrentRoom() {
+  if (!isRealAdmin()) return;
+  if (isCloudRoom(DB.activeRoom)) return toast('Limpeza local funciona apenas em salas locais.');
+  if (!confirm('Apagar todas as mensagens da sala atual?')) return;
+  DB.msgs[DB.activeRoom] = [{ user: CONFIG.adminNick, text: '🧹 Histórico limpo pela administração (@lulu).', time: 'Agora', type: 'sys' }];
+  save(); renderMsgs(); renderRooms(); populateAdmPanel(); toast('Sala limpa!');
+}
+
+function admDelPost(id) {
+  if (!isRealAdmin()) return;
+  DB.posts = DB.posts.filter(p => p.id !== id);
+  save(); renderFeed(); renderAdmModLists(); toast('Post removido.');
+}
+
+function saveAdmPins() {
+  if (!isRealAdmin()) return;
+  const cp = $('aCalcPin').value.trim(), ap = $('aAdmPin').value.trim();
+  if (cp.length < 3 || ap.length < 3) return toast('Os PINs precisam ter pelo menos 3 caracteres.');
+  DB.pin = cp; DB.admPin = ap;
+  save(); toast('PINs atualizados com sucesso!');
+}
+
+function toggleAdmPreview(on) {
+  if (!isRealAdmin()) return;
+  admPreviewFree = Boolean(on);
+  closeM('m-adm');
+  renderAll();
+  if (admPreviewFree) {
+    loadMonetagWebAds();
+    toast('👁️ Simulando visão Grátis com MultiTag ativa. Clique em "Voltar ao ADM" no topo quando terminar.');
+  } else {
+    syncMonetagServiceWorker();
+    toast('👑 De volta ao modo ADM @lulu!');
+  }
+}
+
+function admResetLocal() {
+  if (!isRealAdmin()) return;
+  if (!confirm('Tem certeza que deseja resetar todos os dados locais deste aparelho?')) return;
+  [KEY, ...LEGACY_KEYS].forEach(k => { try { localStorage.removeItem(k); } catch {} });
+  location.reload();
 }
 
 async function loadAdmRequests() {
-  if (!adminAccess || !hasCloud()) return;
+  if (!isRealAdmin()) return;
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    $('admReqs').textContent = 'Entre com a conta @lulu conectada ao Supabase para aprovar pedidos VIP da nuvem.';
+    return;
+  }
   $('admReqs').textContent = 'Carregando pedidos...';
   try {
     const reqs = await ZapNickCloud.getPaymentRequests();
@@ -983,11 +1440,11 @@ async function loadAdmRequests() {
         <button class="btn-sm btn-d" onclick="reviewVip('${esc(r.id)}',false)">Recusar</button>
       </div>
     </div>`).join('') : 'Nenhum pedido pendente.';
-  } catch (e) { $('admReqs').textContent = e.message || 'Erro ao carregar.'; }
+  } catch (e) { $('admReqs').textContent = e.message || 'Sem permissão ou erro ao carregar pedidos na nuvem.'; }
 }
 
 async function reviewVip(id, ok) {
-  if (!adminAccess) return;
+  if (!isRealAdmin()) return;
   if (!confirm(ok ? 'Confirmar pagamento recebido e liberar VIP Vitalício?' : 'Recusar pedido?')) return;
   try { await ZapNickCloud.reviewPaymentRequest(id, ok); toast(ok ? 'VIP Vitalício liberado!' : 'Pedido recusado.'); loadAdmRequests(); }
   catch (e) { toast(e.message || 'Erro ao revisar.'); }
@@ -1007,34 +1464,37 @@ function setTheme(t) {
 }
 function adjScale(d) { DB.scale = Math.min(1.4, Math.max(0.85, +(DB.scale + d).toFixed(2))); document.documentElement.style.setProperty('--scale', DB.scale); save(); }
 
-// === CHATS (TRAVA IMEDIATA EM FUNÇÕES VIP) ===
+// === CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS NO VIP) ===
 function openChat(id) {
-  if (!FREE_ROOMS.includes(id) && !requireVip('Conversas privadas e grupos')) return;
+  if (!isFreeRoom(id) && !requireVip('Grupos privados na nuvem')) return;
   DB.activeRoom = id; save(); $('chatShell').classList.add('open'); renderRooms(); renderMsgs();
 }
 function allRooms() {
-  if (!isVip()) return DB.groups.filter(g => FREE_ROOMS.includes(g.id));
+  if (!isVip()) return DB.groups.filter(g => isFreeRoom(g.id));
   return [...DB.groups, ...cloudGroups.filter(g => g.is_member).map(g => ({ id: 'grp_' + g.id, name: '🌐 ' + g.name }))];
 }
 function renderRooms() {
   const q = ($('waSearch').value || '').toLowerCase(), rooms = allRooms();
   $('waList').innerHTML = rooms.filter(g => !q || g.name.toLowerCase().includes(q)).map(g => {
     const last = (DB.msgs[g.id] || []).slice(-1)[0];
+    const sub = last?.e2ee ? '🔒 Cifrada' : esc(last?.text || (isDmRoom(g.id) ? 'Chat privado grátis' : (isCloudRoom(g.id) ? 'Grupo VIP' : 'Sala aberta')));
     return `<button class="c-row ${g.id === DB.activeRoom ? 'on' : ''}" onclick="openChat('${esc(g.id)}')">
       <div style="flex:1;min-width:0"><strong>${esc(g.name)}</strong>
-      <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last?.e2ee ? '🔒 Cifrada' : esc(last?.text || (isCloudRoom(g.id) ? 'Nuvem VIP' : 'Chat básico'))}</div></div>
+      <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div></div>
     </button>`;
   }).join('');
   const cur = rooms.find(g => g.id === DB.activeRoom) || rooms[0];
   if (cur) {
     DB.activeRoom = cur.id; $('roomTitle').textContent = cur.name;
-    $('roomMeta').textContent = isCloudRoom(cur.id) ? '🔒 Nuvem VIP • AES-256-GCM automático' : '🔒 AES-256-GCM automático';
+    $('roomMeta').textContent = isDmRoom(cur.id)
+      ? '🔒 DM Privada (Grátis) • AES-256-GCM automático'
+      : (isCloudRoom(cur.id) ? '🔒 Grupo Nuvem VIP • AES-256-GCM automático' : '🔒 AES-256-GCM automático');
   }
 }
 
 async function renderMsgs() {
   const gen = ++renderGen, id = DB.activeRoom, now = Date.now(), box = $('msgBox');
-  if (!FREE_ROOMS.includes(id) && !isVip()) { enforceFreeTier(false); return; }
+  if (!isFreeRoom(id) && !isVip()) { enforceFreeTier(false); return; }
   let raw = [], snap = null;
   if (isCloudRoom(id)) {
     const sess = hasCloud() ? ZapNickCloud.getSession() : null;
@@ -1065,7 +1525,7 @@ async function renderMsgs() {
     if (m.e2ee) { try { p = await decryptRoomPayload(id, m.e2ee); } catch { p = { text: '🔒 Mensagem cifrada com chave antiga.' }; } }
     if (p.type === 'sys') return `<div class="msg sys">${esc(p.text)}</div>`;
     const isMe = typeof m.isMe === 'boolean' ? m.isMe : (m.user === (DB.nick || 'Visitante'));
-    const cls = [p.type === 'agree' ? 'agree' : (isMe ? 'me' : ''), m.exp ? 'eph' : ''].join(' ');
+    const cls = [p.type === 'adm' ? 'adm-b' : (p.type === 'agree' ? 'agree' : (isMe ? 'me' : '')), m.exp ? 'eph' : ''].join(' ');
     let body = esc(p.text || '');
     const imgSrc = safeMedia(p.img, /^(data:image\/|https:\/\/)/i);
     const audSrc = safeMedia(p.audio, /^(data:audio\/|https:\/\/)/i);
@@ -1076,7 +1536,8 @@ async function renderMsgs() {
       const fSrc = safeMedia(rawSrc, /^data:/i);
       if (fSrc) body = `<a href="${fSrc}" download="${esc(p.file.name)}" style="color:inherit">📎 ${esc(p.file.name)}</a>`;
     }
-    return `<div class="msg ${cls}">${!isMe ? `<div style="font-size:.75em;font-weight:700;color:var(--pri)">@${esc(m.user)}</div>` : ''}<div>${body}</div><div class="msg-meta">${m.e2ee ? '🔒' : ''}${m.exp ? '⏱️' : ''}<span>${esc(m.time)}</span></div></div>`;
+    const label = normNick(m.user) === CONFIG.adminNick ? `👑 @${esc(m.user)} (ADM)` : `@${esc(m.user)}`;
+    return `<div class="msg ${cls}">${!isMe || p.type === 'adm' ? `<div style="font-size:.75em;font-weight:700;color:var(--pri)">${label}</div>` : ''}<div>${body}</div><div class="msg-meta">${m.e2ee ? '🔒' : ''}${m.exp ? '⏱️' : ''}<span>${esc(m.time)}</span></div></div>`;
   }));
   if (gen !== renderGen || DB.activeRoom !== id) return;
   box.innerHTML = out.join('') || '<div class="msg sys">Nenhuma mensagem ainda. Criptografia automática ativa 🔒</div>';
@@ -1086,7 +1547,7 @@ async function renderMsgs() {
 
 async function pushMsg(payload) {
   const id = DB.activeRoom;
-  if (!FREE_ROOMS.includes(id) && !requireVip('Conversas privadas e grupos')) return false;
+  if (!isFreeRoom(id) && !requireVip('Grupos privados na nuvem')) return false;
   let e2ee;
   try { e2ee = await encryptRoomPayload(id, payload); } catch (e) { return toast(e.message || 'Erro de criptografia.'); }
   if (isCloudRoom(id)) {
@@ -1138,37 +1599,71 @@ function toggleEph() {
   ephMode = !ephMode; $('btnEph').textContent = ephMode ? '⏱️ 30s' : '⏱️ Off'; $('btnEph').classList.toggle('btn-d', ephMode);
 }
 function openAgreeModal() { if (requireVip('Acordo Verificado')) openM('m-agreement'); }
-function openFriendModal() { if (requireVip('Conversas privadas com @amigos')) { openM('m-friend'); renderFriends(); } }
 function openGroupModal() { if (requireVip('Grupos privados na nuvem')) { openM('m-group'); loadCloudGroups(); } }
+
+// === AMIGOS LIBERADO PARA TODOS (GRÁTIS, VIP E ADM) ===
+function openFriendModal() {
+  openM('m-friend');
+  renderFriends();
+}
 
 async function renderFriends() {
   const box = $('friendList');
-  if (!hasCloud() || !ZapNickCloud.getSession()) { box.textContent = 'Entre com seu @nickname para adicionar amigos.'; return; }
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    const locals = DB.localFriends || [];
+    const localHtml = locals.length
+      ? '<b>Amigos locais:</b>' + locals.map(n => `<div class="row between"><span>@${esc(n)}</span><button class="btn-sm btn-p" onclick="openLocalFr('${esc(n)}')">Conversar</button></div>`).join('')
+      : 'Entre com seu @nickname para adicionar amigos online (ou adicione um @amigo local acima).';
+    box.innerHTML = localHtml;
+    return;
+  }
   box.textContent = 'Carregando...';
   try {
     const d = await ZapNickCloud.getFriendData();
     const parts = [];
     if (d.requests.length) parts.push('<b>Pedidos recebidos:</b>' + d.requests.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-a" onclick="acceptFr('${esc(f.id)}')">Aceitar</button></div>`).join(''));
     if (d.friends.length) parts.push('<b>Amigos:</b>' + d.friends.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-p" onclick="openFr('${esc(f.id)}','${esc(f.nickname)}')">Conversar</button></div>`).join(''));
-    box.innerHTML = parts.join('') || 'Nenhum amigo ainda.';
+    box.innerHTML = parts.join('') || 'Nenhum amigo ainda. Digite o @nickname acima para adicionar!';
   } catch (e) { box.textContent = e.message || 'Erro ao carregar.'; }
 }
+
 async function addFriend() {
-  if (!requireVip('Adicionar amigos')) return;
-  const n = normNick($('frNick').value); if (n.length < 3) return toast('Digite um @nickname válido.');
-  if (!hasCloud() || !ZapNickCloud.getSession()) return toast('Entre na conta primeiro.');
-  try { await ZapNickCloud.sendFriendRequest(n); $('frNick').value = ''; toast(`Pedido enviado para @${n}!`); renderFriends(); }
-  catch (e) { toast(e.message || 'Erro ao enviar pedido.'); }
+  const n = normNick($('frNick').value);
+  if (n.length < 3) return toast('Digite um @nickname válido (mín. 3 letras).');
+  if (n === normNick(DB.nick)) return toast('Você não pode adicionar a si mesmo.');
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    if (!(DB.localFriends ||= []).includes(n)) DB.localFriends.push(n);
+    $('frNick').value = '';
+    save(); renderFriends();
+    return toast(`@${n} adicionado! Entre na conta para sincronizar na nuvem.`);
+  }
+  try {
+    await ZapNickCloud.sendFriendRequest(n);
+    $('frNick').value = '';
+    toast(`Pedido de amizade enviado para @${n}!`);
+    renderFriends();
+  } catch (e) { toast(e.message || 'Erro ao enviar pedido.'); }
 }
-async function acceptFr(id) { if (!requireVip('Aceitar amigo')) return; try { await ZapNickCloud.acceptFriendRequest(id); toast('Amizade aceita!'); renderFriends(); } catch (e) { toast(e.message); } }
+
+async function acceptFr(id) {
+  try { await ZapNickCloud.acceptFriendRequest(id); toast('Amizade aceita!'); renderFriends(); }
+  catch (e) { toast(e.message || 'Erro ao aceitar.'); }
+}
+
 async function openFr(fid, nick) {
-  if (!requireVip('Chat privado')) return;
   try {
     const rid = await ZapNickCloud.getOrCreateFriendRoom(fid), id = 'dm_' + rid;
     let g = DB.groups.find(x => x.id === id);
-    if (!g) DB.groups.push({ id, name: '@' + nick, friendNick: nick }); else { g.name = '@' + nick; g.friendNick = nick; }
-    save(); closeM('m-friend'); openChat(id);
-  } catch (e) { toast(e.message || 'Erro ao abrir DM.'); }
+    if (!g) DB.groups.push({ id, name: '@' + nick, friendNick: nick, free: true });
+    else { g.name = '@' + nick; g.friendNick = nick; g.free = true; }
+    save(); closeM('m-friend'); go('v-chat'); openChat(id);
+  } catch (e) { toast(e.message || 'Erro ao abrir conversa.'); }
+}
+
+function openLocalFr(nick) {
+  const id = 'ldm_' + nick;
+  if (!DB.groups.find(x => x.id === id)) DB.groups.push({ id, name: '@' + nick, friendNick: nick, free: true });
+  save(); closeM('m-friend'); go('v-chat'); openChat(id);
 }
 
 async function loadCloudGroups() {
@@ -1210,7 +1705,7 @@ function createAgreement() {
   $('agTitle').value = $('agParty').value = $('agTerms').value = ''; closeM('m-agreement');
 }
 
-// === HUB VIP ===
+// === HUB VIP / ADM ===
 function addStory() { if (!requireVip('Stories')) return; const t = $('stTxt').value.trim(); if (!t) return; DB.stories.unshift({ user: DB.nick || 'VIP', text: t, time: 'Agora' }); $('stTxt').value = ''; save(); closeM('m-story'); renderFeed(); }
 function pickPostImg(inp) { const f = inp.files?.[0]; inp.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { pendingImg = r.result; toast('Foto anexada!'); }; r.readAsDataURL(f); }
 function createPost() {
@@ -1228,7 +1723,8 @@ function renderFeed() {
     const tot = (p.poll || []).reduce((a, b) => a + b.v, 0);
     const poll = p.poll ? p.poll.map((o, i) => { const pct = tot ? Math.round(o.v / tot * 100) : 0; return `<button class="poll-opt" onclick="votePoll(${p.id},${i})"><div class="poll-fill" style="width:${pct}%"></div><span>${p.voted === i ? '✓ ' : ''}${esc(o.txt)}</span><span>${pct}%</span></button>`; }).join('') : '';
     const imgSrc = safeMedia(p.img, /^(data:image\/|https:\/\/)/i);
-    return `<div class="card"><div class="row between"><strong>@${esc(p.user)}</strong><span class="mut">${esc(p.time)}</span></div>${p.text ? `<div>${esc(p.text)}</div>` : ''}${imgSrc ? `<img src="${imgSrc}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px">` : ''}${poll}<div class="row"><button class="btn-sm" onclick="likePost(${p.id})">${p.liked ? '❤️' : '🤍'} ${p.likes}</button></div></div>`;
+    const delBtn = isRealAdmin() ? `<button class="btn-sm btn-d" onclick="admDelPost(${p.id})">✕</button>` : '';
+    return `<div class="card"><div class="row between"><strong>@${esc(p.user)}</strong><div class="row"><span class="mut">${esc(p.time)}</span>${delBtn}</div></div>${p.text ? `<div>${esc(p.text)}</div>` : ''}${imgSrc ? `<img src="${imgSrc}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px">` : ''}${poll}<div class="row"><button class="btn-sm" onclick="likePost(${p.id})">${p.liked ? '❤️' : '🤍'} ${p.likes}</button></div></div>`;
   }).join('');
 }
 function showStory(idx) { const s = DB.stories[idx]; if (s) toast(`@${s.user}: ${s.text}`); }
@@ -1290,7 +1786,7 @@ function dAct(k) {
   disgExp += k; $('dDisp').textContent = disgExp;
 }
 
-// === ESTÚDIO PRO (VIP) ===
+// === ESTÚDIO PRO (VIP / ADM) ===
 function swTool(t) { if (!requireVip('Estúdio Pro')) return; ['txt', 'sh', 'dr', 'po', 'pr'].forEach(k => { $('t-' + k).classList.toggle('hide', k !== t); $('tb-' + k).classList.toggle('on', k === t); }); if (t === 'dr') initDraw(); }
 function saveNote() { if (!requireVip('Notas')) return; DB.notes.unshift({ id: Date.now(), title: $('noteTitle').value.trim() || 'Nota', body: $('noteBody').value }); save(); renderTools(); toast('Nota salva!'); }
 function openNote(id) { const x = DB.notes.find(y => y.id === id); if (x) { $('noteTitle').value = x.title; $('noteBody').value = x.body; } }
@@ -1304,9 +1800,9 @@ function exportTxt() { if (requireVip('Exportar .TXT')) dl(new Blob([`${$('noteT
 function addRow() { if (!requireVip('Planilha')) return; DB.sheet.push(['', 0, 0, '']); save(); renderTools(); }
 function updSheet(i, j, v) { DB.sheet[i][j] = v; save(); renderTools(); }
 function exportCSV() { if (requireVip('Exportar .CSV')) dl(new Blob([DB.sheet.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }), 'planilha.csv'); }
-function exportBackup() { if (requireVip('Backup')) { dl(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }), 'zapnick-backup.json'); toast('Backup salvo!'); } }
+function exportBackup() { if (isRealAdmin() || requireVip('Backup')) { dl(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }), 'zapnick-backup.json'); toast('Backup salvo!'); } }
 function importBackup(inp) {
-  if (!requireVip('Restaurar Backup')) return;
+  if (!isRealAdmin() && !requireVip('Restaurar Backup')) return;
   const f = inp.files?.[0]; inp.value = ''; if (!f) return;
   const r = new FileReader();
   r.onload = () => { try { const o = JSON.parse(r.result); if (o && typeof o === 'object') { localStorage.setItem(KEY, JSON.stringify(o)); location.reload(); } } catch { toast('Backup inválido.'); } };
@@ -1355,18 +1851,35 @@ function renderTools() {
 
 function renderAll() {
   enforceFreeTier(false);
-  const online = hasCloud() && !!ZapNickCloud.getSession(), vip = isVip();
-  if (vip) { clearInterval(adWallTick); closeM('m-adwall'); syncMonetagServiceWorker(); }
+  const online = hasCloud() && !!ZapNickCloud.getSession();
+  const realAdm = isRealAdmin();
+  const vip = isVip();
+  if (!shouldServeAds()) { clearInterval(adWallTick); closeM('m-adwall'); syncMonetagServiceWorker(); }
+
   document.documentElement.dataset.theme = DB.theme;
   document.documentElement.style.setProperty('--scale', DB.scale);
   document.body.dataset.mode = DB.mode;
   $('themeSel').value = DB.theme;
   $('netChip').textContent = online ? '☁️ Nuvem' : 'Local';
-  $('planChip').textContent = vip ? '💎 VIP' : 'GRÁTIS';
-  $('planChip').className = 'chip ' + (vip ? 'vip' : 'free');
-  $('planTxt').textContent = vip ? 'VIP Vitalício (Sem Anúncios)' : 'Gratuito (Com Anúncios)';
-  $('admBtn').classList.toggle('hide', !adminAccess);
-  $('adCard').classList.toggle('hide', vip);
+
+  if (realAdm && !admPreviewFree) {
+    $('planChip').textContent = '👑 ADM';
+    $('planChip').className = 'chip adm';
+    $('planTxt').textContent = 'ADM Master @lulu (Acesso Total)';
+  } else if (vip) {
+    $('planChip').textContent = '💎 VIP';
+    $('planChip').className = 'chip vip';
+    $('planTxt').textContent = 'VIP Vitalício (Sem Anúncios)';
+  } else {
+    $('planChip').textContent = 'GRÁTIS';
+    $('planChip').className = 'chip free';
+    $('planTxt').textContent = 'Gratuito (@amigos livre • Com Anúncios)';
+  }
+
+  $('admBtn').classList.toggle('hide', !(isLuluNick() || adminAccess));
+  $('admPreviewBar').classList.toggle('hide', !admPreviewFree);
+  $('adCard').classList.toggle('hide', !shouldServeAds());
+  $('btnDirectAd').classList.toggle('hide', !hasDirectAdChannel());
   $('accBtn').textContent = DB.nick ? '@' + DB.nick : '👤 Entrar';
   $('nickBadge').textContent = DB.nick ? '@' + DB.nick : '@visitante';
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
@@ -1381,25 +1894,27 @@ function renderAll() {
   renderRooms(); renderMsgs(); renderFeed(); renderSenior(); renderTools();
 }
 
-// Revalida pagamento, mensagens na nuvem e alarme de remédios a cada 15s
+// Revalida pagamento, DMs/grupos na nuvem e alarme de remédios a cada 15s
 setInterval(() => {
   checkMedAlarms();
   if (hasCloud() && ZapNickCloud.getSession()) {
     checkCloudVip(false);
-    if (isVip() && $('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom)) renderMsgs();
-  } else {
-    if (paidAccess || adminAccess) { paidAccess = false; adminAccess = false; enforceFreeTier(true); renderAll(); loadMonetagWebAds(); }
+    if ($('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom) && (isVip() || isFreeRoom(DB.activeRoom))) {
+      renderMsgs();
+    }
+  } else if (paidAccess) {
+    paidAccess = false; enforceFreeTier(true); renderAll(); loadMonetagWebAds();
   }
 }, 15000);
 
 async function bootstrap() {
   renderAll();
   if (hasCloud() && ZapNickCloud.getSession()) {
-    await syncAfterLogin(DB.nick, false);
+    await syncAfterLogin(DB.nick, false, false).catch(() => {});
   } else if (!DB.nick) {
     openAccountModal();
   }
-  if (!isVip()) loadMonetagWebAds();
+  if (shouldServeAds()) loadMonetagWebAds();
 }
 
 bootstrap();
