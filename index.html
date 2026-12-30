@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b101b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ZapNick v12.7 NEXUS</title>
+<title>ZapNick v12.9 NEXUS</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
@@ -18,6 +18,17 @@ window.__ZN_IS_APP = Boolean(
   location.protocol === 'file:' ||
   (location.hostname === 'localhost' && /Android|wv/i.test(navigator.userAgent))
 );
+(function () {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('semads') === 'lulu') {
+    try { localStorage.setItem('zn_adm_no_ads', '1'); } catch {}
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('semads');
+      history.replaceState({}, '', u.toString());
+    } catch {}
+  }
+})();
 </script>
 <style>
 :root{
@@ -233,7 +244,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
             <button onclick="openFriendModal()">🤝 Adicionar @Amigo (Grátis)</button>
             <button onclick="checkCloudVip(true)">Verificar pagamento</button>
           </div>
-          <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito (Com Anúncios)</b></span>
+          <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito</b></span>
         </div>
 
         <div class="card">
@@ -244,8 +255,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
           </div>
         </div>
 
-        <!-- ESPAÇO PATROCINADO MONETAG (SOMENTE PLANO GRÁTIS) -->
-        <div id="adCard" class="card ad-cta">
+        <!-- ESPAÇO PATROCINADO MONETAG (OCULTO PARA ADM @lulu E VIP) -->
+        <div id="adCard" class="card ad-cta hide">
           <strong>📢 Patrocinador do Plano Gratuito</strong>
           <p class="mut">Anúncios mantêm a versão gratuita no ar. Quer usar sem nenhuma interrupção?</p>
           <div class="row" style="justify-content:center">
@@ -440,7 +451,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 <div id="m-account" class="modal" onclick="if(event.target===this)closeM('m-account')">
   <div class="m-box">
     <h3>👤 Conta por @nickname único</h3>
-    <p class="mut">Cada <b>@nickname</b> é exclusivo e não pode ser repetido. Digite apenas letras, números ou <code>_</code> (não digite e-mail aqui).</p>
+    <p class="mut">Cada <b>@nickname</b> é exclusivo e não pode ser repetido. Digite apenas letras, números ou <code>_</code> (não precisa de e-mail nem telefone).</p>
     <input id="accNick" placeholder="@seu_nickname (sem e-mail)" autocomplete="username">
     <input id="accPass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudSignIn()">
     <select id="accMode">
@@ -542,7 +553,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </div>
 </div>
 
-<!-- PAINEL MASTER ADM COMPLETO (@lulu) -->
+<!-- PAINEL MASTER ADM COMPLETO (@lulu — ZERO ANÚNCIOS) -->
 <div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
   <div class="m-box wide">
     <div class="row between">
@@ -588,7 +599,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <!-- ABA 2: ANÚNCIOS MONETAG & APK -->
       <div id="adm-ads" class="card hide">
         <strong>📢 Monetag (MultiTag 329610 + SW 12603591) + APK</strong>
-        <label class="row"><input id="aAdsEnabled" type="checkbox"> <span>Anúncios ativos para usuários gratuitos</span></label>
+        <label class="row"><input id="aAdsEnabled" type="checkbox"> <span>Anúncios ativos para usuários gratuitos (bloqueados para @lulu e VIP)</span></label>
         <label class="mut">MultiTag Script src (Site)<input id="aMultiTag" placeholder="https://quge5.com/88/tag.min.js" style="width:100%"></label>
         <label class="mut">MultiTag data-zone (Site)<input id="aMultiTagZone" placeholder="329610" style="width:100%"></label>
         <label class="mut">SmartLink / Direct Link (Site + APK)<input id="aSmartLink" placeholder="https://..." style="width:100%"></label>
@@ -627,7 +638,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 
       <!-- ABA 4: SISTEMA E SEGURANÇA -->
       <div id="adm-sys" class="card hide">
-        <strong>🔐 Segurança & Testes (@lulu)</strong>
+        <strong>🔐 Segurança & Bloqueio de Anúncios (@lulu)</strong>
         <div class="row">
           <label class="mut" style="flex:1">PIN Calculadora (Camuflagem)<input id="aCalcPin" style="width:100%"></label>
           <label class="mut" style="flex:1">PIN ADM Local<input id="aAdmPin" style="width:100%"></label>
@@ -635,11 +646,16 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
         <button class="btn-a" onclick="saveAdmPins()">💾 Salvar PINs</button>
         <hr style="border:none;border-top:1px solid var(--brd)">
         <div class="row">
+          <button class="btn-a" id="btnDevNoAds" onclick="toggleDeviceNoAds()">🛡️ Travar este aparelho sem anúncios</button>
           <button class="btn-p" id="btnSimFree" onclick="toggleAdmPreview(!admPreviewFree)">👁️ Simular Visão Grátis</button>
+        </div>
+        <span class="mut">Atalho secreto para qualquer aparelho seu: <b>https://zapnick.com.br/?semads=lulu</b></span>
+        <hr style="border:none;border-top:1px solid var(--brd)">
+        <div class="row">
           <button class="btn-a" onclick="exportBackup()">💾 Backup JSON</button>
           <label class="btn-sm" style="cursor:pointer">📥 Restaurar<input type="file" accept=".json" class="hide" onchange="importBackup(this)"></label>
+          <button class="btn-sm btn-d" onclick="admResetLocal()">⚠️ Resetar dados locais</button>
         </div>
-        <button class="btn-sm btn-d" onclick="admResetLocal()">⚠️ Resetar dados locais</button>
       </div>
     </div>
   </div>
@@ -661,7 +677,7 @@ const CONFIG = {
   monetagSwPath: './sw.js'
 };
 
-// === ANÚNCIOS MONETAG ATIVOS PARA TODOS OS USUÁRIOS GRÁTIS ===
+// === ANÚNCIOS MONETAG (APENAS PLANO GRÁTIS; NUNCA PARA @lulu OU VIP) ===
 const DEFAULT_ADS = {
   enabled: true,
   monetagMultiTagSrc: 'https://quge5.com/88/tag.min.js',
@@ -674,6 +690,7 @@ const DEFAULT_ADS = {
 };
 
 const RESERVED_NICKS = /^(usuario|user|admin|administrador|zapnick|suporte|support|official|oficial|moderador|mod|root|system|sistema)$/;
+const DEVICE_NO_ADS_KEY = 'zn_adm_no_ads';
 const $ = id => document.getElementById(id);
 const clone = o => typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -753,21 +770,47 @@ const isFreeRoom = id => {
 };
 const isLuluNick = () => normNick(DB.nick) === CONFIG.adminNick;
 const isRealAdmin = () => Boolean(adminAccess || (isLuluNick() && admLocalUnlocked));
+const isDeviceNoAds = () => { try { return localStorage.getItem(DEVICE_NO_ADS_KEY) === '1'; } catch { return false; } };
 const isVip = () => {
   if (admPreviewFree) return false;
   return Boolean(paidAccess || isRealAdmin());
 };
-const shouldServeAds = () => Boolean(DB.ads?.enabled && !isVip());
+// ADM @lulu, aparelho travado (?semads=lulu) e VIP nunca recebem anúncios
+const shouldServeAds = () => {
+  if (!DB.ads?.enabled) return false;
+  if (admPreviewFree) return true;
+  if (isDeviceNoAds() || isLuluNick() || isRealAdmin() || paidAccess) return false;
+  return true;
+};
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch { toast('Memória cheia.'); } };
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 3200); };
 const openM = id => $(id)?.classList.add('on');
-const closeM = id => $(id)?.classList.remove('on');
+const closeM = id => {
+  $(id)?.classList.remove('on');
+  if (id === 'm-account' && shouldServeAds()) loadMonetagWebAds();
+};
 const safeOpenUrl = url => { const w = window.open(url, '_blank', 'noopener,noreferrer'); if (!w) location.href = url; };
 
 // === MOTOR DE MONETIZAÇÃO (MONETAG MULTITAG 329610 + SW 12603591 + START.IO NO APK) ===
 const hasNativeApkAds = () => Boolean(window.ZapNickNativeAds && typeof window.ZapNickNativeAds.showInterstitial === 'function');
 const hasDirectAdChannel = () => Boolean(shouldServeAds() && (DB.ads.monetagSmartLink || hasNativeApkAds()));
+
+async function purgeAdsIfNeeded() {
+  if (shouldServeAds()) return;
+  clearInterval(adWallTick);
+  $('m-adwall')?.classList.remove('on');
+  if (!window.__ZN_IS_APP && 'serviceWorker' in navigator && location.protocol === 'https:') {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    } catch {}
+  }
+  if (adWebLoaded) {
+    adWebLoaded = false;
+    location.reload();
+  }
+}
 
 function syncMonetagServiceWorker() {
   if (window.__ZN_IS_APP || !('serviceWorker' in navigator) || location.protocol !== 'https:') return;
@@ -1003,8 +1046,9 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
   } catch {}
   enforceFreeTier(false);
   save(); renderAll();
-  if (isVip()) loadCloudGroups();
+  if (!shouldServeAds()) await purgeAdsIfNeeded();
   else loadMonetagWebAds();
+  if (isVip()) loadCloudGroups();
 }
 
 async function cloudSignIn() {
@@ -1016,8 +1060,10 @@ async function cloudSignIn() {
   if (!hasCloud()) {
     if (id.isRealEmail) return toast('Sem conexão com a nuvem: use seu @nickname.');
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
-    save(); closeM('m-account'); renderAll(); loadMonetagWebAds();
-    return toast(isLuluNick() ? 'Modo local @lulu: clique em 👑 ADM e digite seu PIN.' : `Modo gratuito local: @${DB.nick}`);
+    save(); closeM('m-account'); renderAll();
+    if (!shouldServeAds()) await purgeAdsIfNeeded();
+    else loadMonetagWebAds();
+    return toast(isLuluNick() ? '👑 @lulu sem anúncios! Clique em 👑 ADM e digite seu PIN.' : `Modo gratuito local: @${DB.nick}`);
   }
   $('accStatus').textContent = 'Conectando...';
   try {
@@ -1026,7 +1072,7 @@ async function cloudSignIn() {
     await syncAfterLogin(id.nick, true, id.isRealEmail);
     $('accStatus').textContent = `Conectado como @${DB.nick || 'usuario'}.`;
     closeM('m-account');
-    toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Painel completo liberado.' : (isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
+    toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Painel completo e zero anúncios.' : (isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
   } catch (e) {
     const msg = friendlyAuthError(e, false);
     $('accStatus').textContent = msg;
@@ -1043,7 +1089,9 @@ async function cloudSignUp() {
   paidAccess = false; adminAccess = false; admLocalUnlocked = false; admPreviewFree = false;
   if (!hasCloud()) {
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
-    save(); closeM('m-account'); renderAll(); loadMonetagWebAds();
+    save(); closeM('m-account'); renderAll();
+    if (!shouldServeAds()) await purgeAdsIfNeeded();
+    else loadMonetagWebAds();
     return toast('Sem nuvem: perfil salvo só neste aparelho. Conecte ao Supabase para garantir @nickname único global.');
   }
   $('accStatus').textContent = 'Verificando disponibilidade e criando conta...';
@@ -1062,7 +1110,7 @@ async function cloudSignUp() {
     }
     await syncAfterLogin(id.nick, true, false);
     closeM('m-account');
-    toast(isRealAdmin() ? '👑 Conta ADM @lulu criada e blindada!' : `Conta exclusiva @${DB.nick} criada no Plano Gratuito!`);
+    toast(isRealAdmin() ? '👑 Conta ADM @lulu criada, blindada e sem anúncios!' : `Conta exclusiva @${DB.nick} criada no Plano Gratuito!`);
   } catch (e) {
     const msg = friendlyAuthError(e, true);
     $('accStatus').textContent = msg;
@@ -1077,7 +1125,9 @@ async function cloudSignOut() {
   save();
   enforceFreeTier(true);
   $('accStatus').textContent = 'Desconectado.';
-  renderAll(); loadMonetagWebAds(); toast('Você saiu da conta e voltou ao plano gratuito.');
+  renderAll();
+  if (shouldServeAds()) loadMonetagWebAds();
+  toast(isDeviceNoAds() ? 'Desconectado (aparelho ADM continua sem anúncios).' : 'Você saiu da conta e voltou ao plano gratuito.');
 }
 
 async function deleteMyAccount() {
@@ -1140,7 +1190,7 @@ async function deleteMyAccount() {
   closeM('m-account');
   enforceFreeTier(false);
   renderAll();
-  loadMonetagWebAds();
+  if (shouldServeAds()) loadMonetagWebAds();
 
   if (cloudDeleted) {
     toast('Conta excluída permanentemente do servidor e deste aparelho.');
@@ -1155,7 +1205,9 @@ async function checkCloudVip(manual = false) {
   if (!hasCloud() || !ZapNickCloud.getSession()) {
     paidAccess = false;
     if (!admLocalUnlocked) adminAccess = false;
-    enforceFreeTier(manual); renderAll(); loadMonetagWebAds();
+    enforceFreeTier(manual); renderAll();
+    if (shouldServeAds()) loadMonetagWebAds();
+    else await purgeAdsIfNeeded();
     if (manual) toast('Entre com seu @nickname para verificar o pagamento.');
     return;
   }
@@ -1165,12 +1217,13 @@ async function checkCloudVip(manual = false) {
     try { cloudAdm = await ZapNickCloud.isAdmin(); } catch {}
     adminAccess = verifyCloudAdminMatch(cloudAdm, false);
     paidAccess = await ZapNickCloud.getVipStatus();
-    if (!isVip()) {
+    if (!shouldServeAds()) {
+      await purgeAdsIfNeeded();
+      if (manual) toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa (acesso total sem anúncios).' : '💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
+    } else {
       enforceFreeTier(wasVip);
       loadMonetagWebAds();
       if (manual) toast('Pagamento ainda não confirmado. Continuando no plano gratuito.');
-    } else if (manual) {
-      toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa (acesso total sem anúncios).' : '💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
     }
     renderAll();
   } catch (e) {
@@ -1249,8 +1302,9 @@ function unlockAdmPin() {
     $('admPinGate').classList.add('hide');
     $('admArea').classList.remove('hide');
     renderAll();
+    purgeAdsIfNeeded();
     populateAdmPanel();
-    toast('👑 Painel Master ADM @lulu desbloqueado!');
+    toast('👑 Painel Master ADM @lulu desbloqueado (zero anúncios)!');
   } else {
     toast('PIN ADM incorreto.');
   }
@@ -1263,15 +1317,31 @@ function swAdmTab(tab) {
   });
 }
 
+function toggleDeviceNoAds() {
+  if (!isRealAdmin()) return;
+  const locked = isDeviceNoAds();
+  try {
+    if (locked) localStorage.removeItem(DEVICE_NO_ADS_KEY);
+    else localStorage.setItem(DEVICE_NO_ADS_KEY, '1');
+  } catch {}
+  populateAdmPanel();
+  if (!locked) {
+    purgeAdsIfNeeded();
+    toast('🛡️ Este aparelho está travado SEM anúncios (mesmo se sair da conta).');
+  } else {
+    toast('Trava do aparelho removida (enquanto logada como @lulu continua sem anúncios).');
+  }
+}
+
 function populateAdmPanel() {
   const online = hasCloud() && !!ZapNickCloud.getSession();
   const totalMsgs = Object.values(DB.msgs || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
   $('admStats').innerHTML = `
-    <div class="stat-box"><b>@${esc(DB.nick || CONFIG.adminNick)}</b><span class="mut">ADM Master</span></div>
+    <div class="stat-box"><b>@${esc(DB.nick || CONFIG.adminNick)}</b><span class="mut">ADM (Zero Ads)</span></div>
     <div class="stat-box"><b>${online ? '☁️ Online' : '📱 Local'}</b><span class="mut">Conexão</span></div>
     <div class="stat-box"><b>${DB.groups.length}</b><span class="mut">Salas/DMs</span></div>
     <div class="stat-box"><b>${totalMsgs}</b><span class="mut">Msgs locais</span></div>
-    <div class="stat-box"><b>${DB.ads?.enabled ? 'ON' : 'OFF'}</b><span class="mut">Anúncios Free</span></div>
+    <div class="stat-box"><b>${DB.ads?.enabled ? 'ON' : 'OFF'}</b><span class="mut">Ads p/ Grátis</span></div>
   `;
   $('aLifetime').value = DB.vipLifetime || CONFIG.vipLifetime;
   $('aPix').value = DB.pixKey || CONFIG.pixKey;
@@ -1289,6 +1359,7 @@ function populateAdmPanel() {
 
   $('aCalcPin').value = DB.pin || '1234';
   $('aAdmPin').value = DB.admPin || '1234';
+  $('btnDevNoAds').textContent = isDeviceNoAds() ? '✅ Aparelho travado sem anúncios (Desativar)' : '🛡️ Travar este aparelho sem anúncios';
   $('btnSimFree').textContent = admPreviewFree ? '👑 Sair da Simulação Grátis' : '👁️ Simular Visão Grátis';
 
   renderAdmModLists();
@@ -1411,8 +1482,8 @@ function toggleAdmPreview(on) {
     loadMonetagWebAds();
     toast('👁️ Simulando visão Grátis com MultiTag ativa. Clique em "Voltar ao ADM" no topo quando terminar.');
   } else {
-    syncMonetagServiceWorker();
-    toast('👑 De volta ao modo ADM @lulu!');
+    purgeAdsIfNeeded();
+    toast('👑 De volta ao modo ADM @lulu (zero anúncios)!');
   }
 }
 
@@ -1854,7 +1925,7 @@ function renderAll() {
   const online = hasCloud() && !!ZapNickCloud.getSession();
   const realAdm = isRealAdmin();
   const vip = isVip();
-  if (!shouldServeAds()) { clearInterval(adWallTick); closeM('m-adwall'); syncMonetagServiceWorker(); }
+  if (!shouldServeAds()) { clearInterval(adWallTick); $('m-adwall')?.classList.remove('on'); syncMonetagServiceWorker(); }
 
   document.documentElement.dataset.theme = DB.theme;
   document.documentElement.style.setProperty('--scale', DB.scale);
@@ -1865,11 +1936,19 @@ function renderAll() {
   if (realAdm && !admPreviewFree) {
     $('planChip').textContent = '👑 ADM';
     $('planChip').className = 'chip adm';
-    $('planTxt').textContent = 'ADM Master @lulu (Acesso Total)';
+    $('planTxt').textContent = 'ADM Master @lulu (Zero Anúncios)';
   } else if (vip) {
     $('planChip').textContent = '💎 VIP';
     $('planChip').className = 'chip vip';
     $('planTxt').textContent = 'VIP Vitalício (Sem Anúncios)';
+  } else if (isLuluNick() && !admPreviewFree) {
+    $('planChip').textContent = '👑 @lulu';
+    $('planChip').className = 'chip adm';
+    $('planTxt').textContent = 'ADM @lulu (Zero Anúncios • destrave no botão ADM)';
+  } else if (isDeviceNoAds() && !admPreviewFree) {
+    $('planChip').textContent = '🛡️ ADM';
+    $('planChip').className = 'chip adm';
+    $('planTxt').textContent = 'Aparelho ADM travado sem anúncios';
   } else {
     $('planChip').textContent = 'GRÁTIS';
     $('planChip').className = 'chip free';
@@ -1903,7 +1982,8 @@ setInterval(() => {
       renderMsgs();
     }
   } else if (paidAccess) {
-    paidAccess = false; enforceFreeTier(true); renderAll(); loadMonetagWebAds();
+    paidAccess = false; enforceFreeTier(true); renderAll();
+    if (shouldServeAds()) loadMonetagWebAds();
   }
 }, 15000);
 
@@ -1912,9 +1992,12 @@ async function bootstrap() {
   if (hasCloud() && ZapNickCloud.getSession()) {
     await syncAfterLogin(DB.nick, false, false).catch(() => {});
   } else if (!DB.nick) {
+    if (!shouldServeAds()) await purgeAdsIfNeeded();
     openAccountModal();
+    return;
   }
   if (shouldServeAds()) loadMonetagWebAds();
+  else await purgeAdsIfNeeded();
 }
 
 bootstrap();
