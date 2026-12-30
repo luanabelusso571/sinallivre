@@ -18,13 +18,6 @@ window.__ZN_IS_APP = Boolean(
   location.protocol === 'file:' ||
   (location.hostname === 'localhost' && /Android|wv/i.test(navigator.userAgent))
 );
-if (!window.__ZN_IS_APP) {
-  const s = document.createElement('script');
-  s.async = true;
-  s.crossOrigin = 'anonymous';
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6062926380660566';
-  document.head.appendChild(s);
-}
 </script>
 <style>
 :root{
@@ -52,7 +45,8 @@ header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:calc(8px +
 button,input,select,textarea{background:var(--card2);color:var(--txt);border:1px solid var(--brd);border-radius:13px;padding:8px 11px;font-size:.92em;outline:none;max-width:100%}
 input:focus,textarea:focus,select:focus{border-color:var(--pri)}
 button{cursor:pointer;font-weight:600;min-height:36px}
-button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:active:not(:disabled){transform:scale(.97)}
 .btn-p{background:var(--grad);border:none;color:#fff;border-radius:99px}
 .btn-a{background:var(--grad-a);border:none;color:#fff;border-radius:99px}
 .btn-g{background:var(--grad-g);border:none;color:#111;border-radius:99px}
@@ -115,15 +109,17 @@ nav.dock button.locked{opacity:.55}
 table{width:100%;border-collapse:collapse;font-size:.88em}
 th,td{border:1px solid var(--brd);padding:5px}
 td input{width:100%;background:transparent;border:none;padding:4px}
-.modal{position:fixed;inset:0;background:rgba(4,7,14,.8);display:none;align-items:center;justify-content:center;padding:12px;z-index:60}
+.modal{position:fixed;inset:0;background:rgba(4,7,14,.84);display:none;align-items:center;justify-content:center;padding:12px;z-index:60}
 .modal.on{display:flex}
 .m-box{background:var(--solid);border:1px solid var(--hi);border-radius:20px;padding:16px;width:100%;max-width:420px;max-height:90vh;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+#m-adwall{z-index:85}
 #disguise{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
 #disguise.on{display:flex}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:8px 16px;border-radius:99px;font-size:.84rem;font-weight:700;z-index:99;display:none;max-width:92vw;text-align:center}
 details{border:1px dashed var(--brd);border-radius:12px;padding:8px 10px}
 summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
 ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.84em;color:var(--mut)}
+.ad-cta{border:1px dashed var(--warn);background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(56,189,248,.1));align-items:center;text-align:center}
 @media(min-width:768px){
   .shell{flex-direction:row}
   nav.dock{position:static;transform:none;width:190px;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;border:none;border-right:1px solid var(--brd);box-shadow:none;padding:12px 8px}
@@ -182,12 +178,12 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </nav>
 
   <main>
-    <!-- PLANOS: GRÁTIS E VIP VITALÍCIO (SEM MENSALIDADE) -->
+    <!-- PLANOS: GRÁTIS (COM ANÚNCIOS) E VIP VITALÍCIO (SEM MENSALIDADE E SEM ANÚNCIOS) -->
     <section id="v-access" class="view on">
       <div class="wrap">
         <div class="card">
           <h2>⚡ ZapNick — Grátis ou VIP Vitalício</h2>
-          <p class="mut">Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Sem mensalidade: pague uma única vez para liberar tudo para sempre, ou use o plano gratuito básico.</p>
+          <p class="mut">Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Sem mensalidade: pague uma única vez para liberar tudo sem anúncios para sempre, ou use o plano gratuito com anúncios.</p>
 
           <div class="plans">
             <div class="plan-card">
@@ -197,7 +193,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
                 <li>Chat de texto básico com criptografia automática</li>
                 <li>Botão SOS de emergência</li>
                 <li>Detector Anti-Golpe básico</li>
-                <li>Com anúncios no site</li>
+                <li>Com anúncios frequentes no site e no app</li>
               </ul>
               <button class="btn-sm" onclick="go('v-chat')" style="margin-top:auto">Usar Grátis</button>
             </div>
@@ -207,11 +203,11 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <div class="price-big vipLifetimeTxt">R$ 199,90</div>
               <ul class="feat">
                 <li><b>Pagamento único</b> — nunca mais paga mensalidade</li>
+                <li><b>Zero anúncios</b> no site e no APK</li>
                 <li>DMs privadas com @amigos + Grupos na nuvem</li>
                 <li>Áudios, Anexos, 30s, Acordos e Guardião GPS</li>
                 <li>Hub Social: Feed, Fotos, Stories e Enquetes</li>
-                <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
-                <li>Saúde Pro (Remédios e Pressão), Camuflagem, Temas Ouro/Neon e zero anúncios</li>
+                <li>Estúdio Pro, Saúde Pro, Camuflagem e Temas Ouro/Neon</li>
               </ul>
               <button class="btn-g" onclick="openVipModal()" style="margin-top:auto">Ativar VIP Vitalício</button>
             </div>
@@ -221,7 +217,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
             <button class="btn-a" onclick="openAccountModal()">Entrar com @nickname</button>
             <button onclick="checkCloudVip(true)">Verificar pagamento</button>
           </div>
-          <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito (Básico)</b></span>
+          <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito (Com Anúncios)</b></span>
         </div>
 
         <div class="card">
@@ -232,15 +228,14 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
           </div>
         </div>
 
-        <div id="adCard" class="card" style="align-items:center;overflow:hidden">
-          <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-6062926380660566" data-ad-slot="4475540701" data-ad-format="auto" data-full-width-responsive="true"></ins>
-          <script>
-            if (!window.__ZN_IS_APP) {
-              try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
-            } else {
-              document.getElementById('adCard').classList.add('hide');
-            }
-          </script>
+        <!-- ESPAÇO PATROCINADO MONETAG (SOMENTE PLANO GRÁTIS) -->
+        <div id="adCard" class="card ad-cta">
+          <strong>📢 Patrocinador do Plano Gratuito</strong>
+          <p class="mut">Anúncios mantêm a versão gratuita no ar. Quer usar sem nenhuma interrupção?</p>
+          <div class="row" style="justify-content:center">
+            <button class="btn-sm btn-p" onclick="openDirectAd()">🔥 Ver Oferta Patrocinada</button>
+            <button class="btn-sm btn-g" onclick="openVipModal()">👑 Remover Anúncios</button>
+          </div>
         </div>
       </div>
     </section>
@@ -414,6 +409,17 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </main>
 </div>
 
+<!-- MURO DE ANÚNCIO OBRIGATÓRIO (SOMENTE PLANO GRÁTIS) -->
+<div id="m-adwall" class="modal">
+  <div class="m-box" style="text-align:center">
+    <h3>📢 Pausa Patrocinada (Plano Grátis)</h3>
+    <p class="mut">Você está usando o ZapNick gratuito. Aguarde a contagem e toque em continuar para abrir o patrocinador, ou elimine todos os anúncios para sempre.</p>
+    <div id="adWallTimer" style="font-size:2rem;font-weight:800;color:var(--warn)">5s</div>
+    <button id="adWallBtn" class="btn-p" disabled onclick="finishAdWall()">Aguarde 5s...</button>
+    <button class="btn-g" onclick="closeM('m-adwall');openVipModal()">👑 Remover Anúncios — VIP R$ 199,90</button>
+  </div>
+</div>
+
 <!-- MODAL CONTA (SÓ @NICKNAME; E-MAIL E TELEFONE OPCIONAIS) -->
 <div id="m-account" class="modal" onclick="if(event.target===this)closeM('m-account')">
   <div class="m-box">
@@ -449,7 +455,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
     <h3>👑 Ativar ZapNick VIP Vitalício</h3>
-    <p class="mut">Pagamento único, sem mensalidade. Sem pagamento confirmado, o app volta imediatamente para a opção gratuita básica.</p>
+    <p class="mut">Pagamento único, sem mensalidade e sem anúncios. Sem pagamento confirmado, o app volta imediatamente para a opção gratuita.</p>
     <div class="card" style="padding:12px">
       <div>Valor único: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 199,90 (Vitalício — sem mensalidade)</strong></div>
       <div class="mut">Chave Pix:</div>
@@ -532,6 +538,23 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 
 <script src="./supabase-client.js"></script>
 <script>
+// === CONFIGURAÇÃO DE ANÚNCIOS (MONETAG SW + MULTITAG/SMARTLINK + START.IO NO APK) ===
+const AD_CONFIG = {
+  // Dados do arquivo sw.js anexado da Monetag (salve o arquivo na raiz como "sw.js")
+  monetagDomain: '3nbf4.com',
+  monetagZoneId: '12601298',
+  monetagSwPath: './sw.js',
+  // Opcional: cole aqui o src="..." do script MultiTag/Push da Monetag (Site)
+  monetagMultiTagSrc: '',
+  // Opcional: cole aqui o Direct Link / SmartLink da Monetag (Site + APK)
+  monetagSmartLink: '',
+  // Frequência agressiva no plano gratuito
+  navClicksPerAd: 2,    // Muro de anúncio a cada 2 trocas de tela
+  msgsPerAd: 3,         // Muro de anúncio a cada 3 mensagens enviadas
+  adWallSeconds: 5,     // Segundos travado antes de liberar o botão
+  adCooldownMs: 25000   // Intervalo mínimo de 25s entre muros de anúncio
+};
+
 const CONFIG = {
   vipLifetime: 'R$ 199,90',
   pixKey: 'luanabelusso9@gmail.com',
@@ -553,7 +576,7 @@ const DEF = {
   pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
   activeRoom: 'amizade',
   groups: [{ id: 'amizade', name: '🤝 Amizade' }, { id: 'natureza', name: '🌿 Natureza' }],
-  msgs: { amizade: [{ user: 'ZapNick', text: `Plano Grátis ativo (texto básico cifrado). Ative o VIP Vitalício (${CONFIG.vipLifetime}, pagamento único sem mensalidade) para liberar tudo!`, time: 'Agora', type: 'sys' }] },
+  msgs: { amizade: [{ user: 'ZapNick', text: `Plano Grátis ativo (texto básico cifrado). Ative o VIP Vitalício (${CONFIG.vipLifetime}, pagamento único sem mensalidade e sem anúncios) para liberar tudo!`, time: 'Agora', type: 'sys' }] },
   stories: [{ user: 'ZapNick', text: '⚡ Bem-vindo ao Hub VIP!', time: 'Agora' }],
   posts: [{ id: 1, user: 'ZapNick', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
   notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
@@ -588,6 +611,7 @@ let DB = (() => {
 
 let paidAccess = false, adminAccess = false, cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
+let adWebLoaded = false, adNavCount = 0, adMsgCount = 0, lastAdWallAt = 0, adWallTick = null;
 const roomKeys = new Map(), keyPromises = new Map(), snapshots = new Map(), enc = new TextEncoder();
 const hasCloud = () => typeof window.ZapNickCloud !== 'undefined';
 const isCloudRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_'));
@@ -598,6 +622,91 @@ const openM = id => $(id)?.classList.add('on');
 const closeM = id => $(id)?.classList.remove('on');
 const safeOpenUrl = url => { const w = window.open(url, '_blank', 'noopener,noreferrer'); if (!w) location.href = url; };
 const normNick = s => String(s || '').trim().replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
+
+// === MOTOR DE MONETIZAÇÃO (MONETAG SW 12601298 + MULTITAG/SMARTLINK + START.IO NO APK) ===
+const hasNativeApkAds = () => Boolean(window.ZapNickNativeAds && typeof window.ZapNickNativeAds.showInterstitial === 'function');
+const hasAnyAdChannel = () => Boolean(AD_CONFIG.monetagSmartLink || hasNativeApkAds());
+
+function syncMonetagServiceWorker() {
+  if (window.__ZN_IS_APP || !('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  if (isVip()) {
+    navigator.serviceWorker.getRegistrations()
+      .then(regs => regs.forEach(r => r.unregister()))
+      .catch(() => {});
+    return;
+  }
+  navigator.serviceWorker.register(AD_CONFIG.monetagSwPath, { scope: './' }).catch(() => {});
+}
+
+function loadMonetagWebAds() {
+  if (isVip() || window.__ZN_IS_APP) return;
+  syncMonetagServiceWorker();
+  if (adWebLoaded || !AD_CONFIG.monetagMultiTagSrc) return;
+  adWebLoaded = true;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = AD_CONFIG.monetagMultiTagSrc;
+  if (AD_CONFIG.monetagZoneId) s.setAttribute('data-zone', String(AD_CONFIG.monetagZoneId));
+  s.setAttribute('data-cfasync', 'false');
+  document.head.appendChild(s);
+}
+
+function triggerNativeApkAd() {
+  if (isVip() || !hasNativeApkAds()) return false;
+  try { window.ZapNickNativeAds.showInterstitial(); return true; } catch { return false; }
+}
+
+function openDirectAd() {
+  if (isVip()) return;
+  triggerNativeApkAd();
+  if (AD_CONFIG.monetagSmartLink) {
+    safeOpenUrl(AD_CONFIG.monetagSmartLink);
+  } else if (!hasNativeApkAds()) {
+    toast('Cole o SmartLink da Monetag no AD_CONFIG para abrir ofertas no clique.');
+  }
+}
+
+function showAdWall() {
+  if (isVip() || !hasAnyAdChannel()) return;
+  const now = Date.now();
+  if (now - lastAdWallAt < AD_CONFIG.adCooldownMs) return;
+  lastAdWallAt = now;
+  clearInterval(adWallTick);
+  let left = AD_CONFIG.adWallSeconds;
+  const btn = $('adWallBtn'), tmr = $('adWallTimer');
+  btn.disabled = true;
+  tmr.textContent = left + 's';
+  btn.textContent = `Aguarde ${left}s...`;
+  openM('m-adwall');
+  adWallTick = setInterval(() => {
+    left--;
+    if (left > 0) {
+      tmr.textContent = left + 's';
+      btn.textContent = `Aguarde ${left}s...`;
+    } else {
+      clearInterval(adWallTick);
+      tmr.textContent = 'Pronto!';
+      btn.disabled = false;
+      btn.textContent = '⚡ Abrir Patrocinador e Continuar';
+    }
+  }, 1000);
+}
+
+function finishAdWall() {
+  closeM('m-adwall');
+  openDirectAd();
+}
+
+function trackAdAction(kind) {
+  if (isVip() || !hasAnyAdChannel()) return;
+  if (kind === 'nav') {
+    adNavCount++;
+    if (adNavCount % AD_CONFIG.navClicksPerAd === 0) showAdWall();
+  } else if (kind === 'msg') {
+    adMsgCount++;
+    if (adMsgCount % AD_CONFIG.msgsPerAd === 0) showAdWall();
+  }
+}
 
 function openAccountModal() {
   $('accNick').value = DB.nick ? '@' + DB.nick : '';
@@ -767,7 +876,7 @@ async function cloudSignOut() {
   paidAccess = false; adminAccess = false;
   enforceFreeTier(true);
   $('accStatus').textContent = 'Desconectado.';
-  renderAll(); toast('Você saiu da conta e voltou ao plano gratuito.');
+  renderAll(); loadMonetagWebAds(); toast('Você saiu da conta e voltou ao plano gratuito.');
 }
 
 async function checkCloudVip(manual = false) {
@@ -784,7 +893,7 @@ async function checkCloudVip(manual = false) {
       enforceFreeTier(wasVip);
       if (manual) toast('Pagamento ainda não confirmado. Continuando no plano gratuito básico.');
     } else if (manual) {
-      toast('💎 VIP Vitalício confirmado! Todas as funções liberadas.');
+      toast('💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
     }
     renderAll();
   } catch (e) {
@@ -890,6 +999,7 @@ function go(v) {
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === v));
   document.querySelectorAll('nav.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'v-chat' && isVip() && hasCloud() && ZapNickCloud.getSession()) loadCloudGroups();
+  trackAdAction('nav');
 }
 function setTheme(t) {
   if (['gold', 'neon'].includes(t) && !requireVip('Temas exclusivos')) { $('themeSel').value = DB.theme; return; }
@@ -992,7 +1102,13 @@ async function pushMsg(payload) {
   if (msg.exp) setTimeout(renderMsgs, 30500);
   return true;
 }
-async function sendMsg() { const t = $('msgIn').value.trim(); if (!t) return; $('msgIn').value = ''; await pushMsg({ text: t }); }
+async function sendMsg() {
+  const t = $('msgIn').value.trim();
+  if (!t) return;
+  $('msgIn').value = '';
+  const ok = await pushMsg({ text: t });
+  if (ok) trackAdAction('msg');
+}
 function pickChatFile() { if (requireVip('Envio de arquivos e fotos')) $('chatFile').click(); }
 function sendChatFile(inp) {
   const f = inp.files?.[0]; inp.value = ''; if (!f || !requireVip('Envio de arquivos')) return;
@@ -1240,6 +1356,7 @@ function renderTools() {
 function renderAll() {
   enforceFreeTier(false);
   const online = hasCloud() && !!ZapNickCloud.getSession(), vip = isVip();
+  if (vip) { clearInterval(adWallTick); closeM('m-adwall'); syncMonetagServiceWorker(); }
   document.documentElement.dataset.theme = DB.theme;
   document.documentElement.style.setProperty('--scale', DB.scale);
   document.body.dataset.mode = DB.mode;
@@ -1247,9 +1364,9 @@ function renderAll() {
   $('netChip').textContent = online ? '☁️ Nuvem' : 'Local';
   $('planChip').textContent = vip ? '💎 VIP' : 'GRÁTIS';
   $('planChip').className = 'chip ' + (vip ? 'vip' : 'free');
-  $('planTxt').textContent = vip ? 'VIP Vitalício (Completo)' : 'Gratuito (Básico)';
+  $('planTxt').textContent = vip ? 'VIP Vitalício (Sem Anúncios)' : 'Gratuito (Com Anúncios)';
   $('admBtn').classList.toggle('hide', !adminAccess);
-  $('adCard').classList.toggle('hide', vip || window.__ZN_IS_APP);
+  $('adCard').classList.toggle('hide', vip);
   $('accBtn').textContent = DB.nick ? '@' + DB.nick : '👤 Entrar';
   $('nickBadge').textContent = DB.nick ? '@' + DB.nick : '@visitante';
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
@@ -1271,14 +1388,9 @@ setInterval(() => {
     checkCloudVip(false);
     if (isVip() && $('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom)) renderMsgs();
   } else {
-    if (paidAccess || adminAccess) { paidAccess = false; adminAccess = false; enforceFreeTier(true); renderAll(); }
+    if (paidAccess || adminAccess) { paidAccess = false; adminAccess = false; enforceFreeTier(true); renderAll(); loadMonetagWebAds(); }
   }
 }, 15000);
-
-// Registra Service Worker somente no site HTTPS (evita cache preso no APK)
-if (!window.__ZN_IS_APP && 'serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
 
 async function bootstrap() {
   renderAll();
@@ -1287,6 +1399,7 @@ async function bootstrap() {
   } else if (!DB.nick) {
     openAccountModal();
   }
+  if (!isVip()) loadMonetagWebAds();
 }
 
 bootstrap();
