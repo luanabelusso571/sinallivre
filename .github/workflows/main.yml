@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: https://zapnick.com.br
     steps:
       - uses: actions/checkout@v5
 
@@ -41,10 +41,11 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp index.html _site/
-          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png CNAME; do
+          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
           if [ -d vendor ]; then cp -r vendor _site/; fi
+          printf 'zapnick.com.br\n' > _site/CNAME
           touch _site/.nojekyll
 
       - uses: actions/configure-pages@v5
