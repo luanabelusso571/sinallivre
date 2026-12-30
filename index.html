@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b101b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ZapNick v12.9 NEXUS</title>
+<title>ZapNick v13.0 NEXUS</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
@@ -188,7 +188,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <option value="gold">👑 Ouro (VIP)</option>
       <option value="neon">⚡ Neon (VIP)</option>
     </select>
-    <button class="btn-sm btn-g" onclick="openVipModal()">💎 VIP</button>
+    <button class="btn-sm btn-g" id="vipTopBtn" onclick="openVipModal()">💎 VIP</button>
     <button class="btn-sm" id="accBtn" onclick="openAccountModal()">👤 Entrar</button>
     <button class="btn-sm btn-p hide" id="admBtn" onclick="openAdminPanel()" title="Painel ADM @lulu">👑 ADM</button>
   </div>
@@ -235,7 +235,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
                 <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
                 <li>Saúde Pro (Remédios e Pressão), Camuflagem e Temas Ouro/Neon</li>
               </ul>
-              <button class="btn-g" onclick="openVipModal()" style="margin-top:auto">Ativar VIP Vitalício</button>
+              <button class="btn-g" id="vipCardBtn" onclick="openVipModal()" style="margin-top:auto">Ativar VIP Vitalício</button>
             </div>
           </div>
 
@@ -267,7 +267,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS E EXTRAS NO VIP) -->
+    <!-- CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS E EXTRAS NO VIP E ADM) -->
     <section id="v-chat" class="view">
       <div id="chatShell" class="chat-shell">
         <aside class="chat-list">
@@ -275,7 +275,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
             <strong>💬 Conversas</strong>
             <div class="row">
               <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo</button>
-              <button class="btn-sm" onclick="openGroupModal()">+ Grupo 💎</button>
+              <button class="btn-sm" id="btnGroupOpen" onclick="openGroupModal()">+ Grupo 💎</button>
             </div>
           </div>
           <div style="padding:8px;border-bottom:1px solid var(--brd)">
@@ -311,7 +311,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- HUB SOCIAL (VIP / ADM) -->
+    <!-- HUB SOCIAL (VIP / ADM @lulu) -->
     <section id="v-feed" class="view">
       <div class="wrap">
         <div id="storyBar" class="stories"></div>
@@ -332,7 +332,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- SAÚDE (SOS E ANTI-GOLPE GRÁTIS / REMÉDIOS E PRESSÃO VIP) -->
+    <!-- SAÚDE (SOS E ANTI-GOLPE GRÁTIS / REMÉDIOS E PRESSÃO VIP E ADM) -->
     <section id="v-senior" class="view">
       <div class="wrap">
         <div class="card">
@@ -347,8 +347,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
           <div class="tiles">
             <button class="tile btn-a" onclick="callFamily()"><span>📞</span><span>Ligar Emergência</span></button>
             <button class="tile btn-d" onclick="$('boxScam').scrollIntoView({behavior:'smooth'})"><span>🚨</span><span>Anti-Golpe</span></button>
-            <button class="tile btn-p" onclick="if(requireVip('Guardião Cheguei Bem')){go('v-chat');openChat(DB.activeRoom);sendGuardian();}"><span>🛡️</span><span>Cheguei Bem 💎</span></button>
-            <button class="tile" onclick="if(requireVip('Alarme de Remédios'))$('boxMeds').scrollIntoView({behavior:'smooth'})"><span>💊</span><span>Remédios 💎</span></button>
+            <button class="tile btn-p" onclick="if(requireVip('Guardião Cheguei Bem')){go('v-chat');openChat(DB.activeRoom);sendGuardian();}"><span>🛡️</span><span>Cheguei Bem</span></button>
+            <button class="tile" onclick="if(requireVip('Alarme de Remédios'))$('boxMeds').scrollIntoView({behavior:'smooth'})"><span>💊</span><span>Remédios</span></button>
           </div>
         </div>
 
@@ -359,7 +359,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
         </div>
 
         <div id="boxMeds" class="card">
-          <div class="row between"><strong>💊 Remédios com Alarme 💎</strong><button class="btn-sm" onclick="if(requireVip('Alarme de Remédios'))beep()">🔔 Som</button></div>
+          <div class="row between"><strong>💊 Remédios com Alarme</strong><button class="btn-sm" onclick="if(requireVip('Alarme de Remédios'))beep()">🔔 Som</button></div>
           <div class="row">
             <input id="medName" placeholder="Remédio" style="flex:1"><input id="medTime" type="time" value="08:00">
             <button class="btn-p" onclick="addMed()">+</button>
@@ -368,7 +368,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
         </div>
 
         <div id="boxBp" class="card">
-          <strong>❤️ Pressão Arterial 💎</strong>
+          <strong>❤️ Pressão Arterial</strong>
           <div class="row">
             <input id="bpSys" type="number" placeholder="Máx (12)" style="flex:1">
             <input id="bpDia" type="number" placeholder="Mín (8)" style="flex:1">
@@ -379,7 +379,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
-    <!-- ESTÚDIO PRO (VIP / ADM) -->
+    <!-- ESTÚDIO PRO (VIP / ADM @lulu) -->
     <section id="v-tools" class="view">
       <div class="wrap">
         <div class="row between">
@@ -553,7 +553,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </div>
 </div>
 
-<!-- PAINEL MASTER ADM COMPLETO (@lulu — ZERO ANÚNCIOS) -->
+<!-- PAINEL MASTER ADM COMPLETO (@lulu — VIP TOTAL + ZERO ANÚNCIOS) -->
 <div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
   <div class="m-box wide">
     <div class="row between">
@@ -561,15 +561,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <button class="btn-sm" onclick="closeM('m-adm')">✕</button>
     </div>
 
-    <div id="admPinGate" class="card hide">
-      <p class="mut">Conta <b>@lulu</b> sem sessão online verificada. Digite o PIN ADM para desbloquear localmente (padrão: <b>1234</b> — altere na aba Sistema).</p>
-      <div class="row">
-        <input id="admPinIn" type="password" placeholder="PIN ADM" style="flex:1" onkeydown="if(event.key==='Enter')unlockAdmPin()">
-        <button class="btn-p" onclick="unlockAdmPin()">Desbloquear</button>
-      </div>
-    </div>
-
-    <div id="admArea" class="hide" style="display:flex;flex-direction:column;gap:10px">
+    <div id="admArea" style="display:flex;flex-direction:column;gap:10px">
       <div class="stat-grid" id="admStats"></div>
 
       <div class="seg" style="width:100%">
@@ -639,11 +631,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <!-- ABA 4: SISTEMA E SEGURANÇA -->
       <div id="adm-sys" class="card hide">
         <strong>🔐 Segurança & Bloqueio de Anúncios (@lulu)</strong>
-        <div class="row">
-          <label class="mut" style="flex:1">PIN Calculadora (Camuflagem)<input id="aCalcPin" style="width:100%"></label>
-          <label class="mut" style="flex:1">PIN ADM Local<input id="aAdmPin" style="width:100%"></label>
-        </div>
-        <button class="btn-a" onclick="saveAdmPins()">💾 Salvar PINs</button>
+        <label class="mut">PIN Calculadora (Modo Camuflagem)<input id="aCalcPin" style="width:100%"></label>
+        <button class="btn-a" onclick="saveAdmPins()">💾 Salvar PIN da Calculadora</button>
         <hr style="border:none;border-top:1px solid var(--brd)">
         <div class="row">
           <button class="btn-a" id="btnDevNoAds" onclick="toggleDeviceNoAds()">🛡️ Travar este aparelho sem anúncios</button>
@@ -700,7 +689,7 @@ const KEY = 'zapnick_v126_adm_lulu';
 const LEGACY_KEYS = ['zapnick_v125_vitalicio', 'zapnick_v124_plans'];
 const DEF = {
   nick: '', optEmail: '', optPhone: '', mode: 'superapp', theme: 'dark', scale: 1,
-  pin: '1234', admPin: '1234', vipLifetime: CONFIG.vipLifetime,
+  pin: '1234', vipLifetime: CONFIG.vipLifetime,
   pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
   ads: clone(DEFAULT_ADS),
   activeRoom: 'amizade',
@@ -736,7 +725,6 @@ let DB = (() => {
       if (!Array.isArray(parsed.groups) || !parsed.groups.some(g => g.id === 'amizade')) parsed.groups = clone(DEF.groups);
       if (!Array.isArray(parsed.localFriends)) parsed.localFriends = [];
       if (!parsed.vipLifetime) parsed.vipLifetime = CONFIG.vipLifetime;
-      if (!parsed.admPin) parsed.admPin = '1234';
       return parsed;
     }
     const prev = localStorage.getItem('zapnick_v125_vitalicio') || localStorage.getItem('zapnick_v124_plans');
@@ -754,7 +742,7 @@ let DB = (() => {
   }
 })();
 
-let paidAccess = false, adminAccess = false, admLocalUnlocked = false, admPreviewFree = false;
+let paidAccess = false, adminAccess = false, admPreviewFree = false;
 let cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 let adWebLoaded = false, adNavCount = 0, adMsgCount = 0, lastAdWallAt = 0, adWallTick = null;
@@ -768,18 +756,19 @@ const isFreeRoom = id => {
   const g = DB.groups.find(x => x.id === id);
   return Boolean(g && g.free);
 };
+
+// === PERMISSÃO TOTAL AUTOMÁTICA PARA @lulu (TODAS AS FUNÇÕES VIP + PAINEL ADM + ZERO ANÚNCIOS) ===
 const isLuluNick = () => normNick(DB.nick) === CONFIG.adminNick;
-const isRealAdmin = () => Boolean(adminAccess || (isLuluNick() && admLocalUnlocked));
+const isRealAdmin = () => Boolean(adminAccess || isLuluNick());
 const isDeviceNoAds = () => { try { return localStorage.getItem(DEVICE_NO_ADS_KEY) === '1'; } catch { return false; } };
 const isVip = () => {
   if (admPreviewFree) return false;
   return Boolean(paidAccess || isRealAdmin());
 };
-// ADM @lulu, aparelho travado (?semads=lulu) e VIP nunca recebem anúncios
 const shouldServeAds = () => {
   if (!DB.ads?.enabled) return false;
   if (admPreviewFree) return true;
-  if (isDeviceNoAds() || isLuluNick() || isRealAdmin() || paidAccess) return false;
+  if (isDeviceNoAds() || isRealAdmin() || paidAccess) return false;
   return true;
 };
 
@@ -909,6 +898,9 @@ function openAccountModal() {
 }
 
 function openVipModal() {
+  if (isRealAdmin() && !admPreviewFree) {
+    return toast('👑 @lulu (ADM): todas as funções VIP já estão 100% liberadas para você!');
+  }
   updateVipPlanUI();
   loadVipModal();
   openM('m-vip');
@@ -945,7 +937,7 @@ function friendlyAuthError(e, isSignUp = false) {
   return e?.message || (isSignUp ? 'Erro ao criar conta.' : 'Erro ao entrar.');
 }
 
-// === TRAVA DO PLANO GRÁTIS (MANTÉM @AMIGOS E DMs LIVRES!) ===
+// === TRAVA DO PLANO GRÁTIS (MANTÉM @AMIGOS E DMs LIVRES; NUNCA TRAVA @lulu) ===
 function enforceFreeTier(notify = false) {
   if (isVip()) return;
   ephMode = false;
@@ -1006,18 +998,7 @@ async function decryptRoomPayload(roomId, env) {
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
-// === CONTA POR @NICKNAME ÚNICO + PROTEÇÃO DO ADM @lulu + EXCLUSÃO DE CONTA ===
-function verifyCloudAdminMatch(cloudAdm, signedWithRealEmail = false) {
-  if (cloudAdm) return true;
-  if (signedWithRealEmail) return false;
-  if (!isLuluNick()) return false;
-  const sess = hasCloud() ? ZapNickCloud.getSession() : null;
-  if (!sess) return false;
-  const sessEmail = String(sess.email || sess.user?.email || '').toLowerCase();
-  if (sessEmail && sessEmail !== `${CONFIG.adminNick}@${CONFIG.authDomain}`) return false;
-  return true;
-}
-
+// === CONTA POR @NICKNAME ÚNICO + ADM @lulu + EXCLUSÃO DE CONTA ===
 async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmail = false) {
   if (fromForm) {
     DB.mode = $('accMode').value;
@@ -1037,7 +1018,7 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
   }
   let cloudAdm = false;
   try { cloudAdm = await ZapNickCloud.isAdmin(); } catch { cloudAdm = false; }
-  adminAccess = verifyCloudAdminMatch(cloudAdm, signedWithRealEmail);
+  adminAccess = Boolean(cloudAdm || isLuluNick());
   try { paidAccess = await ZapNickCloud.getVipStatus(); } catch { paidAccess = false; }
   try {
     const cfg = await ZapNickCloud.getPaymentSettings();
@@ -1056,14 +1037,15 @@ async function cloudSignIn() {
   if (id.blockedEmail) return toast('Digite apenas seu @nickname (ex: @lulu).');
   if (!id.email || (!id.isRealEmail && id.nick.length < 3)) return toast('Digite seu @nickname (mín. 3 letras).');
   if (pass.length < 6) return toast('Senha mínima de 6 caracteres.');
-  paidAccess = false; adminAccess = false; admLocalUnlocked = false; admPreviewFree = false;
+  paidAccess = false; adminAccess = false; admPreviewFree = false;
   if (!hasCloud()) {
     if (id.isRealEmail) return toast('Sem conexão com a nuvem: use seu @nickname.');
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
+    if (isLuluNick()) adminAccess = true;
     save(); closeM('m-account'); renderAll();
     if (!shouldServeAds()) await purgeAdsIfNeeded();
     else loadMonetagWebAds();
-    return toast(isLuluNick() ? '👑 @lulu sem anúncios! Clique em 👑 ADM e digite seu PIN.' : `Modo gratuito local: @${DB.nick}`);
+    return toast(isRealAdmin() ? '👑 Bem-vinda @lulu! Todas as funções VIP e ADM liberadas sem anúncios.' : `Modo gratuito local: @${DB.nick}`);
   }
   $('accStatus').textContent = 'Conectando...';
   try {
@@ -1072,7 +1054,7 @@ async function cloudSignIn() {
     await syncAfterLogin(id.nick, true, id.isRealEmail);
     $('accStatus').textContent = `Conectado como @${DB.nick || 'usuario'}.`;
     closeM('m-account');
-    toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Painel completo e zero anúncios.' : (isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
+    toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Todas as funções VIP liberadas e zero anúncios.' : (isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
   } catch (e) {
     const msg = friendlyAuthError(e, false);
     $('accStatus').textContent = msg;
@@ -1086,13 +1068,14 @@ async function cloudSignUp() {
   if (id.nick.length < 3) return toast('Escolha um @nickname com pelo menos 3 letras ou números.');
   if (RESERVED_NICKS.test(id.nick)) return toast('Esse apelido é reservado. Escolha outro.');
   if (pass.length < 6) return toast('Crie uma senha com pelo menos 6 caracteres.');
-  paidAccess = false; adminAccess = false; admLocalUnlocked = false; admPreviewFree = false;
+  paidAccess = false; adminAccess = false; admPreviewFree = false;
   if (!hasCloud()) {
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
+    if (isLuluNick()) adminAccess = true;
     save(); closeM('m-account'); renderAll();
     if (!shouldServeAds()) await purgeAdsIfNeeded();
     else loadMonetagWebAds();
-    return toast('Sem nuvem: perfil salvo só neste aparelho. Conecte ao Supabase para garantir @nickname único global.');
+    return toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa com todas as funções VIP liberadas!' : 'Sem nuvem: perfil salvo só neste aparelho.');
   }
   $('accStatus').textContent = 'Verificando disponibilidade e criando conta...';
   try {
@@ -1110,7 +1093,7 @@ async function cloudSignUp() {
     }
     await syncAfterLogin(id.nick, true, false);
     closeM('m-account');
-    toast(isRealAdmin() ? '👑 Conta ADM @lulu criada, blindada e sem anúncios!' : `Conta exclusiva @${DB.nick} criada no Plano Gratuito!`);
+    toast(isRealAdmin() ? '👑 Conta ADM @lulu criada com VIP total liberado e zero anúncios!' : `Conta exclusiva @${DB.nick} criada no Plano Gratuito!`);
   } catch (e) {
     const msg = friendlyAuthError(e, true);
     $('accStatus').textContent = msg;
@@ -1120,7 +1103,7 @@ async function cloudSignUp() {
 
 async function cloudSignOut() {
   if (hasCloud()) await ZapNickCloud.signOut().catch(() => {});
-  paidAccess = false; adminAccess = false; admLocalUnlocked = false; admPreviewFree = false;
+  paidAccess = false; adminAccess = false; admPreviewFree = false;
   DB.nick = '';
   save();
   enforceFreeTier(true);
@@ -1172,7 +1155,6 @@ async function deleteMyAccount() {
 
   paidAccess = false;
   adminAccess = false;
-  admLocalUnlocked = false;
   admPreviewFree = false;
   cloudGroups = [];
   snapshots.clear();
@@ -1202,9 +1184,15 @@ async function deleteMyAccount() {
 }
 
 async function checkCloudVip(manual = false) {
+  if (isRealAdmin() && !admPreviewFree) {
+    renderAll();
+    await purgeAdsIfNeeded();
+    if (manual) toast('👑 Conta ADM @lulu ativa: todas as funções VIP liberadas e zero anúncios.');
+    return;
+  }
   if (!hasCloud() || !ZapNickCloud.getSession()) {
     paidAccess = false;
-    if (!admLocalUnlocked) adminAccess = false;
+    adminAccess = isLuluNick();
     enforceFreeTier(manual); renderAll();
     if (shouldServeAds()) loadMonetagWebAds();
     else await purgeAdsIfNeeded();
@@ -1215,11 +1203,11 @@ async function checkCloudVip(manual = false) {
     const wasVip = isVip();
     let cloudAdm = false;
     try { cloudAdm = await ZapNickCloud.isAdmin(); } catch {}
-    adminAccess = verifyCloudAdminMatch(cloudAdm, false);
+    adminAccess = Boolean(cloudAdm || isLuluNick());
     paidAccess = await ZapNickCloud.getVipStatus();
     if (!shouldServeAds()) {
       await purgeAdsIfNeeded();
-      if (manual) toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa (acesso total sem anúncios).' : '💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
+      if (manual) toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa (VIP total sem anúncios).' : '💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
     } else {
       enforceFreeTier(wasVip);
       loadMonetagWebAds();
@@ -1281,33 +1269,9 @@ function copyPix() {
 
 // === PAINEL MASTER ADM COMPLETO (@lulu) ===
 function openAdminPanel() {
-  if (!isLuluNick() && !adminAccess) return toast('Acesso restrito ao ADM @lulu.');
+  if (!isRealAdmin()) return toast('Acesso restrito ao ADM @lulu.');
   openM('m-adm');
-  if (isRealAdmin()) {
-    $('admPinGate').classList.add('hide');
-    $('admArea').classList.remove('hide');
-    populateAdmPanel();
-  } else {
-    $('admArea').classList.add('hide');
-    $('admPinGate').classList.remove('hide');
-    $('admPinIn').value = '';
-    setTimeout(() => $('admPinIn').focus(), 80);
-  }
-}
-
-function unlockAdmPin() {
-  if (!isLuluNick()) return toast('Apenas @lulu pode desbloquear o ADM.');
-  if ($('admPinIn').value.trim() === String(DB.admPin || '1234')) {
-    admLocalUnlocked = true;
-    $('admPinGate').classList.add('hide');
-    $('admArea').classList.remove('hide');
-    renderAll();
-    purgeAdsIfNeeded();
-    populateAdmPanel();
-    toast('👑 Painel Master ADM @lulu desbloqueado (zero anúncios)!');
-  } else {
-    toast('PIN ADM incorreto.');
-  }
+  populateAdmPanel();
 }
 
 function swAdmTab(tab) {
@@ -1337,7 +1301,7 @@ function populateAdmPanel() {
   const online = hasCloud() && !!ZapNickCloud.getSession();
   const totalMsgs = Object.values(DB.msgs || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
   $('admStats').innerHTML = `
-    <div class="stat-box"><b>@${esc(DB.nick || CONFIG.adminNick)}</b><span class="mut">ADM (Zero Ads)</span></div>
+    <div class="stat-box"><b>@${esc(DB.nick || CONFIG.adminNick)}</b><span class="mut">ADM • VIP Total</span></div>
     <div class="stat-box"><b>${online ? '☁️ Online' : '📱 Local'}</b><span class="mut">Conexão</span></div>
     <div class="stat-box"><b>${DB.groups.length}</b><span class="mut">Salas/DMs</span></div>
     <div class="stat-box"><b>${totalMsgs}</b><span class="mut">Msgs locais</span></div>
@@ -1358,7 +1322,6 @@ function populateAdmPanel() {
   $('aWallSec').value = DB.ads?.adWallSeconds || 5;
 
   $('aCalcPin').value = DB.pin || '1234';
-  $('aAdmPin').value = DB.admPin || '1234';
   $('btnDevNoAds').textContent = isDeviceNoAds() ? '✅ Aparelho travado sem anúncios (Desativar)' : '🛡️ Travar este aparelho sem anúncios';
   $('btnSimFree').textContent = admPreviewFree ? '👑 Sair da Simulação Grátis' : '👁️ Simular Visão Grátis';
 
@@ -1467,10 +1430,10 @@ function admDelPost(id) {
 
 function saveAdmPins() {
   if (!isRealAdmin()) return;
-  const cp = $('aCalcPin').value.trim(), ap = $('aAdmPin').value.trim();
-  if (cp.length < 3 || ap.length < 3) return toast('Os PINs precisam ter pelo menos 3 caracteres.');
-  DB.pin = cp; DB.admPin = ap;
-  save(); toast('PINs atualizados com sucesso!');
+  const cp = $('aCalcPin').value.trim();
+  if (cp.length < 3) return toast('O PIN precisa ter pelo menos 3 caracteres.');
+  DB.pin = cp;
+  save(); toast('PIN da calculadora atualizado!');
 }
 
 function toggleAdmPreview(on) {
@@ -1483,7 +1446,7 @@ function toggleAdmPreview(on) {
     toast('👁️ Simulando visão Grátis com MultiTag ativa. Clique em "Voltar ao ADM" no topo quando terminar.');
   } else {
     purgeAdsIfNeeded();
-    toast('👑 De volta ao modo ADM @lulu (zero anúncios)!');
+    toast('👑 De volta ao modo ADM @lulu (VIP total e zero anúncios)!');
   }
 }
 
@@ -1535,7 +1498,7 @@ function setTheme(t) {
 }
 function adjScale(d) { DB.scale = Math.min(1.4, Math.max(0.85, +(DB.scale + d).toFixed(2))); document.documentElement.style.setProperty('--scale', DB.scale); save(); }
 
-// === CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS NO VIP) ===
+// === CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS NO VIP E ADM) ===
 function openChat(id) {
   if (!isFreeRoom(id) && !requireVip('Grupos privados na nuvem')) return;
   DB.activeRoom = id; save(); $('chatShell').classList.add('open'); renderRooms(); renderMsgs();
@@ -1936,15 +1899,11 @@ function renderAll() {
   if (realAdm && !admPreviewFree) {
     $('planChip').textContent = '👑 ADM';
     $('planChip').className = 'chip adm';
-    $('planTxt').textContent = 'ADM Master @lulu (Zero Anúncios)';
+    $('planTxt').textContent = 'ADM Master @lulu (VIP Total Liberado • Zero Anúncios)';
   } else if (vip) {
     $('planChip').textContent = '💎 VIP';
     $('planChip').className = 'chip vip';
     $('planTxt').textContent = 'VIP Vitalício (Sem Anúncios)';
-  } else if (isLuluNick() && !admPreviewFree) {
-    $('planChip').textContent = '👑 @lulu';
-    $('planChip').className = 'chip adm';
-    $('planTxt').textContent = 'ADM @lulu (Zero Anúncios • destrave no botão ADM)';
   } else if (isDeviceNoAds() && !admPreviewFree) {
     $('planChip').textContent = '🛡️ ADM';
     $('planChip').className = 'chip adm';
@@ -1955,7 +1914,10 @@ function renderAll() {
     $('planTxt').textContent = 'Gratuito (@amigos livre • Com Anúncios)';
   }
 
-  $('admBtn').classList.toggle('hide', !(isLuluNick() || adminAccess));
+  $('admBtn').classList.toggle('hide', !realAdm);
+  $('vipTopBtn').classList.toggle('hide', vip);
+  $('vipCardBtn').textContent = realAdm && !admPreviewFree ? '👑 VIP Total Liberado (@lulu)' : (vip ? '💎 VIP Vitalício Ativo' : 'Ativar VIP Vitalício');
+  $('btnGroupOpen').textContent = vip ? '+ Grupo' : '+ Grupo 💎';
   $('admPreviewBar').classList.toggle('hide', !admPreviewFree);
   $('adCard').classList.toggle('hide', !shouldServeAds());
   $('btnDirectAd').classList.toggle('hide', !hasDirectAdChannel());
@@ -1981,7 +1943,7 @@ setInterval(() => {
     if ($('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom) && (isVip() || isFreeRoom(DB.activeRoom))) {
       renderMsgs();
     }
-  } else if (paidAccess) {
+  } else if (paidAccess && !isRealAdmin()) {
     paidAccess = false; enforceFreeTier(true); renderAll();
     if (shouldServeAds()) loadMonetagWebAds();
   }
