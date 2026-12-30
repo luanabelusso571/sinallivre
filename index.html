@@ -4,14 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b101b">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ZapNick v12.4 NEXUS</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
 <script>
-if (!new URLSearchParams(location.search).has('app')) {
+window.__ZN_IS_APP = Boolean(
+  new URLSearchParams(location.search).has('app') ||
+  (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+  location.protocol === 'capacitor:' ||
+  location.protocol === 'file:' ||
+  (location.hostname === 'localhost' && /Android|wv/i.test(navigator.userAgent))
+);
+if (!window.__ZN_IS_APP) {
   const s = document.createElement('script');
-  s.async = true; s.crossOrigin = 'anonymous';
+  s.async = true;
+  s.crossOrigin = 'anonymous';
   s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6062926380660566';
   document.head.appendChild(s);
 }
@@ -30,7 +40,7 @@ if (!new URLSearchParams(location.search).has('app')) {
 [data-theme="neon"]{--bg:#05030d;--card:#130d2c;--card2:#22174a;--solid:#130d2c;--txt:#f0f9ff;--mut:#a5b4fc;--pri:#ec4899;--grad:linear-gradient(135deg,#ec4899,#a855f7,#06b6d4)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;width:100%;overflow:hidden}
-body{background:var(--bg);color:var(--txt);font-size:calc(15px * var(--scale));height:100dvh;display:flex;flex-direction:column}
+body{background:var(--bg);color:var(--txt);font-size:calc(15px * var(--scale));height:100vh;height:100dvh;display:flex;flex-direction:column}
 body[data-mode="senior"]{--scale:1.18}
 header{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--solid);border-bottom:1px solid var(--brd);z-index:20}
 .brand{display:flex;align-items:center;gap:6px;font-weight:800;font-size:1.05rem;cursor:pointer}
@@ -51,7 +61,7 @@ button:active{transform:scale(.97)}
 .ic{width:35px;height:35px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px}
 .shell{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 main{flex:1;display:flex;min-height:0;overflow:hidden}
-.view{display:none;flex:1;min-height:0;overflow-y:auto;padding:12px 12px calc(76px + env(safe-area-inset-bottom))}
+.view{display:none;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 12px calc(76px + env(safe-area-inset-bottom))}
 .view.on{display:flex;flex-direction:column;gap:12px}
 #v-chat{overflow:hidden;padding:8px 8px calc(70px + env(safe-area-inset-bottom))}
 nav.dock{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,460px);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:22px;background:var(--solid);border:1px solid var(--hi);box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:30}
@@ -60,10 +70,10 @@ nav.dock button.on{background:var(--grad);color:#fff}
 nav.dock button.locked{opacity:.55}
 .wrap{width:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.plan-card{background:var(--card2);border:1px solid var(--brd);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:7px}
-.plan-card.best{border-color:rgba(245,158,11,.6);background:linear-gradient(160deg,var(--card2),rgba(245,158,11,.12))}
-.price-big{font-size:1.35rem;font-weight:800;color:var(--pri)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.plan-card{background:var(--card2);border:1px solid var(--brd);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.plan-card.best{border-color:rgba(245,158,11,.65);background:linear-gradient(160deg,var(--card2),rgba(245,158,11,.14))}
+.price-big{font-size:1.45rem;font-weight:800;color:var(--pri)}
 .plan-card.best .price-big{color:#fbbf24}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
@@ -107,13 +117,13 @@ th,td{border:1px solid var(--brd);padding:5px}
 td input{width:100%;background:transparent;border:none;padding:4px}
 .modal{position:fixed;inset:0;background:rgba(4,7,14,.8);display:none;align-items:center;justify-content:center;padding:12px;z-index:60}
 .modal.on{display:flex}
-.m-box{background:var(--solid);border:1px solid var(--hi);border-radius:20px;padding:16px;width:100%;max-width:420px;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
+.m-box{background:var(--solid);border:1px solid var(--hi);border-radius:20px;padding:16px;width:100%;max-width:420px;max-height:90vh;max-height:90dvh;overflow-y:auto;display:flex;flex-direction:column;gap:9px}
 #disguise{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
 #disguise.on{display:flex}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:8px 16px;border-radius:99px;font-size:.84rem;font-weight:700;z-index:99;display:none;max-width:92vw;text-align:center}
 details{border:1px dashed var(--brd);border-radius:12px;padding:8px 10px}
 summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
-ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.82em;color:var(--mut)}
+ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.84em;color:var(--mut)}
 @media(min-width:768px){
   .shell{flex-direction:row}
   nav.dock{position:static;transform:none;width:190px;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;border:none;border-right:1px solid var(--brd);box-shadow:none;padding:12px 8px}
@@ -156,8 +166,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
       <option value="gold">👑 Ouro (VIP)</option>
       <option value="neon">⚡ Neon (VIP)</option>
     </select>
-    <button class="btn-sm btn-g" onclick="openVipModal('vitalicio')">💎 VIP</button>
-    <button class="btn-sm" id="accBtn" onclick="openM('m-account')">👤 Entrar</button>
+    <button class="btn-sm btn-g" onclick="openVipModal()">💎 VIP</button>
+    <button class="btn-sm" id="accBtn" onclick="openAccountModal()">👤 Entrar</button>
     <button class="ic hide" id="admBtn" onclick="openAdminPanel()" title="Painel ADM">⚙️</button>
   </div>
 </header>
@@ -172,12 +182,12 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
   </nav>
 
   <main>
-    <!-- PLANOS: GRÁTIS, MENSAL E VITALÍCIO -->
+    <!-- PLANOS: GRÁTIS E VIP VITALÍCIO (SEM MENSALIDADE) -->
     <section id="v-access" class="view on">
       <div class="wrap">
         <div class="card">
-          <h2>⚡ Escolha seu plano no ZapNick</h2>
-          <p class="mut">Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Sem pagamento confirmado, a conta volta imediatamente para a opção gratuita básica.</p>
+          <h2>⚡ ZapNick — Grátis ou VIP Vitalício</h2>
+          <p class="mut">Funciona só com <b>@nickname</b> (e-mail e telefone opcionais). Sem mensalidade: pague uma única vez para liberar tudo para sempre, ou use o plano gratuito básico.</p>
 
           <div class="plans">
             <div class="plan-card">
@@ -187,39 +197,28 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
                 <li>Chat de texto básico com criptografia automática</li>
                 <li>Botão SOS de emergência</li>
                 <li>Detector Anti-Golpe básico</li>
-                <li>Com anúncios</li>
+                <li>Com anúncios no site</li>
               </ul>
               <button class="btn-sm" onclick="go('v-chat')" style="margin-top:auto">Usar Grátis</button>
             </div>
 
-            <div class="plan-card">
-              <strong>🔄 VIP Mensal</strong>
-              <div class="price-big vipMonthlyTxt">R$ 29,90/mês</div>
-              <ul class="feat">
-                <li>DMs com @amigos + Grupos na nuvem</li>
-                <li>Áudios, Anexos, 30s, Acordos e Guardião GPS</li>
-                <li>Hub Social: Feed, Fotos, Stories e Enquetes</li>
-                <li>Estúdio Pro: Texto, Planilha, Lousa, Foco e Projetos</li>
-                <li>Saúde Pro, Camuflagem, Temas e sem anúncios</li>
-              </ul>
-              <button class="btn-p" onclick="openVipModal('mensal')" style="margin-top:auto">Assinar Mensal</button>
-            </div>
-
             <div class="plan-card best">
-              <div class="row between"><strong>👑 VIP Vitalício</strong><span class="chip vip">MELHOR</span></div>
+              <div class="row between"><strong>👑 VIP Vitalício</strong><span class="chip vip">SEM MENSALIDADE</span></div>
               <div class="price-big vipLifetimeTxt">R$ 199,90</div>
               <ul class="feat">
                 <li><b>Pagamento único</b> — nunca mais paga mensalidade</li>
-                <li><b>Todas as funções VIP</b> liberadas para sempre</li>
-                <li>DMs, Grupos, Áudios, Hub, Estúdio e Backup</li>
-                <li>Modo Camuflagem, Temas Ouro/Neon e zero anúncios</li>
+                <li>DMs privadas com @amigos + Grupos na nuvem</li>
+                <li>Áudios, Anexos, 30s, Acordos e Guardião GPS</li>
+                <li>Hub Social: Feed, Fotos, Stories e Enquetes</li>
+                <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
+                <li>Saúde Pro (Remédios e Pressão), Camuflagem, Temas Ouro/Neon e zero anúncios</li>
               </ul>
-              <button class="btn-g" onclick="openVipModal('vitalicio')" style="margin-top:auto">Comprar Vitalício</button>
+              <button class="btn-g" onclick="openVipModal()" style="margin-top:auto">Ativar VIP Vitalício</button>
             </div>
           </div>
 
           <div class="row">
-            <button class="btn-a" onclick="openM('m-account')">Entrar com @nickname</button>
+            <button class="btn-a" onclick="openAccountModal()">Entrar com @nickname</button>
             <button onclick="checkCloudVip(true)">Verificar pagamento</button>
           </div>
           <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito (Básico)</b></span>
@@ -235,7 +234,13 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
 
         <div id="adCard" class="card" style="align-items:center;overflow:hidden">
           <ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="ca-pub-6062926380660566" data-ad-slot="4475540701" data-ad-format="auto" data-full-width-responsive="true"></ins>
-          <script>if(!new URLSearchParams(location.search).has('app'))(adsbygoogle=window.adsbygoogle||[]).push({});else document.getElementById('adCard').classList.add('hide');</script>
+          <script>
+            if (!window.__ZN_IS_APP) {
+              try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+            } else {
+              document.getElementById('adCard').classList.add('hide');
+            }
+          </script>
         </div>
       </div>
     </section>
@@ -415,7 +420,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
     <h3>👤 Conta por @nickname</h3>
     <p class="mut">Não precisa de e-mail nem telefone. Crie ou entre usando apenas seu <b>@nickname</b> e senha (mín. 6 caracteres).</p>
     <input id="accNick" placeholder="@seu_nickname" autocomplete="username">
-    <input id="accPass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password">
+    <input id="accPass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudSignIn()">
     <select id="accMode">
       <option value="superapp">Modo Completo (13+ anos)</option>
       <option value="senior">Modo Idoso (letras grandes)</option>
@@ -440,19 +445,13 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
   </div>
 </div>
 
-<!-- MODAL VIP (ESCOLHA MENSAL OU VITALÍCIO) -->
+<!-- MODAL VIP VITALÍCIO (SEM MENSALIDADE) -->
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
-    <h3>💎 Ativar ZapNick VIP</h3>
-    <p class="mut">Escolha seu plano abaixo. Sem pagamento confirmado, o app volta imediatamente para a opção gratuita básica.</p>
-    <label class="mut">Escolha o plano:
-      <select id="vipPlan" onchange="updateVipPlanUI()" style="width:100%;margin-top:4px">
-        <option value="vitalicio">👑 Vitalício — R$ 199,90 (pagamento único)</option>
-        <option value="mensal">🔄 Mensal — R$ 29,90 por mês</option>
-      </select>
-    </label>
-    <div class="card" style="padding:10px">
-      <div>Valor a pagar: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 199,90 (Vitalício)</strong></div>
+    <h3>👑 Ativar ZapNick VIP Vitalício</h3>
+    <p class="mut">Pagamento único, sem mensalidade. Sem pagamento confirmado, o app volta imediatamente para a opção gratuita básica.</p>
+    <div class="card" style="padding:12px">
+      <div>Valor único: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 199,90 (Vitalício — sem mensalidade)</strong></div>
       <div class="mut">Chave Pix:</div>
       <div id="pixBox" style="word-break:break-all;font-weight:700;color:var(--pri)"></div>
       <div id="cashBox" class="mut"></div>
@@ -517,8 +516,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
     <h3>⚙️ Painel Master ADM</h3>
     <p id="admLockMsg" class="mut">Acesso exclusivo da conta ADM autenticada no Supabase.</p>
     <div id="admArea" class="hide" style="display:flex;flex-direction:column;gap:8px">
-      <label class="mut">Valor Mensal<input id="aMonthly" style="width:100%"></label>
-      <label class="mut">Valor Vitalício<input id="aLifetime" style="width:100%"></label>
+      <label class="mut">Valor Vitalício (pagamento único)<input id="aLifetime" style="width:100%"></label>
       <label class="mut">Chave Pix<input id="aPix" style="width:100%"></label>
       <label class="mut">Instruções dinheiro<input id="aCash" style="width:100%"></label>
       <label class="mut">WhatsApp SOS/Suporte<input id="aWpp" style="width:100%"></label>
@@ -535,7 +533,6 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:3px;font-size:.
 <script src="./supabase-client.js"></script>
 <script>
 const CONFIG = {
-  vipMonthly: 'R$ 29,90/mês',
   vipLifetime: 'R$ 199,90',
   pixKey: 'luanabelusso9@gmail.com',
   wppSupport: '',
@@ -546,25 +543,50 @@ const CONFIG = {
 
 const FREE_ROOMS = ['amizade', 'natureza'];
 const $ = id => document.getElementById(id);
+const clone = o => typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const KEY = 'zapnick_v124_plans';
+const safeMedia = (u, re) => (typeof u === 'string' && re.test(u)) ? esc(u) : '';
+const KEY = 'zapnick_v125_vitalicio';
 const DEF = {
   nick: '', optEmail: '', optPhone: '', mode: 'superapp', theme: 'dark', scale: 1,
-  pin: '1234', vipMonthly: CONFIG.vipMonthly, vipLifetime: CONFIG.vipLifetime,
+  pin: '1234', vipLifetime: CONFIG.vipLifetime,
   pixKey: CONFIG.pixKey, cashInfo: '', wpp: CONFIG.wppSupport, fam: CONFIG.familyTel,
   activeRoom: 'amizade',
   groups: [{ id: 'amizade', name: '🤝 Amizade' }, { id: 'natureza', name: '🌿 Natureza' }],
-  msgs: { amizade: [{ user: 'ZapNick', text: 'Plano Grátis ativo (texto básico cifrado). Assine VIP Mensal (R$ 29,90/mês) ou Vitalício (R$ 199,90) para liberar tudo!', time: 'Agora', type: 'sys' }] },
+  msgs: { amizade: [{ user: 'ZapNick', text: `Plano Grátis ativo (texto básico cifrado). Ative o VIP Vitalício (${CONFIG.vipLifetime}, pagamento único sem mensalidade) para liberar tudo!`, time: 'Agora', type: 'sys' }] },
   stories: [{ user: 'ZapNick', text: '⚡ Bem-vindo ao Hub VIP!', time: 'Agora' }],
-  posts: [{ id: 1, user: 'ZapNick', text: 'Área VIP liberada! Crie posts, fotos e enquetes exclusivas.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
+  posts: [{ id: 1, user: 'ZapNick', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
   notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
-  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['VIP Vitalício', 1, 199.90, ''], ['VIP Mensal', 1, 29.90, '']],
+  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['ZapNick VIP Vitalício', 1, 199.90, '']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00' }],
   bp: [], projects: []
 };
 
-let DB = (() => { try { return { ...structuredClone(DEF), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return structuredClone(DEF); } })();
-let paidAccess = false, adminAccess = false, cloudGroups = [], recorder = null;
+let DB = (() => {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved) {
+      const parsed = { ...clone(DEF), ...JSON.parse(saved) };
+      if (!Array.isArray(parsed.groups) || !parsed.groups.some(g => g.id === 'amizade')) parsed.groups = clone(DEF.groups);
+      if (!parsed.vipLifetime) parsed.vipLifetime = CONFIG.vipLifetime;
+      return parsed;
+    }
+    const prev = localStorage.getItem('zapnick_v124_plans');
+    if (prev) {
+      const old = JSON.parse(prev);
+      const base = clone(DEF);
+      ['nick', 'optEmail', 'optPhone', 'mode', 'theme', 'scale', 'pin', 'pixKey', 'cashInfo', 'wpp', 'fam', 'notes', 'meds', 'bp', 'projects'].forEach(k => {
+        if (old[k] !== undefined) base[k] = old[k];
+      });
+      return base;
+    }
+    return clone(DEF);
+  } catch {
+    return clone(DEF);
+  }
+})();
+
+let paidAccess = false, adminAccess = false, cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 const roomKeys = new Map(), keyPromises = new Map(), snapshots = new Map(), enc = new TextEncoder();
 const hasCloud = () => typeof window.ZapNickCloud !== 'undefined';
@@ -574,20 +596,25 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catc
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', 2800); };
 const openM = id => $(id)?.classList.add('on');
 const closeM = id => $(id)?.classList.remove('on');
+const safeOpenUrl = url => { const w = window.open(url, '_blank', 'noopener,noreferrer'); if (!w) location.href = url; };
 const normNick = s => String(s || '').trim().replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
 
-function openVipModal(plan = 'vitalicio') {
-  $('vipPlan').value = plan === 'mensal' ? 'mensal' : 'vitalicio';
+function openAccountModal() {
+  $('accNick').value = DB.nick ? '@' + DB.nick : '';
+  $('accMode').value = DB.mode || 'superapp';
+  $('accEmailOpt').value = DB.optEmail || '';
+  $('accPhoneOpt').value = DB.optPhone || '';
+  openM('m-account');
+}
+
+function openVipModal() {
   updateVipPlanUI();
   loadVipModal();
   openM('m-vip');
 }
 
 function updateVipPlanUI() {
-  const isMonthly = $('vipPlan').value === 'mensal';
-  $('vipSelectedPrice').textContent = isMonthly
-    ? `${DB.vipMonthly} (Plano Mensal — 30 dias)`
-    : `${DB.vipLifetime} (Vitalício — pagamento único)`;
+  $('vipSelectedPrice').textContent = `${DB.vipLifetime} (Vitalício — pagamento único, sem mensalidade)`;
 }
 
 function toAuthIdentity(raw) {
@@ -619,8 +646,8 @@ function enforceFreeTier(notify = false) {
 function requireVip(featureName = 'Este recurso') {
   if (isVip()) return true;
   enforceFreeTier(false);
-  openVipModal('vitalicio');
-  toast(`🔒 ${featureName} é VIP (${DB.vipMonthly} ou ${DB.vipLifetime} vitalício). Você voltou ao plano gratuito.`);
+  openVipModal();
+  toast(`🔒 ${featureName} é do VIP Vitalício (${DB.vipLifetime}, pagamento único sem mensalidade).`);
   return false;
 }
 
@@ -660,10 +687,12 @@ async function decryptRoomPayload(roomId, env) {
 }
 
 // === CONTA SÓ COM @NICKNAME ===
-async function syncAfterLogin(fallbackNick) {
-  DB.mode = $('accMode').value;
-  DB.optEmail = $('accEmailOpt').value.trim();
-  DB.optPhone = $('accPhoneOpt').value.trim();
+async function syncAfterLogin(fallbackNick, fromForm = false) {
+  if (fromForm) {
+    DB.mode = $('accMode').value;
+    DB.optEmail = $('accEmailOpt').value.trim();
+    DB.optPhone = $('accPhoneOpt').value.trim();
+  }
   try {
     const prof = await ZapNickCloud.getProfile();
     if (prof?.nickname) DB.nick = prof.nickname;
@@ -671,7 +700,11 @@ async function syncAfterLogin(fallbackNick) {
   } catch { if (fallbackNick) DB.nick = fallbackNick; }
   try { adminAccess = await ZapNickCloud.isAdmin(); } catch { adminAccess = false; }
   try { paidAccess = await ZapNickCloud.getVipStatus(); } catch { paidAccess = false; }
-  try { const cfg = await ZapNickCloud.getPaymentSettings(); if (cfg?.pixKey) DB.pixKey = cfg.pixKey; if (cfg?.cashInstructions) DB.cashInfo = cfg.cashInstructions; } catch {}
+  try {
+    const cfg = await ZapNickCloud.getPaymentSettings();
+    if (cfg?.pixKey) DB.pixKey = cfg.pixKey;
+    if (cfg?.cashInstructions) DB.cashInfo = cfg.cashInstructions;
+  } catch {}
   enforceFreeTier(false);
   save(); renderAll();
   if (isVip()) loadCloudGroups();
@@ -683,17 +716,18 @@ async function cloudSignIn() {
   if (pass.length < 6) return toast('Senha mínima de 6 caracteres.');
   paidAccess = false; adminAccess = false; enforceFreeTier(false);
   if (!hasCloud()) {
-    DB.nick = id.nick; DB.mode = $('accMode').value; save(); closeM('m-account'); renderAll();
+    DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
+    save(); closeM('m-account'); renderAll();
     return toast(`Modo gratuito local: @${DB.nick}`);
   }
   $('accStatus').textContent = 'Conectando...';
   try {
     await ZapNickCloud.signIn(id.email, pass);
     $('accPass').value = '';
-    await syncAfterLogin(id.nick);
+    await syncAfterLogin(id.nick, true);
     $('accStatus').textContent = `Conectado como @${DB.nick}.`;
     closeM('m-account');
-    toast(isVip() ? `Bem-vindo VIP, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito Básico).`);
+    toast(isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito Básico).`);
   } catch (e) {
     $('accStatus').textContent = e.message || 'Nickname ou senha incorretos.';
     toast($('accStatus').textContent);
@@ -707,7 +741,8 @@ async function cloudSignUp() {
   if (pass.length < 6) return toast('Crie uma senha com pelo menos 6 caracteres.');
   paidAccess = false; adminAccess = false; enforceFreeTier(false);
   if (!hasCloud()) {
-    DB.nick = id.nick; DB.mode = $('accMode').value; save(); closeM('m-account'); renderAll();
+    DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
+    save(); closeM('m-account'); renderAll();
     return toast(`Conta local gratuita @${DB.nick} criada!`);
   }
   $('accStatus').textContent = 'Criando conta...';
@@ -719,8 +754,8 @@ async function cloudSignUp() {
       return toast('Desative Confirm email no painel do Supabase.');
     }
     await ZapNickCloud.saveProfile(id.nick);
-    await syncAfterLogin(id.nick);
-    closeM('m-account'); toast(`Conta @${id.nick} criada no Plano Gratuito!`);
+    await syncAfterLogin(id.nick, true);
+    closeM('m-account'); toast(`Conta @${DB.nick} criada no Plano Gratuito!`);
   } catch (e) {
     $('accStatus').textContent = e.message || 'Erro ao criar conta.';
     toast($('accStatus').textContent);
@@ -743,12 +778,13 @@ async function checkCloudVip(manual = false) {
   }
   try {
     const wasVip = isVip();
+    try { adminAccess = await ZapNickCloud.isAdmin(); } catch {}
     paidAccess = await ZapNickCloud.getVipStatus();
     if (!isVip()) {
       enforceFreeTier(wasVip);
       if (manual) toast('Pagamento ainda não confirmado. Continuando no plano gratuito básico.');
     } else if (manual) {
-      toast('💎 Pagamento confirmado! Todas as funções VIP liberadas.');
+      toast('💎 VIP Vitalício confirmado! Todas as funções liberadas.');
     }
     renderAll();
   } catch (e) {
@@ -756,7 +792,7 @@ async function checkCloudVip(manual = false) {
   }
 }
 
-// === VIP (MENSAL + VITALÍCIO) E ADM ===
+// === VIP VITALÍCIO E ADM ===
 async function loadVipModal() {
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('cashBox').textContent = DB.cashInfo || '';
@@ -767,15 +803,14 @@ async function loadVipModal() {
       if (cfg?.pixKey) { DB.pixKey = cfg.pixKey; $('pixBox').textContent = cfg.pixKey; }
       if (cfg?.cashInstructions) { DB.cashInfo = cfg.cashInstructions; $('cashBox').textContent = cfg.cashInstructions; }
       const reqs = await ZapNickCloud.getMyPaymentRequests();
-      const map = { pending: 'Aguardando confirmação do ADM', approved: 'Confirmado — VIP ativo!', rejected: 'Recusado — plano gratuito ativo' };
+      const map = { pending: 'Aguardando confirmação do ADM', approved: 'Confirmado — VIP Vitalício ativo!', rejected: 'Recusado — plano gratuito ativo' };
       $('vipReqStatus').textContent = reqs.length ? `Status: ${map[reqs[0].status]}` : '';
     } catch {}
   }
 }
 
 async function requestVip() {
-  const planKey = $('vipPlan').value;
-  const planTag = planKey === 'mensal' ? `[MENSAL ${DB.vipMonthly}]` : `[VITALÍCIO ${DB.vipLifetime}]`;
+  const planTag = `[VITALÍCIO ${DB.vipLifetime}]`;
   const method = $('payMethod').value;
   const extra = [DB.optEmail, DB.optPhone].filter(Boolean).join(' / ');
   const who = $('vipContact').value.trim() || '@' + (DB.nick || 'usuario');
@@ -784,36 +819,38 @@ async function requestVip() {
     try {
       await ZapNickCloud.createPaymentRequest(method, ref.slice(0, 155));
       $('vipReqStatus').textContent = `Pedido ${planTag} enviado! Enquanto o ADM não confirma, você segue no plano gratuito.`;
-      toast('Pedido VIP enviado para o ADM!');
+      toast('Pedido VIP Vitalício enviado para o ADM!');
     } catch (e) { return toast(e.message || 'Erro ao enviar pedido.'); }
   } else {
-    closeM('m-vip'); openM('m-account');
+    closeM('m-vip'); openAccountModal();
     return toast('Entre com seu @nickname primeiro para pedir a liberação VIP.');
   }
   const num = (DB.wpp || '').replace(/\D/g, '');
   if (num && confirm('Enviar comprovante no WhatsApp do suporte?')) {
-    window.open(`https://wa.me/${num}?text=${encodeURIComponent(`Olá! Paguei o ZapNick VIP ${planTag}. Ref: ${who}`)}`, '_blank');
+    safeOpenUrl(`https://wa.me/${num}?text=${encodeURIComponent(`Olá! Paguei o ZapNick VIP ${planTag}. Ref: ${who}`)}`);
   }
 }
 
 function copyPix() {
   const k = DB.pixKey || CONFIG.pixKey;
-  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(k).then(() => toast('Chave Pix copiada!'));
-  else prompt('Copie a chave Pix:', k);
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(k).then(() => toast('Chave Pix copiada!')).catch(() => prompt('Copie a chave Pix:', k));
+  } else {
+    prompt('Copie a chave Pix:', k);
+  }
 }
 
 async function openAdminPanel() {
   if (!adminAccess) return toast('Acesso restrito à conta ADM.');
   openM('m-adm');
   $('admLockMsg').classList.add('hide'); $('admArea').classList.remove('hide');
-  $('aMonthly').value = DB.vipMonthly; $('aLifetime').value = DB.vipLifetime;
+  $('aLifetime').value = DB.vipLifetime;
   $('aPix').value = DB.pixKey; $('aCash').value = DB.cashInfo; $('aWpp').value = DB.wpp;
   loadAdmRequests();
 }
 
 async function saveAdm() {
   if (!adminAccess) return toast('Não autorizado.');
-  DB.vipMonthly = $('aMonthly').value.trim() || CONFIG.vipMonthly;
   DB.vipLifetime = $('aLifetime').value.trim() || CONFIG.vipLifetime;
   DB.pixKey = $('aPix').value.trim() || CONFIG.pixKey;
   DB.cashInfo = $('aCash').value.trim();
@@ -833,8 +870,8 @@ async function loadAdmRequests() {
       <strong>@${esc(r.nickname)}</strong> • ${esc(r.method)}
       <div class="mut">${esc(r.contact_reference)}</div>
       <div class="row">
-        <button class="btn-sm btn-a" onclick="reviewVip('${r.id}',true)">Confirmar VIP</button>
-        <button class="btn-sm btn-d" onclick="reviewVip('${r.id}',false)">Recusar</button>
+        <button class="btn-sm btn-a" onclick="reviewVip('${esc(r.id)}',true)">Confirmar VIP</button>
+        <button class="btn-sm btn-d" onclick="reviewVip('${esc(r.id)}',false)">Recusar</button>
       </div>
     </div>`).join('') : 'Nenhum pedido pendente.';
   } catch (e) { $('admReqs').textContent = e.message || 'Erro ao carregar.'; }
@@ -842,8 +879,8 @@ async function loadAdmRequests() {
 
 async function reviewVip(id, ok) {
   if (!adminAccess) return;
-  if (!confirm(ok ? 'Confirmar pagamento recebido e liberar VIP?' : 'Recusar pedido?')) return;
-  try { await ZapNickCloud.reviewPaymentRequest(id, ok); toast(ok ? 'VIP liberado!' : 'Pedido recusado.'); loadAdmRequests(); }
+  if (!confirm(ok ? 'Confirmar pagamento recebido e liberar VIP Vitalício?' : 'Recusar pedido?')) return;
+  try { await ZapNickCloud.reviewPaymentRequest(id, ok); toast(ok ? 'VIP Vitalício liberado!' : 'Pedido recusado.'); loadAdmRequests(); }
   catch (e) { toast(e.message || 'Erro ao revisar.'); }
 }
 
@@ -898,11 +935,15 @@ async function renderMsgs() {
       snap = rows.map(r => r.id).join(',');
       if (snapshots.get(id) === snap) return;
       const roomObj = DB.groups.find(g => g.id === id);
-      raw = rows.map(r => ({
-        user: r.sender_id === sess.userId ? (DB.nick || 'Eu') : (grp ? (r.sender_nickname || 'membro') : (roomObj?.friendNick || 'amigo')),
-        time: new Date(r.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        e2ee: r.ciphertext
-      }));
+      raw = rows.map(r => {
+        const mine = r.sender_id === sess.userId;
+        return {
+          isMe: mine,
+          user: mine ? (DB.nick || 'Eu') : (grp ? (r.sender_nickname || 'membro') : (roomObj?.friendNick || 'amigo')),
+          time: new Date(r.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          e2ee: r.ciphertext
+        };
+      });
     } catch (e) { if (gen === renderGen) box.textContent = 'Erro ao carregar: ' + (e.message || ''); return; }
   } else {
     raw = DB.msgs[id] || [];
@@ -913,14 +954,17 @@ async function renderMsgs() {
     let p = m;
     if (m.e2ee) { try { p = await decryptRoomPayload(id, m.e2ee); } catch { p = { text: '🔒 Mensagem cifrada com chave antiga.' }; } }
     if (p.type === 'sys') return `<div class="msg sys">${esc(p.text)}</div>`;
-    const isMe = m.user === (DB.nick || 'Visitante');
+    const isMe = typeof m.isMe === 'boolean' ? m.isMe : (m.user === (DB.nick || 'Visitante'));
     const cls = [p.type === 'agree' ? 'agree' : (isMe ? 'me' : ''), m.exp ? 'eph' : ''].join(' ');
     let body = esc(p.text || '');
-    if (p.img) body = `<img src="${p.img}" style="max-width:220px;border-radius:10px;display:block"><div>${body}</div>`;
-    else if (p.audio) body = `<audio controls src="${p.audio}" style="max-width:210px"></audio>`;
+    const imgSrc = safeMedia(p.img, /^(data:image\/|https:\/\/)/i);
+    const audSrc = safeMedia(p.audio, /^(data:audio\/|https:\/\/)/i);
+    if (imgSrc) body = `<img src="${imgSrc}" style="max-width:220px;border-radius:10px;display:block"><div>${body}</div>`;
+    else if (audSrc) body = `<audio controls src="${audSrc}" style="max-width:210px"></audio>`;
     else if (p.file) {
-      const src = p.file.data?.startsWith('data:') ? p.file.data : `data:${p.file.type || 'application/octet-stream'};base64,${p.file.data}`;
-      body = `<a href="${src}" download="${esc(p.file.name)}" style="color:inherit">📎 ${esc(p.file.name)}</a>`;
+      const rawSrc = p.file.data?.startsWith('data:') ? p.file.data : `data:${p.file.type || 'application/octet-stream'};base64,${p.file.data || ''}`;
+      const fSrc = safeMedia(rawSrc, /^data:/i);
+      if (fSrc) body = `<a href="${fSrc}" download="${esc(p.file.name)}" style="color:inherit">📎 ${esc(p.file.name)}</a>`;
     }
     return `<div class="msg ${cls}">${!isMe ? `<div style="font-size:.75em;font-weight:700;color:var(--pri)">@${esc(m.user)}</div>` : ''}<div>${body}</div><div class="msg-meta">${m.e2ee ? '🔒' : ''}${m.exp ? '⏱️' : ''}<span>${esc(m.time)}</span></div></div>`;
   }));
@@ -960,7 +1004,7 @@ function sendChatFile(inp) {
 async function toggleRec() {
   if (!requireVip('Mensagens de áudio')) return;
   if (recorder?.state === 'recording') { recorder.stop(); $('btnAudio').textContent = '🎙️'; return; }
-  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Áudio indisponível neste navegador.');
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Áudio indisponível neste dispositivo.');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const rec = new MediaRecorder(stream), chunks = []; recorder = rec;
@@ -988,8 +1032,8 @@ async function renderFriends() {
   try {
     const d = await ZapNickCloud.getFriendData();
     const parts = [];
-    if (d.requests.length) parts.push('<b>Pedidos recebidos:</b>' + d.requests.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-a" onclick="acceptFr('${f.id}')">Aceitar</button></div>`).join(''));
-    if (d.friends.length) parts.push('<b>Amigos:</b>' + d.friends.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-p" onclick="openFr('${f.id}','${esc(f.nickname)}')">Conversar</button></div>`).join(''));
+    if (d.requests.length) parts.push('<b>Pedidos recebidos:</b>' + d.requests.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-a" onclick="acceptFr('${esc(f.id)}')">Aceitar</button></div>`).join(''));
+    if (d.friends.length) parts.push('<b>Amigos:</b>' + d.friends.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-p" onclick="openFr('${esc(f.id)}','${esc(f.nickname)}')">Conversar</button></div>`).join(''));
     box.innerHTML = parts.join('') || 'Nenhum amigo ainda.';
   } catch (e) { box.textContent = e.message || 'Erro ao carregar.'; }
 }
@@ -1018,7 +1062,7 @@ async function loadCloudGroups() {
     $('cloudGroupStatus').textContent = '';
     $('cloudGroupList').innerHTML = cloudGroups.map(g => `<div class="row between">
       <span>🌐 ${esc(g.name)}</span>
-      <button class="btn-sm btn-a" onclick="enterGroup('${g.id}',${g.is_member})">${g.is_member ? 'Abrir' : 'Entrar'}</button>
+      <button class="btn-sm btn-a" onclick="enterGroup('${esc(g.id)}',${Boolean(g.is_member)})">${g.is_member ? 'Abrir' : 'Entrar'}</button>
     </div>`).join('') || 'Nenhum grupo ainda.';
     renderRooms();
   } catch (e) { $('cloudGroupStatus').textContent = e.message || ''; }
@@ -1052,7 +1096,7 @@ function createAgreement() {
 
 // === HUB VIP ===
 function addStory() { if (!requireVip('Stories')) return; const t = $('stTxt').value.trim(); if (!t) return; DB.stories.unshift({ user: DB.nick || 'VIP', text: t, time: 'Agora' }); $('stTxt').value = ''; save(); closeM('m-story'); renderFeed(); }
-function pickPostImg(inp) { const f = inp.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { pendingImg = r.result; toast('Foto anexada!'); }; r.readAsDataURL(f); }
+function pickPostImg(inp) { const f = inp.files?.[0]; inp.value = ''; if (!f) return; const r = new FileReader(); r.onload = () => { pendingImg = r.result; toast('Foto anexada!'); }; r.readAsDataURL(f); }
 function createPost() {
   if (!requireVip('Publicar no Hub')) return;
   const text = $('postIn').value.trim(), opts = [$('poll1').value, $('poll2').value].map(s => s.trim()).filter(Boolean);
@@ -1063,25 +1107,44 @@ function createPost() {
 function votePoll(id, i) { if (!requireVip('Enquetes')) return; const p = DB.posts.find(x => x.id === id); if (!p || p.voted === i) return; if (p.voted >= 0) p.poll[p.voted].v--; p.poll[i].v++; p.voted = i; save(); renderFeed(); }
 function likePost(id) { if (!requireVip('Hub Social')) return; const p = DB.posts.find(x => x.id === id); if (!p) return; p.liked = !p.liked; p.likes += p.liked ? 1 : -1; save(); renderFeed(); }
 function renderFeed() {
-  $('storyBar').innerHTML = `<button class="st add" onclick="if(requireVip('Stories'))openM('m-story')">＋<br>Story</button>` + DB.stories.slice(0, 12).map(s => `<button class="st" onclick="toast('@${esc(s.user)}: ${esc(s.text)}')"><b>@${esc(s.user)}</b><span>${esc(s.text.slice(0, 28))}</span></button>`).join('');
+  $('storyBar').innerHTML = `<button class="st add" onclick="if(requireVip('Stories'))openM('m-story')">＋<br>Story</button>` + DB.stories.slice(0, 12).map((s, idx) => `<button class="st" onclick="showStory(${idx})"><b>@${esc(s.user)}</b><span>${esc(s.text.slice(0, 28))}</span></button>`).join('');
   $('feedList').innerHTML = DB.posts.map(p => {
     const tot = (p.poll || []).reduce((a, b) => a + b.v, 0);
     const poll = p.poll ? p.poll.map((o, i) => { const pct = tot ? Math.round(o.v / tot * 100) : 0; return `<button class="poll-opt" onclick="votePoll(${p.id},${i})"><div class="poll-fill" style="width:${pct}%"></div><span>${p.voted === i ? '✓ ' : ''}${esc(o.txt)}</span><span>${pct}%</span></button>`; }).join('') : '';
-    return `<div class="card"><div class="row between"><strong>@${esc(p.user)}</strong><span class="mut">${esc(p.time)}</span></div>${p.text ? `<div>${esc(p.text)}</div>` : ''}${p.img ? `<img src="${p.img}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px">` : ''}${poll}<div class="row"><button class="btn-sm" onclick="likePost(${p.id})">${p.liked ? '❤️' : '🤍'} ${p.likes}</button></div></div>`;
+    const imgSrc = safeMedia(p.img, /^(data:image\/|https:\/\/)/i);
+    return `<div class="card"><div class="row between"><strong>@${esc(p.user)}</strong><span class="mut">${esc(p.time)}</span></div>${p.text ? `<div>${esc(p.text)}</div>` : ''}${imgSrc ? `<img src="${imgSrc}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px">` : ''}${poll}<div class="row"><button class="btn-sm" onclick="likePost(${p.id})">${p.liked ? '❤️' : '🤍'} ${p.likes}</button></div></div>`;
   }).join('');
 }
+function showStory(idx) { const s = DB.stories[idx]; if (s) toast(`@${s.user}: ${s.text}`); }
 
 // === SAÚDE & CAMUFLAGEM ===
 function beep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(); o.frequency.value = 880; o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch {} }
 function callFamily() { location.href = 'tel:' + (DB.fam || '192').replace(/[^0-9+*#]/g, ''); }
 function triggerSOS() {
-  beep(); const num = (DB.wpp || '').replace(/\D/g, '');
-  if (!num) return toast('Contato SOS ainda não configurado pelo ADM.');
-  const send = loc => window.open(`https://wa.me/${num}?text=${encodeURIComponent(`🆘 SOS de @${DB.nick || 'Usuário'}!${loc}`)}`, '_blank');
+  beep();
+  const num = (DB.wpp || '').replace(/\D/g, '');
+  if (!num) {
+    if (confirm('Contato SOS no WhatsApp não configurado. Deseja ligar para a emergência (192)?')) callFamily();
+    return;
+  }
+  const send = loc => safeOpenUrl(`https://wa.me/${num}?text=${encodeURIComponent(`🆘 SOS de @${DB.nick || 'Usuário'}!${loc}`)}`);
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => send(` https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`), () => send(''), { timeout: 3500 });
   else send('');
 }
 function addMed() { if (!requireVip('Alarme de Remédios')) return; const n = $('medName').value.trim(); if (!n) return; DB.meds.push({ id: Date.now(), name: n, time: $('medTime').value || '08:00' }); $('medName').value = ''; save(); renderSenior(); }
+function delMed(id) { DB.meds = DB.meds.filter(x => x.id !== id); save(); renderSenior(); }
+function checkMedAlarms() {
+  if (!isVip() || !DB.meds?.length) return;
+  const now = new Date();
+  const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  if (hhmm === lastMedAlertMin) return;
+  const due = DB.meds.filter(m => m.time === hhmm);
+  if (due.length) {
+    lastMedAlertMin = hhmm;
+    beep();
+    toast(`💊 Hora do remédio: ${due.map(m => m.name).join(', ')}`);
+  }
+}
 function addBP() { if (!requireVip('Registro de Pressão Arterial')) return; const s = +$('bpSys').value, d = +$('bpDia').value; if (!s || !d) return; DB.bp.unshift({ s, d, dt: new Date().toLocaleDateString('pt-BR') }); DB.bp = DB.bp.slice(0, 8); $('bpSys').value = $('bpDia').value = ''; save(); renderSenior(); }
 function checkScam() {
   const t = $('scamIn').value.toLowerCase(); if (!t.trim()) return;
@@ -1091,7 +1154,7 @@ function checkScam() {
 function renderSenior() {
   $('boxMeds').classList.toggle('hide', !isVip());
   $('boxBp').classList.toggle('hide', !isVip());
-  $('medList').innerHTML = DB.meds.map(m => `<div class="row between"><span>⏰ ${esc(m.time)} — ${esc(m.name)}</span><button class="btn-sm" onclick="DB.meds=DB.meds.filter(x=>x.id!==${m.id});save();renderSenior()">✕</button></div>`).join('') || '<span class="mut">Sem remédios.</span>';
+  $('medList').innerHTML = DB.meds.map(m => `<div class="row between"><span>⏰ ${esc(m.time)} — ${esc(m.name)}</span><button class="btn-sm" onclick="delMed(${m.id})">✕</button></div>`).join('') || '<span class="mut">Sem remédios.</span>';
   $('bpList').innerHTML = DB.bp.map(b => `<div>${esc(b.dt)}: <b>${b.s}/${b.d}</b></div>`).join('') || 'Nenhum registro.';
 }
 function enterDisguise() { if (!requireVip('Modo Camuflagem')) return; disgExp = ''; $('dDisp').textContent = '0'; $('disguise').classList.add('on'); }
@@ -1099,20 +1162,32 @@ function dAct(k) {
   if (k === 'C') { disgExp = ''; $('dDisp').textContent = '0'; return; }
   if (k === '=') {
     if (disgExp === DB.pin) { $('disguise').classList.remove('on'); disgExp = ''; return toast('Desbloqueado!'); }
-    try { disgExp = String(Function('"use strict";return (' + disgExp.replace(/[^0-9+\-*/().]/g, '') + ')')()); $('dDisp').textContent = disgExp; }
-    catch { $('dDisp').textContent = 'Erro'; disgExp = ''; }
+    try {
+      const expr = disgExp.replace(/[^0-9+\-*/().]/g, '');
+      const val = expr ? Function('"use strict";return (' + expr + ')')() : 0;
+      disgExp = Number.isFinite(val) ? String(val) : '';
+      $('dDisp').textContent = disgExp || 'Erro';
+    } catch { $('dDisp').textContent = 'Erro'; disgExp = ''; }
     return;
   }
+  if ($('dDisp').textContent === 'Erro') disgExp = '';
   disgExp += k; $('dDisp').textContent = disgExp;
 }
 
 // === ESTÚDIO PRO (VIP) ===
 function swTool(t) { if (!requireVip('Estúdio Pro')) return; ['txt', 'sh', 'dr', 'po', 'pr'].forEach(k => { $('t-' + k).classList.toggle('hide', k !== t); $('tb-' + k).classList.toggle('on', k === t); }); if (t === 'dr') initDraw(); }
 function saveNote() { if (!requireVip('Notas')) return; DB.notes.unshift({ id: Date.now(), title: $('noteTitle').value.trim() || 'Nota', body: $('noteBody').value }); save(); renderTools(); toast('Nota salva!'); }
-function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 800); }
-function exportTxt() { if (requireVip('Exportar .TXT')) dl(new Blob([`${$('noteTitle').value}\n\n${$('noteBody').value}`], { type: 'text/plain' }), 'nota.txt'); }
+function openNote(id) { const x = DB.notes.find(y => y.id === id); if (x) { $('noteTitle').value = x.title; $('noteBody').value = x.body; } }
+function dl(blob, name) {
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 1000);
+}
+function exportTxt() { if (requireVip('Exportar .TXT')) dl(new Blob([`${$('noteTitle').value}\n\n${$('noteBody').value}`], { type: 'text/plain;charset=utf-8' }), 'nota.txt'); }
 function addRow() { if (!requireVip('Planilha')) return; DB.sheet.push(['', 0, 0, '']); save(); renderTools(); }
-function exportCSV() { if (requireVip('Exportar .CSV')) dl(new Blob([DB.sheet.map(r => r.join(';')).join('\n')], { type: 'text/csv' }), 'planilha.csv'); }
+function updSheet(i, j, v) { DB.sheet[i][j] = v; save(); renderTools(); }
+function exportCSV() { if (requireVip('Exportar .CSV')) dl(new Blob([DB.sheet.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }), 'planilha.csv'); }
 function exportBackup() { if (requireVip('Backup')) { dl(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }), 'zapnick-backup.json'); toast('Backup salvo!'); } }
 function importBackup(inp) {
   if (!requireVip('Restaurar Backup')) return;
@@ -1127,6 +1202,8 @@ function addProj() {
   (DB.projects ||= []).unshift({ id: Date.now(), name: n, val: v, done: false });
   $('projName').value = $('projBudget').value = ''; save(); renderTools();
 }
+function toggleProj(id) { const x = (DB.projects || []).find(y => y.id === id); if (x) { x.done = !x.done; save(); renderTools(); } }
+function delProj(id) { DB.projects = (DB.projects || []).filter(y => y.id !== id); save(); renderTools(); }
 function initDraw() {
   if (drawInit) return; drawInit = true;
   const cv = $('drawCv'), ctx = cv.getContext('2d');
@@ -1150,14 +1227,14 @@ function pomoToggle() {
 }
 function pomoReset(m) { clearInterval(pomoT); pomoT = null; pomoSec = m * 60; $('pomoBtn').textContent = '▶ Iniciar'; $('pomoClk').textContent = `${String(m).padStart(2, '0')}:00`; }
 function renderTools() {
-  $('noteList').innerHTML = DB.notes.slice(0, 6).map(n => `<button class="btn-sm" onclick="const x=DB.notes.find(y=>y.id===${n.id});$('noteTitle').value=x.title;$('noteBody').value=x.body">📄 ${esc(n.title)}</button>`).join('');
+  $('noteList').innerHTML = DB.notes.slice(0, 6).map(n => `<button class="btn-sm" onclick="openNote(${n.id})">📄 ${esc(n.title)}</button>`).join('');
   let tot = 0;
   $('sheetTbl').innerHTML = DB.sheet.map((r, i) => {
     if (i > 0) { const t = (parseFloat(r[1]) || 0) * (parseFloat(r[2]) || 0); r[3] = t ? t.toFixed(2) : ''; tot += t; }
-    return `<tr>${r.map((c, j) => i === 0 ? `<th>${esc(c)}</th>` : j === 3 ? `<td><b>${esc(c)}</b></td>` : `<td><input value="${esc(c)}" onchange="DB.sheet[${i}][${j}]=this.value;save();renderTools()"></td>`).join('')}</tr>`;
+    return `<tr>${r.map((c, j) => i === 0 ? `<th>${esc(c)}</th>` : j === 3 ? `<td><b>${esc(c)}</b></td>` : `<td><input value="${esc(c)}" onchange="updSheet(${i},${j},this.value)"></td>`).join('')}</tr>`;
   }).join('');
   $('sheetTot').textContent = 'Total: R$ ' + tot.toFixed(2).replace('.', ',');
-  $('projList').innerHTML = (DB.projects || []).map(p => `<div class="row between"><label><input type="checkbox" ${p.done ? 'checked' : ''} onchange="const x=DB.projects.find(y=>y.id===${p.id});x.done=!x.done;save();renderTools()"> ${esc(p.name)} — R$ ${p.val.toFixed(2).replace('.', ',')}</label><button class="btn-sm" onclick="DB.projects=DB.projects.filter(y=>y.id!==${p.id});save();renderTools()">✕</button></div>`).join('') || '<span class="mut">Nenhum projeto cadastrado.</span>';
+  $('projList').innerHTML = (DB.projects || []).map(p => `<div class="row between"><label><input type="checkbox" ${p.done ? 'checked' : ''} onchange="toggleProj(${p.id})"> ${esc(p.name)} — R$ ${p.val.toFixed(2).replace('.', ',')}</label><button class="btn-sm" onclick="delProj(${p.id})">✕</button></div>`).join('') || '<span class="mut">Nenhum projeto cadastrado.</span>';
 }
 
 function renderAll() {
@@ -1170,18 +1247,15 @@ function renderAll() {
   $('netChip').textContent = online ? '☁️ Nuvem' : 'Local';
   $('planChip').textContent = vip ? '💎 VIP' : 'GRÁTIS';
   $('planChip').className = 'chip ' + (vip ? 'vip' : 'free');
-  $('planTxt').textContent = vip ? 'VIP Ativo (Completo)' : 'Gratuito (Básico)';
+  $('planTxt').textContent = vip ? 'VIP Vitalício (Completo)' : 'Gratuito (Básico)';
   $('admBtn').classList.toggle('hide', !adminAccess);
-  $('adCard').classList.toggle('hide', vip || new URLSearchParams(location.search).has('app'));
+  $('adCard').classList.toggle('hide', vip || window.__ZN_IS_APP);
   $('accBtn').textContent = DB.nick ? '@' + DB.nick : '👤 Entrar';
   $('nickBadge').textContent = DB.nick ? '@' + DB.nick : '@visitante';
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('lblFeed').textContent = vip ? 'Hub' : '🔒 Hub';
   $('lblTools').textContent = vip ? 'Estúdio' : '🔒 Estúdio';
-  document.querySelectorAll('.vipMonthlyTxt').forEach(el => el.textContent = DB.vipMonthly);
   document.querySelectorAll('.vipLifetimeTxt').forEach(el => el.textContent = DB.vipLifetime);
-  $('vipPlan').options[0].text = `👑 Vitalício — ${DB.vipLifetime} (pagamento único)`;
-  $('vipPlan').options[1].text = `🔄 Mensal — ${DB.vipMonthly}`;
   updateVipPlanUI();
   document.querySelectorAll('[data-paid]').forEach(b => b.classList.toggle('locked', !vip));
   ['btnEph', 'btnGuard', 'btnAgree', 'btnFile', 'btnAudio', 'btnDisguise'].forEach(id => {
@@ -1190,8 +1264,9 @@ function renderAll() {
   renderRooms(); renderMsgs(); renderFeed(); renderSenior(); renderTools();
 }
 
-// Revalida pagamento a cada 15s: sem pagamento ativo, volta pro gratuito imediatamente
+// Revalida pagamento, mensagens na nuvem e alarme de remédios a cada 15s
 setInterval(() => {
+  checkMedAlarms();
   if (hasCloud() && ZapNickCloud.getSession()) {
     checkCloudVip(false);
     if (isVip() && $('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom)) renderMsgs();
@@ -1200,8 +1275,21 @@ setInterval(() => {
   }
 }, 15000);
 
-renderAll();
-if (!DB.nick) openM('m-account');
+// Registra Service Worker somente no site HTTPS (evita cache preso no APK)
+if (!window.__ZN_IS_APP && 'serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
+async function bootstrap() {
+  renderAll();
+  if (hasCloud() && ZapNickCloud.getSession()) {
+    await syncAfterLogin(DB.nick, false);
+  } else if (!DB.nick) {
+    openAccountModal();
+  }
+}
+
+bootstrap();
 </script>
 </body>
 </html>
