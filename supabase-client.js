@@ -273,8 +273,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     },
 
     async getDirectMessages(roomId) {
-      const rows = await rest(`/rest/v1/direct_messages?room_id=eq.${encodeURIComponent(roomId)}&order=created_at.asc&limit=200`);
-      return Array.isArray(rows) ? rows : [];
+      const rows = await rest(`/rest/v1/direct_messages?room_id=eq.${encodeURIComponent(roomId)}&order=created_at.desc,id.desc&limit=200`);
+      return Array.isArray(rows) ? rows.reverse() : [];
     },
 
     async sendDirectMessage(roomId, ciphertext) {
@@ -322,8 +322,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     },
 
     async getGroupMessages(groupId) {
-      const rows = await rest(`/rest/v1/group_messages?group_id=eq.${encodeURIComponent(groupId)}&order=created_at.asc&limit=200`);
-      return Array.isArray(rows) ? rows : [];
+      const rows = await rest(`/rest/v1/group_messages?group_id=eq.${encodeURIComponent(groupId)}&order=created_at.desc,id.desc&limit=200`);
+      return Array.isArray(rows) ? rows.reverse() : [];
     },
 
     async sendGroupMessage(groupId, ciphertext) {
@@ -339,6 +339,39 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
           ciphertext
         }
       });
+    },
+
+    normalizeLiveWallUrl(value) {
+      let url;
+      try { url = new URL(String(value || '').trim()); } catch { throw new Error('Informe um link HTTPS válido.'); }
+      if (url.protocol !== 'https:' || !url.hostname || url.username || url.password || url.href.length > 2048) {
+        throw new Error('Informe um link HTTPS válido, sem usuário ou senha.');
+      }
+      return url.href;
+    },
+
+    async getLiveWall() {
+      const rows = await rest('/rest/v1/zapnick_live_wall?select=id,author_id,title,url,created_at&order=created_at.desc,id.desc&limit=50', { auth: false });
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida ao carregar o mural.');
+      return rows;
+    },
+
+    async addLiveWallEntry(title, link) {
+      const cleanTitle = String(title || '').trim();
+      if (cleanTitle.length < 3 || cleanTitle.length > 120) throw new Error('O título deve ter entre 3 e 120 caracteres.');
+      const url = this.normalizeLiveWallUrl(link);
+      await rest('/rest/v1/zapnick_live_wall', {
+        method: 'POST',
+        body: { title: cleanTitle, url }
+      });
+    },
+
+    async removeLiveWallEntry(id) {
+      const rows = await rest(`/rest/v1/zapnick_live_wall?id=eq.${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { Prefer: 'return=representation' }
+      });
+      if (!Array.isArray(rows) || rows.length !== 1) throw new Error('Não foi possível remover a divulgação. Atualize o mural.');
     },
 
     // === EXCLUIR PRÓPRIA CONTA ===

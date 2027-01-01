@@ -41,7 +41,7 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp index.html _site/
-          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png; do
+          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
           if [ -d vendor ]; then cp -r vendor _site/; fi
@@ -79,7 +79,7 @@ jobs:
           rm -rf build
           mkdir -p build/www
           cp index.html build/www/
-          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png; do
+          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
             if [ -f "$f" ]; then cp "$f" build/www/; fi
           done
           if [ -d vendor ]; then cp -r vendor build/www/; fi
@@ -105,17 +105,14 @@ jobs:
           BT=$(ls -d "${SDK}/build-tools/"* | sort -V | tail -n 1)
           OUT="ZapNick-v12.4.${GITHUB_RUN_NUMBER}.apk"
           "${BT}/zipalign" -p 4 build/android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KS_ALIAS" ]; then
-            printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > release.keystore
-            PASS="$KS_PASS"
-            ALIAS="$KS_ALIAS"
-            KPASS="${K_PASS:-$KS_PASS}"
-          else
-            PASS="zapnick123456"
-            ALIAS="zapnick"
-            KPASS="zapnick123456"
-            keytool -genkeypair -keystore release.keystore -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$KPASS" -dname "CN=ZapNick,O=ZapNick,C=BR"
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ]; then
+            echo "::error::Configure KEYSTORE_BASE64, KEYSTORE_PASSWORD e KEY_ALIAS para assinar o APK."
+            exit 1
           fi
+          printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > release.keystore
+          PASS="$KS_PASS"
+          ALIAS="$KS_ALIAS"
+          KPASS="${K_PASS:-$KS_PASS}"
           "${BT}/apksigner" sign --ks release.keystore --ks-pass "pass:$PASS" --ks-key-alias "$ALIAS" --key-pass "pass:$KPASS" --out "$OUT" aligned.apk
           "${BT}/apksigner" verify "$OUT"
 

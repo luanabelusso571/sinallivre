@@ -228,6 +228,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   <nav class="dock">
     <button class="on" data-v="v-access" onclick="go('v-access')"><span>💎</span><span>Planos</span></button>
     <button data-v="v-chat" onclick="go('v-chat')"><span>💬</span><span>Chats</span><span id="dockReqBadge" class="badge-n hide">0</span></button>
+    <button data-v="v-lives" onclick="go('v-lives')"><span>📺</span><span>Lives</span></button>
     <button data-paid data-v="v-feed" onclick="go('v-feed')"><span>🏠</span><span id="lblFeed">🔒 Hub</span></button>
     <button data-v="v-senior" onclick="go('v-senior')"><span>🛡️</span><span>Saúde</span></button>
     <button data-paid data-v="v-tools" onclick="go('v-tools')"><span>✏️</span><span id="lblTools">🔒 Estúdio</span></button>
@@ -247,7 +248,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <div class="price-big" style="color:var(--txt)">R$ 0</div>
               <ul class="feat">
                 <li><b>Adicionar @amigos</b> e conversar no privado (DM) grátis</li>
-                <li>Salas abertas com criptografia automática AES-256-GCM</li>
+                <li>Salas locais neste aparelho</li>
                 <li>Botão SOS de emergência e Detector Anti-Golpe</li>
                 <li>Com anúncios no site e no app</li>
               </ul>
@@ -320,7 +321,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <button class="ic wa-back" onclick="$('chatShell').classList.remove('open')">←</button>
               <div>
                 <strong id="roomTitle">Amizade</strong>
-                <div id="roomMeta" class="mut" style="font-size:.74em">🔒 Criptografia automática AES-256-GCM ativa</div>
+                <div id="roomMeta" class="mut" style="font-size:.74em">Não envie dados sensíveis: proteção ponta a ponta indisponível.</div>
               </div>
             </div>
             <div class="row">
@@ -334,9 +335,30 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
             <button id="btnAudio" class="ic" onclick="toggleRec()" title="Áudio (VIP)">🎙️</button>
             <button id="btnFile" class="ic" onclick="pickChatFile()" title="Anexo até 1MB (VIP)">📎</button>
             <input id="chatFile" type="file" class="hide" onchange="sendChatFile(this)">
-            <input id="msgIn" placeholder="Mensagem cifrada..." onkeydown="if(event.key==='Enter')sendMsg()">
+            <input id="msgIn" placeholder="Mensagem..." onkeydown="if(event.key==='Enter')sendMsg()">
             <button class="ic btn-p" onclick="sendMsg()">➤</button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-lives" class="view">
+      <div class="wrap">
+        <div class="card">
+          <h2>📺 Mural de lives</h2>
+          <p class="mut">Divulgue transmissões de outras plataformas. Os links são públicos e não são verificados; confira antes de abrir.</p>
+          <form id="liveWallForm" onsubmit="submitLiveWall(event)">
+            <label for="liveWallTitle">Título da transmissão</label>
+            <input id="liveWallTitle" maxlength="120" minlength="3" required placeholder="Ex.: Música ao vivo" style="width:100%">
+            <label for="liveWallUrl">Link HTTPS da transmissão</label>
+            <input id="liveWallUrl" type="url" maxlength="2048" required placeholder="https://..." style="width:100%">
+            <button id="liveWallSubmit" class="btn-p" type="submit">Publicar link</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="row between"><strong>Divulgações recentes</strong><button class="btn-sm" onclick="loadLiveWall()">Atualizar</button></div>
+          <p id="liveWallStatus" class="mut" role="status"></p>
+          <div id="liveWallList" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
       </div>
     </section>
@@ -1614,6 +1636,7 @@ function go(v) {
     if (isVip()) loadCloudGroups();
     pollFriends(false);
   }
+  if (v === 'v-lives') loadLiveWall();
   trackAdAction('nav');
 }
 function setTheme(t) {
@@ -1622,10 +1645,91 @@ function setTheme(t) {
 }
 function adjScale(d) { DB.scale = Math.min(1.4, Math.max(0.85, +(DB.scale + d).toFixed(2))); document.documentElement.style.setProperty('--scale', DB.scale); save(); }
 
+// === MURAL DE LIVES EXTERNAS ===
+let liveWallGeneration = 0;
+async function loadLiveWall() {
+  const generation = ++liveWallGeneration;
+  const status = $('liveWallStatus'), list = $('liveWallList');
+  status.textContent = 'Carregando...';
+  try {
+    if (!hasCloud()) throw new Error('Serviço do mural indisponível.');
+    const entries = await ZapNickCloud.getLiveWall();
+    if (generation !== liveWallGeneration) return;
+    list.replaceChildren();
+    const userId = ZapNickCloud.getSession()?.userId;
+    for (const entry of entries) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const title = document.createElement('strong');
+      title.textContent = entry.title;
+      card.appendChild(title);
+      try {
+        const link = document.createElement('a');
+        link.href = ZapNickCloud.normalizeLiveWallUrl(entry.url);
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Abrir transmissão externa';
+        card.appendChild(link);
+      } catch {
+        const warning = document.createElement('span');
+        warning.textContent = 'Link inválido.';
+        card.appendChild(warning);
+      }
+      if (userId && entry.author_id === userId) {
+        const button = document.createElement('button');
+        button.className = 'btn-sm';
+        button.textContent = 'Remover';
+        button.addEventListener('click', () => removeLiveWallEntry(entry.id, button));
+        card.appendChild(button);
+      }
+      list.appendChild(card);
+    }
+    status.textContent = entries.length ? '' : 'Nenhuma divulgação ainda.';
+  } catch (e) {
+    if (generation !== liveWallGeneration) return;
+    list.replaceChildren();
+    status.textContent = e.message || 'Não foi possível carregar o mural.';
+  }
+}
+
+async function submitLiveWall(event) {
+  event.preventDefault();
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    toast('Entre na conta para publicar no mural.');
+    openAccountModal();
+    return;
+  }
+  const button = $('liveWallSubmit'), title = $('liveWallTitle'), link = $('liveWallUrl');
+  if (button.disabled) return;
+  const originalTitle = title.value, originalLink = link.value;
+  button.disabled = true;
+  try {
+    await ZapNickCloud.addLiveWallEntry(originalTitle, originalLink);
+    if (title.value === originalTitle) title.value = '';
+    if (link.value === originalLink) link.value = '';
+    toast('Divulgação publicada.');
+    await loadLiveWall();
+  } catch (e) { toast(e.message || 'Não foi possível publicar.'); }
+  finally { button.disabled = false; }
+}
+
+async function removeLiveWallEntry(id, button) {
+  if (button.disabled || !confirm('Remover esta divulgação?')) return;
+  button.disabled = true;
+  try {
+    await ZapNickCloud.removeLiveWallEntry(id);
+    toast('Divulgação removida.');
+    await loadLiveWall();
+  } catch (e) {
+    button.disabled = false;
+    toast(e.message || 'Não foi possível remover.');
+  }
+}
+
 // === CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS NO VIP E ADM) ===
 function openChat(id) {
   if (!isFreeRoom(id) && !requireVip('Grupos privados na nuvem')) return;
-  DB.activeRoom = id; save(); $('chatShell').classList.add('open'); renderRooms(); renderMsgs();
+  DB.activeRoom = id; snapshots.delete(id); save(); $('chatShell').classList.add('open'); renderRooms(); renderMsgs();
 }
 function allRooms() {
   if (!isVip()) return DB.groups.filter(g => isFreeRoom(g.id));
@@ -1635,7 +1739,7 @@ function renderRooms() {
   const q = ($('waSearch').value || '').toLowerCase(), rooms = allRooms();
   $('waList').innerHTML = rooms.filter(g => !q || g.name.toLowerCase().includes(q)).map(g => {
     const last = (DB.msgs[g.id] || []).slice(-1)[0];
-    const sub = last?.e2ee ? '🔒 Cifrada' : esc(last?.text || (isDmRoom(g.id) ? 'Chat privado grátis' : (isCloudRoom(g.id) ? 'Grupo VIP' : 'Sala aberta')));
+    const sub = g.id.startsWith('ldm_') ? 'Somente neste aparelho' : (last?.e2ee ? 'Cifrada' : esc(last?.text || (isDmRoom(g.id) ? 'Conversa online' : (isCloudRoom(g.id) ? 'Grupo VIP' : 'Somente neste aparelho'))));
     return `<button class="c-row ${g.id === DB.activeRoom ? 'on' : ''}" onclick="openChat('${esc(g.id)}')">
       <div style="flex:1;min-width:0"><strong>${esc(g.name)}</strong>
       <div class="mut" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div></div>
@@ -1644,9 +1748,9 @@ function renderRooms() {
   const cur = rooms.find(g => g.id === DB.activeRoom) || rooms[0];
   if (cur) {
     DB.activeRoom = cur.id; $('roomTitle').textContent = cur.name;
-    $('roomMeta').textContent = isDmRoom(cur.id)
-      ? '🔒 DM Privada (Grátis) • AES-256-GCM automático'
-      : (isCloudRoom(cur.id) ? '🔒 Grupo Nuvem VIP • AES-256-GCM automático' : '🔒 AES-256-GCM automático');
+    $('roomMeta').textContent = isCloudRoom(cur.id)
+      ? 'Não envie dados sensíveis: proteção ponta a ponta indisponível.'
+      : 'Somente neste aparelho. Não envia mensagens para outras pessoas.';
   }
 }
 
@@ -1672,7 +1776,7 @@ async function renderMsgs() {
           e2ee: r.ciphertext
         };
       });
-    } catch (e) { if (gen === renderGen) box.textContent = 'Erro ao carregar: ' + (e.message || ''); return; }
+    } catch (e) { if (gen === renderGen) { snapshots.delete(id); box.textContent = 'Erro ao carregar: ' + (e.message || ''); } return; }
   } else {
     raw = DB.msgs[id] || [];
   }
@@ -1698,7 +1802,7 @@ async function renderMsgs() {
     return `<div class="msg ${cls}">${!isMe || p.type === 'adm' ? `<div style="font-size:.75em;font-weight:700;color:var(--pri)">${label}</div>` : ''}<div>${body}</div><div class="msg-meta">${m.e2ee ? '🔒' : ''}${m.exp ? '⏱️' : ''}<span>${esc(m.time)}</span></div></div>`;
   }));
   if (gen !== renderGen || DB.activeRoom !== id) return;
-  box.innerHTML = out.join('') || '<div class="msg sys">Nenhuma mensagem ainda. Criptografia automática ativa 🔒</div>';
+  box.innerHTML = out.join('') || '<div class="msg sys">Nenhuma mensagem ainda.</div>';
   if (isCloudRoom(id)) snapshots.set(id, snap);
   box.scrollTop = box.scrollHeight;
 }
@@ -1721,12 +1825,21 @@ async function pushMsg(payload) {
   if (msg.exp) setTimeout(renderMsgs, 30500);
   return true;
 }
+let sendingChatMessage = false;
 async function sendMsg() {
-  const t = $('msgIn').value.trim();
+  const input = $('msgIn'), draft = input.value, room = DB.activeRoom, t = draft.trim();
   if (!t) return;
-  $('msgIn').value = '';
-  const ok = await pushMsg({ text: t });
-  if (ok) trackAdAction('msg');
+  if (sendingChatMessage) return;
+  sendingChatMessage = true;
+  try {
+    const ok = await pushMsg({ text: t });
+    if (ok) {
+      if (DB.activeRoom === room && input.value === draft) input.value = '';
+      trackAdAction('msg');
+    }
+  } finally {
+    sendingChatMessage = false;
+  }
 }
 function pickChatFile() { if (requireVip('Envio de arquivos e fotos')) $('chatFile').click(); }
 function sendChatFile(inp) {
@@ -1890,7 +2003,7 @@ async function renderFriends() {
   if (!hasCloud() || !ZapNickCloud.getSession()) {
     const locals = DB.localFriends || [];
     box.innerHTML = locals.length
-      ? '<b>Amigos locais:</b>' + locals.map(n => `<div class="row between"><span>@${esc(n)}</span><button class="btn-sm btn-p" onclick="openLocalFr('${esc(n)}')">💬 Conversar</button></div>`).join('')
+      ? '<b>Contatos locais (não recebem mensagens):</b>' + locals.map(n => `<div class="row between"><span>@${esc(n)}</span><button class="btn-sm btn-p" onclick="openLocalFr('${esc(n)}')">Abrir nota local</button></div>`).join('')
       : 'Entre com seu @nickname para adicionar amigos online (ou adicione um @amigo local acima).';
     return;
   }
@@ -1915,11 +2028,11 @@ async function addFriend() {
     save(); renderFriends();
     showInviteBanner({
       icon: '🤝',
-      title: 'Amigo adicionado!',
-      htmlText: `<b>@${esc(myNick)}</b> adicionou <b>@${esc(n)}</b>! Toque abaixo para abrir a conversa.`,
+      title: 'Contato salvo neste aparelho',
+      htmlText: `Nenhum convite foi enviado a <b>@${esc(n)}</b>. Entre na conta para conversar online.`,
       variant: 'sent',
       actions: [
-        { label: '💬 Conversar Agora', cls: 'btn-a', onClick: () => openLocalFr(n) },
+        { label: 'Abrir nota local', cls: 'btn-a', onClick: () => openLocalFr(n) },
         { label: 'Fechar', cls: 'btn-sm' }
       ],
       autoHideMs: 12000
@@ -1969,7 +2082,7 @@ async function acceptFr(id, nickHint = '') {
 
     const target = lastFriendData.friends.find(f =>
       (nickHint && normNick(f.nickname) === normNick(nickHint)) || String(f.id) === String(id)
-    ) || lastFriendData.friends[0];
+    );
 
     if (target) {
       const fid = String(target.id);

@@ -2,24 +2,33 @@
 
 SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A publicação na Play Store fica para depois.
 
+> **Aviso:** a chave usada nas mensagens é derivada de informação incluída no aplicativo e não fornece sigilo ponta a ponta. Não envie dados sensíveis. As descrições de lives e outras funções abaixo também podem não corresponder à interface atual.
+
 ## Recursos
 - **Modos de uso:** SuperApp Completo, **Launcher Idoso** (botões grandes, Remédios, Pressão e Anti-Golpe) e **Modo Kids**.
 - **Dados:** publicações e gravações ficam no dispositivo. Contas conectadas podem registrar apelidos únicos, enviar pedidos de amizade e conversar após configurar o Supabase.
 - **Produtividade:** CadernoZ (**TextoPro** + **FolhaCalc** com exportação `.txt`/`.csv`) e Calculadora com atalho de PIN.
 - **Planejamento:** projetos locais para empresas e equipes públicas, com tarefas, prazo, prioridade, despesas estimadas, limite e saldo. Os valores são apenas estimativas: não é um sistema oficial, contábil ou de contratação pública.
 - **Acesso:** compra vitalícia única de R$ 29,90 via Pix ou dinheiro, com confirmação manual. Mensagens individuais, chamadas de voz, SOS, saúde e segurança são gratuitos. Grupos sincronizados, videochamadas, lives e demais recursos exigem acesso confirmado.
-- **Comunicação:** conversas e grupos sincronizados com chave compartilhada externamente. Chamadas e lives usam E2EE do LiveKit com chave no convite; o rádio permanece bloqueado.
+- **Comunicação:** conversas e grupos dependem de serviços externos e não oferecem sigilo ponta a ponta na interface atual. O rádio permanece bloqueado.
 - **Empresas:** contas com acesso confirmado podem enviar divulgações sem cobrança adicional. Elas só aparecem depois de aprovadas pelo ADM.
+- **Mural de lives:** lista pública de links HTTPS para transmissões em outras plataformas; contas conectadas podem publicar e remover suas próprias divulgações.
 
 ## Links
 - Publicação: GitHub Pages pela branch `main`.
 - Política de Privacidade: `./privacidade.html`
 - Builds Android: aba **Releases** do repositório.
 
+## Mural de lives externas
+- Execute `supabase/live-wall.sql` no SQL Editor do projeto antes de publicar o app. Depois, publique as alterações do site e gere um novo APK. A tabela é independente dos esquemas antigos de conversas.
+- Em **Lives**, qualquer visitante pode consultar as 50 divulgações mais recentes. Para publicar ou remover seu próprio link, entre na conta. O título, o link, a data e o identificador da conta são públicos; não inclua informações privadas.
+- Os links abrem em plataformas externas. O mural não confirma que a transmissão está ao vivo e não tem aprovação ou moderação automática: verifique os links e mantenha supervisão antes de disponibilizá-lo. O mural não cria transmissões dentro do ZapNick.
+
 ## Instalação e limitações
 - Android: use a opção de instalação do navegador ou o APK disponível nas Releases. O APK abre os arquivos incluídos nele, sem depender do domínio do site na inicialização; funções conectadas ainda precisam de internet. Como o armazenamento local do APK usa uma origem diferente da versão que carregava o site, dados salvos somente no aparelho não aparecem automaticamente: se a versão anterior ainda abrir, exporte um backup antes de atualizar e importe-o na nova versão. Atualizações do APK precisam ser instaladas novamente.
+- Para gerar uma versão instalável como atualização, configure os segredos `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD` e `KEY_ALIAS` no GitHub Actions e mantenha a mesma chave de assinatura das versões anteriores. Se a senha da chave for diferente da senha do arquivo, configure também `KEY_PASSWORD`. O fluxo falha sem esses segredos em vez de gerar uma chave temporária.
 - iPhone/iPad: no Safari, use Compartilhar → Adicionar à Tela de Início. No Mac, use Safari → Arquivo → Adicionar ao Dock.
-- O GitHub Pages hospeda arquivos estáticos; o Supabase fornece contas, apelidos, pedidos de amizade e mensagens criptografadas. Mensagens entre aparelhos exigem que amigos compartilhem a mesma chave da conversa por um canal externo seguro. Cada participante pode manter uma cópia cifrada com sua própria senha de recuperação. Não há sigilo futuro (forward secrecy).
+- O GitHub Pages hospeda arquivos estáticos; contas e conversas online dependem do Supabase. Salas e contatos locais ficam apenas no aparelho e não enviam mensagens a outras pessoas.
 - Em **Estúdio → Planejamento**, crie até 20 projetos com até 100 tarefas e 100 despesas em cada um. Esses dados ficam sem criptografia no armazenamento local, não sincronizam e são incluídos nos backups locais. Não registre informações sigilosas; limpar os dados do aplicativo apaga os projetos. O saldo compara o limite com despesas planejadas, não acompanha pagamentos reais.
 - A função SOS pode abrir o WhatsApp para que o usuário envie uma mensagem; não envia automaticamente um alerta nem substitui serviços de emergência.
 
@@ -34,18 +43,16 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - Execute novamente `supabase/schema.sql` no SQL Editor para restringir a gravação dos perfis aos campos `id` e `nickname`. Isso atualiza as permissões existentes sem apagar os perfis.
 
 ## Contas Supabase
-- Para conversas, execute `supabase/messages.sql` depois de `schema.sql` e `friends.sql`. O banco permite criar uma sala apenas entre amigos aceitos; as mensagens são AES-256-GCM cifradas no aparelho e o servidor armazena somente o texto cifrado e metadados (participantes e horário). O app carrega até 200 mensagens e atualiza a conversa a cada cinco segundos enquanto ela está aberta.
-- Em conversas entre amigos, o botão 📎 envia arquivos, fotos, vídeos e áudios de até **1 MB por arquivo**, depois de configurar a chave compartilhada. O nome e o conteúdo do arquivo são cifrados junto à mensagem. Salas locais não enviam arquivos a outras pessoas; arquivos maiores ainda não são aceitos.
-- Para grupos sincronizados, execute `supabase/groups.sql` depois de `schema.sql`, `friends.sql` e `vip.sql`. Cada participante precisa de acesso confirmado no servidor. Em **Chats → + Grupo**, entre em um grupo público (há temas como Alienígenas e universo, amizade, natureza, música, tecnologia e culinária) ou crie um grupo privado. O criador pode convidar amigos aceitos pelo apelido; o convidado deve aceitar no mesmo painel. Participantes podem sair, mas o criador ainda não pode sair ou excluir o grupo privado, nem remover integrantes. Atualize o painel para encontrar convites.
-- Entre na mesma conta em cada aparelho e configure **a mesma chave forte**, compartilhada previamente por um canal externo seguro, no botão 🔐 do grupo. As mensagens e anexos são cifrados no aparelho antes do envio; o Supabase recebe o conteúdo cifrado e metadados, como identidade dos participantes e horários. É preciso obter a chave de outro participante mesmo nos grupos públicos; não publique a chave se quiser manter o conteúdo privado. Qualquer pessoa com a chave pode ler, copiar e compartilhar as mensagens. Não há distribuição automática, recuperação de chave de grupo, rotação de chaves ou sigilo futuro; perder a chave pode tornar o histórico irrecuperável. A proteção não impede um participante de divulgar o conteúdo.
-- Os grupos públicos não têm moderação automática, denúncia ou bloqueio de participantes; não os disponibilize como espaços seguros sem processos de moderação. No Modo Kids, a interface bloqueia grupos sincronizados; isso não substitui proteção no servidor ou acompanhamento responsável. As salas antigas continuam apenas locais, mesmo quando classificadas como públicas ou privadas.
-- Cada participante pode cifrar sua cópia da chave de conversa com uma senha de recuperação independente (mínimo 16 caracteres). O Supabase armazena somente o invólucro cifrado; nunca salva a senha. Crie uma senha forte que você consiga guardar. Se esquecer essa senha e perder a chave original, o histórico não poderá ser decifrado.
+- A interface atual usa tabelas como `direct_messages`, `friendships` e `profiles`; os scripts SQL versionados usam nomes diferentes. Não execute esses scripts como uma atualização do banco existente sem antes verificar a compatibilidade. A configuração remota e as permissões ainda precisam ser verificadas.
+- Conversas online carregam as 200 mensagens mais recentes e são atualizadas a cada cinco segundos enquanto abertas. Arquivos de até **1 MB** são disponíveis para VIP. Salas e contatos locais não enviam conteúdo a outras pessoas.
+- A interface atual não oferece troca de chaves, verificação de identidade ou recuperação de chave de conversa. O uso de AES com uma chave derivada de informações públicas não protege as mensagens contra quem tenha acesso aos dados armazenados.
+- Grupos sincronizados dependem da configuração do servidor. Não há processos de moderação, denúncia ou bloqueio suficientes para disponibilizá-los como espaços seguros.
 - No painel do projeto, execute `supabase/schema.sql` no SQL Editor e habilite autenticação por e-mail. A URL e a chave publicável do projeto estão em `supabase-client.js`; nunca coloque a chave `secret` ou `service_role` no aplicativo.
 - Em seguida, execute `supabase/friends.sql` no SQL Editor para habilitar pedidos e amizades. Apenas os participantes podem ver seus pedidos e amizades; apenas quem recebeu o pedido pode aceitá-lo. O modal lista até 100 pedidos e amizades. A pessoa convidada precisa abrir **Adicionar pessoa** para ver o pedido e aceitá-lo; só então aparece como amizade.
-- Em **Chats**, toque em **Adicionar pessoa**, digite o apelido registrado da outra conta e envie o pedido. Depois que ela aceitar, abra a conversa na lista de amizades e compartilhem a mesma chave por um canal seguro.
+- Em **Chats**, entre na conta, toque em **Adicionar pessoa**, digite o apelido registrado da outra conta e envie o pedido. Depois que ela aceitar, abra a conversa na lista de amizades.
 - Em **Conta**, crie a conta e confirme o e-mail caso o projeto exija confirmação. O link mais recente deve ser aberto antes de entrar; confira Spam/Lixo eletrônico e use **Reenviar confirmação** se necessário. No Supabase, configure `https://luanabelusso571.github.io/sinallivre/` como **Site URL** e em **Redirect URLs** (Authentication → URL Configuration). Depois da confirmação, volte ao app, entre e salve o apelido em **Perfil**: a unicidade é garantida pelo banco somente para contas conectadas.
 - O apelido é normalizado para letras minúsculas, números e `_` (3 a 20 caracteres) e só fica reservado depois de confirmado pelo servidor na conta. Um nome usado apenas localmente, ou antes da confirmação do e-mail, não é uma reserva global. Se o apelido estiver ocupado, escolha outro. Ao atualizar o esquema, apelidos inválidos ou duplicados, ou um índice de unicidade incompatível, impedem a migração; corrija os conflitos no banco antes de executá-la novamente, sem apagar contas.
-- A sessão é mantida apenas em memória. Ao fechar, recarregar ou expirar, entre novamente. Para usar mensagens em outro aparelho, entre com a mesma conta e informe a chave forte compartilhada com o amigo ou restaure sua cópia usando a senha de recuperação criada por você. A chave de conversa é guardada no Supabase somente cifrada com essa senha, que nunca é enviada ao servidor; se perder a chave e a senha, as mensagens não podem ser recuperadas.
+- A sessão atual é guardada no armazenamento local do navegador ou aplicativo. Mensagens online dependem da conta e da configuração do servidor; não há recuperação de chaves de conversa na interface atual.
 
 ## Acesso ao Painel ADM
 - O botão ADM fica oculto até entrar na conta Supabase autorizada. A senha ADM local antiga foi removida; não coloque senhas no HTML, JavaScript ou backups do app.
