@@ -35,6 +35,6 @@ test('the checkout price comes from the server, not from the app', async () => {
     method:'POST', headers:{ Authorization:'Bearer user' }, body:JSON.stringify({ plan:'semi-1', price:0.01 }),
   }));
   assert.equal(response.status, 200);
-  assert.equal(calls.at(-1).body.items[0].unit_price, 9.9);
+  assert.equal(calls.at(-1).body.items[0].unit_price, 4.9);
   assert.equal(calls.at(-1).body.external_reference, 'u1:semi-1');
 });

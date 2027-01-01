@@ -4,7 +4,7 @@
 
 const PRICES: Record<string, number> = {
   "vip-1": 19.9, "vip-3": 53.9, "vip-6": 99.9, "vip-12": 179.9, "vip-24": 299.9,
-  "semi-1": 9.9, "semi-3": 26.9, "semi-6": 49.9, "semi-12": 89.9, "semi-24": 149.9,
+  "semi-1": 4.9, "semi-3": 12.9, "semi-6": 22.9, "semi-12": 39.9, "semi-24": 69.9,
   "lifetime": 399.9,
 };
 const SITE = "https://zapnick.com.br/";

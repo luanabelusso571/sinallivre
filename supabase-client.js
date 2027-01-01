@@ -174,70 +174,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       try {
         data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan } });
       } catch {
-        throw new Error('Mercado Pago indisponível ou ainda não ativado. Use Pix ou dinheiro.');
+        throw new Error('Mercado Pago indisponível ou ainda não ativado. Tente mais tarde.');
       }
       if (!/^https:\/\/(www\.)?mercadopago\.com(\.br)?\//.test(data?.url)) throw new Error('Resposta inválida do Mercado Pago.');
       return data.url;
-    },
-
-    async getPaymentSettings() {
-      const rows = await rest('/rest/v1/app_settings?id=eq.1&select=*').catch(() => []);
-      const row = Array.isArray(rows) ? rows[0] : null;
-      return row ? { pixKey: row.pix_key || '', cashInstructions: row.cash_instructions || '' } : null;
-    },
-
-    async savePaymentSettings(pixKey, cashInstructions) {
-      await rest('/rest/v1/app_settings?on_conflict=id', {
-        method: 'POST',
-        headers: { Prefer: 'resolution=merge-duplicates' },
-        body: { id: 1, pix_key: pixKey, cash_instructions: cashInstructions }
-      });
-    },
-
-    async getMyPaymentRequests() {
-      const sess = await refreshIfNeeded();
-      if (!sess) return [];
-      const rows = await rest(`/rest/v1/payment_requests?user_id=eq.${encodeURIComponent(sess.userId)}&order=created_at.desc&limit=5`);
-      return Array.isArray(rows) ? rows : [];
-    },
-
-    async createPaymentRequest(method, contactReference, plan) {
-      const sess = await refreshIfNeeded();
-      if (!sess) throw new Error('Entre na conta primeiro.');
-      const prof = await this.getProfile();
-      // Sem a coluna `plan` (SQL dos pacotes não executado) o vitalício continua funcionando.
-      const pack = plan && plan !== 'lifetime';
-      try {
-        await rest('/rest/v1/payment_requests', {
-          method: 'POST',
-          body: {
-            user_id: sess.userId,
-            nickname: prof?.nickname || 'usuario',
-            method,
-            contact_reference: contactReference,
-            status: 'pending',
-            ...(pack ? { plan } : {})
-          }
-        });
-      } catch (e) {
-        if (pack && /plan/i.test(e.message)) throw new Error('Os pacotes ainda não foram ativados pelo ADM.');
-        throw e;
-      }
-    },
-
-    async getPaymentRequests() {
-      const rows = await rest('/rest/v1/payment_requests?status=eq.pending&order=created_at.desc');
-      return Array.isArray(rows) ? rows : [];
-    },
-
-    async reviewPaymentRequest(id, approved, plan) {
-      const pack = plan && plan !== 'lifetime';
-      await rest(`/rest/v1/rpc/${pack ? 'zapnick_review_plan' : 'review_payment_request'}`, {
-        method: 'POST',
-        body: pack
-          ? { p_request_id: String(id), p_approved: Boolean(approved) }
-          : { req_id: id, is_approved: Boolean(approved) }
-      });
     },
 
     // === AMIGOS E CONVITES (NOTIFICAÇÃO E DM EM TEMPO REAL) ===

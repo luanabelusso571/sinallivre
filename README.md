@@ -9,7 +9,7 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - **Dados:** publicações e gravações ficam no dispositivo. Contas conectadas podem registrar apelidos únicos, enviar pedidos de amizade e conversar após configurar o Supabase.
 - **Produtividade:** CadernoZ (**TextoPro** + **FolhaCalc** com exportação `.txt`/`.csv`) e Calculadora com atalho de PIN.
 - **Planejamento:** projetos locais para empresas e equipes públicas, com tarefas, prazo, prioridade, despesas estimadas, limite e saldo. Os valores são apenas estimativas: não é um sistema oficial, contábil ou de contratação pública.
-- **Acesso:** VIP (1/3/6/12/24 meses: R$ 19,90 / 53,90 / 99,90 / 179,90 / 299,90), Semi VIP, só sem anúncios (R$ 9,90 / 26,90 / 49,90 / 89,90 / 149,90) ou VIP vitalício (R$ 399,90), via Mercado Pago (liberação automática; função `supabase/functions/mercadopago`, segredo `MP_ACCESS_TOKEN`, "Verify JWT" desligado) ou Pix/dinheiro com confirmação manual, sem cobrança automática. Os pacotes exigem executar `supabase/vip-pacotes.sql`.
+- **Acesso:** VIP (1/3/6/12/24 meses: R$ 19,90 / 53,90 / 99,90 / 179,90 / 299,90), VIP Lite, só sem anúncios (R$ 4,90 / 12,90 / 22,90 / 39,90 / 69,90) ou VIP vitalício (R$ 399,90), somente via Mercado Pago (liberação automática; função `supabase/functions/mercadopago`, segredo `MP_ACCESS_TOKEN`, "Verify JWT" desligado), sem cobrança recorrente. Exige executar `supabase/vip-pacotes.sql`.
 - **Lives no app:** transmissão via VDO.Ninja (serviço de terceiro, ponto a ponto) e player embutido para YouTube, Twitch, Kick e Facebook no mural.
 - **Perto / LoRa:** conversa direta na mesma rede Wi‑Fi ou ponto de acesso; LoRa exige placa ESP32 (`firmware/`), Chrome com Web Bluetooth e rádio regularizado. Mensagens individuais, chamadas de voz, SOS, saúde e segurança são gratuitos. Grupos sincronizados, videochamadas, lives e demais recursos exigem acesso confirmado.
 - **Comunicação:** conversas e grupos dependem de serviços externos e não oferecem sigilo ponta a ponta na interface atual. O rádio permanece bloqueado.
@@ -74,15 +74,12 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
   ```
 - Defina ou altere a senha diretamente no Supabase Auth; não coloque senhas no código, repositório, SQL ou chat. O apelido `@lulu` sozinho não concede acesso.
 - A tabela não permite que usuários do app concedam nem removam acesso; somente uma operação administrativa no banco pode alterar os titulares. Se a conta não tiver a linha de autorização, o botão e o painel permanecem bloqueados.
-- O painel permite configurar a chave Pix e as instruções para pagamento em dinheiro para todos os usuários. A chave Pix é pública; não coloque credenciais bancárias ou segredos nesse campo.
-- Em **Doações**, contas conectadas podem copiar a mesma chave Pix configurada no painel e escolher o valor no aplicativo do banco. Doações são voluntárias, não são registradas pelo ZapNick e não liberam o acesso vitalício. Se a chave não estiver configurada, ela não será exibida.
 
-## Pagamentos manuais e acesso
-- No SQL Editor, execute `supabase/schema.sql`, `supabase/vip.sql`, `supabase/admin.sql` e, por último, `supabase/manual-payments.sql`. Em `admin.sql`, autorize a conta proprietária conforme as instruções do arquivo.
-- Entre no app com a conta ADM e configure a chave Pix e as instruções para combinar pagamento em dinheiro. Pessoas usuárias devem criar/entrar em uma conta, escolher Pix ou dinheiro e enviar um contato para confirmação. Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável.
-- O pedido não libera acesso automaticamente. Confira o recebimento fora do app e confirme o pedido no Painel ADM. A confirmação grava o acesso vitalício na conta; a aplicação limpa o contato do pedido ao revisá-lo.
+## Pagamentos e acesso
+- No SQL Editor, execute `supabase/vip-pacotes.sql`. Publique a função `supabase/functions/mercadopago` com "Verify JWT" desligado e salve o segredo `MP_ACCESS_TOKEN`.
+- Todo pagamento passa pelo Mercado Pago e o acesso é liberado automaticamente após a aprovação. Reembolsos não revogam o acesso sozinhos. Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável.
 - A idade exata não é enviada ao servidor: o app guarda localmente apenas a faixa escolhida (até 12, 13–59 ou 60+) para adaptar a interface. Mensagens individuais, chamadas de voz, SOS e a área Saúde permanecem gratuitos. As restrições do Modo Kids são apenas na interface e não substituem supervisão.
-- Este fluxo recebe pagamentos manualmente e não integra faturamento nem publicação na Play Store.
+- Este fluxo não integra publicação na Play Store.
 
 ## Divulgação de empresas
 - Depois de `schema.sql`, `vip.sql` e `admin.sql`, execute `supabase/business-ads.sql` no SQL Editor. A aba **Empresas** exige conta com acesso vitalício; não há cobrança adicional pela divulgação.
