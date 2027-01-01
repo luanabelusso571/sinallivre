@@ -763,7 +763,7 @@ const DEF = {
     }]
   },
   stories: [{ user: 'lulu', text: '👑 Bem-vindo ao ZapNick Oficial!', time: 'Agora' }],
-  posts: [{ id: 1, user: 'lulu', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas sem anúncios.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
+  posts: [{ id: 1, user: 'lulu', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas sem anúncios.', img: '', poll: [{ txt: '💬 Conversas', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
   notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
   sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['ZapNick VIP Vitalício', 1, 79.90, '']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00' }],
@@ -1806,7 +1806,7 @@ async function renderMsgs() {
   if (!isCloudRoom(id) && list.length !== raw.length) { DB.msgs[id] = list; save(); }
   const out = await Promise.all(list.map(async m => {
     let p = m;
-    if (m.e2ee) { try { p = await decryptRoomPayload(id, m.e2ee); } catch { p = { text: '🔒 Mensagem cifrada com chave antiga.' }; } }
+    if (m.e2ee) { try { p = await decryptRoomPayload(id, m.e2ee); } catch { p = { text: 'Não foi possível ler esta mensagem.' }; } }
     if (p.type === 'sys') return `<div class="msg sys">${esc(p.text)}</div>`;
     const isMe = typeof m.isMe === 'boolean' ? m.isMe : (m.user === (DB.nick || 'Visitante'));
     const cls = [p.type === 'adm' ? 'adm-b' : (p.type === 'agree' ? 'agree' : (isMe ? 'me' : '')), m.exp ? 'eph' : ''].join(' ');
@@ -1821,7 +1821,7 @@ async function renderMsgs() {
       if (fSrc) body = `<a href="${fSrc}" download="${esc(p.file.name)}" style="color:inherit">📎 ${esc(p.file.name)}</a>`;
     }
     const label = normNick(m.user) === CONFIG.adminNick ? `👑 @${esc(m.user)} (ADM)` : `@${esc(m.user)}`;
-    return `<div class="msg ${cls}">${!isMe || p.type === 'adm' ? `<div style="font-size:.75em;font-weight:700;color:var(--pri)">${label}</div>` : ''}<div>${body}</div><div class="msg-meta">${m.e2ee ? '🔒' : ''}${m.exp ? '⏱️' : ''}<span>${esc(m.time)}</span></div></div>`;
+    return `<div class="msg ${cls}">${!isMe || p.type === 'adm' ? `<div style="font-size:.75em;font-weight:700;color:var(--pri)">${label}</div>` : ''}<div>${body}</div><div class="msg-meta">${m.exp ? '⏱️' : ''}<span>${esc(m.time)}</span></div></div>`;
   }));
   if (gen !== renderGen || DB.activeRoom !== id) return;
   box.innerHTML = out.join('') || '<div class="msg sys">Nenhuma mensagem ainda.</div>';

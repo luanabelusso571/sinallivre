@@ -64,6 +64,7 @@ test('a successful refresh replaces a previous loading error even when messages 
   fails = false;
   await context.render();
   assert.match(box.innerHTML, /Olá/);
+  assert.doesNotMatch(box.innerHTML, /🔒/);
 });
 
 test('accepting a request never opens an unrelated friend', async () => {
