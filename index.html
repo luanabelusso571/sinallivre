@@ -609,21 +609,20 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     <select id="vipPlan" onchange="updateVipPlanUI()"></select>
     <div class="card" style="padding:12px">
       <div>Valor: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 19,90 por mês</strong></div>
-      <div id="pixArea">
-        <div class="mut">Chave Pix:</div>
-        <div id="pixBox" style="word-break:break-all;font-weight:700;color:var(--pri)"></div>
-        <button class="btn-sm btn-a" onclick="copyPix()">📋 Copiar Pix</button>
-      </div>
-      <div id="cashBox" class="mut hide"></div>
-      <div id="linkArea" class="hide">
-        <a id="payLink" class="btn-sm btn-p" target="_blank" rel="noopener noreferrer">💳 Pagar fora do app</a>
-        <div id="payLinkNote" class="mut"></div>
-      </div>
+      <div class="mut">Chave Pix:</div>
+      <div id="pixBox" style="word-break:break-all;font-weight:700;color:var(--pri)"></div>
+      <div id="cashBox" class="mut"></div>
+      <button class="btn-sm btn-a" onclick="copyPix()">📋 Copiar Pix</button>
     </div>
-    <select id="payMethod" onchange="updateVipPlanUI()"></select>
+    <select id="payMethod" onchange="updateVipPlanUI()">
+      <option value="mercadopago">Mercado Pago (cartão, Pix, boleto)</option>
+      <option value="pix">Pix direto (confirmação manual)</option>
+      <option value="cash">Dinheiro fora do app (confirmação manual)</option>
+    </select>
     <input id="vipContact" placeholder="Seu @nickname ou nome do pagador">
     <div class="row">
-      <button class="btn-g" style="flex:1" onclick="requestVip()">Já paguei — pedir liberação</button>
+      <button id="mpBtn" class="btn-p" style="flex:1" onclick="payMercadoPago()">💳 Pagar com Mercado Pago</button>
+      <button id="paidBtn" class="btn-g hide" style="flex:1" onclick="requestVip()">Já paguei — pedir liberação</button>
       <button onclick="closeM('m-vip')">Ficar no Grátis</button>
     </div>
     <span id="vipReqStatus" class="mut" role="status"></span>
@@ -698,8 +697,6 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
         <strong>💳 Pagamentos & Contato</strong>
         <label class="mut">Chave Pix<input id="aPix" style="width:100%"></label>
         <label class="mut">Instruções em dinheiro físico<input id="aCash" style="width:100%"></label>
-        <label class="mut">Link do Mercado Pago (Brasil)<input id="aMp" placeholder="https://link.mercadopago.com.br/seunome" style="width:100%"></label>
-        <label class="mut">Link PayPal.me (exterior)<input id="aPaypal" placeholder="https://paypal.me/seunome" style="width:100%"></label>
         <label class="mut">WhatsApp SOS / Suporte (só números com DDD)<input id="aWpp" placeholder="5554999999999" style="width:100%"></label>
         <label class="mut">Telefone de Emergência (Botão Ligar)<input id="aFam" placeholder="192" style="width:100%"></label>
         <div class="row">
@@ -1116,28 +1113,7 @@ function planName(code) {
   return `${tier === 'semi' ? 'Semi VIP' : 'VIP'} ${months} ${months === '1' ? 'mês' : 'meses'} — ${CONFIG.plans[code]}`;
 }
 
-function safePayLink(method, value) {
-  let url;
-  try { url = new URL(value); } catch { return ''; }
-  if (url.protocol !== 'https:' || url.username || url.password) return '';
-  if (method === 'paypal') {
-    return /^(www\.)?paypal\.me$/.test(url.hostname) && /^\/[\w.-]+\/?$/.test(url.pathname)
-      ? `https://paypal.me${url.pathname.replace(/\/$/, '')}` : '';
-  }
-  return ['link.mercadopago.com.br', 'mpago.la', 'mpago.li'].includes(url.hostname) ? url.href : '';
-}
-
-function renderPayMethods() {
-  const methods = [['pix', 'Pix'], ['cash', 'Dinheiro (fora do app)']];
-  if (safePayLink('mercadopago', DB.mpLink)) methods.push(['mercadopago', 'Mercado Pago']);
-  if (safePayLink('paypal', DB.paypalLink)) methods.push(['paypal', 'PayPal (exterior)']);
-  const selected = $('payMethod').value;
-  $('payMethod').innerHTML = methods.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
-  $('payMethod').value = methods.some(([value]) => value === selected) ? selected : 'pix';
-}
-
 function renderPlans() {
-  renderPayMethods();
   const codes = [...Object.keys(CONFIG.plans), 'lifetime'];
   const selected = $('vipPlan').value || 'vip-1';
   $('vipPlan').innerHTML = codes.map(code => `<option value="${code}">${planName(code)}</option>`).join('');
@@ -1147,17 +1123,22 @@ function renderPlans() {
 }
 
 function updateVipPlanUI() {
-  const plan = $('vipPlan').value, method = $('payMethod').value;
-  $('vipSelectedPrice').textContent = planName(plan);
-  const price = (CONFIG.plans[plan] || CONFIG.vipLifetime).replace(/[^\d,]/g, '').replace(',', '.');
-  const online = method === 'mercadopago' || method === 'paypal';
-  $('pixArea').classList.toggle('hide', method !== 'pix');
-  $('cashBox').classList.toggle('hide', method !== 'cash');
-  $('linkArea').classList.toggle('hide', !online);
-  if (!online) return;
-  const link = safePayLink(method, method === 'paypal' ? DB.paypalLink : DB.mpLink);
-  $('payLink').href = method === 'paypal' ? `${link}/${price}BRL` : link;
-  $('payLinkNote').textContent = `Confira o valor de ${CONFIG.plans[plan] || CONFIG.vipLifetime}, pague e volte para tocar em “Já paguei”.`;
+  $('vipSelectedPrice').textContent = planName($('vipPlan').value);
+  const online = $('payMethod').value === 'mercadopago';
+  $('mpBtn').classList.toggle('hide', !online);
+  $('paidBtn').classList.toggle('hide', online);
+}
+
+async function payMercadoPago() {
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    closeM('m-vip'); openAccountModal();
+    return toast('Entre com seu @nickname primeiro para pagar.');
+  }
+  const button = $('mpBtn');
+  button.disabled = true;
+  try { location.href = await ZapNickCloud.createMercadoPagoCheckout($('vipPlan').value); }
+  catch (e) { toast(e.message || 'Não foi possível abrir o Mercado Pago.'); }
+  finally { button.disabled = false; }
 }
 
 // === VALIDAÇÃO RÍGIDA DE @NICKNAME ÚNICO (SEM BRECHA DE E-MAIL REAL) ===
@@ -1301,7 +1282,6 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
     const cfg = await ZapNickCloud.getPaymentSettings();
     if (cfg?.pixKey) DB.pixKey = cfg.pixKey;
     if (cfg?.cashInstructions) DB.cashInfo = cfg.cashInstructions;
-    if (cfg) { DB.mpLink = cfg.mpLink || ''; DB.paypalLink = cfg.paypalLink || ''; }
   } catch {}
   enforceFreeTier(false);
   save(); renderAll();
@@ -1529,7 +1509,6 @@ async function loadVipModal() {
       const cfg = await ZapNickCloud.getPaymentSettings();
       if (cfg?.pixKey) { DB.pixKey = cfg.pixKey; $('pixBox').textContent = cfg.pixKey; }
       if (cfg?.cashInstructions) { DB.cashInfo = cfg.cashInstructions; $('cashBox').textContent = cfg.cashInstructions; }
-      if (cfg) { DB.mpLink = cfg.mpLink || ''; DB.paypalLink = cfg.paypalLink || ''; renderPlans(); }
       const reqs = await ZapNickCloud.getMyPaymentRequests();
       const map = { pending: 'Aguardando confirmação do ADM (@lulu)', approved: 'Pagamento confirmado', rejected: 'Recusado — plano gratuito ativo' };
       $('vipReqStatus').textContent = reqs.length ? `Status: ${map[reqs[0].status]}` : '';
@@ -1611,8 +1590,6 @@ function populateAdmPanel() {
   `;
   $('aPix').value = DB.pixKey || CONFIG.pixKey;
   $('aCash').value = DB.cashInfo || '';
-  $('aMp').value = DB.mpLink || '';
-  $('aPaypal').value = DB.paypalLink || '';
   $('aWpp').value = DB.wpp || '';
   $('aFam').value = DB.fam || '192';
 
@@ -1649,17 +1626,11 @@ async function saveAdm() {
   if (!isRealAdmin()) return toast('Não autorizado.');
   DB.pixKey = $('aPix').value.trim() || CONFIG.pixKey;
   DB.cashInfo = $('aCash').value.trim();
-  const mp = $('aMp').value.trim(), paypal = $('aPaypal').value.trim();
-  if ((mp && !safePayLink('mercadopago', mp)) || (paypal && !safePayLink('paypal', paypal))) {
-    return toast('Link inválido. Use o link do Mercado Pago ou do PayPal.me.');
-  }
-  DB.mpLink = mp;
-  DB.paypalLink = paypal;
   DB.wpp = $('aWpp').value.trim();
   DB.fam = $('aFam').value.trim() || '192';
   if (hasCloud() && ZapNickCloud.getSession()) {
-    try { await ZapNickCloud.savePaymentSettings(DB.pixKey, DB.cashInfo, mp, paypal); }
-    catch (e) { save(); return toast(e.message || 'Salvo só neste aparelho (confirme permissão ADM no Supabase).'); }
+    try { await ZapNickCloud.savePaymentSettings(DB.pixKey, DB.cashInfo); }
+    catch (e) { toast(e.message || 'Salvo localmente (confirme permissão ADM no Supabase).'); }
   }
   save(); renderAll(); populateAdmPanel(); toast('Configurações de pagamento salvas!');
 }
