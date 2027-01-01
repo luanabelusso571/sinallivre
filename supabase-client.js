@@ -4,7 +4,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
 (function () {
   const BASE_URL = SUPABASE_URL.trim().replace(/\/+$/, '');
   const SESS_KEY = 'zn_supabase_session_v1';
-  const ADMIN_NICK = 'lulu';
 
   function readSession() {
     try {
@@ -145,13 +144,22 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     },
 
     async isAdmin() {
-      const prof = await this.getProfile();
-      return Boolean(prof?.is_admin || prof?.nickname === ADMIN_NICK);
+      const sess = await refreshIfNeeded();
+      if (!sess) throw new Error('Entre na conta para verificar o acesso administrativo.');
+      const rows = await rest(`/rest/v1/zapnick_admins?user_id=eq.${encodeURIComponent(sess.userId)}&select=user_id&limit=1`);
+      const current = readSession();
+      if (current?.userId !== sess.userId || current?.accessToken !== sess.accessToken) {
+        throw new Error('A sessão mudou durante a verificação administrativa.');
+      }
+      if (!Array.isArray(rows) || rows.some(row => row?.user_id !== sess.userId)) {
+        throw new Error('Resposta inválida ao verificar o acesso administrativo.');
+      }
+      return rows.length === 1;
     },
 
     async getVipStatus() {
       const prof = await this.getProfile();
-      return Boolean(prof?.is_vip || prof?.is_admin || prof?.nickname === ADMIN_NICK);
+      return Boolean(prof?.is_vip);
     },
 
     async getPaymentSettings() {

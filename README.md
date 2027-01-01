@@ -56,7 +56,13 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 
 ## Acesso ao Painel ADM
 - O botão ADM fica oculto até entrar na conta Supabase autorizada. A senha ADM local antiga foi removida; não coloque senhas no HTML, JavaScript ou backups do app.
-- Depois de criar a conta proprietária no Supabase, execute `supabase/admin.sql` no SQL Editor. Em seguida, execute nesse mesmo editor o `insert` comentado no final do arquivo, substituindo `OWNER_SUPABASE_EMAIL` pelo e-mail da sua conta Auth. Não compartilhe esse e-mail ou credenciais no app/repositório.
+- Depois de criar a conta proprietária no Supabase, execute `supabase/admin.sql` no SQL Editor. Em **Authentication → Users**, encontre o ID da sua conta e use-o no comando abaixo, substituindo o texto indicado. Confirme que é a sua conta antes de executar.
+  ```sql
+  insert into public.zapnick_admins (user_id)
+  values ('SUBSTITUA-PELO-ID-DA-SUA-CONTA')
+  on conflict do nothing;
+  ```
+- Defina ou altere a senha diretamente no Supabase Auth; não coloque senhas no código, repositório, SQL ou chat. O apelido `@lulu` sozinho não concede acesso.
 - A tabela não permite que usuários do app concedam nem removam acesso; somente uma operação administrativa no banco pode alterar os titulares. Se a conta não tiver a linha de autorização, o botão e o painel permanecem bloqueados.
 - O painel permite configurar a chave Pix e as instruções para pagamento em dinheiro para todos os usuários. A chave Pix é pública; não coloque credenciais bancárias ou segredos nesse campo.
 - Em **Doações**, contas conectadas podem copiar a mesma chave Pix configurada no painel e escolher o valor no aplicativo do banco. Doações são voluntárias, não são registradas pelo ZapNick e não liberam o acesso vitalício. Se a chave não estiver configurada, ela não será exibida.

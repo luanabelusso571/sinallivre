@@ -803,7 +803,7 @@ let DB = (() => {
   }
 })();
 
-let paidAccess = false, adminAccess = false, admPreviewFree = false;
+let paidAccess = false, adminAccess = false, adminUserId = null, adminAccessToken = null, admPreviewFree = false;
 let cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 let adWebLoaded = false, adNavCount = 0, adMsgCount = 0, lastAdWallAt = 0, adWallTick = null;
@@ -820,9 +820,14 @@ const isFreeRoom = id => {
   return Boolean(g && g.free);
 };
 
-// === PERMISSÃO TOTAL AUTOMÁTICA PARA @lulu (TODAS AS FUNÇÕES VIP + PAINEL ADM + ZERO ANÚNCIOS) ===
+// === ACESSO ADMINISTRATIVO CONFIRMADO NO SERVIDOR ===
 const isLuluNick = () => normNick(DB.nick) === CONFIG.adminNick;
-const isRealAdmin = () => Boolean(adminAccess || isLuluNick());
+const isRealAdmin = () => {
+  const session = hasCloud() ? ZapNickCloud.getSession() : null;
+  return Boolean(adminAccess && adminUserId && adminAccessToken &&
+    session?.userId === adminUserId && session.accessToken === adminAccessToken &&
+    Number(session.expiresAt) > Date.now());
+};
 const isDeviceNoAds = () => { try { return localStorage.getItem(DEVICE_NO_ADS_KEY) === '1'; } catch { return false; } };
 const isVip = () => {
   if (admPreviewFree) return false;
@@ -1122,6 +1127,26 @@ async function decryptRoomPayload(roomId, env) {
 }
 
 // === CONTA POR @NICKNAME ÚNICO + ADM @lulu + EXCLUSÃO DE CONTA ===
+async function refreshAdminAccess() {
+  const userId = hasCloud() ? ZapNickCloud.getSession()?.userId : null;
+  if (!userId) {
+    adminAccess = false; adminUserId = null; adminAccessToken = null;
+    return;
+  }
+  try {
+    const granted = await ZapNickCloud.isAdmin();
+    if (ZapNickCloud.getSession()?.userId !== userId) throw new Error('A conta mudou durante a verificação administrativa.');
+    adminAccess = granted;
+    adminUserId = granted ? userId : null;
+    adminAccessToken = granted ? ZapNickCloud.getSession()?.accessToken : null;
+  } catch (e) {
+    if (ZapNickCloud.getSession()?.userId === userId) {
+      adminAccess = false; adminUserId = null; adminAccessToken = null;
+    }
+    throw e;
+  }
+}
+
 async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmail = false) {
   if (fromForm) {
     DB.mode = $('accMode').value;
@@ -1146,9 +1171,7 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
     alertedReqIds.clear();
     syncedFriendIds.clear();
   }
-  let cloudAdm = false;
-  try { cloudAdm = await ZapNickCloud.isAdmin(); } catch { cloudAdm = false; }
-  adminAccess = Boolean(cloudAdm || isLuluNick());
+  try { await refreshAdminAccess(); } catch (e) { console.warn('Não foi possível verificar o acesso administrativo:', e.message); }
   try { paidAccess = await ZapNickCloud.getVipStatus(); } catch { paidAccess = false; }
   try {
     const cfg = await ZapNickCloud.getPaymentSettings();
@@ -1168,11 +1191,10 @@ async function cloudSignIn() {
   if (id.blockedEmail) return toast('Digite apenas seu @nickname (ex: @lulu).');
   if (!id.email || (!id.isRealEmail && id.nick.length < 3)) return toast('Digite seu @nickname (mín. 3 letras).');
   if (pass.length < 6) return toast('Senha mínima de 6 caracteres.');
-  paidAccess = false; adminAccess = false; admPreviewFree = false;
+  paidAccess = false; adminAccess = false; adminUserId = null; adminAccessToken = null; admPreviewFree = false;
   if (!hasCloud()) {
     if (id.isRealEmail) return toast('Sem conexão com a nuvem: use seu @nickname.');
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
-    if (isLuluNick()) adminAccess = true;
     save(); closeM('m-account'); renderAll();
     if (!shouldServeAds()) await purgeAdsIfNeeded();
     else loadMonetagWebAds();
@@ -1199,10 +1221,9 @@ async function cloudSignUp() {
   if (id.nick.length < 3) return toast('Escolha um @nickname com pelo menos 3 letras ou números.');
   if (RESERVED_NICKS.test(id.nick)) return toast('Esse apelido é reservado. Escolha outro.');
   if (pass.length < 6) return toast('Crie uma senha com pelo menos 6 caracteres.');
-  paidAccess = false; adminAccess = false; admPreviewFree = false;
+  paidAccess = false; adminAccess = false; adminUserId = null; adminAccessToken = null; admPreviewFree = false;
   if (!hasCloud()) {
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
-    if (isLuluNick()) adminAccess = true;
     save(); closeM('m-account'); renderAll();
     if (!shouldServeAds()) await purgeAdsIfNeeded();
     else loadMonetagWebAds();
@@ -1233,8 +1254,9 @@ async function cloudSignUp() {
 }
 
 async function cloudSignOut() {
+  adminAccess = false; adminUserId = null; adminAccessToken = null;
   if (hasCloud()) await ZapNickCloud.signOut().catch(() => {});
-  paidAccess = false; adminAccess = false; admPreviewFree = false;
+  paidAccess = false; admPreviewFree = false;
   DB.nick = '';
   DB.knownFriendIds = [];
   DB.friendsInitialized = false;
@@ -1293,6 +1315,8 @@ async function deleteMyAccount() {
 
   paidAccess = false;
   adminAccess = false;
+  adminUserId = null;
+  adminAccessToken = null;
   admPreviewFree = false;
   cloudGroups = [];
   snapshots.clear();
@@ -1327,15 +1351,11 @@ async function deleteMyAccount() {
 }
 
 async function checkCloudVip(manual = false) {
-  if (isRealAdmin() && !admPreviewFree) {
-    renderAll();
-    await purgeAdsIfNeeded();
-    if (manual) toast('👑 Conta ADM @lulu ativa: todas as funções VIP liberadas e zero anúncios.');
-    return;
-  }
   if (!hasCloud() || !ZapNickCloud.getSession()) {
     paidAccess = false;
-    adminAccess = isLuluNick();
+    adminAccess = false;
+    adminUserId = null;
+    adminAccessToken = null;
     enforceFreeTier(manual); renderAll();
     if (shouldServeAds()) loadMonetagWebAds();
     else await purgeAdsIfNeeded();
@@ -1344,9 +1364,7 @@ async function checkCloudVip(manual = false) {
   }
   try {
     const wasVip = isVip();
-    let cloudAdm = false;
-    try { cloudAdm = await ZapNickCloud.isAdmin(); } catch {}
-    adminAccess = Boolean(cloudAdm || isLuluNick());
+    await refreshAdminAccess();
     paidAccess = await ZapNickCloud.getVipStatus();
     if (!shouldServeAds()) {
       await purgeAdsIfNeeded();
@@ -1358,6 +1376,8 @@ async function checkCloudVip(manual = false) {
     }
     renderAll();
   } catch (e) {
+    renderAll();
+    console.warn('Não foi possível verificar o acesso:', e.message);
     if (manual) toast(e.message || 'Erro ao verificar VIP.');
   }
 }
