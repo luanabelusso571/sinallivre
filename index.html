@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b101b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ZapNick v13.0 NEXUS</title>
+<title>ZapNick v13.1 NEXUS</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
@@ -71,9 +71,11 @@ main{flex:1;display:flex;min-height:0;overflow:hidden}
 .view.on{display:flex;flex-direction:column;gap:12px}
 #v-chat{overflow:hidden;padding:8px 8px calc(70px + env(safe-area-inset-bottom))}
 nav.dock{position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96vw,460px);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:22px;background:var(--solid);border:1px solid var(--hi);box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:30}
-nav.dock button{background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;padding:6px 2px;border-radius:16px}
+nav.dock button{position:relative;background:transparent;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;padding:6px 2px;border-radius:16px}
 nav.dock button.on{background:var(--grad);color:#fff}
 nav.dock button.locked{opacity:.55}
+.badge-n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#f43f5e;color:#fff;font-size:.68rem;font-weight:800;margin-left:4px;box-shadow:0 2px 8px rgba(244,63,94,.55)}
+nav.dock button .badge-n{position:absolute;top:2px;right:8px;margin-left:0}
 .wrap{width:100%;max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--brd);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
@@ -130,6 +132,20 @@ td input{width:100%;background:transparent;border:none;padding:4px}
 #disguise{position:fixed;inset:0;background:var(--bg);z-index:90;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
 #disguise.on{display:flex}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;padding:8px 16px;border-radius:99px;font-size:.84rem;font-weight:700;z-index:99;display:none;max-width:92vw;text-align:center}
+/* BANNER GRANDE DE NOTIFICAÇÃO DE CONVITE / AMIZADE */
+.inv-banner{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(95vw,560px);background:linear-gradient(135deg,#0f172a,#1e293b);border:2px solid var(--acc);border-radius:20px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.65),0 0 0 4px rgba(16,185,129,.18);z-index:96;display:none;flex-direction:column;gap:10px;animation:bannerIn .28s ease-out}
+.inv-banner.on{display:flex}
+.inv-banner.sent{border-color:var(--pri);box-shadow:0 16px 40px rgba(0,0,0,.65),0 0 0 4px rgba(56,189,248,.18)}
+.inv-head{display:flex;align-items:flex-start;gap:12px}
+.inv-ico{width:46px;height:46px;border-radius:14px;background:var(--grad-a);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0}
+.inv-banner.sent .inv-ico{background:var(--grad)}
+.inv-body{flex:1;min-width:0}
+.inv-title{font-size:1.05rem;font-weight:800;color:#fff;line-height:1.2}
+.inv-text{font-size:.92rem;color:#e2e8f0;margin-top:3px;line-height:1.35}
+.inv-text b{color:#38bdf8}
+.inv-acts{display:flex;gap:8px;flex-wrap:wrap}
+.inv-acts button{flex:1;min-width:120px}
+@keyframes bannerIn{from{opacity:0;transform:translate(-50%,-18px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 details{border:1px dashed var(--brd);border-radius:12px;padding:8px 10px}
 details.danger{border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.06)}
 summary{cursor:pointer;font-size:.85em;color:var(--mut);font-weight:600}
@@ -144,6 +160,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   .shell{flex-direction:row}
   nav.dock{position:static;transform:none;width:190px;border-radius:0;display:flex;flex-direction:column;justify-content:flex-start;border:none;border-right:1px solid var(--brd);box-shadow:none;padding:12px 8px}
   nav.dock button{flex-direction:row;justify-content:flex-start;gap:10px;font-size:.9rem;padding:10px 12px}
+  nav.dock button .badge-n{position:static;margin-left:auto}
   .view,#v-chat{padding-bottom:14px}
   .chat-list{width:290px;display:flex!important}
   .chat-pane{display:flex!important}
@@ -153,6 +170,19 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 </head>
 <body>
 <div id="toast" class="toast" role="status"></div>
+
+<!-- BANNER GRANDE DE CONVITE / NOTIFICAÇÃO DE AMIZADE -->
+<div id="invBanner" class="inv-banner" role="alert" aria-live="assertive">
+  <div class="inv-head">
+    <div id="invIco" class="inv-ico">🤝</div>
+    <div class="inv-body">
+      <div id="invTitle" class="inv-title">Novo convite de conversa!</div>
+      <div id="invText" class="inv-text"></div>
+    </div>
+    <button class="ic" onclick="hideInviteBanner()" aria-label="Fechar banner">✕</button>
+  </div>
+  <div id="invActs" class="inv-acts"></div>
+</div>
 
 <!-- CAMUFLAGEM VIP / ADM (CALCULADORA) -->
 <div id="disguise">
@@ -197,7 +227,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 <div class="shell">
   <nav class="dock">
     <button class="on" data-v="v-access" onclick="go('v-access')"><span>💎</span><span>Planos</span></button>
-    <button data-v="v-chat" onclick="go('v-chat')"><span>💬</span><span>Chats</span></button>
+    <button data-v="v-chat" onclick="go('v-chat')"><span>💬</span><span>Chats</span><span id="dockReqBadge" class="badge-n hide">0</span></button>
     <button data-paid data-v="v-feed" onclick="go('v-feed')"><span>🏠</span><span id="lblFeed">🔒 Hub</span></button>
     <button data-v="v-senior" onclick="go('v-senior')"><span>🛡️</span><span>Saúde</span></button>
     <button data-paid data-v="v-tools" onclick="go('v-tools')"><span>✏️</span><span id="lblTools">🔒 Estúdio</span></button>
@@ -226,7 +256,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 
             <div class="plan-card best">
               <div class="row between"><strong>👑 VIP Vitalício</strong><span class="chip vip">SEM MENSALIDADE</span></div>
-              <div class="price-big vipLifetimeTxt">R$ 199,90</div>
+              <div class="price-big vipLifetimeTxt">R$ 79,90</div>
               <ul class="feat">
                 <li><b>Pagamento único</b> — nunca mais paga mensalidade</li>
                 <li><b>Zero anúncios</b> no site e no APK</li>
@@ -241,7 +271,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 
           <div class="row">
             <button class="btn-a" onclick="openAccountModal()">Entrar com @nickname</button>
-            <button onclick="openFriendModal()">🤝 Adicionar @Amigo (Grátis)</button>
+            <button onclick="openFriendModal()">🤝 Adicionar @Amigo (Grátis)<span id="homeReqBadge" class="badge-n hide">0</span></button>
             <button onclick="checkCloudVip(true)">Verificar pagamento</button>
           </div>
           <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito</b></span>
@@ -274,7 +304,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
           <div class="c-head">
             <strong>💬 Conversas</strong>
             <div class="row">
-              <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo</button>
+              <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo<span id="chatReqBadge" class="badge-n hide">0</span></button>
               <button class="btn-sm" id="btnGroupOpen" onclick="openGroupModal()">+ Grupo 💎</button>
             </div>
           </div>
@@ -443,7 +473,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     <p class="mut">Você está usando o ZapNick gratuito. Aguarde a contagem e toque em continuar para abrir o patrocinador, ou elimine todos os anúncios para sempre.</p>
     <div id="adWallTimer" style="font-size:2rem;font-weight:800;color:var(--warn)">5s</div>
     <button id="adWallBtn" class="btn-p" disabled onclick="finishAdWall()">Aguarde 5s...</button>
-    <button class="btn-g" onclick="closeM('m-adwall');openVipModal()">👑 Remover Anúncios — VIP <span class="vipLifetimeTxt">R$ 199,90</span></button>
+    <button class="btn-g" onclick="closeM('m-adwall');openVipModal()">👑 Remover Anúncios — VIP <span class="vipLifetimeTxt">R$ 79,90</span></button>
   </div>
 </div>
 
@@ -492,7 +522,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     <h3>👑 Ativar ZapNick VIP Vitalício</h3>
     <p class="mut">Pagamento único, sem mensalidade e sem anúncios. Sem pagamento confirmado, o app volta imediatamente para a opção gratuita.</p>
     <div class="card" style="padding:12px">
-      <div>Valor único: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 199,90 (Vitalício — sem mensalidade)</strong></div>
+      <div>Valor único: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 79,90 (Vitalício — sem mensalidade)</strong></div>
       <div class="mut">Chave Pix:</div>
       <div id="pixBox" style="word-break:break-all;font-weight:700;color:var(--pri)"></div>
       <div id="cashBox" class="mut"></div>
@@ -512,14 +542,14 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 <div id="m-friend" class="modal" onclick="if(event.target===this)closeM('m-friend')">
   <div class="m-box">
     <h3>🤝 Adicionar por @nickname (Grátis)</h3>
-    <p class="mut">Livre no plano gratuito! Adicione amigos pelo @nickname e converse no privado com criptografia.</p>
+    <p class="mut">Livre no plano gratuito! Envie o convite pelo @nickname — quando a pessoa aceitar, a conversa abre automaticamente para vocês dois.</p>
     <input id="frNick" placeholder="@apelido do amigo" onkeydown="if(event.key==='Enter')addFriend()">
     <div class="row">
-      <button class="btn-a" style="flex:1" onclick="addFriend()">Enviar pedido</button>
+      <button class="btn-a" style="flex:1" onclick="addFriend()">Enviar convite</button>
       <button onclick="renderFriends()">Atualizar</button>
       <button onclick="closeM('m-friend')">Fechar</button>
     </div>
-    <div id="friendList" style="display:flex;flex-direction:column;gap:6px" class="mut"></div>
+    <div id="friendList" style="display:flex;flex-direction:column;gap:8px" class="mut"></div>
   </div>
 </div>
 
@@ -655,7 +685,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 // === CONFIGURAÇÃO BASE ===
 const CONFIG = {
   adminNick: 'lulu',
-  vipLifetime: 'R$ 199,90',
+  vipLifetime: 'R$ 79,90',
   pixKey: 'luanabelusso9@gmail.com',
   wppSupport: '',
   familyTel: '192',
@@ -698,6 +728,8 @@ const DEF = {
     { id: 'natureza', name: '🌿 Natureza', free: true }
   ],
   localFriends: [],
+  knownFriendIds: [],
+  friendsInitialized: false,
   msgs: {
     amizade: [{
       user: 'ZapNick',
@@ -709,7 +741,7 @@ const DEF = {
   stories: [{ user: 'lulu', text: '👑 Bem-vindo ao ZapNick Oficial!', time: 'Agora' }],
   posts: [{ id: 1, user: 'lulu', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas sem anúncios.', img: '', poll: [{ txt: '🔒 Cripto automática', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
   notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
-  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['ZapNick VIP Vitalício', 1, 199.90, '']],
+  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['ZapNick VIP Vitalício', 1, 79.90, '']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00' }],
   bp: [], projects: []
 };
@@ -724,7 +756,14 @@ let DB = (() => {
       if (!parsed.ads.monetagMultiTagZoneId) parsed.ads.monetagMultiTagZoneId = DEFAULT_ADS.monetagMultiTagZoneId;
       if (!Array.isArray(parsed.groups) || !parsed.groups.some(g => g.id === 'amizade')) parsed.groups = clone(DEF.groups);
       if (!Array.isArray(parsed.localFriends)) parsed.localFriends = [];
-      if (!parsed.vipLifetime) parsed.vipLifetime = CONFIG.vipLifetime;
+      if (!Array.isArray(parsed.knownFriendIds)) parsed.knownFriendIds = [];
+      if (!parsed.vipLifetime || parsed.vipLifetime === 'R$ 199,90') parsed.vipLifetime = CONFIG.vipLifetime;
+      if (parsed.msgs?.amizade?.[0]?.type === 'sys') {
+        parsed.msgs.amizade[0].text = parsed.msgs.amizade[0].text.replace('R$ 199,90', CONFIG.vipLifetime);
+      }
+      if (Array.isArray(parsed.sheet?.[1]) && parsed.sheet[1][0] === 'ZapNick VIP Vitalício' && Number(parsed.sheet[1][2]) === 199.9) {
+        parsed.sheet[1][2] = 79.90;
+      }
       return parsed;
     }
     const prev = localStorage.getItem('zapnick_v125_vitalicio') || localStorage.getItem('zapnick_v124_plans');
@@ -746,7 +785,9 @@ let paidAccess = false, adminAccess = false, admPreviewFree = false;
 let cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 let adWebLoaded = false, adNavCount = 0, adMsgCount = 0, lastAdWallAt = 0, adWallTick = null;
+let invBannerTimer = null, pollTickCount = 0, lastFriendData = { requests: [], friends: [] };
 const roomKeys = new Map(), keyPromises = new Map(), snapshots = new Map(), enc = new TextEncoder();
+const alertedReqIds = new Set(), syncedFriendIds = new Set();
 
 const hasCloud = () => typeof window.ZapNickCloud !== 'undefined';
 const isCloudRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_'));
@@ -780,6 +821,66 @@ const closeM = id => {
   if (id === 'm-account' && shouldServeAds()) loadMonetagWebAds();
 };
 const safeOpenUrl = url => { const w = window.open(url, '_blank', 'noopener,noreferrer'); if (!w) location.href = url; };
+
+// === BANNER GRANDE DE NOTIFICAÇÃO (CONVITE / AMIZADE) ===
+function notifyChime() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const c = new Ctx();
+    [660, 880].forEach((freq, i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = freq;
+      g.gain.value = 0.12;
+      o.connect(g); g.connect(c.destination);
+      const t0 = c.currentTime + i * 0.14;
+      o.start(t0); o.stop(t0 + 0.12);
+    });
+  } catch {}
+  try { if (navigator.vibrate) navigator.vibrate([110, 60, 110]); } catch {}
+}
+
+function hideInviteBanner() {
+  clearTimeout(invBannerTimer);
+  $('invBanner')?.classList.remove('on', 'sent');
+}
+
+function showInviteBanner({ icon = '🤝', title = '', htmlText = '', variant = '', actions = [], autoHideMs = 0 }) {
+  const el = $('invBanner');
+  if (!el) return;
+  clearTimeout(invBannerTimer);
+  el.classList.remove('sent');
+  if (variant) el.classList.add(variant);
+  $('invIco').textContent = icon;
+  $('invTitle').textContent = title;
+  $('invText').innerHTML = htmlText;
+  const actsBox = $('invActs');
+  actsBox.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = a.cls || 'btn-a';
+    b.textContent = a.label;
+    b.onclick = () => {
+      if (a.keepOpen !== true) hideInviteBanner();
+      if (typeof a.onClick === 'function') a.onClick();
+    };
+    actsBox.appendChild(b);
+  });
+  el.classList.add('on');
+  notifyChime();
+  if (autoHideMs > 0) {
+    invBannerTimer = setTimeout(hideInviteBanner, autoHideMs);
+  }
+}
+
+function updateReqBadges(count) {
+  ['dockReqBadge', 'chatReqBadge', 'homeReqBadge'].forEach(id => {
+    const b = $(id);
+    if (!b) return;
+    b.textContent = count > 9 ? '9+' : String(count);
+    b.classList.toggle('hide', count <= 0);
+  });
+}
 
 // === MOTOR DE MONETIZAÇÃO (MONETAG MULTITAG 329610 + SW 12603591 + START.IO NO APK) ===
 const hasNativeApkAds = () => Boolean(window.ZapNickNativeAds && typeof window.ZapNickNativeAds.showInterstitial === 'function');
@@ -1005,6 +1106,7 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
     DB.optEmail = $('accEmailOpt').value.trim();
     DB.optPhone = $('accPhoneOpt').value.trim();
   }
+  const prevNick = DB.nick;
   try {
     const prof = await ZapNickCloud.getProfile();
     if (prof?.nickname) {
@@ -1015,6 +1117,12 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
     }
   } catch (e) {
     if (fromForm && !signedWithRealEmail && fallbackNick) throw e;
+  }
+  if (prevNick && DB.nick && prevNick !== DB.nick) {
+    DB.knownFriendIds = [];
+    DB.friendsInitialized = false;
+    alertedReqIds.clear();
+    syncedFriendIds.clear();
   }
   let cloudAdm = false;
   try { cloudAdm = await ZapNickCloud.isAdmin(); } catch { cloudAdm = false; }
@@ -1030,6 +1138,7 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
   if (!shouldServeAds()) await purgeAdsIfNeeded();
   else loadMonetagWebAds();
   if (isVip()) loadCloudGroups();
+  pollFriends(true);
 }
 
 async function cloudSignIn() {
@@ -1105,6 +1214,13 @@ async function cloudSignOut() {
   if (hasCloud()) await ZapNickCloud.signOut().catch(() => {});
   paidAccess = false; adminAccess = false; admPreviewFree = false;
   DB.nick = '';
+  DB.knownFriendIds = [];
+  DB.friendsInitialized = false;
+  alertedReqIds.clear();
+  syncedFriendIds.clear();
+  lastFriendData = { requests: [], friends: [] };
+  updateReqBadges(0);
+  hideInviteBanner();
   save();
   enforceFreeTier(true);
   $('accStatus').textContent = 'Desconectado.';
@@ -1160,6 +1276,11 @@ async function deleteMyAccount() {
   snapshots.clear();
   roomKeys.clear();
   keyPromises.clear();
+  alertedReqIds.clear();
+  syncedFriendIds.clear();
+  lastFriendData = { requests: [], friends: [] };
+  updateReqBadges(0);
+  hideInviteBanner();
 
   [KEY, ...LEGACY_KEYS].forEach(k => { try { localStorage.removeItem(k); } catch {} });
   try { sessionStorage.clear(); } catch {}
@@ -1489,7 +1610,10 @@ function go(v) {
   if (['v-feed', 'v-tools'].includes(v) && !requireVip(v === 'v-feed' ? 'Hub Social' : 'Estúdio Pro')) return;
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === v));
   document.querySelectorAll('nav.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'v-chat' && isVip() && hasCloud() && ZapNickCloud.getSession()) loadCloudGroups();
+  if (v === 'v-chat' && hasCloud() && ZapNickCloud.getSession()) {
+    if (isVip()) loadCloudGroups();
+    pollFriends(false);
+  }
   trackAdAction('nav');
 }
 function setTheme(t) {
@@ -1635,29 +1759,147 @@ function toggleEph() {
 function openAgreeModal() { if (requireVip('Acordo Verificado')) openM('m-agreement'); }
 function openGroupModal() { if (requireVip('Grupos privados na nuvem')) { openM('m-group'); loadCloudGroups(); } }
 
-// === AMIGOS LIBERADO PARA TODOS (GRÁTIS, VIP E ADM) ===
+// === AMIGOS, CONVITES EM TEMPO REAL E BANNER DE NOTIFICAÇÃO (LIVRE NO GRÁTIS) ===
+async function ensureFriendChatRoom(fid, nick, shouldOpen = false) {
+  const key = String(fid);
+  let g = DB.groups.find(x => (x.friendId && String(x.friendId) === key) || (x.id.startsWith('dm_') && normNick(x.friendNick) === normNick(nick)));
+  if (!g) {
+    if (!shouldOpen && syncedFriendIds.has(key)) return null;
+    syncedFriendIds.add(key);
+    try {
+      const rid = await ZapNickCloud.getOrCreateFriendRoom(fid);
+      const id = 'dm_' + rid;
+      g = DB.groups.find(x => x.id === id);
+      if (!g) {
+        g = { id, name: '@' + nick, friendNick: nick, friendId: key, free: true };
+        DB.groups.push(g);
+      } else {
+        g.name = '@' + nick; g.friendNick = nick; g.friendId = key; g.free = true;
+      }
+      save();
+      renderRooms();
+    } catch (e) {
+      syncedFriendIds.delete(key);
+      if (shouldOpen) throw e;
+      return null;
+    }
+  } else {
+    g.name = '@' + nick; g.friendNick = nick; g.friendId = key; g.free = true;
+    save();
+  }
+  if (shouldOpen && g) {
+    closeM('m-friend');
+    go('v-chat');
+    openChat(g.id);
+    setTimeout(() => $('msgIn')?.focus(), 120);
+  }
+  return g;
+}
+
+async function pollFriends(isInitial = false) {
+  if (!hasCloud() || !ZapNickCloud.getSession()) return;
+  try {
+    const d = await ZapNickCloud.getFriendData();
+    const reqs = Array.isArray(d?.requests) ? d.requests : [];
+    const friends = Array.isArray(d?.friends) ? d.friends : [];
+    lastFriendData = { requests: reqs, friends };
+    updateReqBadges(reqs.length);
+
+    // 1. Garante que todos os amigos aceitos já apareçam na lista de Conversas
+    for (const f of friends) {
+      await ensureFriendChatRoom(f.id, f.nickname, false);
+    }
+
+    // 2. Detecta novos amigos que aceitaram o seu convite e mostra o banner grande
+    if (!DB.friendsInitialized) {
+      DB.knownFriendIds = friends.map(f => String(f.id));
+      DB.friendsInitialized = true;
+      save();
+    } else {
+      for (const f of friends) {
+        const fid = String(f.id);
+        if (!DB.knownFriendIds.includes(fid)) {
+          DB.knownFriendIds.push(fid);
+          save();
+          const myNick = DB.nick || 'você';
+          showInviteBanner({
+            icon: '🎉',
+            title: 'Convite aceito! Já podem conversar',
+            htmlText: `<b>@${esc(f.nickname)}</b> aceitou <b>@${esc(myNick)}</b> e a conversa privada já está liberada.`,
+            actions: [
+              { label: '💬 Conversar Agora', cls: 'btn-a', onClick: () => openFr(f.id, f.nickname) },
+              { label: 'Depois', cls: 'btn-sm' }
+            ],
+            autoHideMs: 20000
+          });
+        }
+      }
+    }
+
+    // 3. Detecta convites recebidos e exibe o banner grande "@fulano adicionou @voce"
+    for (const r of reqs) {
+      const rid = String(r.id);
+      if (!alertedReqIds.has(rid)) {
+        alertedReqIds.add(rid);
+        const myNick = DB.nick || 'você';
+        showInviteBanner({
+          icon: '🔔',
+          title: 'Novo convite para conversar!',
+          htmlText: `<b>@${esc(r.nickname)}</b> adicionou <b>@${esc(myNick)}</b>! Aceite agora para abrir o chat privado.`,
+          actions: [
+            { label: '✅ Aceitar e Conversar', cls: 'btn-a', onClick: () => acceptFr(r.id, r.nickname) },
+            { label: 'Ver convites', cls: 'btn-p', onClick: () => openFriendModal() }
+          ]
+        });
+      }
+    }
+
+    if ($('m-friend').classList.contains('on')) renderFriendsFromData(lastFriendData);
+  } catch {}
+}
+
 function openFriendModal() {
   openM('m-friend');
   renderFriends();
+}
+
+function renderFriendsFromData(d) {
+  const box = $('friendList');
+  const reqs = d?.requests || [], friends = d?.friends || [];
+  updateReqBadges(reqs.length);
+  const parts = [];
+  if (reqs.length) {
+    parts.push('<b>🔔 Convites recebidos (toque para conversar):</b>' + reqs.map(f => `<div class="card" style="padding:9px;gap:6px">
+      <div><b>@${esc(f.nickname)}</b> adicionou <b>@${esc(DB.nick || 'você')}</b></div>
+      <div class="row">
+        <button class="btn-sm btn-a" style="flex:1" onclick="acceptFr('${esc(f.id)}','${esc(f.nickname)}')">✅ Aceitar e Conversar</button>
+      </div>
+    </div>`).join(''));
+  }
+  if (friends.length) {
+    parts.push('<b>💬 Amigos (chat liberado):</b>' + friends.map(f => `<div class="row between">
+      <span>@${esc(f.nickname)}</span>
+      <button class="btn-sm btn-p" onclick="openFr('${esc(f.id)}','${esc(f.nickname)}')">💬 Conversar</button>
+    </div>`).join(''));
+  }
+  box.innerHTML = parts.join('') || 'Nenhum amigo ainda. Digite o @nickname acima para enviar um convite!';
 }
 
 async function renderFriends() {
   const box = $('friendList');
   if (!hasCloud() || !ZapNickCloud.getSession()) {
     const locals = DB.localFriends || [];
-    const localHtml = locals.length
-      ? '<b>Amigos locais:</b>' + locals.map(n => `<div class="row between"><span>@${esc(n)}</span><button class="btn-sm btn-p" onclick="openLocalFr('${esc(n)}')">Conversar</button></div>`).join('')
+    box.innerHTML = locals.length
+      ? '<b>Amigos locais:</b>' + locals.map(n => `<div class="row between"><span>@${esc(n)}</span><button class="btn-sm btn-p" onclick="openLocalFr('${esc(n)}')">💬 Conversar</button></div>`).join('')
       : 'Entre com seu @nickname para adicionar amigos online (ou adicione um @amigo local acima).';
-    box.innerHTML = localHtml;
     return;
   }
   box.textContent = 'Carregando...';
   try {
     const d = await ZapNickCloud.getFriendData();
-    const parts = [];
-    if (d.requests.length) parts.push('<b>Pedidos recebidos:</b>' + d.requests.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-a" onclick="acceptFr('${esc(f.id)}')">Aceitar</button></div>`).join(''));
-    if (d.friends.length) parts.push('<b>Amigos:</b>' + d.friends.map(f => `<div class="row between"><span>@${esc(f.nickname)}</span><button class="btn-sm btn-p" onclick="openFr('${esc(f.id)}','${esc(f.nickname)}')">Conversar</button></div>`).join(''));
-    box.innerHTML = parts.join('') || 'Nenhum amigo ainda. Digite o @nickname acima para adicionar!';
+    lastFriendData = { requests: d.requests || [], friends: d.friends || [] };
+    renderFriendsFromData(lastFriendData);
+    for (const f of lastFriendData.friends) await ensureFriendChatRoom(f.id, f.nickname, false);
   } catch (e) { box.textContent = e.message || 'Erro ao carregar.'; }
 }
 
@@ -1665,32 +1907,91 @@ async function addFriend() {
   const n = normNick($('frNick').value);
   if (n.length < 3) return toast('Digite um @nickname válido (mín. 3 letras).');
   if (n === normNick(DB.nick)) return toast('Você não pode adicionar a si mesmo.');
+  const myNick = DB.nick || 'visitante';
+
   if (!hasCloud() || !ZapNickCloud.getSession()) {
     if (!(DB.localFriends ||= []).includes(n)) DB.localFriends.push(n);
     $('frNick').value = '';
     save(); renderFriends();
-    return toast(`@${n} adicionado! Entre na conta para sincronizar na nuvem.`);
+    showInviteBanner({
+      icon: '🤝',
+      title: 'Amigo adicionado!',
+      htmlText: `<b>@${esc(myNick)}</b> adicionou <b>@${esc(n)}</b>! Toque abaixo para abrir a conversa.`,
+      variant: 'sent',
+      actions: [
+        { label: '💬 Conversar Agora', cls: 'btn-a', onClick: () => openLocalFr(n) },
+        { label: 'Fechar', cls: 'btn-sm' }
+      ],
+      autoHideMs: 12000
+    });
+    return;
   }
+
   try {
+    const cur = await ZapNickCloud.getFriendData().catch(() => lastFriendData);
+    const alreadyFr = (cur.friends || []).find(f => normNick(f.nickname) === n);
+    if (alreadyFr) {
+      $('frNick').value = '';
+      toast(`Vocês já são amigos! Abrindo conversa com @${alreadyFr.nickname}...`);
+      return openFr(alreadyFr.id, alreadyFr.nickname);
+    }
+    const incoming = (cur.requests || []).find(r => normNick(r.nickname) === n);
+    if (incoming) {
+      $('frNick').value = '';
+      return acceptFr(incoming.id, incoming.nickname);
+    }
+
     await ZapNickCloud.sendFriendRequest(n);
     $('frNick').value = '';
-    toast(`Pedido de amizade enviado para @${n}!`);
+    showInviteBanner({
+      icon: '📨',
+      title: 'Convite de conversa enviado!',
+      htmlText: `<b>@${esc(myNick)}</b> adicionou <b>@${esc(n)}</b>! Assim que <b>@${esc(n)}</b> aceitar, o chat privado abre para vocês dois.`,
+      variant: 'sent',
+      actions: [
+        { label: '👍 Ok, aguardar', cls: 'btn-p' }
+      ],
+      autoHideMs: 10000
+    });
     renderFriends();
-  } catch (e) { toast(e.message || 'Erro ao enviar pedido.'); }
+  } catch (e) { toast(e.message || 'Erro ao enviar convite.'); }
 }
 
-async function acceptFr(id) {
-  try { await ZapNickCloud.acceptFriendRequest(id); toast('Amizade aceita!'); renderFriends(); }
-  catch (e) { toast(e.message || 'Erro ao aceitar.'); }
+async function acceptFr(id, nickHint = '') {
+  try {
+    await ZapNickCloud.acceptFriendRequest(id);
+    alertedReqIds.delete(String(id));
+    hideInviteBanner();
+
+    const d = await ZapNickCloud.getFriendData();
+    lastFriendData = { requests: d.requests || [], friends: d.friends || [] };
+    updateReqBadges(lastFriendData.requests.length);
+
+    const target = lastFriendData.friends.find(f =>
+      (nickHint && normNick(f.nickname) === normNick(nickHint)) || String(f.id) === String(id)
+    ) || lastFriendData.friends[0];
+
+    if (target) {
+      const fid = String(target.id);
+      if (!DB.knownFriendIds.includes(fid)) { DB.knownFriendIds.push(fid); save(); }
+      await ensureFriendChatRoom(target.id, target.nickname, true);
+      showInviteBanner({
+        icon: '🎉',
+        title: 'Conversa liberada!',
+        htmlText: `<b>@${esc(target.nickname)}</b> e <b>@${esc(DB.nick || 'você')}</b> agora estão conectados. Pode mandar mensagem!`,
+        actions: [{ label: '💬 Continuar no chat', cls: 'btn-a' }],
+        autoHideMs: 7000
+      });
+    } else {
+      toast('Convite aceito! Atualize a lista de amigos para conversar.');
+      renderFriends();
+    }
+  } catch (e) { toast(e.message || 'Erro ao aceitar convite.'); }
 }
 
 async function openFr(fid, nick) {
   try {
-    const rid = await ZapNickCloud.getOrCreateFriendRoom(fid), id = 'dm_' + rid;
-    let g = DB.groups.find(x => x.id === id);
-    if (!g) DB.groups.push({ id, name: '@' + nick, friendNick: nick, free: true });
-    else { g.name = '@' + nick; g.friendNick = nick; g.free = true; }
-    save(); closeM('m-friend'); go('v-chat'); openChat(id);
+    await ensureFriendChatRoom(fid, nick, true);
   } catch (e) { toast(e.message || 'Erro ao abrir conversa.'); }
 }
 
@@ -1698,6 +1999,7 @@ function openLocalFr(nick) {
   const id = 'ldm_' + nick;
   if (!DB.groups.find(x => x.id === id)) DB.groups.push({ id, name: '@' + nick, friendNick: nick, free: true });
   save(); closeM('m-friend'); go('v-chat'); openChat(id);
+  setTimeout(() => $('msgIn')?.focus(), 120);
 }
 
 async function loadCloudGroups() {
@@ -1935,19 +2237,21 @@ function renderAll() {
   renderRooms(); renderMsgs(); renderFeed(); renderSenior(); renderTools();
 }
 
-// Revalida pagamento, DMs/grupos na nuvem e alarme de remédios a cada 15s
+// Verifica convites e mensagens em tempo real a cada 5s (e revalida VIP a cada 15s)
 setInterval(() => {
+  pollTickCount++;
   checkMedAlarms();
   if (hasCloud() && ZapNickCloud.getSession()) {
-    checkCloudVip(false);
+    pollFriends(false);
     if ($('v-chat').classList.contains('on') && isCloudRoom(DB.activeRoom) && (isVip() || isFreeRoom(DB.activeRoom))) {
       renderMsgs();
     }
+    if (pollTickCount % 3 === 0) checkCloudVip(false);
   } else if (paidAccess && !isRealAdmin()) {
     paidAccess = false; enforceFreeTier(true); renderAll();
     if (shouldServeAds()) loadMonetagWebAds();
   }
-}, 15000);
+}, 5000);
 
 async function bootstrap() {
   renderAll();
