@@ -159,7 +159,12 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
 
     async getVipStatus() {
       const prof = await this.getProfile();
-      return Boolean(prof?.is_vip);
+      return Boolean(prof?.is_vip) || Date.parse(prof?.vip_until) > Date.now();
+    },
+
+    async getSemiStatus() {
+      const prof = await this.getProfile();
+      return Date.parse(prof?.semi_until) > Date.now();
     },
 
     async getPaymentSettings() {
@@ -183,20 +188,28 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       return Array.isArray(rows) ? rows : [];
     },
 
-    async createPaymentRequest(method, contactReference) {
+    async createPaymentRequest(method, contactReference, plan) {
       const sess = await refreshIfNeeded();
       if (!sess) throw new Error('Entre na conta primeiro.');
       const prof = await this.getProfile();
-      await rest('/rest/v1/payment_requests', {
-        method: 'POST',
-        body: {
-          user_id: sess.userId,
-          nickname: prof?.nickname || 'usuario',
-          method,
-          contact_reference: contactReference,
-          status: 'pending'
-        }
-      });
+      // Sem a coluna `plan` (SQL dos pacotes não executado) o vitalício continua funcionando.
+      const pack = plan && plan !== 'lifetime';
+      try {
+        await rest('/rest/v1/payment_requests', {
+          method: 'POST',
+          body: {
+            user_id: sess.userId,
+            nickname: prof?.nickname || 'usuario',
+            method,
+            contact_reference: contactReference,
+            status: 'pending',
+            ...(pack ? { plan } : {})
+          }
+        });
+      } catch (e) {
+        if (pack && /plan/i.test(e.message)) throw new Error('Os pacotes ainda não foram ativados pelo ADM.');
+        throw e;
+      }
     },
 
     async getPaymentRequests() {
@@ -204,10 +217,13 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       return Array.isArray(rows) ? rows : [];
     },
 
-    async reviewPaymentRequest(id, approved) {
-      await rest('/rest/v1/rpc/review_payment_request', {
+    async reviewPaymentRequest(id, approved, plan) {
+      const pack = plan && plan !== 'lifetime';
+      await rest(`/rest/v1/rpc/${pack ? 'zapnick_review_plan' : 'review_payment_request'}`, {
         method: 'POST',
-        body: { req_id: id, is_approved: Boolean(approved) }
+        body: pack
+          ? { p_request_id: String(id), p_approved: Boolean(approved) }
+          : { req_id: id, is_approved: Boolean(approved) }
       });
     },
 

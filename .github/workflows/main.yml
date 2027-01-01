@@ -41,7 +41,7 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp index.html _site/
-          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
+          for f in extras.js supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
           if [ -d vendor ]; then cp -r vendor _site/; fi
@@ -79,7 +79,7 @@ jobs:
           rm -rf build
           mkdir -p build/www
           cp index.html build/www/
-          for f in supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
+          for f in extras.js supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
             if [ -f "$f" ]; then cp "$f" build/www/; fi
           done
           if [ -d vendor ]; then cp -r vendor build/www/; fi
@@ -91,6 +91,7 @@ jobs:
           npx cap sync android
           cd android
           sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"12.4.${GITHUB_RUN_NUMBER}\"/" app/build.gradle
+          sed -i 's|</manifest>|<uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-feature android:name="android.hardware.camera" android:required="false"/></manifest>|' app/src/main/AndroidManifest.xml
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
 

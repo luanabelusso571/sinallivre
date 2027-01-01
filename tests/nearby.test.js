@@ -50,8 +50,8 @@ function setup({ mode = 'superapp', voice = false, candidates = true, getUserMed
     setTimeout, clearTimeout,
   });
   function $(id) { return element(id); }
-  const html = fs.readFileSync('index.html', 'utf8');
-  const source = html.slice(html.indexOf('function stopNearby('), html.indexOf('async function setMode('));
+  const extras = fs.readFileSync('extras.js', 'utf8');
+  const source = extras.slice(extras.indexOf('function stopNearby('), extras.indexOf('// === LoRa'));
   vm.runInContext(`
     let nearbyPeer=null, nearbyChannel=null, nearbyStream=null, nearbyGeneration=0, nearbyBusy=false;
     ${source}

@@ -25,7 +25,7 @@ a{color:#22c55e}
 <h2>2. Permissões do dispositivo</h2>
 <ul>
   <li><strong>Microfone e câmera:</strong> usados quando o usuário grava áudio ou participa de chamadas e lives.</li>
-  <li><strong>Bluetooth:</strong> a conexão da placa de rádio está bloqueada até ter criptografia ponta a ponta verificada.</li>
+  <li><strong>Bluetooth:</strong> usado só quando você conecta a sua placa LoRa.</li>
   <li><strong>Localização (GPS):</strong> usada opcionalmente quando o usuário aciona o botão <em>Guardião Cheguei Bem</em> ou SOS. O registro do Guardião fica apenas no dispositivo; o SOS pode abrir o WhatsApp para envio pelo usuário.</li>
   <li><strong>Internet:</strong> necessária para carregar o site publicado, atualizações e serviços externos acionados pelo usuário.</li>
 </ul>
@@ -38,12 +38,13 @@ a{color:#22c55e}
 <p>O link para o Element abre um site de terceiros e usa uma conta Matrix independente. O Element e o servidor Matrix escolhido têm suas próprias políticas; o servidor processa dados da conta e metadados. Nas salas privadas, confirme que a criptografia ponta a ponta está ativada. O histórico antigo do ZapNick não é migrado automaticamente.</p>
 <p>Na conversa pela rede local, mensagens e voz usam uma conexão WebRTC direta e não são guardadas pelo app. Os convites podem conter endereços de rede e devem ser trocados por um canal confiável; o app não verifica automaticamente a identidade da outra pessoa. Voz local também fica bloqueada no Modo Kids.</p>
 <p>Grupos sincronizados precisam de internet e conta e podem expor ao servidor dados como nomes, participantes e horários. A interface atual não oferece sigilo ponta a ponta ou moderação automática.</p>
-<p>O rádio está bloqueado: o firmware experimental anterior transmite sem criptografia ponta a ponta e sem confirmação de entrega. Registros do diário do céu ficam apenas neste dispositivo e são apagados ao limpar os dados locais.</p>
+<p>Lives feitas no app usam o serviço de terceiro VDO.Ninja: a conexão é direta e pode expor seu endereço IP, e o link no mural é público. O botão “Assistir aqui” carrega o player do YouTube, Twitch, Kick, Facebook ou VDO.Ninja, que podem coletar dados conforme suas políticas.</p>
+<p>No rádio LoRa, o app cifra a mensagem com um código combinado antes de enviá-la à sua placa por Bluetooth. Quem tiver o código pode lê-la; não há confirmação de entrega nem de identidade. Registros do diário do céu ficam apenas neste dispositivo e são apagados ao limpar os dados locais.</p>
 </div>
 
 <div class="card">
 <h2>4. Pagamento e acesso</h2>
-<p>O acesso completo custa R$ 29,90 em pagamento único via Pix ou dinheiro, com confirmação manual pelo responsável. O pedido fica vinculado à conta e só é liberado após a conferência do pagamento. Mensagens individuais, chamadas de voz, SOS, saúde e segurança permanecem gratuitos; grupos sincronizados, videochamadas e lives exigem acesso completo. Não há cobrança recorrente. O rádio está temporariamente bloqueado.</p>
+<p>O VIP custa R$ 19,90 (1 mês), R$ 53,90 (3), R$ 99,90 (6), R$ 179,90 (12), R$ 299,90 (24) ou R$ 399,90 vitalício. O Semi VIP, que apenas remove anúncios, custa R$ 9,90, R$ 26,90, R$ 49,90, R$ 89,90 ou R$ 149,90 nos mesmos períodos. O pagamento é via Pix ou dinheiro, com confirmação manual pelo responsável e sem cobrança automática. O pedido fica vinculado à conta.</p>
 <p>Ao solicitar divulgação de empresa, você informa nome comercial, descrição, contato público e, se quiser, site. Esses dados ficam associados à sua conta no Supabase, são acessíveis ao titular e ao ADM durante a análise e são exibidos a usuários com acesso confirmado após aprovação. O titular ou o ADM pode remover a divulgação. Não informe dados que não queira divulgar.</p>
 </div>
 

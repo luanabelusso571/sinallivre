@@ -239,8 +239,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     <section id="v-access" class="view on">
       <div class="wrap">
         <div class="card">
-          <h2>⚡ ZapNick — Grátis ou VIP Vitalício</h2>
-          <p class="mut">Funciona só com <b>@nickname exclusivo</b> (sem apelidos repetidos; e-mail e telefone opcionais). Adicionar <b>@amigos</b> e conversar no privado é grátis! Sem mensalidade: pague uma única vez para liberar tudo sem anúncios.</p>
+          <h2>⚡ ZapNick — Grátis ou VIP</h2>
+          <p class="mut">Funciona só com <b>@nickname exclusivo</b> (sem apelidos repetidos; e-mail e telefone opcionais). Adicionar <b>@amigos</b> e conversar no privado é grátis! Para liberar tudo sem anúncios, escolha o VIP mensal ou pague uma única vez pelo vitalício.</p>
 
           <div class="plans">
             <div class="plan-card">
@@ -256,17 +256,18 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
             </div>
 
             <div class="plan-card best">
-              <div class="row between"><strong>👑 VIP Vitalício</strong><span class="chip vip">SEM MENSALIDADE</span></div>
-              <div class="price-big vipLifetimeTxt">R$ 79,90</div>
+              <div class="row between"><strong>👑 VIP</strong><span class="chip vip">MENSAL OU VITALÍCIO</span></div>
+              <div class="price-big"><span class="vipMonthlyTxt">R$ 19,90</span><small>/mês</small></div>
+              <ul id="planTable" class="feat"></ul>
               <ul class="feat">
-                <li><b>Pagamento único</b> — nunca mais paga mensalidade</li>
+                <li><b>Semi VIP:</b> apenas remove os anúncios</li>
                 <li><b>Zero anúncios</b> no site e no APK</li>
                 <li>Grupos privados na nuvem + Áudios, Anexos, 30s, Acordos e GPS</li>
                 <li>Hub Social: Feed, Fotos, Stories e Enquetes</li>
                 <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
                 <li>Saúde Pro (Remédios e Pressão), Camuflagem e Temas Ouro/Neon</li>
               </ul>
-              <button class="btn-g" id="vipCardBtn" onclick="openVipModal()" style="margin-top:auto">Ativar VIP Vitalício</button>
+              <button class="btn-g" id="vipCardBtn" onclick="openVipModal()" style="margin-top:auto">Ativar VIP</button>
             </div>
           </div>
 
@@ -308,6 +309,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo<span id="chatReqBadge" class="badge-n hide">0</span></button>
               <button class="btn-sm" id="btnGroupOpen" onclick="openGroupModal()">+ Grupo 💎</button>
               <a class="btn-sm btn-p" href="https://app.element.io/" target="_blank" rel="noopener noreferrer">🔐 Abrir Element</a>
+              <button class="btn-sm" onclick="openM('m-nearby')">📶 Wi‑Fi direto</button>
+              <button class="btn-sm" onclick="openM('m-lora')">📻 LoRa</button>
             </div>
           </div>
           <p class="mut" style="padding:0 12px;font-size:.8em">Chat separado: use uma conta Matrix e confira se a conversa tem criptografia. O histórico antigo não é transferido.</p>
@@ -346,6 +349,16 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 
     <section id="v-lives" class="view">
       <div class="wrap">
+        <div class="card">
+          <h2>🔴 Fazer live no app (VIP)</h2>
+          <p class="mut">Usa o serviço gratuito VDO.Ninja. O link fica público no mural, é indicado para poucos espectadores e a conexão direta pode expor seu IP. Toque em Encerrar antes de sair.</p>
+          <input id="hostLiveTitle" maxlength="120" placeholder="Título da sua live" style="width:100%">
+          <div class="row">
+            <button type="button" class="btn-p" onclick="startAppLive()">Começar live</button>
+            <button type="button" id="hostLiveStop" class="btn-d hide" onclick="stopAppLive()">Encerrar live</button>
+          </div>
+          <div id="hostLiveFrame"></div>
+        </div>
         <div class="card">
           <h2>📺 Mural de lives</h2>
           <p class="mut">Divulgue transmissões de outras plataformas. Os links são públicos e não são verificados; confira antes de abrir.</p>
@@ -497,7 +510,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
     <p class="mut">Você está usando o ZapNick gratuito. Aguarde a contagem e toque em continuar para abrir o patrocinador, ou elimine todos os anúncios para sempre.</p>
     <div id="adWallTimer" style="font-size:2rem;font-weight:800;color:var(--warn)">5s</div>
     <button id="adWallBtn" class="btn-p" disabled onclick="finishAdWall()">Aguarde 5s...</button>
-    <button class="btn-g" onclick="closeM('m-adwall');openVipModal()">👑 Remover Anúncios — VIP <span class="vipLifetimeTxt">R$ 79,90</span></button>
+    <button class="btn-g" onclick="closeM('m-adwall');openVipModal()">👑 Remover Anúncios — VIP <span class="vipMonthlyTxt">R$ 19,90</span>/mês</button>
   </div>
 </div>
 
@@ -540,13 +553,62 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </div>
 </div>
 
-<!-- MODAL VIP VITALÍCIO (SEM MENSALIDADE) -->
+<div id="m-nearby" class="modal">
+  <div class="m-box">
+    <h3>📶 Conversa por Wi‑Fi ou ponto de acesso</h3>
+    <p class="mut">Os dois aparelhos precisam estar na mesma rede Wi‑Fi, ou um conectado ao ponto de acesso do outro. Não usa servidor de mensagens. Algumas redes bloqueiam essa ligação.</p>
+    <p class="mut">A conexão direta é criptografada, mas não confirma a identidade: troque convite e resposta pessoalmente ou por um canal confiável (eles revelam endereços da rede).</p>
+    <label><input id="nearbyVoice" type="checkbox"> Usar microfone para chamada de voz</label>
+    <div class="row">
+      <button type="button" class="btn-a" onclick="createNearbyOffer()">1. Criar convite</button>
+      <button type="button" onclick="answerNearbyOffer()">2. Responder convite</button>
+      <button type="button" onclick="finishNearbyAnswer()">3. Aceitar resposta</button>
+    </div>
+    <label>Convite ou resposta recebida<textarea id="nearbyRemote" rows="3" maxlength="50000" placeholder="Cole aqui o texto recebido"></textarea></label>
+    <label>Seu convite ou resposta<textarea id="nearbyLocal" rows="3" readonly></textarea></label>
+    <div class="row">
+      <button type="button" class="btn-sm" onclick="copyNearbySignal()">Copiar</button>
+      <button type="button" class="btn-sm" onclick="shareNearbySignal()">Compartilhar</button>
+    </div>
+    <span id="nearbyStatus" class="mut" role="status">Desconectado.</span>
+    <div id="nearbyMessages" class="card" style="max-height:180px;overflow:auto" aria-live="polite"></div>
+    <div class="row">
+      <input id="nearbyInput" maxlength="2000" placeholder="Mensagem" onkeydown="if(event.key==='Enter')sendNearbyMessage()">
+      <button type="button" class="btn-p" onclick="sendNearbyMessage()">Enviar</button>
+    </div>
+    <audio id="nearbyAudio" autoplay playsinline></audio>
+    <div class="row">
+      <button type="button" onclick="playNearbyAudio()">🔊 Ativar som</button>
+      <button type="button" class="btn-g" onclick="closeNearby()">Encerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="m-lora" class="modal">
+  <div class="m-box">
+    <h3>📻 Rádio LoRa por Bluetooth</h3>
+    <p class="mut">Exige uma placa ESP32 com LoRa em cada ponta, com o programa ZapNick e o rádio legalizado. Abra o site no Chrome (não funciona dentro do APK nem no iPhone).</p>
+    <p class="mut">Quem tiver o mesmo código lê as mensagens. Combine pessoalmente um código longo.</p>
+    <label>Código secreto combinado<input id="loraCode" type="password" minlength="8" autocomplete="off"></label>
+    <button type="button" class="btn-a" onclick="connectLora()">Conectar placa</button>
+    <span id="loraStatus" class="mut" role="status">Desconectado.</span>
+    <div id="loraMessages" class="card" style="max-height:180px;overflow:auto" aria-live="polite"></div>
+    <div class="row">
+      <input id="loraInput" maxlength="100" placeholder="Mensagem curta" onkeydown="if(event.key==='Enter')sendLora()">
+      <button type="button" class="btn-p" onclick="sendLora()">Enviar</button>
+    </div>
+    <button type="button" class="btn-g" onclick="disconnectLora();closeM('m-lora')">Encerrar</button>
+  </div>
+</div>
+
+<!-- MODAL VIP (MENSAL OU VITALÍCIO) -->
 <div id="m-vip" class="modal" onclick="if(event.target===this)closeM('m-vip')">
   <div class="m-box">
-    <h3>👑 Ativar ZapNick VIP Vitalício</h3>
-    <p class="mut">Pagamento único, sem mensalidade e sem anúncios. Sem pagamento confirmado, o app volta imediatamente para a opção gratuita.</p>
+    <h3>👑 Ativar ZapNick VIP</h3>
+    <p class="mut">Semi VIP só remove anúncios; VIP libera tudo. Os pacotes contam a partir da confirmação e não há cobrança automática.</p>
+    <select id="vipPlan" onchange="updateVipPlanUI()"></select>
     <div class="card" style="padding:12px">
-      <div>Valor único: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 79,90 (Vitalício — sem mensalidade)</strong></div>
+      <div>Valor: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 19,90 por mês</strong></div>
       <div class="mut">Chave Pix:</div>
       <div id="pixBox" style="word-break:break-all;font-weight:700;color:var(--pri)"></div>
       <div id="cashBox" class="mut"></div>
@@ -628,7 +690,6 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <!-- ABA 1: VIP, PIX E PEDIDOS -->
       <div id="adm-vip" class="card">
         <strong>💳 Pagamentos & Contato</strong>
-        <label class="mut">Valor Vitalício (pagamento único)<input id="aLifetime" style="width:100%"></label>
         <label class="mut">Chave Pix<input id="aPix" style="width:100%"></label>
         <label class="mut">Instruções em dinheiro físico<input id="aCash" style="width:100%"></label>
         <label class="mut">WhatsApp SOS / Suporte (só números com DDD)<input id="aWpp" placeholder="5554999999999" style="width:100%"></label>
@@ -705,11 +766,17 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 </div>
 
 <script src="./supabase-client.js"></script>
+<script src="./extras.js"></script>
 <script>
 // === CONFIGURAÇÃO BASE ===
 const CONFIG = {
   adminNick: 'lulu',
-  vipLifetime: 'R$ 79,90',
+  vipMonthly: 'R$ 19,90',
+  vipLifetime: 'R$ 399,90',
+  plans: {
+    'vip-1': 'R$ 19,90', 'vip-3': 'R$ 53,90', 'vip-6': 'R$ 99,90', 'vip-12': 'R$ 179,90', 'vip-24': 'R$ 299,90',
+    'semi-1': 'R$ 9,90', 'semi-3': 'R$ 26,90', 'semi-6': 'R$ 49,90', 'semi-12': 'R$ 89,90', 'semi-24': 'R$ 149,90'
+  },
   pixKey: 'luanabelusso9@gmail.com',
   wppSupport: '',
   familyTel: '192',
@@ -757,7 +824,7 @@ const DEF = {
   msgs: {
     amizade: [{
       user: 'ZapNick',
-      text: `Plano Grátis ativo: adicione @amigos e converse no privado grátis! Ative o VIP Vitalício (${CONFIG.vipLifetime}, sem mensalidade e sem anúncios) para liberar Hub, Estúdio e Grupos.`,
+      text: `Plano Grátis ativo: adicione @amigos e converse no privado grátis! Ative o VIP (${CONFIG.vipMonthly} por mês ou ${CONFIG.vipLifetime} vitalício, sem anúncios) para liberar Hub, Estúdio e Grupos.`,
       time: 'Agora',
       type: 'sys'
     }]
@@ -765,7 +832,7 @@ const DEF = {
   stories: [{ user: 'lulu', text: '👑 Bem-vindo ao ZapNick Oficial!', time: 'Agora' }],
   posts: [{ id: 1, user: 'lulu', text: 'Área VIP Vitalícia liberada! Crie posts, fotos e enquetes exclusivas sem anúncios.', img: '', poll: [{ txt: '💬 Conversas', v: 9 }, { txt: '💎 Estúdio Pro', v: 14 }], voted: -1, likes: 18, liked: false, time: 'Agora' }],
   notes: [{ id: 1, title: 'Nota VIP', body: 'Suas anotações salvas offline.' }],
-  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['ZapNick VIP Vitalício', 1, 79.90, '']],
+  sheet: [['Item', 'Qtd', 'Valor', 'Total'], ['ZapNick VIP Vitalício', 1, 399.90, '']],
   meds: [{ id: 1, name: 'Vitamina', time: '08:00' }],
   bp: [], projects: []
 };
@@ -781,12 +848,10 @@ let DB = (() => {
       if (!Array.isArray(parsed.groups) || !parsed.groups.some(g => g.id === 'amizade')) parsed.groups = clone(DEF.groups);
       if (!Array.isArray(parsed.localFriends)) parsed.localFriends = [];
       if (!Array.isArray(parsed.knownFriendIds)) parsed.knownFriendIds = [];
-      if (!parsed.vipLifetime || parsed.vipLifetime === 'R$ 199,90') parsed.vipLifetime = CONFIG.vipLifetime;
-      if (parsed.msgs?.amizade?.[0]?.type === 'sys') {
-        parsed.msgs.amizade[0].text = parsed.msgs.amizade[0].text.replace('R$ 199,90', CONFIG.vipLifetime);
-      }
-      if (Array.isArray(parsed.sheet?.[1]) && parsed.sheet[1][0] === 'ZapNick VIP Vitalício' && Number(parsed.sheet[1][2]) === 199.9) {
-        parsed.sheet[1][2] = 79.90;
+      parsed.vipLifetime = CONFIG.vipLifetime;
+      if (parsed.msgs?.amizade?.[0]?.type === 'sys') parsed.msgs.amizade[0].text = DEF.msgs.amizade[0].text;
+      if (Array.isArray(parsed.sheet?.[1]) && parsed.sheet[1][0] === 'ZapNick VIP Vitalício' && [79.9, 199.9].includes(Number(parsed.sheet[1][2]))) {
+        parsed.sheet[1][2] = 399.90;
       }
       return parsed;
     }
@@ -805,6 +870,7 @@ let DB = (() => {
   }
 })();
 
+let semiAccess = false;
 let paidAccess = false, adminAccess = false, adminUserId = null, adminAccessToken = null, admPreviewFree = false;
 let cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
@@ -838,7 +904,7 @@ const isVip = () => {
 const shouldServeAds = () => {
   if (!DB.ads?.enabled) return false;
   if (admPreviewFree) return true;
-  if (isDeviceNoAds() || isRealAdmin() || paidAccess) return false;
+  if (isDeviceNoAds() || isRealAdmin() || paidAccess || semiAccess) return false;
   return true;
 };
 
@@ -1031,13 +1097,28 @@ function openVipModal() {
   if (isRealAdmin() && !admPreviewFree) {
     return toast('👑 @lulu (ADM): todas as funções VIP já estão 100% liberadas para você!');
   }
-  updateVipPlanUI();
+  renderPlans();
   loadVipModal();
   openM('m-vip');
 }
 
+function planName(code) {
+  if (!Object.hasOwn(CONFIG.plans, code)) return `VIP Vitalício — ${CONFIG.vipLifetime}`;
+  const [tier, months] = code.split('-');
+  return `${tier === 'semi' ? 'Semi VIP' : 'VIP'} ${months} ${months === '1' ? 'mês' : 'meses'} — ${CONFIG.plans[code]}`;
+}
+
+function renderPlans() {
+  const codes = [...Object.keys(CONFIG.plans), 'lifetime'];
+  const selected = $('vipPlan').value || 'vip-1';
+  $('vipPlan').innerHTML = codes.map(code => `<option value="${code}">${planName(code)}</option>`).join('');
+  $('vipPlan').value = selected;
+  $('planTable').innerHTML = codes.map(code => `<li>${planName(code)}</li>`).join('');
+  updateVipPlanUI();
+}
+
 function updateVipPlanUI() {
-  $('vipSelectedPrice').textContent = `${DB.vipLifetime} (Vitalício — pagamento único, sem mensalidade)`;
+  $('vipSelectedPrice').textContent = planName($('vipPlan').value);
 }
 
 // === VALIDAÇÃO RÍGIDA DE @NICKNAME ÚNICO (SEM BRECHA DE E-MAIL REAL) ===
@@ -1089,7 +1170,7 @@ function requireVip(featureName = 'Este recurso') {
   if (isVip()) return true;
   enforceFreeTier(false);
   openVipModal();
-  toast(`🔒 ${featureName} é do VIP Vitalício (${DB.vipLifetime}, pagamento único sem mensalidade).`);
+  toast(`🔒 ${featureName} é do VIP (${CONFIG.vipMonthly}/mês ou ${CONFIG.vipLifetime} vitalício).`);
   return false;
 }
 
@@ -1156,6 +1237,7 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
     DB.optPhone = $('accPhoneOpt').value.trim();
   }
   const prevNick = DB.nick;
+  if (DB.mode === 'kids' && typeof stopExtras === 'function') await stopExtras();
   try {
     const prof = await ZapNickCloud.getProfile();
     if (prof?.nickname) {
@@ -1175,6 +1257,7 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
   }
   try { await refreshAdminAccess(); } catch (e) { console.warn('Não foi possível verificar o acesso administrativo:', e.message); }
   try { paidAccess = await ZapNickCloud.getVipStatus(); } catch { paidAccess = false; }
+  try { semiAccess = Boolean(await ZapNickCloud.getSemiStatus?.()); } catch { semiAccess = false; }
   try {
     const cfg = await ZapNickCloud.getPaymentSettings();
     if (cfg?.pixKey) DB.pixKey = cfg.pixKey;
@@ -1193,7 +1276,7 @@ async function cloudSignIn() {
   if (id.blockedEmail) return toast('Digite apenas seu @nickname (ex: @lulu).');
   if (!id.email || (!id.isRealEmail && id.nick.length < 3)) return toast('Digite seu @nickname (mín. 3 letras).');
   if (pass.length < 6) return toast('Senha mínima de 6 caracteres.');
-  paidAccess = false; adminAccess = false; adminUserId = null; adminAccessToken = null; admPreviewFree = false;
+  semiAccess = false; paidAccess = false; adminAccess = false; adminUserId = null; adminAccessToken = null; admPreviewFree = false;
   if (!hasCloud()) {
     if (id.isRealEmail) return toast('Sem conexão com a nuvem: use seu @nickname.');
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
@@ -1209,7 +1292,7 @@ async function cloudSignIn() {
     await syncAfterLogin(id.nick, true, id.isRealEmail);
     $('accStatus').textContent = `Conectado como @${DB.nick || 'usuario'}.`;
     closeM('m-account');
-    toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Todas as funções VIP liberadas e zero anúncios.' : (isVip() ? `Bem-vindo VIP Vitalício, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
+    toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Todas as funções VIP liberadas e zero anúncios.' : (isVip() ? `Bem-vindo VIP, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
   } catch (e) {
     const msg = friendlyAuthError(e, false);
     $('accStatus').textContent = msg;
@@ -1223,7 +1306,7 @@ async function cloudSignUp() {
   if (id.nick.length < 3) return toast('Escolha um @nickname com pelo menos 3 letras ou números.');
   if (RESERVED_NICKS.test(id.nick)) return toast('Esse apelido é reservado. Escolha outro.');
   if (pass.length < 6) return toast('Crie uma senha com pelo menos 6 caracteres.');
-  paidAccess = false; adminAccess = false; adminUserId = null; adminAccessToken = null; admPreviewFree = false;
+  semiAccess = false; paidAccess = false; adminAccess = false; adminUserId = null; adminAccessToken = null; admPreviewFree = false;
   if (!hasCloud()) {
     DB.nick = id.nick; DB.mode = $('accMode').value; DB.optEmail = $('accEmailOpt').value.trim(); DB.optPhone = $('accPhoneOpt').value.trim();
     save(); closeM('m-account'); renderAll();
@@ -1255,10 +1338,17 @@ async function cloudSignUp() {
   }
 }
 
+async function stopExtras() {
+  await stopAppLive();
+  closeNearby();
+  disconnectLora();
+}
+
 async function cloudSignOut() {
+  await stopExtras();
   adminAccess = false; adminUserId = null; adminAccessToken = null;
   if (hasCloud()) await ZapNickCloud.signOut().catch(() => {});
-  paidAccess = false; admPreviewFree = false;
+  semiAccess = false; paidAccess = false; admPreviewFree = false;
   DB.nick = '';
   DB.knownFriendIds = [];
   DB.friendsInitialized = false;
@@ -1289,6 +1379,7 @@ async function deleteMyAccount() {
   }
 
   $('accStatus').textContent = 'Removendo conta...';
+  await stopExtras();
   let cloudDeleted = false;
   let cloudMissingHook = false;
 
@@ -1315,6 +1406,7 @@ async function deleteMyAccount() {
     await ZapNickCloud.signOut().catch(() => {});
   }
 
+  semiAccess = false;
   paidAccess = false;
   adminAccess = false;
   adminUserId = null;
@@ -1354,6 +1446,7 @@ async function deleteMyAccount() {
 
 async function checkCloudVip(manual = false) {
   if (!hasCloud() || !ZapNickCloud.getSession()) {
+    semiAccess = false;
     paidAccess = false;
     adminAccess = false;
     adminUserId = null;
@@ -1368,9 +1461,11 @@ async function checkCloudVip(manual = false) {
     const wasVip = isVip();
     await refreshAdminAccess();
     paidAccess = await ZapNickCloud.getVipStatus();
+    semiAccess = Boolean(await ZapNickCloud.getSemiStatus?.());
     if (!shouldServeAds()) {
+      enforceFreeTier(wasVip);
       await purgeAdsIfNeeded();
-      if (manual) toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa (VIP total sem anúncios).' : '💎 VIP Vitalício confirmado! Todos os anúncios removidos.');
+      if (manual) toast(isRealAdmin() ? '👑 Conta ADM @lulu ativa (VIP total sem anúncios).' : paidAccess ? '💎 VIP confirmado! Todos os anúncios removidos.' : '✨ Semi VIP confirmado! Anúncios removidos.');
     } else {
       enforceFreeTier(wasVip);
       loadMonetagWebAds();
@@ -1384,7 +1479,7 @@ async function checkCloudVip(manual = false) {
   }
 }
 
-// === VIP VITALÍCIO ===
+// === VIP (MENSAL OU VITALÍCIO) ===
 async function loadVipModal() {
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('cashBox').textContent = DB.cashInfo || '';
@@ -1395,23 +1490,24 @@ async function loadVipModal() {
       if (cfg?.pixKey) { DB.pixKey = cfg.pixKey; $('pixBox').textContent = cfg.pixKey; }
       if (cfg?.cashInstructions) { DB.cashInfo = cfg.cashInstructions; $('cashBox').textContent = cfg.cashInstructions; }
       const reqs = await ZapNickCloud.getMyPaymentRequests();
-      const map = { pending: 'Aguardando confirmação do ADM (@lulu)', approved: 'Confirmado — VIP Vitalício ativo!', rejected: 'Recusado — plano gratuito ativo' };
+      const map = { pending: 'Aguardando confirmação do ADM (@lulu)', approved: 'Pagamento confirmado', rejected: 'Recusado — plano gratuito ativo' };
       $('vipReqStatus').textContent = reqs.length ? `Status: ${map[reqs[0].status]}` : '';
     } catch {}
   }
 }
 
 async function requestVip() {
-  const planTag = `[VITALÍCIO ${DB.vipLifetime}]`;
+  const plan = $('vipPlan').value;
+  const planTag = `[${planName(plan)}]`;
   const method = $('payMethod').value;
   const extra = [DB.optEmail, DB.optPhone].filter(Boolean).join(' / ');
   const who = $('vipContact').value.trim() || '@' + (DB.nick || 'usuario');
   const ref = `${planTag} ${who}${extra ? ` (${extra})` : ''}`;
   if (hasCloud() && ZapNickCloud.getSession()) {
     try {
-      await ZapNickCloud.createPaymentRequest(method, ref.slice(0, 155));
+      await ZapNickCloud.createPaymentRequest(method, ref.slice(0, 155), plan);
       $('vipReqStatus').textContent = `Pedido ${planTag} enviado para @lulu! Enquanto não confirma, você segue no plano gratuito.`;
-      toast('Pedido VIP Vitalício enviado para o ADM!');
+      toast('Pedido VIP enviado para o ADM!');
     } catch (e) { return toast(e.message || 'Erro ao enviar pedido.'); }
   } else {
     closeM('m-vip'); openAccountModal();
@@ -1472,7 +1568,6 @@ function populateAdmPanel() {
     <div class="stat-box"><b>${totalMsgs}</b><span class="mut">Msgs locais</span></div>
     <div class="stat-box"><b>${DB.ads?.enabled ? 'ON' : 'OFF'}</b><span class="mut">Ads p/ Grátis</span></div>
   `;
-  $('aLifetime').value = DB.vipLifetime || CONFIG.vipLifetime;
   $('aPix').value = DB.pixKey || CONFIG.pixKey;
   $('aCash').value = DB.cashInfo || '';
   $('aWpp').value = DB.wpp || '';
@@ -1509,7 +1604,6 @@ function renderAdmModLists() {
 
 async function saveAdm() {
   if (!isRealAdmin()) return toast('Não autorizado.');
-  DB.vipLifetime = $('aLifetime').value.trim() || CONFIG.vipLifetime;
   DB.pixKey = $('aPix').value.trim() || CONFIG.pixKey;
   DB.cashInfo = $('aCash').value.trim();
   DB.wpp = $('aWpp').value.trim();
@@ -1631,21 +1725,25 @@ async function loadAdmRequests() {
   $('admReqs').textContent = 'Carregando pedidos...';
   try {
     const reqs = await ZapNickCloud.getPaymentRequests();
-    $('admReqs').innerHTML = reqs.length ? reqs.map(r => `<div class="card" style="padding:8px">
-      <strong>@${esc(r.nickname)}</strong> • ${esc(r.method)}
+    $('admReqs').innerHTML = reqs.length ? reqs.map(r => {
+      const plan = Object.hasOwn(CONFIG.plans, r.plan) ? r.plan : 'lifetime';
+      return `<div class="card" style="padding:8px">
+      <strong>@${esc(r.nickname)}</strong> • ${esc(r.method)} • <b>${planName(plan)}</b>
       <div class="mut">${esc(r.contact_reference)}</div>
       <div class="row">
-        <button class="btn-sm btn-a" onclick="reviewVip('${esc(r.id)}',true)">Confirmar VIP</button>
-        <button class="btn-sm btn-d" onclick="reviewVip('${esc(r.id)}',false)">Recusar</button>
+        <button class="btn-sm btn-a" onclick="reviewVip('${esc(r.id)}',true,'${plan}')">Confirmar</button>
+        <button class="btn-sm btn-d" onclick="reviewVip('${esc(r.id)}',false,'${plan}')">Recusar</button>
       </div>
-    </div>`).join('') : 'Nenhum pedido pendente.';
+    </div>`;
+    }).join('') : 'Nenhum pedido pendente.';
   } catch (e) { $('admReqs').textContent = e.message || 'Sem permissão ou erro ao carregar pedidos na nuvem.'; }
 }
 
-async function reviewVip(id, ok) {
+async function reviewVip(id, ok, plan) {
   if (!isRealAdmin()) return;
-  if (!confirm(ok ? 'Confirmar pagamento recebido e liberar VIP Vitalício?' : 'Recusar pedido?')) return;
-  try { await ZapNickCloud.reviewPaymentRequest(id, ok); toast(ok ? 'VIP Vitalício liberado!' : 'Pedido recusado.'); loadAdmRequests(); }
+  const label = planName(plan);
+  if (!confirm(ok ? `Confirmar pagamento recebido e liberar ${label}?` : 'Recusar pedido?')) return;
+  try { await ZapNickCloud.reviewPaymentRequest(id, ok, plan); toast(ok ? `${label} liberado!` : 'Pedido recusado.'); loadAdmRequests(); }
   catch (e) { toast(e.message || 'Erro ao revisar.'); }
 }
 
@@ -1692,6 +1790,17 @@ async function loadLiveWall() {
         link.rel = 'noopener noreferrer';
         link.textContent = 'Abrir transmissão externa';
         card.appendChild(link);
+        const embed = typeof liveEmbedUrl === 'function' && liveEmbedUrl(link.href, location.hostname);
+        if (embed) {
+          const watch = document.createElement('button');
+          watch.className = 'btn-sm btn-a';
+          watch.textContent = '▶ Assistir aqui';
+          watch.addEventListener('click', () => {
+            if (DB.mode === 'kids') return toast('Lives estão desativadas no Modo Kids.');
+            watch.replaceWith(makeLiveFrame(embed, entry.title));
+          });
+          card.appendChild(watch);
+        }
       } catch {
         const warning = document.createElement('span');
         warning.textContent = 'Link inválido.';
@@ -2340,11 +2449,15 @@ function renderAll() {
   } else if (vip) {
     $('planChip').textContent = '💎 VIP';
     $('planChip').className = 'chip vip';
-    $('planTxt').textContent = 'VIP Vitalício (Sem Anúncios)';
+    $('planTxt').textContent = 'VIP (Sem Anúncios)';
   } else if (isDeviceNoAds() && !admPreviewFree) {
     $('planChip').textContent = '🛡️ ADM';
     $('planChip').className = 'chip adm';
     $('planTxt').textContent = 'Aparelho ADM travado sem anúncios';
+  } else if (semiAccess && !admPreviewFree) {
+    $('planChip').textContent = 'SEMI VIP';
+    $('planChip').className = 'chip vip';
+    $('planTxt').textContent = 'Semi VIP (Sem Anúncios)';
   } else {
     $('planChip').textContent = 'GRÁTIS';
     $('planChip').className = 'chip free';
@@ -2353,7 +2466,7 @@ function renderAll() {
 
   $('admBtn').classList.toggle('hide', !realAdm);
   $('vipTopBtn').classList.toggle('hide', vip);
-  $('vipCardBtn').textContent = realAdm && !admPreviewFree ? '👑 VIP Total Liberado (@lulu)' : (vip ? '💎 VIP Vitalício Ativo' : 'Ativar VIP Vitalício');
+  $('vipCardBtn').textContent = realAdm && !admPreviewFree ? '👑 VIP Total Liberado (@lulu)' : (vip ? '💎 VIP Ativo' : 'Ativar VIP');
   $('btnGroupOpen').textContent = vip ? '+ Grupo' : '+ Grupo 💎';
   $('admPreviewBar').classList.toggle('hide', !admPreviewFree);
   $('adCard').classList.toggle('hide', !shouldServeAds());
@@ -2363,8 +2476,9 @@ function renderAll() {
   $('pixBox').textContent = DB.pixKey || CONFIG.pixKey;
   $('lblFeed').textContent = vip ? 'Hub' : '🔒 Hub';
   $('lblTools').textContent = vip ? 'Estúdio' : '🔒 Estúdio';
-  document.querySelectorAll('.vipLifetimeTxt').forEach(el => el.textContent = DB.vipLifetime);
-  updateVipPlanUI();
+  document.querySelectorAll('.vipLifetimeTxt').forEach(el => el.textContent = CONFIG.vipLifetime);
+  document.querySelectorAll('.vipMonthlyTxt').forEach(el => el.textContent = CONFIG.vipMonthly);
+  renderPlans();
   document.querySelectorAll('[data-paid]').forEach(b => b.classList.toggle('locked', !vip));
   ['btnEph', 'btnGuard', 'btnAgree', 'btnFile', 'btnAudio', 'btnDisguise'].forEach(id => {
     $(id).style.opacity = vip ? '1' : '.45';
@@ -2382,8 +2496,8 @@ setInterval(() => {
       renderMsgs();
     }
     if (pollTickCount % 3 === 0) checkCloudVip(false);
-  } else if (paidAccess && !isRealAdmin()) {
-    paidAccess = false; enforceFreeTier(true); renderAll();
+  } else if ((paidAccess || semiAccess) && !isRealAdmin()) {
+    paidAccess = semiAccess = false; enforceFreeTier(true); renderAll();
     if (shouldServeAds()) loadMonetagWebAds();
   }
 }, 5000);
