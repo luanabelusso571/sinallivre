@@ -90,6 +90,46 @@ test('legacy payment notifications continue to be processed', async () => {
   assert.deepEqual(result.calls.at(-1).body, { p_payment_id:'123', p_user:userId, p_plan:'vip-3' });
 });
 
+function checkoutClient({ testMode = false, response, networkError = false }) {
+  const sessionKey = testMode ? 'zn_supabase_test_session_v1' : 'zn_supabase_session_v1';
+  const session = JSON.stringify({ userId, accessToken:'session', expiresAt:Date.now() + 60000 });
+  const calls = [];
+  const context = vm.createContext({
+    window:{ __ZN_TEST_MODE:testMode },
+    localStorage:{ getItem: key => key === sessionKey ? session : null },
+    fetch: async (url, init) => {
+      calls.push({ url, init });
+      if (networkError) throw new TypeError('Failed to fetch');
+      return response;
+    },
+    location:{ origin:'https://localhost' },
+    URL,
+  });
+  vm.runInContext(fs.readFileSync('supabase-client.js', 'utf8'), context);
+  return { client:context.window.ZapNickCloud, calls };
+}
+
+test('checkout surfaces actionable payment errors without exposing backend details', async () => {
+  for (const [status, message] of [
+    [401, /sessão expirou/i], [404, /não foi encontrada/i],
+    [502, /Mercado Pago recusou/i], [503, /sem configuração/i],
+    [500, /HTTP 500/],
+  ]) {
+    const app = checkoutClient({ response:Response.json({ error:'informação privada' }, { status }) });
+    await assert.rejects(app.client.createMercadoPagoCheckout('semi-1', 'a@example.com'), message);
+  }
+  const offline = checkoutClient({ networkError:true });
+  await assert.rejects(offline.client.createMercadoPagoCheckout('semi-1', 'a@example.com'), /conectar ao Supabase/);
+});
+
+test('checkout uses the correct return URL in the APK and test environment', async () => {
+  for (const [testMode, expected] of [[false, 'https://zapnick.com.br/'], [true, 'https://zapnick.com.br/test/']]) {
+    const app = checkoutClient({ testMode, response:Response.json({ url:'https://www.mercadopago.com.br/checkout' }) });
+    await app.client.createMercadoPagoCheckout('semi-1', 'a@example.com');
+    assert.equal(JSON.parse(app.calls[0].init.body).return_url, expected);
+  }
+});
+
 test('checkout screen requires a payer email and sends it with the chosen plan', async () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const start = html.indexOf('async function payMercadoPago()');

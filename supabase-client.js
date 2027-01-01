@@ -66,15 +66,33 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       if (!sess?.accessToken) throw new Error('Sessão expirada. Entre novamente com seu @nickname.');
       reqHeaders.Authorization = `Bearer ${sess.accessToken}`;
     }
-    const res = await fetch(`${BASE_URL}${path}`, {
-      method,
-      headers: reqHeaders,
-      body: body !== undefined ? JSON.stringify(body) : undefined
-    });
+    let res;
+    try {
+      res = await fetch(`${BASE_URL}${path}`, {
+        method,
+        headers: reqHeaders,
+        body: body !== undefined ? JSON.stringify(body) : undefined
+      });
+    } catch (error) {
+      if (path === '/functions/v1/mercadopago') {
+        throw new Error('Não foi possível conectar ao Supabase. Confira sua conexão e tente novamente.', { cause: error });
+      }
+      throw error;
+    }
     const text = await res.text();
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch { json = text; }
     if (!res.ok) {
+      if (path === '/functions/v1/mercadopago') {
+        const messages = {
+          400: 'Confira o plano e o e-mail de pagamento.',
+          401: 'A sessão expirou ou a função recusou o acesso. Entre novamente e confira Verify JWT.',
+          404: 'A função mercadopago não foi encontrada no Supabase.',
+          502: 'O Mercado Pago recusou ou não conseguiu processar o pedido.',
+          503: 'A função de pagamento está sem configuração no Supabase.'
+        };
+        throw new Error(messages[res.status] || `Erro ao abrir o pagamento (HTTP ${res.status}).`);
+      }
       const msg = json?.msg || json?.error_description || json?.message || json?.hint || `Erro HTTP ${res.status}`;
       throw new Error(msg);
     }
@@ -170,13 +188,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     async createMercadoPagoCheckout(plan, email) {
       const sess = await refreshIfNeeded();
       if (!sess) throw new Error('Entre na conta primeiro.');
-      let data;
-      try {
-        const returnUrl = window.__ZN_TEST_MODE ? `${location.origin}/test/` : `${location.origin}/`;
-        data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan, email, return_url: returnUrl } });
-      } catch {
-        throw new Error('Mercado Pago indisponível ou ainda não ativado. Tente mais tarde.');
-      }
+      const returnUrl = window.__ZN_TEST_MODE ? 'https://zapnick.com.br/test/' : 'https://zapnick.com.br/';
+      const data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan, email, return_url: returnUrl } });
       if (!/^https:\/\/(www\.)?mercadopago\.com(\.br)?\//.test(data?.url)) throw new Error('Resposta inválida do Mercado Pago.');
       return data.url;
     },
