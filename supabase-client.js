@@ -167,12 +167,12 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       return Date.parse(prof?.semi_until) > Date.now();
     },
 
-    async createMercadoPagoCheckout(plan) {
+    async createMercadoPagoCheckout(plan, email) {
       const sess = await refreshIfNeeded();
       if (!sess) throw new Error('Entre na conta primeiro.');
       let data;
       try {
-        data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan } });
+        data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan, email } });
       } catch {
         throw new Error('Mercado Pago indisponível ou ainda não ativado. Tente mais tarde.');
       }

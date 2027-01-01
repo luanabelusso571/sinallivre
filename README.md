@@ -76,8 +76,9 @@ SuperApp offline-first e PWA para **Web (GitHub Pages)** e **APK Android**. A pu
 - A tabela não permite que usuários do app concedam nem removam acesso; somente uma operação administrativa no banco pode alterar os titulares. Se a conta não tiver a linha de autorização, o botão e o painel permanecem bloqueados.
 
 ## Pagamentos e acesso
-- No SQL Editor, execute `supabase/vip-pacotes.sql`. Publique a função `supabase/functions/mercadopago` com "Verify JWT" desligado e salve o segredo `MP_ACCESS_TOKEN`.
-- Todo pagamento passa pelo Mercado Pago e o acesso é liberado automaticamente após a aprovação. Reembolsos não revogam o acesso sozinhos. Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável.
+- No SQL Editor, execute `supabase/vip-pacotes.sql`. Publique a função `supabase/functions/mercadopago` com "Verify JWT" desligado e salve o segredo `MP_ACCESS_TOKEN` no Supabase, nunca no cliente.
+- Na aplicação do Mercado Pago, configure Webhooks de teste e produção com a URL HTTPS da função `mercadopago` e selecione o evento **Order (Mercado Pago)**. O retorno do checkout não libera acesso: a função consulta a order na API e só libera quando estiver creditada e integralmente paga. Avisos de pagamentos anteriores via Preferences continuam sendo processados.
+- Checkout Pro com Orders solicita o e-mail do pagador. Teste o fluxo completo com credenciais e compradores de teste em um projeto Supabase separado, para não liberar planos reais por pagamentos simulados, antes de ativar a produção. O acesso é liberado automaticamente após a aprovação; reembolsos não o revogam sozinhos. Para menores de 13 anos, a conta deve ser criada ou acompanhada por um responsável.
 - A idade exata não é enviada ao servidor: o app guarda localmente apenas a faixa escolhida (até 12, 13–59 ou 60+) para adaptar a interface. Mensagens individuais, chamadas de voz, SOS e a área Saúde permanecem gratuitos. As restrições do Modo Kids são apenas na interface e não substituem supervisão.
 - Este fluxo não integra publicação na Play Store.
 

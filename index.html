@@ -611,6 +611,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       <div>Valor: <strong id="vipSelectedPrice" style="color:#fbbf24">R$ 19,90 por mês</strong></div>
       <div class="mut">Pagamento pelo Mercado Pago (cartão, Pix ou boleto), com liberação automática após a aprovação.</div>
     </div>
+    <label class="mut" for="vipPayerEmail">E-mail para o pagamento no Mercado Pago</label>
+    <input id="vipPayerEmail" type="email" autocomplete="email" maxlength="128" placeholder="voce@exemplo.com">
     <div class="row">
       <button id="mpBtn" class="btn-p" style="flex:1" onclick="payMercadoPago()">💳 Pagar com Mercado Pago</button>
       <button onclick="closeM('m-vip')">Ficar no Grátis</button>
@@ -1114,8 +1116,10 @@ async function payMercadoPago() {
     return toast('Entre com seu @nickname primeiro para pagar.');
   }
   const button = $('mpBtn');
+  const email = $('vipPayerEmail').value.trim();
+  if (!email || !$('vipPayerEmail').checkValidity()) return toast('Informe um e-mail válido para o pagamento.');
   button.disabled = true;
-  try { location.href = await ZapNickCloud.createMercadoPagoCheckout($('vipPlan').value); }
+  try { location.href = await ZapNickCloud.createMercadoPagoCheckout($('vipPlan').value, email); }
   catch (e) { toast(e.message || 'Não foi possível abrir o Mercado Pago.'); }
   finally { button.disabled = false; }
 }

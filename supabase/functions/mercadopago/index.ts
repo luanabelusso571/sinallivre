@@ -24,13 +24,35 @@ export async function handle(request: Request, env: (name: string) => string | u
   const mp = (path: string, init: RequestInit = {}) =>
     fetch(`https://api.mercadopago.com${path}`, {
       ...init,
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...init.headers },
     });
 
   const query = new URL(request.url).searchParams;
   const body = await request.json().catch(() => ({}));
 
   const topic = query.get("type") || query.get("topic") || body?.type;
+  if (topic === "order") {
+    const id = String(query.get("data.id") || body?.data?.id || "");
+    if (!/^ORD[A-Za-z0-9]{1,120}$/.test(id)) return reply({ ignored: true });
+    const found = await mp(`/v1/orders/${encodeURIComponent(id)}`);
+    if (!found.ok) return reply({ error: "Falha ao consultar o pagamento." }, 502);
+    const order = await found.json();
+    const [user, plan, extra] = String(order.external_reference || "").split("_");
+    const paid = Number(order.total_paid_amount);
+    if (order.id !== id || order.status !== "processed" || order.status_detail !== "accredited" ||
+        order.currency !== "BRL" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(user) ||
+        extra !== undefined || !Object.hasOwn(PRICES, plan) ||
+        !Number.isFinite(paid) || paid < PRICES[plan]) {
+      return reply({ ignored: true });
+    }
+    const applied = await fetch(`${base}/rest/v1/rpc/zapnick_apply_mp_payment`, {
+      method: "POST",
+      headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_payment_id: id, p_user: user, p_plan: plan }),
+    });
+    return applied.ok ? reply({ ok: true }) : reply({ error: "Falha ao liberar o plano." }, 500);
+  }
+  // Processa avisos de pagamentos iniciados antes da migração.
   if (topic) {
     const id = String(query.get("data.id") || query.get("id") || body?.data?.id || "");
     if (topic !== "payment" || !/^\d+$/.test(id)) return reply({ ignored: true });
@@ -58,20 +80,28 @@ export async function handle(request: Request, env: (name: string) => string | u
   if (!user?.id) return reply({ error: "Entre na sua conta para pagar." }, 401);
   const plan = String(body?.plan || "");
   if (!Object.hasOwn(PRICES, plan)) return reply({ error: "Plano inválido." }, 400);
+  const email = String(body?.email || "").trim();
+  if (email.length > 128 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return reply({ error: "Informe um e-mail válido para o pagamento." }, 400);
+  }
+  const amount = PRICES[plan].toFixed(2);
 
-  const created = await mp("/checkout/preferences", {
+  const created = await mp("/v1/orders", {
     method: "POST",
+    headers: { "X-Idempotency-Key": crypto.randomUUID() },
     body: JSON.stringify({
-      items: [{ title: `ZapNick ${plan}`, quantity: 1, unit_price: PRICES[plan], currency_id: "BRL" }],
-      external_reference: `${user.id}:${plan}`,
-      notification_url: `${base}/functions/v1/mercadopago`,
-      back_urls: { success: SITE, pending: SITE, failure: SITE },
-      auto_return: "approved",
+      type: "online",
+      processing_mode: "manual",
+      total_amount: amount,
+      items: [{ title: `ZapNick ${plan}`, quantity: 1, unit_price: amount }],
+      payer: { email },
+      external_reference: `${user.id}_${plan}`,
+      config: { online: { success_url: SITE, pending_url: SITE, failure_url: SITE, auto_return: "approved" } },
     }),
   });
-  const preference = created.ok ? await created.json() : null;
-  if (!preference?.init_point) return reply({ error: "O Mercado Pago recusou o pedido." }, 502);
-  return reply({ url: preference.init_point });
+  const order = created.ok ? await created.json() : null;
+  if (!order?.checkout_url) return reply({ error: "O Mercado Pago recusou o pedido." }, 502);
+  return reply({ url: order.checkout_url });
 }
 
 const deno = (globalThis as { Deno?: { env: { get(n: string): string | undefined }; serve(h: (r: Request) => Promise<Response>): void } }).Deno;
