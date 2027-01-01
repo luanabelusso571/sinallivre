@@ -3,7 +3,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
 
 (function () {
   const BASE_URL = SUPABASE_URL.trim().replace(/\/+$/, '');
-  const SESS_KEY = 'zn_supabase_session_v1';
+  const SESS_KEY = window.__ZN_TEST_MODE ? 'zn_supabase_test_session_v1' : 'zn_supabase_session_v1';
 
   function readSession() {
     try {
@@ -172,7 +172,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       if (!sess) throw new Error('Entre na conta primeiro.');
       let data;
       try {
-        data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan, email } });
+        const returnUrl = window.__ZN_TEST_MODE ? `${location.origin}/test/` : `${location.origin}/`;
+        data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan, email, return_url: returnUrl } });
       } catch {
         throw new Error('Mercado Pago indisponível ou ainda não ativado. Tente mais tarde.');
       }

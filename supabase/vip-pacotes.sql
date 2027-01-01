@@ -1,13 +1,32 @@
 -- Planos VIP, VIP Lite (semi-*) e vitalício, liberados pelo Mercado Pago.
 -- Execute no Supabase: SQL Editor > New query > Run (pode repetir sem problema).
 
+-- Também inicializa os campos mínimos de perfil em um projeto de testes novo.
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  nickname text not null unique,
+  is_vip boolean not null default false,
+  vip_until timestamptz,
+  semi_until timestamptz
+);
 alter table public.profiles add column if not exists is_vip boolean not null default false;
 alter table public.profiles add column if not exists vip_until timestamptz;
 alter table public.profiles add column if not exists semi_until timestamptz;
+alter table public.profiles enable row level security;
 
 -- O usuário só pode gravar o próprio apelido, nunca o VIP.
-revoke insert, update on public.profiles from anon, authenticated;
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to authenticated;
 grant insert (id, nickname), update (id, nickname) on public.profiles to authenticated;
+
+drop policy if exists "zapnick_profiles_read" on public.profiles;
+create policy "zapnick_profiles_read" on public.profiles for select to authenticated using (true);
+drop policy if exists "zapnick_profiles_insert_own" on public.profiles;
+create policy "zapnick_profiles_insert_own" on public.profiles for insert to authenticated
+  with check (id = (select auth.uid()));
+drop policy if exists "zapnick_profiles_update_own" on public.profiles;
+create policy "zapnick_profiles_update_own" on public.profiles for update to authenticated
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
 -- Liberação automática: só a função do servidor pode executar.
 create table if not exists public.zapnick_mp_payments (

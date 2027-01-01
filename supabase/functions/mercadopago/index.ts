@@ -85,6 +85,14 @@ export async function handle(request: Request, env: (name: string) => string | u
     return reply({ error: "Informe um e-mail válido para o pagamento." }, 400);
   }
   const amount = PRICES[plan].toFixed(2);
+  let returnUrl = SITE;
+  try {
+    const requested = new URL(String(body?.return_url || SITE));
+    if (requested.origin !== new URL(SITE).origin) return reply({ error: "URL de retorno inválida." }, 400);
+    returnUrl = requested.toString();
+  } catch {
+    return reply({ error: "URL de retorno inválida." }, 400);
+  }
 
   const created = await mp("/v1/orders", {
     method: "POST",
@@ -96,7 +104,7 @@ export async function handle(request: Request, env: (name: string) => string | u
       items: [{ title: `ZapNick ${plan}`, quantity: 1, unit_price: amount }],
       payer: { email },
       external_reference: `${user.id}_${plan}`,
-      config: { online: { success_url: SITE, pending_url: SITE, failure_url: SITE, auto_return: "approved" } },
+      config: { online: { success_url: returnUrl, pending_url: returnUrl, failure_url: returnUrl, auto_return: "approved" } },
     }),
   });
   const order = created.ok ? await created.json() : null;

@@ -35,8 +35,10 @@ const checkout = (data) => new Request('https://fn.test/', {
   method:'POST', headers:{ Authorization:'Bearer user' }, body:JSON.stringify(data),
 });
 
-test('checkout creates an order with a server-set price and real payer email', async () => {
-  const { response, calls } = await run(null, checkout({ plan:'semi-1', email:'buyer@example.com', price:0.01 }));
+test('checkout creates an order with a server-set price, payer email, and test return URL', async () => {
+  const { response, calls } = await run(null, checkout({
+    plan:'semi-1', email:'buyer@example.com', price:0.01, return_url:'https://zapnick.com.br/test/',
+  }));
   assert.equal(response.status, 200);
   const request = calls.at(-1);
   assert.equal(request.url, 'https://api.mercadopago.com/v1/orders');
@@ -44,12 +46,19 @@ test('checkout creates an order with a server-set price and real payer email', a
   assert.equal(request.body.items[0].unit_price, '4.90');
   assert.deepEqual(request.body.payer, { email:'buyer@example.com' });
   assert.equal(request.body.external_reference, `${userId}_semi-1`);
+  assert.equal(request.body.config.online.success_url, 'https://zapnick.com.br/test/');
+  assert.equal(request.body.config.online.pending_url, 'https://zapnick.com.br/test/');
   assert.ok(request.init.headers['X-Idempotency-Key']);
   assert.deepEqual(await response.json(), { url:'https://www.mercadopago.com.br/checkout' });
 });
 
-test('checkout rejects an invalid payer email or plan without calling Mercado Pago', async () => {
-  for (const data of [{ plan:'semi-1' }, { plan:'semi-1', email:'bad' }, { plan:'invalid', email:'a@b.test' }]) {
+test('checkout rejects invalid payer email, plan, or external return URL without calling Mercado Pago', async () => {
+  for (const data of [
+    { plan:'semi-1' },
+    { plan:'semi-1', email:'bad' },
+    { plan:'invalid', email:'a@b.test' },
+    { plan:'semi-1', email:'a@b.test', return_url:'https://example.com/steal' },
+  ]) {
     const result = await run(null, checkout(data));
     assert.equal(result.response.status, 400);
     assert.equal(result.calls.length, 1);
@@ -99,6 +108,15 @@ test('checkout screen requires a payer email and sends it with the chosen plan',
       createMercadoPagoCheckout: async (...args) => { sent.push(args); return 'https://www.mercadopago.com.br/checkout'; },
     },
     toast: msg => notices.push(msg),
+  });
+
+  test('first-open account screen offers free nickname signup and paid plans', () => {
+    const html = fs.readFileSync('index.html', 'utf8');
+    const account = html.slice(html.indexOf('<div id="m-account"'), html.indexOf('<div id="m-nearby"'));
+    assert.match(account, /Criar conta/);
+    assert.match(account, /Ver planos e preços/);
+    assert.match(account, /continuar no plano grátis/i);
+    assert.match(html, /if \(!DB\.nick\)[\s\S]{0,120}openAccountModal\(\)/);
   });
   vm.runInContext(`${html.slice(start, end)}; globalThis.pay = payMercadoPago;`, context);
   await context.pay();

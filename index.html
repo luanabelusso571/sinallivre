@@ -11,6 +11,8 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.json">
 <script>
+window.__ZN_TEST_MODE = location.pathname.startsWith('/test/');
+if (window.__ZN_TEST_MODE) document.documentElement.dataset.znTest = 'true';
 window.__ZN_IS_APP = Boolean(
   new URLSearchParams(location.search).has('app') ||
   (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
@@ -64,6 +66,8 @@ button:active:not(:disabled){transform:scale(.97)}
 .btn-g{background:var(--grad-g);border:none;color:#111;border-radius:99px}
 .btn-d{background:linear-gradient(135deg,#f43f5e,#e11d48);border:none;color:#fff;border-radius:99px}
 .btn-sm{padding:5px 10px;font-size:.82em;min-height:32px}
+html[data-zn-test="true"] body::before{content:"AMBIENTE DE TESTE — pagamentos simulados";position:fixed;z-index:1000;top:0;left:0;right:0;padding:5px;text-align:center;background:#b91c1c;color:#fff;font-weight:800}
+html[data-zn-test="true"] header{margin-top:28px}
 .ic{width:35px;height:35px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:11px}
 .shell{flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 main{flex:1;display:flex;min-height:0;overflow:hidden}
@@ -519,6 +523,11 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   <div class="m-box">
     <h3>👤 Conta por @nickname único</h3>
     <p class="mut">Cada <b>@nickname</b> é exclusivo e não pode ser repetido. Digite apenas letras, números ou <code>_</code> (não precisa de e-mail nem telefone).</p>
+    <div class="card" style="padding:10px">
+      <strong>Comece grátis ou conheça os planos</strong>
+      <span class="mut">Criar um @nickname é grátis. VIP Lite só remove anúncios; o VIP libera recursos extras. Você pode continuar no plano grátis.</span>
+      <button class="btn-g" type="button" onclick="closeM('m-account');openVipModal()">💎 Ver planos e preços</button>
+    </div>
     <input id="accNick" placeholder="@seu_nickname (sem e-mail)" autocomplete="username">
     <input id="accPass" type="password" placeholder="Senha (mín. 6 caracteres)" autocomplete="current-password" onkeydown="if(event.key==='Enter')cloudSignIn()">
     <select id="accMode">
@@ -790,14 +799,14 @@ const DEFAULT_ADS = {
 };
 
 const RESERVED_NICKS = /^(usuario|user|admin|administrador|zapnick|suporte|support|official|oficial|moderador|mod|root|system|sistema)$/;
-const DEVICE_NO_ADS_KEY = 'zn_adm_no_ads';
+const DEVICE_NO_ADS_KEY = window.__ZN_TEST_MODE ? 'zn_test_adm_no_ads' : 'zn_adm_no_ads';
 const $ = id => document.getElementById(id);
 const clone = o => typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const safeMedia = (u, re) => (typeof u === 'string' && re.test(u)) ? esc(u) : '';
 const normNick = s => String(s || '').trim().replace(/^@/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_]/g, '').slice(0, 20);
-const KEY = 'zapnick_v126_adm_lulu';
-const LEGACY_KEYS = ['zapnick_v125_vitalicio', 'zapnick_v124_plans'];
+const KEY = window.__ZN_TEST_MODE ? 'zapnick_test_v1' : 'zapnick_v126_adm_lulu';
+const LEGACY_KEYS = window.__ZN_TEST_MODE ? [] : ['zapnick_v125_vitalicio', 'zapnick_v124_plans'];
 const DEF = {
   nick: '', optEmail: '', optPhone: '', mode: 'superapp', theme: 'dark', scale: 1,
   pin: '1234', vipLifetime: CONFIG.vipLifetime,
@@ -845,7 +854,7 @@ let DB = (() => {
       }
       return parsed;
     }
-    const prev = localStorage.getItem('zapnick_v125_vitalicio') || localStorage.getItem('zapnick_v124_plans');
+    const prev = window.__ZN_TEST_MODE ? null : (localStorage.getItem('zapnick_v125_vitalicio') || localStorage.getItem('zapnick_v124_plans'));
     if (prev) {
       const old = JSON.parse(prev);
       const base = clone(DEF);
@@ -862,6 +871,7 @@ let DB = (() => {
 
 let semiAccess = false;
 let paidAccess = false, adminAccess = false, adminUserId = null, adminAccessToken = null, admPreviewFree = false;
+let openVipAfterAuth = false;
 let cloudGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 let adWebLoaded = false, adNavCount = 0, adMsgCount = 0, lastAdWallAt = 0, adWallTick = null;
@@ -975,7 +985,7 @@ async function purgeAdsIfNeeded() {
   if (shouldServeAds()) return;
   clearInterval(adWallTick);
   $('m-adwall')?.classList.remove('on');
-  if (!window.__ZN_IS_APP && 'serviceWorker' in navigator && location.protocol === 'https:') {
+  if (!window.__ZN_TEST_MODE && !window.__ZN_IS_APP && 'serviceWorker' in navigator && location.protocol === 'https:') {
     try {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(r => r.unregister()));
@@ -988,7 +998,7 @@ async function purgeAdsIfNeeded() {
 }
 
 function syncMonetagServiceWorker() {
-  if (window.__ZN_IS_APP || !('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  if (window.__ZN_TEST_MODE || window.__ZN_IS_APP || !('serviceWorker' in navigator) || location.protocol !== 'https:') return;
   if (!shouldServeAds()) {
     navigator.serviceWorker.getRegistrations()
       .then(regs => regs.forEach(r => r.unregister()))
@@ -999,7 +1009,7 @@ function syncMonetagServiceWorker() {
 }
 
 function loadMonetagWebAds() {
-  if (!shouldServeAds() || window.__ZN_IS_APP) return;
+  if (window.__ZN_TEST_MODE || !shouldServeAds() || window.__ZN_IS_APP) return;
   syncMonetagServiceWorker();
   const src = DB.ads.monetagMultiTagSrc || DEFAULT_ADS.monetagMultiTagSrc;
   const zone = DB.ads.monetagMultiTagZoneId || DEFAULT_ADS.monetagMultiTagZoneId;
@@ -1112,6 +1122,7 @@ function updateVipPlanUI() {
 
 async function payMercadoPago() {
   if (!hasCloud() || !ZapNickCloud.getSession()) {
+    openVipAfterAuth = true;
     closeM('m-vip'); openAccountModal();
     return toast('Entre com seu @nickname primeiro para pagar.');
   }
@@ -1291,6 +1302,7 @@ async function cloudSignIn() {
     $('accStatus').textContent = `Conectado como @${DB.nick || 'usuario'}.`;
     closeM('m-account');
     toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Todas as funções VIP liberadas e zero anúncios.' : (isVip() ? `Bem-vindo VIP, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
+    if (openVipAfterAuth) { openVipAfterAuth = false; openVipModal(); }
   } catch (e) {
     const msg = friendlyAuthError(e, false);
     $('accStatus').textContent = msg;
@@ -1329,6 +1341,7 @@ async function cloudSignUp() {
     await syncAfterLogin(id.nick, true, false);
     closeM('m-account');
     toast(isRealAdmin() ? '👑 Conta ADM @lulu criada com VIP total liberado e zero anúncios!' : `Conta exclusiva @${DB.nick} criada no Plano Gratuito!`);
+    if (openVipAfterAuth) { openVipAfterAuth = false; openVipModal(); }
   } catch (e) {
     const msg = friendlyAuthError(e, true);
     $('accStatus').textContent = msg;
