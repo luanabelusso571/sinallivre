@@ -8,6 +8,12 @@ alter table public.payment_requests drop constraint if exists payment_requests_p
 alter table public.payment_requests add constraint payment_requests_plan_check
   check (plan ~ '^(lifetime|(vip|semi)-(1|3|6|12|24))$');
 
+alter table public.app_settings add column if not exists mp_link text;
+alter table public.app_settings add column if not exists paypal_link text;
+alter table public.payment_requests drop constraint if exists payment_requests_method_check;
+alter table public.payment_requests add constraint payment_requests_method_check
+  check (method in ('pix', 'cash', 'mercadopago', 'paypal')) not valid;
+
 -- O usuário só pode gravar o próprio apelido, nunca o VIP.
 revoke insert, update on public.profiles from anon, authenticated;
 grant insert (id, nickname), update (id, nickname) on public.profiles to authenticated;

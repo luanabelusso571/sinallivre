@@ -170,15 +170,26 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     async getPaymentSettings() {
       const rows = await rest('/rest/v1/app_settings?id=eq.1&select=*').catch(() => []);
       const row = Array.isArray(rows) ? rows[0] : null;
-      return row ? { pixKey: row.pix_key || '', cashInstructions: row.cash_instructions || '' } : null;
+      const link = (key, value) => value ? { [key]: value } : {};
+      return row ? {
+        pixKey: row.pix_key || '', cashInstructions: row.cash_instructions || '',
+        ...link('mpLink', row.mp_link), ...link('paypalLink', row.paypal_link)
+      } : null;
     },
 
-    async savePaymentSettings(pixKey, cashInstructions) {
-      await rest('/rest/v1/app_settings?on_conflict=id', {
+    async savePaymentSettings(pixKey, cashInstructions, mpLink, paypalLink) {
+      const save = extra => rest('/rest/v1/app_settings?on_conflict=id', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates' },
-        body: { id: 1, pix_key: pixKey, cash_instructions: cashInstructions }
+        body: { id: 1, pix_key: pixKey, cash_instructions: cashInstructions, ...extra }
       });
+      try {
+        await save({ mp_link: mpLink || null, paypal_link: paypalLink || null });
+      } catch (e) {
+        if (!/mp_link|paypal_link/.test(e.message)) throw e;
+        await save({});
+        if (mpLink || paypalLink) throw new Error('Pix salvo. Para salvar os links, execute supabase/vip-pacotes.sql.');
+      }
     },
 
     async getMyPaymentRequests() {
