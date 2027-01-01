@@ -107,8 +107,15 @@ export async function handle(request: Request, env: (name: string) => string | u
       config: { online: { success_url: returnUrl, pending_url: returnUrl, failure_url: returnUrl, auto_return: "approved" } },
     }),
   });
-  const order = created.ok ? await created.json() : null;
-  if (!order?.checkout_url) return reply({ error: "O Mercado Pago recusou o pedido." }, 502);
+  if (!created.ok) {
+    console.error("Mercado Pago: falha ao criar order, HTTP", created.status);
+    return reply({ error: "O Mercado Pago recusou o pedido.", upstream_status: created.status }, 502);
+  }
+  const order = await created.json();
+  if (!order?.checkout_url) {
+    console.error("Mercado Pago: order criada sem checkout_url.");
+    return reply({ error: "O Mercado Pago não retornou o link de pagamento." }, 502);
+  }
   return reply({ url: order.checkout_url });
 }
 

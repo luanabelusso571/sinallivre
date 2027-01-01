@@ -84,11 +84,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     try { json = text ? JSON.parse(text) : null; } catch { json = text; }
     if (!res.ok) {
       if (path === '/functions/v1/mercadopago') {
+        const upstreamStatus = Number.isInteger(json?.upstream_status) &&
+          json.upstream_status >= 400 && json.upstream_status <= 599
+          ? ` (código Mercado Pago: ${json.upstream_status})` : '';
         const messages = {
           400: 'Confira o plano e o e-mail de pagamento.',
           401: 'A sessão expirou ou a função recusou o acesso. Entre novamente e confira Verify JWT.',
           404: 'A função mercadopago não foi encontrada no Supabase.',
-          502: 'O Mercado Pago recusou ou não conseguiu processar o pedido.',
+          502: `O Mercado Pago recusou ou não conseguiu processar o pedido${upstreamStatus}.`,
           503: 'A função de pagamento está sem configuração no Supabase.'
         };
         throw new Error(messages[res.status] || `Erro ao abrir o pagamento (HTTP ${res.status}).`);

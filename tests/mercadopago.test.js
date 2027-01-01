@@ -22,7 +22,7 @@ async function run(resource, request, overrides = {}) {
       return overrides.lookup || Response.json(resource);
     }
     if (url.endsWith('/auth/v1/user')) return Response.json({ id:userId });
-    if (url.endsWith('/v1/orders')) return Response.json({ checkout_url:'https://www.mercadopago.com.br/checkout' });
+    if (url.endsWith('/v1/orders')) return overrides.create || Response.json({ checkout_url:'https://www.mercadopago.com.br/checkout' });
     return overrides.apply || new Response(null, { status:204 });
   };
   try { return { response:await handle(request, env), calls }; }
@@ -84,6 +84,16 @@ test('lookup and database failures are returned for webhook retry', async () => 
   assert.equal(apply.response.status, 500);
 });
 
+test('checkout reports only the upstream HTTP status when Mercado Pago rejects an order', async () => {
+  const result = await run(null, checkout({ plan:'semi-1', email:'a@example.com' }), {
+    create:Response.json({ secret:'do not expose' }, { status:403 }),
+  });
+  assert.equal(result.response.status, 502);
+  assert.deepEqual(await result.response.json(), {
+    error:'O Mercado Pago recusou o pedido.', upstream_status:403,
+  });
+});
+
 test('legacy payment notifications continue to be processed', async () => {
   const request = new Request('https://fn.test/?data.id=123&type=payment', { method:'POST', body:'{}' });
   const result = await run({ status:'approved', currency_id:'BRL', external_reference:`${userId}:vip-3`, transaction_amount:53.9 }, request);
@@ -120,6 +130,8 @@ test('checkout surfaces actionable payment errors without exposing backend detai
   }
   const offline = checkoutClient({ networkError:true });
   await assert.rejects(offline.client.createMercadoPagoCheckout('semi-1', 'a@example.com'), /conectar ao Supabase/);
+  const upstream = checkoutClient({ response:Response.json({ upstream_status:403 }, { status:502 }) });
+  await assert.rejects(upstream.client.createMercadoPagoCheckout('semi-1', 'a@example.com'), /código Mercado Pago: 403/);
 });
 
 test('checkout uses the correct return URL in the APK and test environment', async () => {
