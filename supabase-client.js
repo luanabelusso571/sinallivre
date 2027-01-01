@@ -1,8 +1,8 @@
-// === COLE AQUI AS CHAVES DO SEU PROJETO SUPABASE (Project Settings -> API) ===
-const SUPABASE_URL = 'https://COLE-SEU-PROJETO.supabase.co';
-const SUPABASE_ANON_KEY = 'COLE-SUA-CHAVE-ANON-PUBLIC-AQUI';
+const SUPABASE_URL = 'https://ommibdidkjftxudogzbw.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
 
 (function () {
+  const BASE_URL = SUPABASE_URL.trim().replace(/\/+$/, '');
   const SESS_KEY = 'zn_supabase_session_v1';
   const ADMIN_NICK = 'lulu';
 
@@ -40,7 +40,7 @@ const SUPABASE_ANON_KEY = 'COLE-SUA-CHAVE-ANON-PUBLIC-AQUI';
     if (!sess.expiresAt || Date.now() < sess.expiresAt) return sess;
     if (!sess.refreshToken) return sess;
     try {
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      const res = await fetch(`${BASE_URL}/auth/v1/token?grant_type=refresh_token`, {
         method: 'POST',
         headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh_token: sess.refreshToken })
@@ -57,23 +57,19 @@ const SUPABASE_ANON_KEY = 'COLE-SUA-CHAVE-ANON-PUBLIC-AQUI';
   }
 
   async function rest(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
-    if (!SUPABASE_URL.startsWith('https://') || SUPABASE_URL.includes('COLE-SEU-PROJETO')) {
-      throw new Error('Configure SUPABASE_URL e SUPABASE_ANON_KEY no supabase-client.js.');
-    }
-    let token = SUPABASE_ANON_KEY;
+    const reqHeaders = {
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      ...headers
+    };
     if (auth) {
       const sess = await refreshIfNeeded();
       if (!sess?.accessToken) throw new Error('Sessão expirada. Entre novamente com seu @nickname.');
-      token = sess.accessToken;
+      reqHeaders.Authorization = `Bearer ${sess.accessToken}`;
     }
-    const res = await fetch(`${SUPABASE_URL}${path}`, {
+    const res = await fetch(`${BASE_URL}${path}`, {
       method,
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        ...headers
-      },
+      headers: reqHeaders,
       body: body !== undefined ? JSON.stringify(body) : undefined
     });
     const text = await res.text();
@@ -118,7 +114,7 @@ const SUPABASE_ANON_KEY = 'COLE-SUA-CHAVE-ANON-PUBLIC-AQUI';
     async signOut() {
       const sess = readSession();
       if (sess?.accessToken) {
-        await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+        await fetch(`${BASE_URL}/auth/v1/logout`, {
           method: 'POST',
           headers: {
             apikey: SUPABASE_ANON_KEY,
