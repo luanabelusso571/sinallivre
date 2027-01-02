@@ -1013,13 +1013,19 @@ function loadMonetagWebAds() {
   syncMonetagServiceWorker();
   const src = DB.ads.monetagMultiTagSrc || DEFAULT_ADS.monetagMultiTagSrc;
   const zone = DB.ads.monetagMultiTagZoneId || DEFAULT_ADS.monetagMultiTagZoneId;
-  if (adWebLoaded || !src) return;
+  if (adWebLoaded || !src || document.querySelector('script[data-zapnick-monetag]')) return;
   adWebLoaded = true;
   const s = document.createElement('script');
   s.async = true;
   s.src = src;
   s.setAttribute('data-zone', String(zone));
   s.setAttribute('data-cfasync', 'false');
+  s.dataset.zapnickMonetag = 'true';
+  s.onerror = () => {
+    adWebLoaded = false;
+    s.remove();
+    console.warn('Não foi possível carregar a tag de anúncios Monetag.');
+  };
   (document.head || document.documentElement).appendChild(s);
 }
 
