@@ -127,9 +127,9 @@ jobs:
           sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"1.0\"/versionName \"12.4.${GITHUB_RUN_NUMBER}\"/" app/build.gradle
           sed -i 's|</manifest>|<uses-permission android:name="android.permission.CAMERA"/><uses-permission android:name="android.permission.RECORD_AUDIO"/><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/><uses-feature android:name="android.hardware.camera" android:required="false"/></manifest>|' app/src/main/AndroidManifest.xml
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Assinar APK
+      - name: Assinar APK e pacote Android
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -139,6 +139,7 @@ jobs:
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           BT=$(ls -d "${SDK}/build-tools/"* | sort -V | tail -n 1)
           OUT="ZapNick-v12.4.${GITHUB_RUN_NUMBER}.apk"
+          BUNDLE="ZapNick-v12.4.${GITHUB_RUN_NUMBER}.aab"
           "${BT}/zipalign" -p 4 build/android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
           if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KS_ALIAS" ]; then
             echo "::error::Configure KEYSTORE_BASE64, KEYSTORE_PASSWORD e KEY_ALIAS para assinar o APK."
@@ -150,9 +151,15 @@ jobs:
           KPASS="${K_PASS:-$KS_PASS}"
           "${BT}/apksigner" sign --ks release.keystore --ks-pass "pass:$PASS" --ks-key-alias "$ALIAS" --key-pass "pass:$KPASS" --out "$OUT" aligned.apk
           "${BT}/apksigner" verify "$OUT"
+          export BUNDLE_KEY_PASSWORD="$KPASS"
+          jarsigner -keystore release.keystore -storepass:env KS_PASS -keypass:env BUNDLE_KEY_PASSWORD \
+            -signedjar "$BUNDLE" build/android/app/build/outputs/bundle/release/app-release.aab "$ALIAS"
+          jarsigner -verify "$BUNDLE"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: ZapNick-APK-v12.4.${{ github.run_number }}
-          path: ZapNick-v12.4.${{ github.run_number }}.apk
+          name: ZapNick-Android-v12.4.${{ github.run_number }}
+          path: |
+            ZapNick-v12.4.${{ github.run_number }}.apk
+            ZapNick-v12.4.${{ github.run_number }}.aab
           retention-days: 30
