@@ -1,73 +1,85 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const crypto = require('node:crypto').webcrypto;
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const extract = (start, end) => html.slice(html.indexOf(start), html.indexOf(end));
-const groupId = 'e44ff4cb-24ab-4bdf-b390-65f34ba00001';
-const room = 'grp_' + groupId;
+const source = html.slice(html.indexOf('async function pushMsg('), html.indexOf('let sendingChatMessage = false;'));
 
-async function setup() {
-  const key = await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']);
-  const messages = [], notices = [];
+function setup() {
+  const groupId = 'e44ff4cb-24ab-4bdf-b390-65f34ba00001';
+  const room = `soc_${groupId}`;
+  const messages = [], notices = [], encryptedPayloads = [];
   let session = { userId:'alice' };
+  const envelope = { v:2, ciphertext:'encrypted' };
   const context = vm.createContext({
-    crypto, Uint8Array, TextEncoder, TextDecoder,
-    roomEnc:new TextEncoder(), roomCryptoKeys:new Map([[room, key]]),
-    bytesToBase64: bytes => Buffer.from(bytes).toString('base64'),
-    base64ToBytes: text => Uint8Array.from(Buffer.from(text, 'base64')),
     DB:{ activeRoom:room, msgs:{}, nick:'Alice' },
-    isCloudRoom: id => typeof id === 'string' && (id.startsWith('grp_') || id.startsWith('dm_')),
+    isFreeRoom:() => false,
+    requireVip:() => true,
+    isCloudRoom:id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('soc_')),
+    hasCloud:() => true,
+    encryptSocialGroupMessage:async (id, payload) => {
+      assert.equal(id, groupId);
+      encryptedPayloads.push(payload);
+      return envelope;
+    },
+    encryptRoomPayload:async () => { throw new Error('Unexpected direct-message encryption'); },
     ZapNickCloud:{
       getSession:() => session,
-      sendGroupMessage:async (id, payload) => messages.push({ id, payload })
+      sendSocialGroupMessage:async (id, payload, expectedUserId) => messages.push({ id, payload, expectedUserId }),
+      sendDirectMessage:async () => { throw new Error('Unexpected direct-message send'); }
     },
-    toast:notice => notices.push(notice),
-    renderMsgs:() => {}, renderRooms:() => {}, save:() => {},
-    ephemeralMode:false
+    snapshots:new Map(),
+    renderMsgs:() => {},
+    renderRooms:() => {},
+    save:() => {},
+    toast:notice => { notices.push(notice); return false; },
+    ephMode:false
   });
-  vm.runInContext(
-    extract('async function encryptRoomPayload(', 'function openE2EEModal()') +
-    extract('async function pushMsg(', 'async function sendMsg()') +
-    '\nglobalThis.handlers = { pushMsg, decryptRoomPayload };', context
-  );
-  return { ...context.handlers, context, messages, notices, setSession:value => { session = value; } };
+  vm.runInContext(`${source}\nglobalThis.pushGroupMessage = pushMsg;`, context);
+  return {
+    context, messages, notices, envelope, groupId,
+    encryptedPayloads,
+    pushMsg:context.pushGroupMessage,
+    setSession:value => { session = value; },
+    useEncryption:encrypt => { context.encryptSocialGroupMessage = encrypt; }
+  };
 }
 
-test('group messages are encrypted before sending and decrypt with the group key', async () => {
-  const app = await setup();
+test('social group messages are encrypted before being sent to the cloud', async () => {
+  const app = setup();
   assert.equal(await app.pushMsg({ text:'Olá, universo!' }), true);
   assert.equal(app.messages.length, 1);
-  assert.equal(app.messages[0].id, groupId);
+  assert.equal(app.messages[0].id, app.groupId);
+  assert.equal(app.messages[0].expectedUserId, 'alice');
+  assert.equal(app.encryptedPayloads[0].text, 'Olá, universo!');
+  assert.deepEqual(app.messages[0].payload, app.envelope);
   assert.doesNotMatch(JSON.stringify(app.messages[0].payload), /Olá, universo/);
-  const content = await app.decryptRoomPayload(room, app.messages[0].payload);
-  assert.equal(content.text, 'Olá, universo!');
 });
 
-test('group sends fail closed without a key or account', async () => {
-  const app = await setup();
-  const key = app.context.roomCryptoKeys.get(room);
-  app.context.roomCryptoKeys.clear();
-  assert.equal(await app.pushMsg({ text:'segredo' }), false);
-  assert.match(app.notices.at(-1), /chave compartilhada/);
-  app.context.roomCryptoKeys.set(room, key);
+test('group sends fail closed without the account or encryption key', async () => {
+  const app = setup();
   app.setSession(null);
   assert.equal(await app.pushMsg({ text:'segredo' }), false);
+  assert.equal(app.messages.length, 0);
+
+  app.setSession({ userId:'alice' });
+  app.useEncryption(async () => { throw new Error('Chave do participante indisponível.'); });
+  assert.equal(await app.pushMsg({ text:'segredo' }), false);
+  assert.match(app.notices.at(-1), /Chave do participante/);
   assert.equal(app.messages.length, 0);
 });
 
 test('a session change while encryption is pending prevents a group send', async () => {
-  const app = await setup();
+  const app = setup();
   let finish;
-  app.context.encryptRoomPayload = () => new Promise(resolve => { finish = resolve; });
-  const pending = app.pushMsg({ text:'segredo' });
+  app.useEncryption(() => new Promise(resolve => { finish = resolve; }));
+  const pending = app.pushMsg({ text:'Olá, universo!' });
   app.setSession({ userId:'other' });
-  finish({ version:1, ciphertext:'encrypted' });
+  finish(app.envelope);
   assert.equal(await pending, false);
   assert.equal(app.messages.length, 0);
-  assert.match(app.notices.at(-1), /conta ou conversa mudou/);
+  assert.match(app.notices.at(-1), /conta mudou durante o envio/);
 });

@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Conferir index.html
-        run: test -s index.html
+        run: test -s index.html && test -s social-e2ee.js
 
   site:
     name: 2. Publicar Site
@@ -36,12 +36,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Preparar SDK de chamadas
+        run: |
+          npm ci --ignore-scripts
+          npm run prepare-livekit
+
       - name: Preparar ficheiros
         run: |
           rm -rf _site
           mkdir -p _site
           cp index.html _site/
-          for f in extras.js supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
+          for f in extras.js supabase-client.js social-e2ee.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
           done
           if [ -d vendor ]; then cp -r vendor _site/; fi
@@ -55,7 +64,7 @@ jobs:
           SUPABASE_TEST_ANON_KEY: ${{ vars.SUPABASE_TEST_ANON_KEY }}
         run: |
           mkdir -p _site/test
-          for f in index.html extras.js supabase-client.js livekit-e2ee-worker.js icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
+          for f in index.html extras.js supabase-client.js social-e2ee.js livekit-e2ee-worker.js icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
             if [ -f "$f" ]; then cp "$f" _site/test/; fi
           done
           if [ -d vendor ]; then cp -r vendor _site/test/; fi
@@ -94,12 +103,17 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Preparar SDK de chamadas
+        run: |
+          npm ci --ignore-scripts
+          npm run prepare-livekit
+
       - name: Compilar APK
         run: |
           rm -rf build
           mkdir -p build/www
           cp index.html build/www/
-          for f in extras.js supabase-client.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
+          for f in extras.js supabase-client.js social-e2ee.js livekit-e2ee-worker.js manifest.json sw.js version.json icon.svg app-ads.txt apple-touch-icon.png privacidade.html; do
             if [ -f "$f" ]; then cp "$f" build/www/; fi
           done
           if [ -d vendor ]; then cp -r vendor build/www/; fi

@@ -27,7 +27,8 @@ function setup({ account = null, getPaymentSettings = async () => ({ pixKey: '' 
     toast: message => notices.push(message)
   });
   const html = fs.readFileSync('index.html', 'utf8');
-  const code = html.slice(html.indexOf('async function loadDonationInfo('), html.indexOf('async function renderMyPaymentRequests('));
+  const start = html.indexOf('async function loadDonationInfo(');
+  const code = html.slice(start, html.indexOf('function toAuthIdentity(', start));
   vm.runInContext(
     "let donationPixKey = '', donationSession = null, donationLoadGeneration = 0;\n" +
     code + '\nglobalThis.donations = { loadDonationInfo, copyDonationPix };', context

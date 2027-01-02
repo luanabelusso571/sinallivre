@@ -72,12 +72,17 @@ function setup(configureRoom = () => {}, enabled = true, paid = true) {
       getSession: () => account,
       createLiveToken: async room => { tokenRooms.push(room); return { token: 'test-token', url: 'wss://example.test' }; },
     },
+    requireVip: () => {
+      if (paid) return true;
+      notices.push('Este recurso exige acesso vitalício.');
+      return false;
+    },
     toast: message => notices.push(message),
     openM: () => {}, closeM: () => {}, copyText: () => {},
   });
   function $(id) { return element(id); }
   const html = fs.readFileSync('index.html', 'utf8');
-  const source = html.slice(html.indexOf('async function loadLiveKit()'), html.indexOf('async function setMode(m)'));
+  const source = html.slice(html.indexOf('async function loadLiveKit()'), html.indexOf('async function startChatMedia(kind)'));
   vm.runInContext(`
     let liveKitModule = null, liveRoom = null, liveRoomName = '', mediaJoining = false;
     const mediaWorkers = new WeakMap();
@@ -117,7 +122,7 @@ test('an unencrypted remote track closes the room without attaching it', async (
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(attached, false);
   assert.equal(rooms[0].disconnected, true);
-  assert.match(notices.at(-1), /não foi possível garantir a criptografia/);
+  assert.match(notices.at(-1), /não foi possível garantir a criptografia/i);
 });
 
 test('a worker error immediately closes the room', async () => {
@@ -128,7 +133,7 @@ test('a worker error immediately closes the room', async () => {
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(rooms[0].disconnected, true);
   assert.equal(worker.terminated, true);
-  assert.match(notices.at(-1), /não foi possível garantir a criptografia/);
+  assert.match(notices.at(-1), /não foi possível garantir a criptografia/i);
 });
 
 test('an invite without a valid key never requests a token', async () => {
@@ -143,18 +148,18 @@ test('audience subscribes without enabling devices; host enables devices', async
   await media.joinMediaRoom(invite('live_0123456789abcdef'), 'audience', 'Live', false);
   assert.deepEqual(rooms[0].calls, []);
   assert.equal(element('mediaMuteBtn').disabled, true);
-  assert.match(element('mediaRoomCode').textContent, /chave privada/);
+  assert.match(element('mediaRoomCode').value, /\.([A-Za-z0-9_-]{43})$/);
   await media.closeMediaRoom(false);
   await media.joinMediaRoom(invite('live_fedcba9876543210'), 'host', 'Live', true);
   assert.deepEqual(rooms[1].calls, [['microphone', true], ['camera', true]]);
   assert.equal(element('mediaCameraBtn').disabled, false);
 });
 
-test('free audio calls work without paid access and cannot enable the camera', async () => {
+test('free private audio calls work without paid access and cannot enable the camera', async () => {
   const { media, rooms, element, tokenRooms } = setup(() => {}, true, false);
-  await media.joinMediaRoom(invite('call_audio_0123456789abcdef'), 'participant', 'Áudio', false);
+  await media.joinMediaRoom(invite('call_audio_private_0123456789abcdef'), 'participant', 'Áudio', false);
   assert.equal(rooms.length, 1);
-  assert.deepEqual(tokenRooms, ['call_audio_0123456789abcdef']);
+  assert.deepEqual(tokenRooms, ['call_audio_private_0123456789abcdef']);
   assert.equal(element('mediaCameraBtn').disabled, true);
   await media.toggleMediaCamera();
   assert.deepEqual(rooms[0].calls, [['microphone', true]]);
@@ -194,7 +199,7 @@ test('closing while the microphone permission is pending stops any late track', 
       room.localParticipant.trackPublications.set('mic', { track: { stop: () => { stopped++; } } });
     };
   });
-  const pending = media.joinMediaRoom(invite('call_audio_fedcba9876543210'), 'participant', 'Áudio', false);
+  const pending = media.joinMediaRoom(invite('call_audio_private_fedcba9876543210'), 'participant', 'Áudio', false);
   await new Promise(resolve => setImmediate(resolve));
   await media.closeMediaRoom(false);
   release();

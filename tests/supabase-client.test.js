@@ -293,12 +293,13 @@ test('LiveKit token requests validate the exact room and role and use the authen
   ]);
   await client.signIn('alice@example.test', 'test-password');
   await assert.rejects(client.createLiveToken('live_0123456789abcdef!', 'host'), /Código de sala inválido/);
-  await assert.rejects(client.createLiveToken('call_audio_0123456789abcdef', 'host'), /Tipo de participação inválido/);
+  await assert.rejects(client.createLiveToken('call_audio_private_0123456789abcdef', 'host'), /Tipo de participação inválido/);
   const result = await client.createLiveToken(' live_0123456789abcdef ', 'host');
   assert.equal(result.token, 'livekit-jwt');
   assert.equal(calls[1].options.headers.Authorization, 'Bearer test-token');
   assert.equal(JSON.parse(calls[1].options.body).room, 'live_0123456789abcdef');
   assert.equal(JSON.parse(calls[1].options.body).role, 'host');
+  assert.equal(JSON.parse(calls[1].options.body).context, 'private');
   assert.equal(JSON.parse(calls[1].options.body).e2ee, 1);
 });
 
@@ -317,6 +318,70 @@ test('LiveKit errors are shown and a token cannot outlive its account', async ()
   await client.signIn('second@example.test', 'test-password');
   finishToken({ status: 200, body: { token: 'old-token', url: 'wss://livekit.example.test' } });
   await assert.rejects(pending, /conta mudou ou a sessão expirou/);
+});
+
+test('community, group chat, and donation requests use authenticated server APIs', async () => {
+  const groupId = 'e44ff4cb-24ab-4bdf-b390-65f34ba00001';
+  const { client, calls } = createClient([
+    { status:200, body:{ access_token:'token', expires_in:3600, user:{ id:'user-id' } } },
+    { status:200, body:[] },
+    { status:200, body:[] },
+    { status:200, body:[{ id:groupId, is_member:true }] },
+    { status:200, body:groupId },
+    { status:204 },
+    { status:200, body:[{ pix_key:'pix-key', cash_instructions:'instructions' }] },
+    { status:204 }
+  ]);
+  await client.signIn('alice@example.test', 'password');
+  await client.listCommunities(false);
+  await client.getCommunityFeed('community-id');
+  await client.listSocialGroups();
+  await client.createSocialGroup('Autismo', 'Neurodiversidade');
+  await client.joinSocialGroup(groupId);
+  const paymentSettings = await client.getPaymentSettings();
+  await client.savePaymentSettings(' pix-key ', ' instructions ');
+
+  assert.match(calls[1].url, /rpc\/zn_list_communities$/);
+  assert.equal(calls[1].options.headers.Authorization, 'Bearer token');
+  assert.deepEqual(JSON.parse(calls[1].options.body), { p_show_adult:false });
+  assert.match(calls[2].url, /rpc\/zn_community_feed$/);
+  assert.deepEqual(JSON.parse(calls[2].options.body), { p_community_id:'community-id', p_show_adult:false });
+  assert.match(calls[3].url, /rpc\/zn_list_chat_groups$/);
+  assert.match(calls[4].url, /rpc\/zn_create_chat_group$/);
+  assert.deepEqual(JSON.parse(calls[4].options.body), {
+    p_name:'Autismo', p_category:'Neurodiversidade', p_is_public:true, p_is_adult:false
+  });
+  assert.match(calls[5].url, /rpc\/zn_join_chat_group$/);
+  assert.equal(paymentSettings.pixKey, 'pix-key');
+  assert.equal(paymentSettings.cashInstructions, 'instructions');
+  assert.match(calls[6].url, /zapnick_payment_settings\?id=eq\.1/);
+  assert.match(calls[7].url, /rpc\/zapnick_save_payment_settings$/);
+  assert.deepEqual(JSON.parse(calls[7].options.body), {
+    p_pix_key:'pix-key', p_cash_instructions:'instructions'
+  });
+});
+
+test('E2EE identity backup and group recipient keys stay behind authenticated RPCs', async () => {
+  const publicKey = { kty:'EC', crv:'P-256', x:'x-value', y:'y-value' };
+  const backup = { v:1, salt:'salt', iv:'iv', ciphertext:'encrypted' };
+  const { client, calls } = createClient([
+    { status:200, body:{ access_token:'token', expires_in:3600, user:{ id:'user-id' } } },
+    { status:200, body:{ public_key:publicKey, backup } },
+    { status:204 },
+    { status:200, body:[{ user_id:'user-id', public_key:publicKey }] }
+  ]);
+  await client.signIn('alice@example.test', 'password');
+  assert.equal(JSON.stringify(await client.getE2EEIdentity('user-id')), JSON.stringify({ public_key:publicKey, backup }));
+  await client.saveE2EEIdentity(publicKey, backup, 'user-id');
+  assert.equal(JSON.stringify(await client.listSocialGroupE2EEKeys('group-id', 'user-id')), JSON.stringify([{ user_id:'user-id', public_key:publicKey }]));
+
+  assert.match(calls[1].url, /rpc\/zn_get_my_e2ee_identity$/);
+  assert.deepEqual(JSON.parse(calls[1].options.body), {});
+  assert.match(calls[2].url, /rpc\/zn_save_e2ee_identity$/);
+  assert.deepEqual(JSON.parse(calls[2].options.body), { p_public_key:publicKey, p_backup:backup });
+  assert.match(calls[3].url, /rpc\/zn_list_chat_group_e2ee_keys$/);
+  assert.deepEqual(JSON.parse(calls[3].options.body), { p_group_id:'group-id' });
+  await assert.rejects(client.getE2EEIdentity('different-user'), /conta mudou/);
 });
 
 test('friend request looks up a nickname and sends the authenticated user ID', async () => {

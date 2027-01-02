@@ -1,10 +1,12 @@
 const encoder = new TextEncoder();
-const ROOM_PATTERN = /^(?:live|call_audio|call_video)_[a-f0-9]{16}$/;
+const ROOM_PATTERN = /^(?:live|call_video)_[a-f0-9]{16}$|^call_audio_(?:private|group)_[a-f0-9]{16}$/;
 const TOKEN_LIFETIME_SECONDS = 10 * 60;
 const MEDIA_E2EE_READY = true;
 const DEFAULT_ORIGIN = "https://luanabelusso571.github.io";
 const ALLOWED_ORIGINS = new Set([
   DEFAULT_ORIGIN,
+  "https://zapnick.com.br",
+  "https://www.zapnick.com.br",
   "capacitor://localhost",
   "https://localhost",
   "http://localhost",
@@ -92,7 +94,9 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Solicitação inválida." }, 400, origin);
   }
   if (!body || typeof body !== "object") return jsonResponse({ error: "Solicitação inválida." }, 400, origin);
-  const { room, role, e2ee } = body as { room?: unknown; role?: unknown; e2ee?: unknown };
+  const { room, role, context, e2ee } = body as {
+    room?: unknown; role?: unknown; context?: unknown; e2ee?: unknown;
+  };
   if (e2ee !== 1) {
     return jsonResponse({ error: "Atualize o aplicativo para usar mídia protegida." }, 400, origin);
   }
@@ -101,6 +105,14 @@ Deno.serve(async (request: Request) => {
   }
   const isLive = room.startsWith("live_");
   const isAudioCall = room.startsWith("call_audio_");
+  const isGroupAudioCall = room.startsWith("call_audio_group_");
+  if (!["private", "group"].includes(String(context))) {
+    return jsonResponse({ error: "Tipo de conversa inválido." }, 400, origin);
+  }
+  if (isAudioCall && ((isGroupAudioCall && context !== "group") ||
+      (!isGroupAudioCall && context !== "private"))) {
+    return jsonResponse({ error: "Tipo de conversa não corresponde à sala." }, 400, origin);
+  }
   if ((role === "host" && !isLive) ||
       (role === "audience" && !isLive) ||
       (role === "participant" && isLive) ||
@@ -136,14 +148,15 @@ Deno.serve(async (request: Request) => {
     return jsonResponse({ error: "Não foi possível verificar sua conta." }, 401, origin);
   }
 
-  if (!isAudioCall) {
+  const freePrivateAudioCall = isAudioCall && !isGroupAudioCall && context === "private";
+  if (!freePrivateAudioCall) {
     if (!serviceRoleKey) {
-      return jsonResponse({ error: "A verificação do acesso vitalício não está configurada." }, 503, origin);
+      return jsonResponse({ error: "A verificação do acesso VIP não está configurada." }, 503, origin);
     }
-    let membershipResponse: Response;
+    let profileResponse: Response;
     try {
-      membershipResponse = await fetch(
-        `${supabaseUrl}/rest/v1/zapnick_vip_memberships?user_id=eq.${encodeURIComponent(user.id)}&select=user_id&limit=1`,
+      profileResponse = await fetch(
+        `${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=id,is_vip,vip_until&limit=1`,
         {
           headers: {
             apikey: serviceRoleKey,
@@ -153,17 +166,45 @@ Deno.serve(async (request: Request) => {
         },
       );
     } catch {
-      return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
+      return jsonResponse({ error: "Não foi possível verificar o acesso VIP." }, 503, origin);
     }
-    if (!membershipResponse.ok) {
-      return jsonResponse({ error: "A verificação do acesso vitalício não está configurada." }, 503, origin);
+    if (!profileResponse.ok) {
+      return jsonResponse({ error: "A verificação do acesso VIP não está configurada." }, 503, origin);
     }
-    const memberships = await membershipResponse.json().catch(() => null);
-    if (!Array.isArray(memberships)) {
-      return jsonResponse({ error: "Não foi possível verificar o acesso vitalício." }, 503, origin);
+    const profiles = await profileResponse.json().catch(() => null);
+    if (!Array.isArray(profiles)) {
+      return jsonResponse({ error: "Não foi possível verificar o acesso VIP." }, 503, origin);
     }
-    if (!memberships.some((membership) => membership?.user_id === user.id)) {
-      return jsonResponse({ error: "Este recurso exige o acesso vitalício confirmado na sua conta." }, 403, origin);
+    const profile = profiles.find((candidate) => candidate?.id === user.id);
+    let activeVip = profile?.is_vip === true ||
+      (typeof profile?.vip_until === "string" && Date.parse(profile.vip_until) > Date.now());
+    if (!activeVip) {
+      let adminResponse: Response;
+      try {
+        adminResponse = await fetch(
+          `${supabaseUrl}/rest/v1/zapnick_admins?user_id=eq.${encodeURIComponent(user.id)}&select=user_id&limit=1`,
+          {
+            headers: {
+              apikey: serviceRoleKey,
+              Authorization: `Bearer ${serviceRoleKey}`,
+            },
+            cache: "no-store",
+          },
+        );
+      } catch {
+        return jsonResponse({ error: "Não foi possível verificar o acesso administrativo." }, 503, origin);
+      }
+      if (!adminResponse.ok) {
+        return jsonResponse({ error: "A verificação do acesso administrativo não está configurada." }, 503, origin);
+      }
+      const admins = await adminResponse.json().catch(() => null);
+      if (!Array.isArray(admins)) {
+        return jsonResponse({ error: "Não foi possível verificar o acesso administrativo." }, 503, origin);
+      }
+      activeVip = admins.some((admin) => admin?.user_id === user.id);
+    }
+    if (!activeVip) {
+      return jsonResponse({ error: "Este recurso exige um plano VIP ativo ou vitalício." }, 403, origin);
     }
   }
 

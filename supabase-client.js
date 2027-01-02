@@ -3,33 +3,40 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
 
 (function () {
   const BASE_URL = SUPABASE_URL.trim().replace(/\/+$/, '');
-  const SESS_KEY = window.__ZN_TEST_MODE ? 'zn_supabase_test_session_v1' : 'zn_supabase_session_v1';
+  const browser = typeof window === 'undefined' ? globalThis : window;
+  const SESS_KEY = browser.__ZN_TEST_MODE ? 'zn_supabase_test_session_v1' : 'zn_supabase_session_v1';
+  let sessionMemory = null;
 
   function readSession() {
     try {
+      if (typeof localStorage === 'undefined') return sessionMemory;
       const raw = localStorage.getItem(SESS_KEY);
-      if (!raw) return null;
+      if (!raw) return sessionMemory;
       const s = JSON.parse(raw);
       return s && s.accessToken && s.userId ? s : null;
     } catch {
-      return null;
+      return sessionMemory;
     }
   }
 
   function writeSession(data) {
     if (!data || !data.access_token || !data.user?.id) return null;
+    const expiresIn = Number(data.expires_in) || 3600;
+    const refreshSkew = Math.min(60, Math.max(0, Math.floor(expiresIn * 0.1)));
     const sess = {
       userId: data.user.id,
       email: data.user.email || '',
       accessToken: data.access_token,
       refreshToken: data.refresh_token || '',
-      expiresAt: Date.now() + ((Number(data.expires_in) || 3600) - 60) * 1000
+      expiresAt: Date.now() + (expiresIn - refreshSkew) * 1000
     };
+    sessionMemory = sess;
     try { localStorage.setItem(SESS_KEY, JSON.stringify(sess)); } catch {}
     return sess;
   }
 
   function clearSession() {
+    sessionMemory = null;
     try { localStorage.removeItem(SESS_KEY); } catch {}
   }
 
@@ -55,7 +62,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     }
   }
 
-  async function rest(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
+  async function rest(path, { method = 'GET', body, headers = {}, auth = true, expectedUserId } = {}) {
     const reqHeaders = {
       apikey: SUPABASE_ANON_KEY,
       'Content-Type': 'application/json',
@@ -64,6 +71,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
     if (auth) {
       const sess = await refreshIfNeeded();
       if (!sess?.accessToken) throw new Error('Sessão expirada. Entre novamente com seu @nickname.');
+      if (expectedUserId && sess.userId !== expectedUserId) throw new Error('A conta mudou durante a operação. Tente novamente.');
       reqHeaders.Authorization = `Bearer ${sess.accessToken}`;
     }
     let res;
@@ -71,7 +79,8 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       res = await fetch(`${BASE_URL}${path}`, {
         method,
         headers: reqHeaders,
-        body: body !== undefined ? JSON.stringify(body) : undefined
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        cache: 'no-store'
       });
     } catch (error) {
       if (path === '/functions/v1/mercadopago') {
@@ -96,15 +105,30 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
         };
         throw new Error(messages[res.status] || `Erro ao abrir o pagamento (HTTP ${res.status}).`);
       }
+      if (path === '/functions/v1/livekit-token') {
+        throw new Error(json?.error || `Erro ao conectar à chamada (HTTP ${res.status}).`);
+      }
       const msg = json?.msg || json?.error_description || json?.message || json?.hint || `Erro HTTP ${res.status}`;
       throw new Error(msg);
     }
     return json;
   }
 
-  window.ZapNickCloud = {
+  browser.ZapNickCloud = {
     getSession() {
       return readSession();
+    },
+
+    async getE2EEIdentity(expectedUserId) {
+      return rest('/rest/v1/rpc/zn_get_my_e2ee_identity', {
+        method: 'POST', body: {}, expectedUserId
+      });
+    },
+
+    async saveE2EEIdentity(publicKey, backup, expectedUserId) {
+      await rest('/rest/v1/rpc/zn_save_e2ee_identity', {
+        method: 'POST', body: { p_public_key: publicKey, p_backup: backup }, expectedUserId
+      });
     },
 
     async signIn(email, password) {
@@ -195,6 +219,159 @@ const SUPABASE_ANON_KEY = 'sb_publishable_ht7mJ2hEtCOaTGeFmqcBZA_XyWtYgYi';
       const data = await rest('/functions/v1/mercadopago', { method: 'POST', body: { plan, email, return_url: returnUrl } });
       if (!/^https:\/\/(www\.)?mercadopago\.com(\.br)?\//.test(data?.url)) throw new Error('Resposta inválida do Mercado Pago.');
       return data.url;
+    },
+
+    async createLiveToken(room, role, context = 'private') {
+      const cleanRoom = String(room || '').trim();
+      let sess = readSession();
+      if (!sess || (sess.expiresAt && Date.now() >= sess.expiresAt)) sess = await refreshIfNeeded();
+      if (!sess) throw new Error('Entre na conta primeiro.');
+      if (!/^(?:live|call_video)_[a-f0-9]{16}$|^call_audio_(?:private|group)_[a-f0-9]{16}$/.test(cleanRoom)) {
+        throw new Error('Código de sala inválido.');
+      }
+      const isLive = cleanRoom.startsWith('live_');
+      if ((role === 'host' && !isLive) || (role === 'audience' && !isLive) ||
+          (role === 'participant' && isLive) ||
+          !['host', 'audience', 'participant'].includes(role)) {
+        throw new Error('Tipo de participação inválido para esta sala.');
+      }
+      if (!['private', 'group'].includes(context)) throw new Error('Tipo de conversa inválido.');
+      const data = await rest('/functions/v1/livekit-token', {
+        method: 'POST',
+        auth: false,
+        headers: { Authorization: `Bearer ${sess.accessToken}` },
+        body: { room: cleanRoom, role, context, e2ee: 1 }
+      });
+      const current = readSession();
+      if (current?.userId !== sess.userId || current?.accessToken !== sess.accessToken) {
+        throw new Error('A conta mudou ou a sessão expirou durante a conexão.');
+      }
+      if (typeof data?.token !== 'string' || !/^wss:\/\//.test(data?.url || '')) {
+        throw new Error('Resposta inválida do serviço de chamadas.');
+      }
+      return { token: data.token, url: data.url };
+    },
+
+    async getPaymentSettings() {
+      const rows = await rest('/rest/v1/zapnick_payment_settings?id=eq.1&select=pix_key,cash_instructions');
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida das informações de doação.');
+      const row = rows[0] || {};
+      return { pixKey: row.pix_key || '', cashInstructions: row.cash_instructions || '' };
+    },
+
+    async savePaymentSettings(pixKey, cashInstructions) {
+      await rest('/rest/v1/rpc/zapnick_save_payment_settings', {
+        method: 'POST',
+        body: {
+          p_pix_key: String(pixKey || '').trim(),
+          p_cash_instructions: String(cashInstructions || '').trim()
+        }
+      });
+    },
+
+    async listCommunities(showAdult = false) {
+      const rows = await rest('/rest/v1/rpc/zn_list_communities', {
+        method: 'POST', body: { p_show_adult: Boolean(showAdult) }
+      });
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida ao carregar comunidades.');
+      return rows;
+    },
+
+    async getCommunityFeed(communityId, showAdult = false) {
+      const rows = await rest('/rest/v1/rpc/zn_community_feed', {
+        method: 'POST',
+        body: { p_community_id: communityId, p_show_adult: Boolean(showAdult) }
+      });
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida ao carregar publicações.');
+      return rows;
+    },
+
+    async getCommunityComments(postId, showAdult = false) {
+      const rows = await rest('/rest/v1/rpc/zn_community_comments', {
+        method: 'POST',
+        body: { p_post_id: postId, p_show_adult: Boolean(showAdult) }
+      });
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida ao carregar comentários.');
+      return rows;
+    },
+
+    async confirmAdult() {
+      await rest('/rest/v1/rpc/zn_confirm_adult', { method: 'POST', body: {} });
+    },
+
+    async createCommunityPost(communityId, title, body) {
+      return rest('/rest/v1/rpc/zn_create_community_post', {
+        method: 'POST', body: { p_community_id: communityId, p_title: title, p_body: body }
+      });
+    },
+
+    async commentCommunityPost(postId, body, showAdult = false) {
+      return rest('/rest/v1/rpc/zn_comment_community_post', {
+        method: 'POST', body: { p_post_id: postId, p_body: body, p_show_adult: Boolean(showAdult) }
+      });
+    },
+
+    async toggleCommunityLike(postId, showAdult = false) {
+      return rest('/rest/v1/rpc/zn_toggle_community_like', {
+        method: 'POST', body: { p_post_id: postId, p_show_adult: Boolean(showAdult) }
+      });
+    },
+
+    async listSocialGroups(showAdult = false) {
+      const rows = await rest('/rest/v1/rpc/zn_list_chat_groups', {
+        method: 'POST', body: { p_show_adult: Boolean(showAdult) }
+      });
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida ao carregar grupos.');
+      return rows;
+    },
+
+    async createSocialGroup(name, category, isPublic = true, isAdult = false) {
+      return rest('/rest/v1/rpc/zn_create_chat_group', {
+        method: 'POST',
+        body: { p_name: name, p_category: category, p_is_public: Boolean(isPublic), p_is_adult: Boolean(isAdult) }
+      });
+    },
+
+    async joinSocialGroup(groupId, showAdult = false) {
+      await rest('/rest/v1/rpc/zn_join_chat_group', {
+        method: 'POST', body: { p_group_id: groupId, p_show_adult: Boolean(showAdult) }
+      });
+    },
+
+    async listSocialGroupE2EEKeys(groupId, expectedUserId) {
+      const rows = await rest('/rest/v1/rpc/zn_list_chat_group_e2ee_keys', {
+        method: 'POST', body: { p_group_id: groupId }, expectedUserId
+      });
+      if (!Array.isArray(rows)) throw new Error('Resposta inválida das chaves do grupo.');
+      return rows;
+    },
+
+    async inviteSocialGroupMember(groupId, nickname) {
+      await rest('/rest/v1/rpc/zn_invite_chat_group_member', {
+        method: 'POST',
+        body: { p_group_id: groupId, p_nickname: String(nickname || '').trim().replace(/^@/, '').toLowerCase() }
+      });
+    },
+
+    async getSocialGroupMessages(groupId) {
+      const rows = await rest(`/rest/v1/zn_chat_group_messages?group_id=eq.${encodeURIComponent(groupId)}&select=id,group_id,sender_id,ciphertext,created_at&order=created_at.desc,id.desc&limit=200`);
+      const messages = Array.isArray(rows) ? rows.reverse() : [];
+      const ids = [...new Set(messages.map(row => row.sender_id).filter(Boolean))];
+      if (!ids.length) return messages;
+      const profiles = await rest(`/rest/v1/profiles?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,nickname`);
+      const names = new Map((Array.isArray(profiles) ? profiles : []).map(profile => [profile.id, profile.nickname]));
+      return messages.map(row => ({ ...row, sender_nickname: names.get(row.sender_id) || 'membro' }));
+    },
+
+    async sendSocialGroupMessage(groupId, ciphertext, expectedUserId) {
+      const sess = await refreshIfNeeded();
+      if (!sess) throw new Error('Entre na conta primeiro.');
+      if (expectedUserId && sess.userId !== expectedUserId) throw new Error('A conta mudou durante o envio. Tente novamente.');
+      await rest('/rest/v1/zn_chat_group_messages', {
+        method: 'POST',
+        body: { group_id: groupId, sender_id: sess.userId, ciphertext },
+        expectedUserId: expectedUserId || sess.userId
+      });
     },
 
     // === AMIGOS E CONVITES (NOTIFICAÇÃO E DM EM TEMPO REAL) ===

@@ -232,9 +232,11 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   <nav class="dock">
     <button class="on" data-v="v-access" onclick="go('v-access')"><span>💎</span><span>Planos</span></button>
     <button data-v="v-chat" onclick="go('v-chat')"><span>💬</span><span>Chats</span><span id="dockReqBadge" class="badge-n hide">0</span></button>
-    <button data-v="v-lives" onclick="go('v-lives')"><span>📺</span><span>Lives</span></button>
+    <button data-v="v-donations" onclick="go('v-donations')"><span>💝</span><span>Doações</span></button>
+    <button data-paid data-v="v-communities" onclick="go('v-communities')"><span>🌐</span><span>🔒 Comunidades</span></button>
+    <button data-paid data-v="v-lives" onclick="go('v-lives')"><span>📺</span><span>🔒 Lives</span></button>
     <button data-paid data-v="v-feed" onclick="go('v-feed')"><span>🏠</span><span id="lblFeed">🔒 Hub</span></button>
-    <button data-v="v-senior" onclick="go('v-senior')"><span>🛡️</span><span>Saúde</span></button>
+    <button data-paid data-v="v-senior" onclick="go('v-senior')"><span>🛡️</span><span>🔒 Saúde</span></button>
     <button data-paid data-v="v-tools" onclick="go('v-tools')"><span>✏️</span><span id="lblTools">🔒 Estúdio</span></button>
   </nav>
 
@@ -252,8 +254,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <div class="price-big" style="color:var(--txt)">R$ 0</div>
               <ul class="feat">
                 <li><b>Adicionar @amigos</b> e conversar no privado (DM) grátis</li>
-                <li>Salas locais neste aparelho</li>
-                <li>Botão SOS de emergência e Detector Anti-Golpe</li>
+                <li>Chamadas de voz no privado</li>
+                <li>Área de doações voluntárias</li>
                 <li>Com anúncios no site e no app</li>
               </ul>
               <button class="btn-sm btn-a" onclick="go('v-chat')" style="margin-top:auto">Usar Grátis</button>
@@ -266,7 +268,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <ul class="feat">
                 <li><b>VIP Lite (a partir de R$ 4,90):</b> apenas remove os anúncios</li>
                 <li><b>Zero anúncios</b> no site e no APK</li>
-                <li>Grupos privados na nuvem + Áudios, Anexos, 30s, Acordos e GPS</li>
+                <li>Grupos e comunidades interativas, com publicações longas</li>
+                <li>Videochamadas e lives em conversas privadas e grupos</li>
                 <li>Hub Social: Feed, Fotos, Stories e Enquetes</li>
                 <li>Estúdio Pro: Texto, Planilha, Lousa, Foco, Projetos e Backup</li>
                 <li>Saúde Pro (Remédios e Pressão), Camuflagem e Temas Ouro/Neon</li>
@@ -283,8 +286,8 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
           <span id="accessStatus" class="mut">Perfil: <b id="nickBadge">@visitante</b> • Plano atual: <b id="planTxt">Gratuito</b></span>
         </div>
 
-        <div class="card">
-          <h3>🆘 Emergência Rápida (Grátis)</h3>
+        <div class="card" data-paid>
+          <h3>🆘 Emergência Rápida (VIP)</h3>
           <div class="row">
             <button class="btn-d" onclick="triggerSOS()">🆘 Enviar SOS</button>
             <button onclick="go('v-senior')">Abrir Anti-Golpe</button>
@@ -303,6 +306,58 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
       </div>
     </section>
 
+    <section id="v-donations" class="view">
+      <div class="wrap">
+        <div class="card">
+          <h2>💝 Apoie o ZapNick</h2>
+          <p class="mut">Sua contribuição ajuda a manter o app e o site no ar. Doação é voluntária e não ativa nem altera planos.</p>
+          <p id="donationStatus" class="mut" role="status">Carregando informações...</p>
+          <label for="donationPix" class="mut">Chave Pix para doação</label>
+          <input id="donationPix" readonly style="width:100%" aria-label="Chave Pix para doação">
+          <div class="row">
+            <button id="donationCopyBtn" class="btn-p" onclick="copyDonationPix()" disabled>Copiar chave Pix</button>
+            <button id="donationLoginBtn" onclick="openAccountModal()">Entrar na conta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="v-communities" class="view">
+      <div class="wrap">
+        <div class="card">
+          <h2>🌐 Comunidades e grupos</h2>
+          <p class="mut">Comunidades, publicações, comentários e grupos interativos exigem VIP ativo. Respeite as pessoas; o espaço sobre autismo é de convivência, não substitui orientação profissional.</p>
+          <label class="row mut"><input id="showAdultCommunities" type="checkbox" onchange="toggleAdultCommunities(this.checked)"> Tenho 18 anos ou mais e quero mostrar Namoro 18+</label>
+          <p class="mut">A confirmação é uma declaração pessoal, não uma verificação de idade.</p>
+          <div id="communityList" style="display:grid;gap:8px"></div>
+          <p id="communityStatus" class="mut" role="status"></p>
+        </div>
+        <div id="communityDetail" class="card hide">
+          <div class="row between"><div><h3 id="communityTitle"></h3><p id="communityDescription" class="mut"></p></div><button class="btn-sm" onclick="closeCommunity()">Voltar</button></div>
+          <div id="communityPostForm" class="card hide">
+            <strong>Nova publicação VIP</strong>
+            <input id="communityPostTitle" maxlength="160" placeholder="Título (até 160 caracteres)" style="width:100%">
+            <textarea id="communityPostBody" maxlength="20000" rows="6" placeholder="Escreva sua publicação (até 20.000 caracteres)" style="width:100%"></textarea>
+            <button class="btn-p" onclick="createCommunityPost()">Publicar</button>
+          </div>
+          <div id="communityFeed" style="display:grid;gap:8px"></div>
+          <p id="communityFeedStatus" class="mut" role="status"></p>
+        </div>
+        <div class="card">
+          <div class="row between"><h3>💬 Grupos de conversa</h3><button class="btn-sm btn-g" onclick="openSocialGroupForm()">+ Criar grupo VIP</button></div>
+          <p class="mut">Grupos de conversa sincronizados exigem VIP. Os grupos públicos permitem entrar; os privados podem ser acessados por convite.</p>
+          <div id="socialGroupList" style="display:grid;gap:8px"></div>
+          <p id="socialGroupStatus" class="mut" role="status"></p>
+          <div id="socialGroupForm" class="card hide">
+            <input id="socialGroupName" maxlength="80" placeholder="Nome do grupo">
+            <input id="socialGroupCategory" maxlength="40" placeholder="Categoria">
+            <label class="row"><input id="socialGroupPublic" type="checkbox" checked> Grupo público (pessoas VIP podem entrar)</label>
+            <button class="btn-p" onclick="createSocialGroup()">Criar grupo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS E EXTRAS NO VIP E ADM) -->
     <section id="v-chat" class="view">
       <div id="chatShell" class="chat-shell">
@@ -311,9 +366,9 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
             <strong>💬 Conversas</strong>
             <div class="row">
               <button class="btn-sm btn-a" onclick="openFriendModal()">+ @Amigo<span id="chatReqBadge" class="badge-n hide">0</span></button>
-              <button class="btn-sm" id="btnGroupOpen" onclick="openGroupModal()">+ Grupo 💎</button>
+              <button class="btn-sm" id="btnGroupOpen" onclick="openSocialGroupForm()">+ Grupo 💎</button>
               <a class="btn-sm btn-p" href="https://app.element.io/" target="_blank" rel="noopener noreferrer">🔐 Abrir Element</a>
-              <button class="btn-sm" onclick="openM('m-nearby')">📶 Wi‑Fi direto</button>
+              <button class="btn-sm" onclick="if(requireVip('Wi‑Fi direto'))openM('m-nearby')">📶 Wi‑Fi direto 🔒</button>
               <button class="btn-sm" onclick="openM('m-lora')">📻 LoRa</button>
             </div>
           </div>
@@ -337,6 +392,9 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
               <button id="btnEph" class="btn-sm" onclick="toggleEph()">⏱️ Off</button>
               <button id="btnGuard" class="btn-sm btn-a" onclick="sendGuardian()">🛡️ Bem</button>
               <button id="btnAgree" class="btn-sm" onclick="openAgreeModal()">📜 Acordo</button>
+              <button id="btnCallVoice" class="btn-sm" onclick="startChatMedia('audio')">📞 Voz</button>
+              <button id="btnCallVideo" class="btn-sm" onclick="startChatMedia('video')">📹 Vídeo VIP</button>
+              <button id="btnCallLive" class="btn-sm" onclick="startChatMedia('live')">🔴 Live VIP</button>
             </div>
           </div>
           <div id="msgBox" class="msgs"></div>
@@ -674,6 +732,26 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
   </div>
 </div>
 
+<div id="m-media" class="modal" onclick="if(event.target===this)closeMediaRoom()">
+  <div class="m-box wide">
+    <div class="row between">
+      <h3 id="mediaRoomTitle">Chamada</h3>
+      <button class="btn-sm" onclick="closeMediaRoom()">✕</button>
+    </div>
+    <p id="mediaRoomStatus" class="mut" role="status"></p>
+    <div id="mediaRoomTracks" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px"></div>
+    <div class="row">
+      <button id="mediaMuteBtn" class="btn-sm" onclick="toggleMediaMicrophone()">🎙️ Silenciar</button>
+      <button id="mediaCameraBtn" class="btn-sm" onclick="toggleMediaCamera()">📷 Câmera Off</button>
+      <button id="mediaAudioBtn" class="btn-sm hide" onclick="startMediaAudio()">🔊 Ativar áudio</button>
+      <button class="btn-d" onclick="closeMediaRoom()">Encerrar</button>
+    </div>
+    <label class="mut" for="mediaRoomCode">Código privado da chamada — compartilhe fora do chat</label>
+    <textarea id="mediaRoomCode" rows="2" readonly style="width:100%"></textarea>
+    <button class="btn-sm" onclick="copyText($('mediaRoomCode').value)">Copiar convite</button>
+  </div>
+</div>
+
 <!-- PAINEL MASTER ADM COMPLETO (@lulu — VIP TOTAL + ZERO ANÚNCIOS) -->
 <div id="m-adm" class="modal" onclick="if(event.target===this)closeM('m-adm')">
   <div class="m-box wide">
@@ -698,8 +776,11 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
         <div class="mut">Os pagamentos e as liberações ficam no Mercado Pago.</div>
         <label class="mut">WhatsApp SOS / Suporte (só números com DDD)<input id="aWpp" placeholder="5554999999999" style="width:100%"></label>
         <label class="mut">Telefone de Emergência (Botão Ligar)<input id="aFam" placeholder="192" style="width:100%"></label>
+        <label class="mut">Chave Pix para doações<input id="aDonationPix" maxlength="200" placeholder="Chave Pix do ZapNick" style="width:100%"></label>
+        <label class="mut">Instruções para doações<textarea id="aDonationText" maxlength="500" rows="2" style="width:100%"></textarea></label>
         <div class="row">
           <button class="btn-a" onclick="saveAdm()">💾 Salvar Config</button>
+          <button class="btn-sm" onclick="saveDonationSettings()">💝 Salvar doações</button>
         </div>
       </div>
 
@@ -766,6 +847,7 @@ ul.feat{padding-left:16px;display:flex;flex-direction:column;gap:4px;font-size:.
 </div>
 
 <script src="./supabase-client.js"></script>
+<script src="./social-e2ee.js"></script>
 <script src="./extras.js"></script>
 <script>
 // === CONFIGURAÇÃO BASE ===
@@ -785,6 +867,7 @@ const CONFIG = {
   monetagSwZoneId: '12603591',
   monetagSwPath: './sw.js'
 };
+const MEDIA_E2EE_READY = true;
 
 // === ANÚNCIOS MONETAG (APENAS PLANO GRÁTIS; NUNCA PARA @lulu OU VIP) ===
 const DEFAULT_ADS = {
@@ -872,20 +955,20 @@ let DB = (() => {
 let semiAccess = false;
 let paidAccess = false, adminAccess = false, adminUserId = null, adminAccessToken = null, admPreviewFree = false;
 let openVipAfterAuth = false;
-let cloudGroups = [], recorder = null, lastMedAlertMin = '';
+let cloudGroups = [], socialGroups = [], recorder = null, lastMedAlertMin = '';
 let ephMode = false, pendingImg = '', disgExp = '', pomoSec = 1500, pomoT = null, drawInit = false, drawing = false, renderGen = 0;
 let adWebLoaded = false, adNavCount = 0, adMsgCount = 0, lastAdWallAt = 0, adWallTick = null;
 let invBannerTimer = null, pollTickCount = 0, lastFriendData = { requests: [], friends: [] };
 const roomKeys = new Map(), keyPromises = new Map(), snapshots = new Map(), enc = new TextEncoder();
 const alertedReqIds = new Set(), syncedFriendIds = new Set();
+let communityItems = [], selectedCommunity = null, showAdultCommunities = false;
+let socialE2EEIdentity = null;
 
 const hasCloud = () => typeof window.ZapNickCloud !== 'undefined';
-const isCloudRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_'));
+const isCloudRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('grp_') || id.startsWith('soc_'));
 const isDmRoom = id => typeof id === 'string' && (id.startsWith('dm_') || id.startsWith('ldm_'));
 const isFreeRoom = id => {
-  if (id === 'amizade' || id === 'natureza' || isDmRoom(id)) return true;
-  const g = DB.groups.find(x => x.id === id);
-  return Boolean(g && g.free);
+  return isDmRoom(id);
 };
 
 // === ACESSO ADMINISTRATIVO CONFIRMADO NO SERVIDOR ===
@@ -1141,6 +1224,68 @@ async function payMercadoPago() {
   finally { button.disabled = false; }
 }
 
+let donationPixKey = '', donationSession = null, donationLoadGeneration = 0;
+async function loadDonationInfo() {
+  const generation = ++donationLoadGeneration, session = ZapNickCloud.getSession();
+  donationSession = session?.userId || null;
+  $('donationPix').value = '';
+  $('donationCopyBtn').disabled = true;
+  $('donationLoginBtn').classList.toggle('hide', Boolean(session));
+  if (!session) {
+    donationPixKey = '';
+    $('donationStatus').textContent = 'Entre na sua conta para consultar a chave Pix de doação.';
+    return;
+  }
+  $('donationStatus').textContent = 'Carregando informações...';
+  try {
+    const settings = await ZapNickCloud.getPaymentSettings();
+    if (generation !== donationLoadGeneration || ZapNickCloud.getSession()?.userId !== session.userId) return;
+    donationPixKey = String(settings?.pixKey || '').trim();
+    $('donationPix').value = donationPixKey;
+    $('donationCopyBtn').disabled = !donationPixKey;
+    $('donationStatus').textContent = donationPixKey
+      ? 'Doação voluntária. Ela não libera nem altera planos.'
+      : 'A chave Pix para doações ainda não foi configurada.';
+  } catch (error) {
+    if (generation !== donationLoadGeneration) return;
+    donationPixKey = '';
+    $('donationPix').value = '';
+    $('donationCopyBtn').disabled = true;
+    $('donationStatus').textContent = error?.message || 'Não foi possível carregar as informações de doação.';
+  }
+}
+
+function copyDonationPix() {
+  const session = ZapNickCloud.getSession();
+  if (!session || session.userId !== donationSession) {
+    $('donationCopyBtn').disabled = true;
+    $('donationStatus').textContent = 'Entre novamente para copiar a chave Pix.';
+    return;
+  }
+  if (!donationPixKey) return;
+  copyText(donationPixKey);
+}
+
+async function loadDonationSettingsForAdmin() {
+  if (!isRealAdmin()) return;
+  try {
+    const settings = await ZapNickCloud.getPaymentSettings();
+    $('aDonationPix').value = settings?.pixKey || '';
+    $('aDonationText').value = settings?.cashInstructions || '';
+  } catch (error) {
+    toast(error?.message || 'Não foi possível carregar as configurações de doação.');
+  }
+}
+
+async function saveDonationSettings() {
+  if (!isRealAdmin()) return toast('Não autorizado.');
+  try {
+    await ZapNickCloud.savePaymentSettings($('aDonationPix').value, $('aDonationText').value);
+    toast('Configurações de doação salvas.');
+    if (document.getElementById('v-donations').classList.contains('on')) await loadDonationInfo();
+  } catch (error) { toast(error?.message || 'Não foi possível salvar as configurações de doação.'); }
+}
+
 // === VALIDAÇÃO RÍGIDA DE @NICKNAME ÚNICO (SEM BRECHA DE E-MAIL REAL) ===
 function toAuthIdentity(raw, allowLegacyEmailLogin = false) {
   const s = String(raw || '').trim().toLowerCase();
@@ -1171,15 +1316,20 @@ function friendlyAuthError(e, isSignUp = false) {
 // === TRAVA DO PLANO GRÁTIS (MANTÉM @AMIGOS E DMs LIVRES; NUNCA TRAVA @lulu) ===
 function enforceFreeTier(notify = false) {
   if (isVip()) return;
+  if (mediaRequiresPaidAccess) closeMediaRoom(false);
   ephMode = false;
   cloudGroups = [];
+  socialGroups = [];
   if (recorder?.state === 'recording') { try { recorder.stop(); } catch {} }
   ['m-group', 'm-agreement', 'm-story'].forEach(closeM);
   $('disguise').classList.remove('on');
   if (!['dark', 'light'].includes(DB.theme)) { DB.theme = 'dark'; save(); }
-  if (!isFreeRoom(DB.activeRoom)) { DB.activeRoom = 'amizade'; save(); }
+  if (!isFreeRoom(DB.activeRoom)) {
+    DB.activeRoom = DB.groups.find(group => isDmRoom(group.id))?.id || '';
+    save();
+  }
   const curView = document.querySelector('.view.on')?.id;
-  if (['v-feed', 'v-tools'].includes(curView)) {
+  if (['v-feed', 'v-tools', 'v-lives', 'v-communities', 'v-senior'].includes(curView)) {
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === 'v-access'));
     document.querySelectorAll('nav.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === 'v-access'));
     if (notify) toast('Sem pagamento ativo: acesso retornado imediatamente ao plano gratuito.');
@@ -1227,6 +1377,43 @@ async function decryptRoomPayload(roomId, env) {
   if (!key || env?.version !== 1) throw new Error('Incompatível');
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(env.iv), additionalData: enc.encode(`ZapNick|${roomId}|v1`) }, key, fromB64(env.ciphertext));
   return JSON.parse(new TextDecoder().decode(pt));
+}
+
+async function ensureSocialE2EEIdentity(password) {
+  const session = hasCloud() ? ZapNickCloud.getSession() : null;
+  if (!session?.userId) throw new Error('Entre na conta para usar grupos E2EE.');
+  if (socialE2EEIdentity?.userId === session.userId) return socialE2EEIdentity;
+  const identity = await ZapNickE2EE.ensureIdentity(session.userId, password, ZapNickCloud);
+  if (ZapNickCloud.getSession()?.userId !== session.userId) throw new Error('A conta mudou durante a abertura da chave E2EE.');
+  socialE2EEIdentity = identity;
+  return identity;
+}
+
+async function requireSocialE2EEIdentity() {
+  if (!hasCloud()) throw new Error('Grupos E2EE exigem conexão com a nuvem.');
+  if (socialE2EEIdentity?.userId === ZapNickCloud.getSession()?.userId) return socialE2EEIdentity;
+  const password = window.prompt('Digite a senha da sua conta uma vez para desbloquear a criptografia deste aparelho:');
+  if (!password) throw new Error('Desbloqueio da criptografia cancelado.');
+  return ensureSocialE2EEIdentity(password);
+}
+
+async function encryptSocialGroupMessage(groupId, payload) {
+  const identity = await requireSocialE2EEIdentity();
+  const recipients = await ZapNickCloud.listSocialGroupE2EEKeys(groupId, identity.userId);
+  return ZapNickE2EE.encryptGroupMessage(groupId, payload, identity, recipients);
+}
+
+async function decryptSocialGroupMessage(groupId, envelope, senderId) {
+  const identity = await ensureSocialE2EEIdentity();
+  return ZapNickE2EE.decryptGroupMessage(groupId, envelope, identity, senderId);
+}
+
+async function unlockSocialE2EE() {
+  try {
+    await requireSocialE2EEIdentity();
+    snapshots.delete(DB.activeRoom);
+    await renderMsgs();
+  } catch (error) { toast(error?.message || 'Não foi possível desbloquear a criptografia.'); }
 }
 
 // === CONTA POR @NICKNAME ÚNICO + ADM @lulu + EXCLUSÃO DE CONTA ===
@@ -1282,7 +1469,6 @@ async function syncAfterLogin(fallbackNick, fromForm = false, signedWithRealEmai
   save(); renderAll();
   if (!shouldServeAds()) await purgeAdsIfNeeded();
   else loadMonetagWebAds();
-  if (isVip()) loadCloudGroups();
   pollFriends(true);
 }
 
@@ -1303,8 +1489,12 @@ async function cloudSignIn() {
   $('accStatus').textContent = 'Conectando...';
   try {
     await ZapNickCloud.signIn(id.email, pass);
-    $('accPass').value = '';
     await syncAfterLogin(id.nick, true, id.isRealEmail);
+    if (isVip()) {
+      try { await ensureSocialE2EEIdentity(pass); }
+      catch (error) { toast(`Conta conectada. A chave dos grupos será desbloqueada ao abrir um grupo: ${error?.message || ''}`); }
+    }
+    $('accPass').value = '';
     $('accStatus').textContent = `Conectado como @${DB.nick || 'usuario'}.`;
     closeM('m-account');
     toast(isRealAdmin() ? '👑 Bem-vinda ADM @lulu! Todas as funções VIP liberadas e zero anúncios.' : (isVip() ? `Bem-vindo VIP, @${DB.nick}!` : `Bem-vindo, @${DB.nick} (Plano Gratuito — @amigos liberado!).`));
@@ -1345,6 +1535,11 @@ async function cloudSignUp() {
       throw profErr;
     }
     await syncAfterLogin(id.nick, true, false);
+    if (isVip()) {
+      try { await ensureSocialE2EEIdentity(pass); }
+      catch (error) { toast(`Conta criada. A chave dos grupos será desbloqueada ao abrir um grupo: ${error?.message || ''}`); }
+    }
+    $('accPass').value = '';
     closeM('m-account');
     toast(isRealAdmin() ? '👑 Conta ADM @lulu criada com VIP total liberado e zero anúncios!' : `Conta exclusiva @${DB.nick} criada no Plano Gratuito!`);
     if (openVipAfterAuth) { openVipAfterAuth = false; openVipModal(); }
@@ -1357,6 +1552,7 @@ async function cloudSignUp() {
 
 async function stopExtras() {
   await stopAppLive();
+  await closeMediaRoom(false);
   closeNearby();
   disconnectLora();
 }
@@ -1365,6 +1561,7 @@ async function cloudSignOut() {
   await stopExtras();
   adminAccess = false; adminUserId = null; adminAccessToken = null;
   if (hasCloud()) await ZapNickCloud.signOut().catch(() => {});
+  socialE2EEIdentity = null;
   semiAccess = false; paidAccess = false; admPreviewFree = false;
   DB.nick = '';
   DB.knownFriendIds = [];
@@ -1538,6 +1735,7 @@ function populateAdmPanel() {
   `;
   $('aWpp').value = DB.wpp || '';
   $('aFam').value = DB.fam || '192';
+  loadDonationSettingsForAdmin();
 
   $('aAdsEnabled').checked = Boolean(DB.ads?.enabled);
   $('aMultiTag').value = DB.ads?.monetagMultiTagSrc || DEFAULT_ADS.monetagMultiTagSrc;
@@ -1677,13 +1875,19 @@ function admResetLocal() {
 
 // === NAVEGAÇÃO E TEMAS ===
 function go(v) {
-  if (['v-feed', 'v-tools'].includes(v) && !requireVip(v === 'v-feed' ? 'Hub Social' : 'Estúdio Pro')) return;
+  const paidViews = ['v-feed', 'v-tools', 'v-lives', 'v-communities', 'v-senior'];
+  if (paidViews.includes(v) && !requireVip(
+    v === 'v-feed' ? 'Hub Social' : v === 'v-tools' ? 'Estúdio Pro' :
+      v === 'v-lives' ? 'Lives' : v === 'v-senior' ? 'Saúde' : 'Comunidades'
+  )) return;
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('on', el.id === v));
   document.querySelectorAll('nav.dock button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'v-chat' && hasCloud() && ZapNickCloud.getSession()) {
-    if (isVip()) loadCloudGroups();
+    if (isVip()) loadSocialGroups();
     pollFriends(false);
   }
+  if (v === 'v-donations') loadDonationInfo();
+  if (v === 'v-communities') loadCommunities();
   if (v === 'v-lives') loadLiveWall();
   trackAdAction('nav');
 }
@@ -1785,14 +1989,474 @@ async function removeLiveWallEntry(id, button) {
   }
 }
 
+let liveKitModule = null, liveRoom = null, liveRoomName = '', mediaJoining = false;
+const mediaWorkers = new WeakMap();
+let mediaGeneration = 0, mediaMicrophoneEnabled = false, mediaCameraEnabled = false;
+let mediaRequiresPaidAccess = false, mediaAudioOnly = false;
+
+async function loadLiveKit() {
+  if (!liveKitModule) liveKitModule = await import('./vendor/livekit-client.esm.mjs');
+  return liveKitModule;
+}
+
+function createMediaInvite(room) {
+  if (!/^(?:live|call_video)_[a-f0-9]{16}$|^call_audio_(?:private|group)_[a-f0-9]{16}$/.test(room)) throw new Error('Código de sala inválido.');
+  const key = crypto.getRandomValues(new Uint8Array(32));
+  const encoded = typeof bytesToBase64 === 'function' ? bytesToBase64(key) : toB64(key);
+  return `${room}.${encoded.replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')}`;
+}
+
+function parseMediaInvite(value) {
+  const match = String(value || '').trim().match(/^((?:live|call_video)_[a-f0-9]{16}|call_audio_(?:private|group)_[a-f0-9]{16})\.([A-Za-z0-9_-]{43})$/);
+  if (!match) return null;
+  try {
+    const encoded = match[2].replace(/-/g, '+').replace(/_/g, '/') + '=';
+    const key = typeof base64ToBytes === 'function' ? base64ToBytes(encoded) : fromB64(encoded);
+    return key.length === 32 ? { room: match[1], key } : null;
+  } catch { return null; }
+}
+
+async function joinMediaRoom(invite, role, title, requiresPaidAccess) {
+  if (!MEDIA_E2EE_READY) return toast('Chamadas e lives estão bloqueadas até terem criptografia ponta a ponta.');
+  if (mediaJoining || liveRoom) return toast('Encerre a chamada atual antes de entrar em outra.');
+  if (DB.mode === 'kids') return toast('Chamadas e lives estão desativadas no Modo Kids.');
+  const parsed = parseMediaInvite(invite);
+  if (!parsed) return toast('Convite inválido ou sem chave privada.');
+  const isLive = parsed.room.startsWith('live_');
+  const isAudio = parsed.room.startsWith('call_audio_');
+  if ((role === 'host' && !isLive) || (role === 'audience' && !isLive) ||
+      (role === 'participant' && isLive) || !['host', 'audience', 'participant'].includes(role)) {
+    return toast('Tipo de participação inválido para esta sala.');
+  }
+  const paidRequired = Boolean(requiresPaidAccess || isLive || !isAudio);
+  if (paidRequired && !requireVip(isLive ? 'Lives' : 'Chamadas de vídeo')) return;
+  if (!ZapNickCloud?.getSession?.()) {
+    toast('Entre na conta para usar chamadas.');
+    openAccountModal();
+    return;
+  }
+
+  mediaJoining = true;
+  const generation = ++mediaGeneration;
+  mediaRequiresPaidAccess = paidRequired;
+  mediaAudioOnly = isAudio;
+  $('mediaRoomTitle').textContent = title || (isLive ? 'Live' : isAudio ? 'Chamada de voz' : 'Chamada de vídeo');
+  $('mediaRoomStatus').textContent = 'Conectando mídia criptografada…';
+  $('mediaRoomTracks').replaceChildren();
+  $('mediaRoomCode').value = invite;
+  $('mediaMuteBtn').disabled = true;
+  $('mediaCameraBtn').disabled = true;
+  $('mediaAudioBtn').classList.add('hide');
+  openM('m-media');
+
+  let room = null, worker = null;
+  try {
+    const { Room, RoomEvent, ExternalE2EEKeyProvider } = await loadLiveKit();
+    const keyProvider = new ExternalE2EEKeyProvider();
+    await keyProvider.setKey(parsed.key);
+    worker = new Worker('./livekit-e2ee-worker.js', { type: 'module' });
+    worker.addEventListener('error', () => {
+      if (liveRoom === room || generation === mediaGeneration) {
+        toast('Não foi possível garantir a criptografia da chamada.');
+        closeMediaRoom(false);
+      }
+    });
+    room = new Room({ e2ee: { keyProvider, worker } });
+    mediaWorkers.set(room, worker);
+    const attach = track => {
+      if (!track?.attach || track.isEncrypted === false) {
+        toast('Não foi possível garantir a criptografia da chamada.');
+        closeMediaRoom(false);
+        return;
+      }
+      const element = track.attach();
+      element.autoplay = true;
+      if (track.kind === 'video') element.playsInline = true;
+      $('mediaRoomTracks').appendChild(element);
+    };
+    room.on(RoomEvent.TrackSubscribed, (track, publication) => {
+      if (publication?.isEncrypted === false) {
+        toast('Não foi possível garantir a criptografia da chamada.');
+        closeMediaRoom(false);
+        return;
+      }
+      attach(track);
+    });
+    room.on(RoomEvent.TrackUnsubscribed, track => track?.detach?.().forEach(element => element.remove()));
+    room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+      $('mediaAudioBtn').classList.toggle('hide', Boolean(room.canPlaybackAudio));
+    });
+    room.on(RoomEvent.Reconnecting, () => { $('mediaRoomStatus').textContent = 'Conexão instável; tentando reconectar…'; });
+    room.on(RoomEvent.Reconnected, () => { $('mediaRoomStatus').textContent = 'Conexão restabelecida.'; });
+    room.on(RoomEvent.Disconnected, () => {
+      if (liveRoom === room) {
+        $('mediaRoomStatus').textContent = 'A conexão terminou.';
+        $('mediaMuteBtn').disabled = true;
+        $('mediaCameraBtn').disabled = true;
+      }
+    });
+    room.on(RoomEvent.EncryptionError, () => {
+      toast('Erro de criptografia; a chamada foi encerrada.');
+      closeMediaRoom(false);
+    });
+
+    const context = /^soc_/.test(DB.activeRoom || '') ? 'group' : 'private';
+    const { token, url } = await ZapNickCloud.createLiveToken(parsed.room, role, context);
+    if (generation !== mediaGeneration) { worker.terminate(); return; }
+    await room.setE2EEEnabled(true);
+    if (room.isE2EEEnabled === false) throw new Error('A criptografia ponta a ponta não foi ativada.');
+    await room.connect(url, token);
+    if (generation !== mediaGeneration) { await room.disconnect(); worker.terminate(); return; }
+    liveRoom = room;
+    liveRoomName = parsed.room;
+    mediaMicrophoneEnabled = false;
+    mediaCameraEnabled = false;
+    if (role !== 'audience') {
+      await room.localParticipant.setMicrophoneEnabled(true);
+      if (generation !== mediaGeneration) {
+        for (const publication of room.localParticipant.trackPublications?.values?.() || []) publication.track?.stop?.();
+        return;
+      }
+      mediaMicrophoneEnabled = true;
+      if (isLive) {
+        await room.localParticipant.setCameraEnabled(true);
+        if (generation !== mediaGeneration) {
+          for (const publication of room.localParticipant.trackPublications?.values?.() || []) publication.track?.stop?.();
+          return;
+        }
+        mediaCameraEnabled = true;
+      }
+    }
+    $('mediaMuteBtn').disabled = role === 'audience';
+    $('mediaCameraBtn').disabled = role === 'audience' || isAudio;
+    $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Silenciar' : '🎙️ Ativar microfone';
+    $('mediaCameraBtn').textContent = mediaCameraEnabled ? '📷 Câmera Off' : '📷 Câmera On';
+    $('mediaRoomStatus').textContent = role === 'audience'
+      ? 'Assistindo à live criptografada.'
+      : 'Mídia criptografada. Compartilhe o código privado fora do app.';
+    $('mediaRoomCode').value = invite;
+  } catch (error) {
+    if (generation === mediaGeneration) {
+      if (room && liveRoom !== room) await room.disconnect().catch(() => {});
+      worker?.terminate();
+      closeMediaRoom(false);
+      toast(error?.message || 'Não foi possível conectar à chamada. Verifique câmera, microfone e configuração do serviço.');
+    }
+  } finally {
+    if (generation === mediaGeneration) mediaJoining = false;
+  }
+}
+
+async function closeMediaRoom(showNotice = true) {
+  ++mediaGeneration;
+  const room = liveRoom, worker = room && mediaWorkers.get(room);
+  liveRoom = null;
+  liveRoomName = '';
+  mediaJoining = false;
+  mediaMicrophoneEnabled = false;
+  mediaCameraEnabled = false;
+  mediaRequiresPaidAccess = false;
+  mediaAudioOnly = false;
+  $('mediaRoomTracks').replaceChildren();
+  $('mediaRoomCode').value = '';
+  $('mediaRoomStatus').textContent = '';
+  $('mediaMuteBtn').disabled = true;
+  $('mediaCameraBtn').disabled = true;
+  closeM('m-media');
+  if (room) await room.disconnect().catch(() => {});
+  worker?.terminate();
+  if (showNotice && room) toast('Chamada encerrada.');
+}
+
+async function toggleMediaMicrophone() {
+  if (!liveRoom || !mediaMicrophoneEnabled && DB.mode === 'kids') return;
+  try {
+    await liveRoom.localParticipant.setMicrophoneEnabled(!mediaMicrophoneEnabled);
+    mediaMicrophoneEnabled = !mediaMicrophoneEnabled;
+    $('mediaMuteBtn').textContent = mediaMicrophoneEnabled ? '🎙️ Silenciar' : '🎙️ Ativar microfone';
+  } catch (error) { toast(error?.message || 'Não foi possível alterar o microfone.'); }
+}
+
+async function toggleMediaCamera() {
+  if (!liveRoom || mediaAudioOnly || DB.mode === 'kids') return;
+  const enabled = !mediaCameraEnabled;
+  try {
+    await liveRoom.localParticipant.setCameraEnabled(enabled);
+    mediaCameraEnabled = enabled;
+    $('mediaCameraBtn').textContent = enabled ? '📷 Câmera Off' : '📷 Câmera On';
+  } catch (error) { toast(error?.message || 'Não foi possível alterar a câmera.'); }
+}
+
+async function startMediaAudio() {
+  if (!liveRoom) return;
+  try { await liveRoom.startAudio(); $('mediaAudioBtn').classList.add('hide'); }
+  catch (error) { toast(error?.message || 'Toque novamente para ativar o áudio.'); }
+}
+
+async function startChatMedia(kind) {
+  const roomId = DB.activeRoom;
+  if (!isCloudRoom(roomId) || !/^(?:dm_|soc_)/.test(roomId)) return toast('Abra uma conversa privada ou um grupo na nuvem.');
+  const isGroup = /^soc_/.test(roomId);
+  if (DB.mode === 'kids') return toast('Chamadas e lives estão desativadas no Modo Kids.');
+  if (!['audio', 'video', 'live'].includes(kind)) return toast('Tipo de chamada inválido.');
+  if (kind === 'audio' && isGroup && !requireVip('Chamada de voz em grupo')) return;
+  if (kind !== 'audio' && !requireVip(kind === 'live' ? 'Lives em conversas' : 'Vídeo chamadas')) return;
+  if (!ZapNickCloud.getSession()) {
+    toast('Entre na conta para usar chamadas.');
+    return openAccountModal();
+  }
+  if (mediaJoining || liveRoom) return toast('Encerre a chamada atual antes de começar outra.');
+  const roomPrefix = kind === 'live' ? 'live' : kind === 'audio' ? `call_audio_${isGroup ? 'group' : 'private'}` : 'call_video';
+  const room = `${roomPrefix}_${Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, '0')).join('')}`;
+  const invite = createMediaInvite(room);
+  const title = kind === 'live' ? `Live de @${DB.nick || 'membro'}` : kind === 'audio' ? 'Chamada de voz' : 'Chamada de vídeo';
+  if (!await pushMsg({ type: 'media-invite', room, kind, title })) return;
+  await joinMediaRoom(invite, kind === 'live' ? 'host' : 'participant', title, kind !== 'audio' || isGroup);
+}
+
+async function acceptMediaInvite(invite, kind, title) {
+  if (DB.mode === 'kids') return toast('Chamadas e lives estão desativadas no Modo Kids.');
+  if (!/^(?:live|call_video)_[a-f0-9]{16}$|^call_audio_(?:private|group)_[a-f0-9]{16}$/.test(String(invite || ''))) {
+    return toast('Convite inválido.');
+  }
+  const code = window.prompt('Peça à pessoa que iniciou a chamada o código privado e cole-o aqui. Não o publique no chat.');
+  if (!code) return;
+  if (parseMediaInvite(code)?.room !== invite) return toast('O código privado não corresponde a esta chamada.');
+  const role = kind === 'live' ? 'audience' : 'participant';
+  await joinMediaRoom(code, role, title || (kind === 'live' ? 'Live' : kind === 'audio' ? 'Chamada de voz' : 'Chamada de vídeo'), kind !== 'audio' || /^soc_/.test(DB.activeRoom || ''));
+}
+
+async function loadCommunities() {
+  const status = $('communityStatus'), list = $('communityList');
+  if (!isVip()) {
+    communityItems = [];
+    list.replaceChildren();
+    status.textContent = 'Comunidades e grupos exigem VIP ativo.';
+    return;
+  }
+  status.textContent = 'Carregando comunidades...';
+  try {
+    if (!hasCloud()) throw new Error('Comunidades indisponíveis sem conexão ao servidor.');
+    const adult = showAdultCommunities && DB.mode !== 'kids';
+    communityItems = await ZapNickCloud.listCommunities(adult);
+    renderCommunityList();
+    status.textContent = communityItems.length ? '' : 'Nenhuma comunidade disponível.';
+  } catch (error) {
+    list.replaceChildren();
+    status.textContent = error?.message || 'Não foi possível carregar comunidades.';
+  }
+  await loadSocialGroups();
+}
+
+function renderCommunityList() {
+  $('communityList').innerHTML = communityItems.map(item => `
+    <button class="card" style="text-align:left" onclick="openCommunity('${esc(item.id)}')">
+      <strong>${esc(item.name)}</strong> <span class="chip">${esc(item.category)}</span>
+      <div class="mut">${esc(item.description)}</div>
+      <div class="mut">${Number(item.post_count) || 0} publicações</div>
+    </button>`).join('');
+}
+
+async function toggleAdultCommunities(checked) {
+  if (!checked) {
+    showAdultCommunities = false;
+    return loadCommunities();
+  }
+  if (DB.mode === 'kids') {
+    $('showAdultCommunities').checked = false;
+    return toast('A comunidade 18+ fica oculta no Modo Kids.');
+  }
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    $('showAdultCommunities').checked = false;
+    toast('Entre na conta para confirmar que tem 18 anos ou mais.');
+    return openAccountModal();
+  }
+  if (!confirm('Você confirma que tem 18 anos ou mais? Esta é uma autodeclaração, não uma verificação de idade.')) {
+    $('showAdultCommunities').checked = false;
+    return;
+  }
+  try {
+    await ZapNickCloud.confirmAdult();
+    showAdultCommunities = true;
+    await loadCommunities();
+  } catch (error) {
+    $('showAdultCommunities').checked = false;
+    toast(error?.message || 'Não foi possível confirmar a idade.');
+  }
+}
+
+async function openCommunity(id) {
+  const item = communityItems.find(community => community.id === id);
+  if (!item) return toast('Comunidade indisponível. Atualize a lista.');
+  selectedCommunity = item;
+  $('communityDetail').classList.remove('hide');
+  $('communityTitle').textContent = item.name;
+  $('communityDescription').textContent = item.description;
+  $('communityPostForm').classList.toggle('hide', !isVip());
+  await loadCommunityFeed();
+}
+
+function closeCommunity() {
+  selectedCommunity = null;
+  $('communityDetail').classList.add('hide');
+  $('communityFeed').replaceChildren();
+}
+
+async function loadCommunityFeed() {
+  if (!selectedCommunity) return;
+  const status = $('communityFeedStatus'), feed = $('communityFeed');
+  status.textContent = 'Carregando publicações...';
+  try {
+    const posts = await ZapNickCloud.getCommunityFeed(selectedCommunity.id, showAdultCommunities && DB.mode !== 'kids');
+    feed.replaceChildren();
+    for (const post of posts) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <strong>${esc(post.title)}</strong>
+        <p class="mut">por @${esc(post.nickname)} • ${esc(new Date(post.created_at).toLocaleString('pt-BR'))}</p>
+        <div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(post.body)}</div>
+        <div class="row">
+          <button class="btn-sm" onclick="toggleCommunityLike('${esc(post.id)}')">♥ ${Number(post.likes) || 0}</button>
+          <button class="btn-sm" onclick="loadCommunityComments('${esc(post.id)}','community-comments-${esc(post.id)}')">💬 ${Number(post.comments) || 0} comentários</button>
+        </div>
+        <div id="community-comments-${esc(post.id)}"></div>`;
+      feed.appendChild(card);
+    }
+    status.textContent = posts.length ? '' : 'Ainda não há publicações. Usuários VIP podem iniciar a conversa.';
+  } catch (error) {
+    feed.replaceChildren();
+    status.textContent = error?.message || 'Não foi possível carregar as publicações.';
+  }
+}
+
+async function createCommunityPost() {
+  if (!requireVip('Publicações nas comunidades') || !selectedCommunity) return;
+  const title = $('communityPostTitle').value.trim(), body = $('communityPostBody').value.trim();
+  if (!title || !body) return toast('Preencha o título e o texto.');
+  try {
+    await ZapNickCloud.createCommunityPost(selectedCommunity.id, title, body);
+    $('communityPostTitle').value = '';
+    $('communityPostBody').value = '';
+    await loadCommunityFeed();
+    toast('Publicação criada.');
+  } catch (error) { toast(error?.message || 'Não foi possível publicar.'); }
+}
+
+async function toggleCommunityLike(postId) {
+  if (!hasCloud() || !ZapNickCloud.getSession()) {
+    toast('Entre na conta para curtir.');
+    return openAccountModal();
+  }
+  try {
+    await ZapNickCloud.toggleCommunityLike(postId, showAdultCommunities && DB.mode !== 'kids');
+    await loadCommunityFeed();
+  } catch (error) { toast(error?.message || 'Não foi possível curtir.'); }
+}
+
+async function loadCommunityComments(postId, containerId) {
+  const target = document.getElementById(containerId);
+  if (!target) return;
+  target.textContent = 'Carregando comentários...';
+  try {
+    const comments = await ZapNickCloud.getCommunityComments(postId, showAdultCommunities && DB.mode !== 'kids');
+    target.innerHTML = `<div style="display:grid;gap:6px">${comments.map(comment =>
+      `<div class="card"><b>@${esc(comment.nickname)}</b><p style="white-space:pre-wrap">${esc(comment.body)}</p></div>`
+    ).join('') || '<span class="mut">Sem comentários ainda.</span>'}</div>` +
+      (isVip() ? `<div class="row"><input id="comment-${esc(postId)}" maxlength="5000" placeholder="Escreva um comentário VIP" style="flex:1"><button class="btn-sm btn-p" onclick="sendCommunityComment('${esc(postId)}')">Enviar</button></div>` : '');
+  } catch (error) { target.textContent = error?.message || 'Não foi possível carregar comentários.'; }
+}
+
+async function sendCommunityComment(postId) {
+  if (!requireVip('Comentários nas comunidades')) return;
+  const input = $(`comment-${postId}`), body = input?.value.trim();
+  if (!body) return toast('Escreva um comentário.');
+  try {
+    await ZapNickCloud.commentCommunityPost(postId, body, showAdultCommunities && DB.mode !== 'kids');
+    await loadCommunityComments(postId, `community-comments-${postId}`);
+    await loadCommunityFeed();
+  } catch (error) { toast(error?.message || 'Não foi possível enviar o comentário.'); }
+}
+
+async function loadSocialGroups() {
+  const list = $('socialGroupList');
+  if (!isVip() || !hasCloud() || !ZapNickCloud.getSession()) {
+    socialGroups = [];
+    list.replaceChildren();
+    $('socialGroupStatus').textContent = 'Entrar em grupos de conversa exige VIP ativo.';
+    return;
+  }
+  $('socialGroupStatus').textContent = 'Carregando grupos...';
+  try {
+    socialGroups = await ZapNickCloud.listSocialGroups(showAdultCommunities && DB.mode !== 'kids');
+    list.innerHTML = socialGroups.map(group => `
+      <div class="card row between">
+        <div><strong>${esc(group.name)}</strong><div class="mut">${esc(group.category)} · ${group.is_public ? 'Público' : 'Privado'} · Mensagens E2EE</div></div>
+        ${group.is_member
+          ? `<div class="row"><button class="btn-sm btn-p" onclick="go('v-chat');openChat('soc_${esc(group.id)}')">Abrir conversa</button>${group.is_owner && !group.is_public ? `<button class="btn-sm" onclick="inviteSocialGroup('${esc(group.id)}')">Convidar</button>` : ''}</div>`
+          : group.is_public || group.invited
+            ? `<button class="btn-sm btn-a" onclick="joinSocialGroup('${esc(group.id)}')">${group.invited ? 'Aceitar convite' : 'Entrar'}</button>`
+            : '<span class="mut">Somente por convite</span>'}
+      </div>`).join('');
+    $('socialGroupStatus').textContent = socialGroups.length ? '' : 'Nenhum grupo disponível.';
+  } catch (error) {
+    list.replaceChildren();
+    $('socialGroupStatus').textContent = error?.message || 'Não foi possível carregar os grupos.';
+  }
+}
+
+function openSocialGroupForm() {
+  if (!requireVip('Criar grupos de conversa')) return;
+  $('socialGroupForm').classList.toggle('hide');
+}
+
+async function createSocialGroup() {
+  if (!requireVip('Criar grupos de conversa')) return;
+  const name = $('socialGroupName').value.trim(), category = $('socialGroupCategory').value.trim();
+  if (!name || !category) return toast('Informe o nome e a categoria do grupo.');
+  try {
+    await requireSocialE2EEIdentity();
+    const id = await ZapNickCloud.createSocialGroup(name, category, $('socialGroupPublic').checked, false);
+    $('socialGroupName').value = '';
+    $('socialGroupCategory').value = '';
+    $('socialGroupForm').classList.add('hide');
+    await loadSocialGroups();
+    go('v-chat');
+    openChat(`soc_${id}`);
+  } catch (error) { toast(error?.message || 'Não foi possível criar o grupo.'); }
+}
+
+async function joinSocialGroup(id) {
+  if (!requireVip('Grupos de conversa')) return;
+  try {
+    await requireSocialE2EEIdentity();
+    await ZapNickCloud.joinSocialGroup(id, showAdultCommunities && DB.mode !== 'kids');
+    await loadSocialGroups();
+  } catch (error) { toast(error?.message || 'Não foi possível entrar no grupo.'); }
+}
+
+async function inviteSocialGroup(id) {
+  if (!requireVip('Convidar pessoas para grupos privados')) return;
+  const nickname = window.prompt('Digite o @nickname da pessoa que deseja convidar:');
+  if (!nickname) return;
+  try {
+    await ZapNickCloud.inviteSocialGroupMember(id, nickname);
+    toast('Convite enviado.');
+  } catch (error) { toast(error?.message || 'Não foi possível enviar o convite.'); }
+}
+
 // === CHATS (AMIGOS E DMs LIVRES NO GRÁTIS / GRUPOS NO VIP E ADM) ===
 function openChat(id) {
+  if (id?.startsWith('grp_')) return toast('Este grupo antigo não usa E2EE. Crie ou entre em um grupo criptografado.');
   if (!isFreeRoom(id) && !requireVip('Grupos privados na nuvem')) return;
   DB.activeRoom = id; snapshots.delete(id); save(); $('chatShell').classList.add('open'); renderRooms(); renderMsgs();
 }
 function allRooms() {
   if (!isVip()) return DB.groups.filter(g => isFreeRoom(g.id));
-  return [...DB.groups, ...cloudGroups.filter(g => g.is_member).map(g => ({ id: 'grp_' + g.id, name: '🌐 ' + g.name }))];
+  return [
+    ...DB.groups.filter(g => isDmRoom(g.id)),
+    ...socialGroups.filter(g => g.is_member).map(g => ({ id: 'soc_' + g.id, name: '💬 ' + g.name }))
+  ];
 }
 function renderRooms() {
   const q = ($('waSearch').value || '').toLowerCase(), rooms = allRooms();
@@ -1807,8 +2471,10 @@ function renderRooms() {
   const cur = rooms.find(g => g.id === DB.activeRoom) || rooms[0];
   if (cur) {
     DB.activeRoom = cur.id; $('roomTitle').textContent = cur.name;
-    $('roomMeta').textContent = isCloudRoom(cur.id)
-      ? 'Não envie dados sensíveis: proteção ponta a ponta indisponível.'
+    $('roomMeta').textContent = cur.id.startsWith('soc_')
+      ? 'Grupo VIP · novas mensagens criptografadas ponta a ponta; identidades sem verificação automática.'
+      : isCloudRoom(cur.id)
+        ? 'Conversa online · proteção ponta a ponta indisponível.'
       : 'Somente neste aparelho. Não envia mensagens para outras pessoas.';
   }
 }
@@ -1816,13 +2482,20 @@ function renderRooms() {
 async function renderMsgs() {
   const gen = ++renderGen, id = DB.activeRoom, now = Date.now(), box = $('msgBox');
   if (!isFreeRoom(id) && !isVip()) { enforceFreeTier(false); return; }
+  const currentUserId = hasCloud() ? ZapNickCloud.getSession()?.userId : null;
+  if (id?.startsWith('soc_') && socialE2EEIdentity?.userId !== currentUserId) {
+    box.innerHTML = '<div class="msg sys">Desbloqueie sua única chave mestra para ler as mensagens.<br><button class="btn-sm btn-p" onclick="unlockSocialE2EE()">Desbloquear</button></div>';
+    return;
+  }
   let raw = [], snap = null;
   if (isCloudRoom(id)) {
     const sess = hasCloud() ? ZapNickCloud.getSession() : null;
     if (!sess) { box.innerHTML = '<div class="msg sys">Entre com seu @nickname para carregar esta conversa.</div>'; return; }
     try {
-      const grp = id.startsWith('grp_');
-      const rows = grp ? await ZapNickCloud.getGroupMessages(id.slice(4)) : await ZapNickCloud.getDirectMessages(id.slice(3));
+      const socialGroup = id.startsWith('soc_'), grp = id.startsWith('grp_') || socialGroup;
+      const rows = socialGroup
+        ? await ZapNickCloud.getSocialGroupMessages(id.slice(4))
+        : grp ? await ZapNickCloud.getGroupMessages(id.slice(4)) : await ZapNickCloud.getDirectMessages(id.slice(3));
       snap = rows.map(r => r.id).join(',');
       if (snapshots.get(id) === snap) return;
       const roomObj = DB.groups.find(g => g.id === id);
@@ -1831,6 +2504,7 @@ async function renderMsgs() {
         return {
           isMe: mine,
           user: mine ? (DB.nick || 'Eu') : (grp ? (r.sender_nickname || 'membro') : (roomObj?.friendNick || 'amigo')),
+          senderId: r.sender_id,
           time: new Date(r.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           e2ee: r.ciphertext
         };
@@ -1843,11 +2517,25 @@ async function renderMsgs() {
   if (!isCloudRoom(id) && list.length !== raw.length) { DB.msgs[id] = list; save(); }
   const out = await Promise.all(list.map(async m => {
     let p = m;
-    if (m.e2ee) { try { p = await decryptRoomPayload(id, m.e2ee); } catch { p = { text: 'Não foi possível ler esta mensagem.' }; } }
+    if (m.e2ee) {
+      try {
+        p = id.startsWith('soc_')
+          ? await decryptSocialGroupMessage(id.slice(4), m.e2ee, m.senderId)
+          : await decryptRoomPayload(id, m.e2ee);
+      } catch {
+        p = { text: id.startsWith('soc_') ? 'Mensagem indisponível para esta chave ou enviada antes da sua entrada no grupo.' : 'Não foi possível ler esta mensagem.' };
+      }
+    }
     if (p.type === 'sys') return `<div class="msg sys">${esc(p.text)}</div>`;
     const isMe = typeof m.isMe === 'boolean' ? m.isMe : (m.user === (DB.nick || 'Visitante'));
     const cls = [p.type === 'adm' ? 'adm-b' : (p.type === 'agree' ? 'agree' : (isMe ? 'me' : '')), m.exp ? 'eph' : ''].join(' ');
     let body = esc(p.text || '');
+    if (p.type === 'media-invite' && typeof p.room === 'string' &&
+        ['audio', 'video', 'live'].includes(p.kind) &&
+        /^(?:live|call_video)_[a-f0-9]{16}$|^call_audio_(?:private|group)_[a-f0-9]{16}$/.test(p.room)) {
+      const safeTitle = p.kind === 'live' ? 'Live' : p.kind === 'audio' ? 'Chamada de voz' : 'Chamada de vídeo';
+      body = `<div>${esc(safeTitle)}${p.title ? ` • ${esc(p.title)}` : ''}<div class="mut">Peça o código privado a quem iniciou a chamada.</div></div><button class="btn-sm btn-p" onclick="acceptMediaInvite('${p.room}','${p.kind}')">${p.kind === 'live' ? '▶ Assistir live' : '📞 Entrar na chamada'}</button>`;
+    }
     const imgSrc = safeMedia(p.img, /^(data:image\/|https:\/\/)/i);
     const audSrc = safeMedia(p.audio, /^(data:audio\/|https:\/\/)/i);
     if (imgSrc) body = `<img src="${imgSrc}" style="max-width:220px;border-radius:10px;display:block"><div>${body}</div>`;
@@ -1869,12 +2557,20 @@ async function renderMsgs() {
 async function pushMsg(payload) {
   const id = DB.activeRoom;
   if (!isFreeRoom(id) && !requireVip('Grupos privados na nuvem')) return false;
+  if (id?.startsWith('grp_')) return toast('Este grupo antigo não usa E2EE. Crie ou entre em um grupo criptografado.');
+  const cloudRoom = isCloudRoom(id);
+  const session = cloudRoom && hasCloud() ? ZapNickCloud.getSession() : null;
+  if (cloudRoom && !session) return toast('Entre na conta primeiro.');
   let e2ee;
-  try { e2ee = await encryptRoomPayload(id, payload); } catch (e) { return toast(e.message || 'Erro de criptografia.'); }
-  if (isCloudRoom(id)) {
-    if (!hasCloud() || !ZapNickCloud.getSession()) return toast('Entre na conta primeiro.');
+  try {
+    e2ee = id?.startsWith('soc_')
+      ? await encryptSocialGroupMessage(id.slice(4), payload)
+      : await encryptRoomPayload(id, payload);
+  } catch (e) { return toast(e.message || 'Erro de criptografia.'); }
+  if (cloudRoom) {
+    if (ZapNickCloud.getSession()?.userId !== session.userId) return toast('A conta mudou durante o envio. Tente novamente.');
     try {
-      if (id.startsWith('grp_')) await ZapNickCloud.sendGroupMessage(id.slice(4), e2ee);
+      if (id.startsWith('soc_')) await ZapNickCloud.sendSocialGroupMessage(id.slice(4), e2ee, session.userId);
       else await ZapNickCloud.sendDirectMessage(id.slice(3), e2ee);
       snapshots.delete(id); renderMsgs(); return true;
     } catch (e) { return toast(e.message || 'Erro ao enviar.'); }
@@ -1929,7 +2625,7 @@ function toggleEph() {
   ephMode = !ephMode; $('btnEph').textContent = ephMode ? '⏱️ 30s' : '⏱️ Off'; $('btnEph').classList.toggle('btn-d', ephMode);
 }
 function openAgreeModal() { if (requireVip('Acordo Verificado')) openM('m-agreement'); }
-function openGroupModal() { if (requireVip('Grupos privados na nuvem')) { openM('m-group'); loadCloudGroups(); } }
+function openGroupModal() { openSocialGroupForm(); }
 
 // === AMIGOS, CONVITES EM TEMPO REAL E BANNER DE NOTIFICAÇÃO (LIVRE NO GRÁTIS) ===
 async function ensureFriendChatRoom(fid, nick, shouldOpen = false) {
@@ -2359,6 +3055,11 @@ function renderTools() {
 
 function renderAll() {
   enforceFreeTier(false);
+  if (DB.mode === 'kids' && showAdultCommunities) {
+    showAdultCommunities = false;
+    $('showAdultCommunities').checked = false;
+    if ($('v-communities').classList.contains('on')) loadCommunities();
+  }
   const online = hasCloud() && !!ZapNickCloud.getSession();
   const realAdm = isRealAdmin();
   const vip = isVip();
@@ -2395,7 +3096,7 @@ function renderAll() {
   $('admBtn').classList.toggle('hide', !realAdm);
   $('vipTopBtn').classList.toggle('hide', vip);
   $('vipCardBtn').textContent = realAdm && !admPreviewFree ? '👑 VIP Total Liberado (@lulu)' : (vip ? '💎 VIP Ativo' : 'Ativar VIP');
-  $('btnGroupOpen').textContent = vip ? '+ Grupo' : '+ Grupo 💎';
+  $('btnGroupOpen').textContent = vip ? '+ Grupo E2EE' : '+ Grupo 💎';
   $('admPreviewBar').classList.toggle('hide', !admPreviewFree);
   $('adCard').classList.toggle('hide', !shouldServeAds());
   $('btnDirectAd').classList.toggle('hide', !hasDirectAdChannel());
@@ -2406,10 +3107,15 @@ function renderAll() {
   document.querySelectorAll('.vipLifetimeTxt').forEach(el => el.textContent = CONFIG.vipLifetime);
   document.querySelectorAll('.vipMonthlyTxt').forEach(el => el.textContent = CONFIG.vipMonthly);
   renderPlans();
-  document.querySelectorAll('[data-paid]').forEach(b => b.classList.toggle('locked', !vip));
+  document.querySelectorAll('[data-paid]').forEach(b => {
+    b.classList.toggle('locked', !vip);
+    b.classList.toggle('hide', !vip);
+  });
   ['btnEph', 'btnGuard', 'btnAgree', 'btnFile', 'btnAudio', 'btnDisguise'].forEach(id => {
     $(id).style.opacity = vip ? '1' : '.45';
   });
+  $('btnCallVoice').style.opacity = '1';
+  $('btnCallVideo').style.opacity = $('btnCallLive').style.opacity = vip ? '1' : '.55';
   renderRooms(); renderMsgs(); renderFeed(); renderSenior(); renderTools();
 }
 
