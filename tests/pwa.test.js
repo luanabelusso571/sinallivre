@@ -36,6 +36,16 @@ test('Android starts from bundled assets rather than a remote site', () => {
   }
 });
 
+test('PWA manifest has a stable same-origin identity for store packaging', () => {
+  const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
+  const manifestUrl = new URL('https://zapnick.com.br/manifest.json');
+  assert.equal(new URL(manifest.id, manifestUrl).href, 'https://zapnick.com.br/index.html');
+  assert.equal(new URL(manifest.start_url, manifestUrl).origin, manifestUrl.origin);
+  assert.equal(new URL(manifest.scope, manifestUrl).origin, manifestUrl.origin);
+  assert.ok(manifest.categories.includes('social'));
+  assert.ok(manifest.icons.some(icon => icon.sizes === '512x512' && icon.type === 'image/png'));
+});
+
 test('the official media SDK and worker can be prepared for local use', () => {
   const context = vm.createContext({ self:{ addEventListener:() => {} } });
   vm.runInContext(fs.readFileSync('sw.js', 'utf8') + '\nglobalThis.assets = ASSETS;', context);

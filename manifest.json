@@ -1,14 +1,18 @@
 {
-  "name": "ZapNick v12.1 NEXUS",
+  "name": "ZapNick",
   "short_name": "ZapNick",
-  "description": "SuperApp de Feed, Vídeos, Chats e Produtividade",
+  "id": "./index.html",
+  "description": "Comunidade, conversas e ferramentas de produtividade.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#0b101b",
   "theme_color": "#0b101b",
   "lang": "pt-BR",
   "orientation": "any",
+  "categories": ["social", "productivity", "health"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icon.svg",
